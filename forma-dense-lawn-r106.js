@@ -337,16 +337,16 @@ function addDistantTurf(T,root,{profile,focus,bounds,horizon,mobile,low,terrainA
  const step=Math.max(mobile?(volume?.13:.16):.09,Math.sqrt(area/(mobile?(low?15000:26000):145000)))/Math.sqrt(Math.max(.65,Math.min(mobile?1.35:1.4,profile.density)));
  const rows=[],geo=tuftGeometry(T,profile,1,mobile?7:4,mobile),dummy=new T.Object3D(),color=new T.Color(),fall=new T.Color('#a69a59');
  for(let iz=Math.floor(bounds.z0/step);iz<=Math.ceil(bounds.z1/step);iz++)for(let ix=Math.floor(bounds.x0/step);ix<=Math.ceil(bounds.x1/step);ix++){
-  const x=(ix+hash(ix,iz,181))*step,z=(iz+hash(ix,iz,182))*step,d=Math.hypot(x-focus.x,z-focus.z);
+  const jitter=profile.standardVolumeR258?.85:0;const x=(ix+hash(ix,iz,181)+(hash(ix,iz,188)-.5)*jitter)*step,z=(iz+hash(ix,iz,182)+(hash(ix,iz,189)-.5)*jitter)*step,d=Math.hypot(x-focus.x,z-focus.z);
   if((mobile?d<(volume?(low?4.8:5.8):(low?3.6:4.9)):d<horizon-6)||!contains(x,z))continue;
   if(mobile&&volume&&hash(ix,iz,183)>smooth(clamp((d-(low?4.8:5.8))/2.6,0,1)))continue;
   if(!mobile&&hash(ix,iz,183)>smooth(clamp((d-horizon+6)/4,0,1)))continue;
-  const edge=Math.min(x-bounds.x0,bounds.x1-x,z-bounds.z0,bounds.z1-z);const feather=volume?smooth(clamp(edge/4.2,0,1)):1;if(volume&&hash(ix,iz,187)>feather)continue;
+  const edge=Math.min(x-bounds.x0,bounds.x1-x,z-bounds.z0,bounds.z1-z);const feather=volume?smooth(clamp(edge/(profile.standardVolumeR258?1.2:4.2),0,1)):1;if(volume&&hash(ix,iz,187)>feather)continue;
   rows.push([x,z,hash(ix,iz,184),hash(ix,iz,185),feather]);
  }
  if(!rows.length){geo.dispose();return 0;}
  const m=new T.InstancedMesh(geo,mat,rows.length);
- rows.forEach(([x,z,v,a,feather],i)=>{const h=profile.height*(.85+.36*v)*(.48+.52*feather),w=mobile?(volume?Math.max(h*(.95+.20*v),step*.66):h*(.95+.20*v)):Math.max(h,step*.96);
+ rows.forEach(([x,z,v,a,feather],i)=>{const h=profile.height*(.85+.36*v)*(.48+.52*feather),w=mobile?(volume?Math.max(h*(.95+.20*v),step*(profile.standardVolumeR258?.85:.66)):h*(.95+.20*v)):Math.max(h,step*.96);
   dummy.position.set(x,terrainAt(x,z)+.006,z);dummy.rotation.set(0,a*6.283185,0);dummy.scale.set(w,h,w);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);color.copy(palette[Math.min(palette.length-1,Math.floor(v*palette.length))]);if(profile.season==='autumn')color.lerp(fall,.35+.45*field(x,z,.45,190));m.setColorAt(i,color);
  });
  m.name='forma-parcel-distant-turf-r104';m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.raycast=()=>{};root.add(m);return rows.length*5;
@@ -421,7 +421,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    const x=(ix+hash(ix,iz,1)+(mobile?(hash(ix,iz,91)-.5)*.65:0))*step,z=(iz+hash(ix,iz,2)+(mobile?(hash(ix,iz,92)-.5)*.65:0))*step,d=Math.hypot(x-cx,z-cz);
    if(d<b.min||d>b.max||!contains(x,z))continue;
    const fadeIn=bandIndex===0?1:smooth(clamp((d-b.min)/(bandIndex===1?.48:bandIndex===2?.72:2.4),0,1)),fadeOut=smooth(clamp((b.max-d)/(bandIndex===0?.48:bandIndex===1?.72:bandIndex===2?2.4:5.0),0,1));
-   const boundaryFade=volume&&bounds?smooth(clamp(Math.min(x-bounds.x0,bounds.x1-x,z-bounds.z0,bounds.z1-z)/4.2,0,1)):1;
+   const boundaryFade=volume&&bounds?smooth(clamp(Math.min(x-bounds.x0,bounds.x1-x,z-bounds.z0,bounds.z1-z)/(profile.standardVolumeR258?1.2:4.2),0,1)):1;
    if(hash(ix,iz,11)>Math.min(1,Math.max(0,fadeIn*fadeOut*boundaryFade)))continue;
    const patch=field(x,z,1.45,32)*.65+field(x,z,4.1,33)*.35;
    const tuft=field(x,z,15,34);const pressed=clamp(smooth(clamp((field(x,z,.83,35)*.73+field(x,z,2.1,36)*.27-.46)/.29,0,1))*(profile.pressedAmount??45)/45,0,1);
