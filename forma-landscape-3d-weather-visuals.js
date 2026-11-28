@@ -119,13 +119,13 @@ function addRain(T,root,site,precipitation){
  const rnd=randSeed(91389),verts=[],w=site.width||30,h=site.height||40;
  for(let i=0;i<n;i++){
   const x=(rnd()-.5)*w,z=(rnd()-.5)*h,y=1.5+rnd()*15;
-  const l=.15+.29*precipitation/100+rnd()*.17;
+  const l=.10+.23*precipitation/100+rnd()*.24;
   verts.push(x,y,z,x-.044*l,y-l,z+.026*l);
  }
  const geom=new T.BufferGeometry();
  geom.setAttribute('position',new T.Float32BufferAttribute(verts,3));
  const mat=new T.LineBasicMaterial({color:'#BECED9',transparent:true,
-  opacity:.08+.31*precipitation/100,depthWrite:false});
+  opacity:.055+.21*precipitation/100,depthWrite:false});
  const mesh=new T.LineSegments(geom,mat);
  mesh.userData.formaWeatherPreview=true;mesh.userData.livePrecipitationR217={kind:'rain',initial:Float32Array.from(verts),width:w,depth:h};mesh.frustumCulled=false;
  root.add(mesh);
@@ -185,7 +185,8 @@ export function applyWetMaterialResponse(root,atmosphere){
   if(!m.userData)m.userData={};
   if(m.userData.formaDryRoughness===undefined)m.userData.formaDryRoughness=m.roughness;
   // No fake mirror-like roof: even at 100%, retain material roughness.
-  m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*.52),.105,1);
+  m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*.58),.105,1);
+  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*.12);}
   m.needsUpdate=true;
  }
 }
