@@ -13,7 +13,7 @@ export function normalizeRoofGarland(raw){
   enabled:g.enabled===true,
   type:['retro','led','icicle'].includes(g.type)?g.type:'retro',
   temperature:['warm','cool'].includes(g.temperature)?g.temperature:'warm',
-  brightness:clamp(g.brightness,0,100,65),
+  brightness:clamp(g.brightness,0,400,65),
   placement:['front','perimeter'].includes(g.placement)?g.placement:'front'
  };
 }
@@ -109,7 +109,7 @@ export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='
  const bulbGeo=retro?new T.SphereGeometry(bulbRadius,8,6):new T.IcosahedronGeometry(bulbRadius,0);
  const bulbMat=new T.MeshStandardMaterial({
   color:isLit?hue:'#B8AD96',metalness:0,roughness:retro?.23:.4,
-  emissive:hue,emissiveIntensity:isLit?(.22+3.8*Math.pow(cfg.brightness/100,1.25)):0
+  emissive:hue,emissiveIntensity:isLit?(.22+3.8*(cfg.brightness<=100?Math.pow(cfg.brightness/100,1.25):cfg.brightness/100)):0
  });
  const instances=new T.InstancedMesh(bulbGeo,bulbMat,bulbs.length);
  for(let i=0;i<bulbs.length;i++){
@@ -126,7 +126,7 @@ export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='
   const count=Math.min(2,paths.length);
   for(let i=0;i<count;i++){
    const span=paths[i],a=span[0],b=span[Math.floor(span.length/2)];
-   const lamp=new T.PointLight(hue,.4+2.8*Math.pow(cfg.brightness/100,1.3),Math.min(5,Math.max(2,width*.35)),2);
+   const lamp=new T.PointLight(hue,.4+2.8*(cfg.brightness<=100?Math.pow(cfg.brightness/100,1.3):cfg.brightness/100),Math.min(5,Math.max(2,width*.35)),2);
    lamp.position.set((a[0]+b[0])*.5,(a[1]+b[1])*.5-.28,(a[2]+b[2])*.5);
    lamp.castShadow=false;lamp.userData.architecturePart='roof-trim-garland-light';group.add(lamp);
   }

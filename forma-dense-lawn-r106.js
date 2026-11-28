@@ -379,7 +379,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    float bladeHeight=smoothstep(0.,.88,vFormaBladeHeightR231);diffuseColor.rgb*=mix(${profile.microGrassR264?'.93,1.015':profile.fullCarpetR263?'.88,1.03':'.78,1.10'},bladeHeight);
   `);}
   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor,.64,.94);
+   roughnessFactor=clamp(roughnessFactor,.38,.94);
   `);
   // RE_Direct_Physical receives directLight.color after shadow attenuation.
   // Use existing physical lighting function and a bounded thin-leaf approximation.

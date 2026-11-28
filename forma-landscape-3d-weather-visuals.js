@@ -172,7 +172,7 @@ export function applyWetMaterialResponse(root,atmosphere){
  const effects=normalizeWeatherEffects(atmosphere?.effects),
   {rain}=weatherEffectsVisible(atmosphere);
  const strength=rain?effects.surfaceWetness/100:0;
- const materials=new Set(),metal=new Set();
+ const materials=new Set(),metal=new Set(),paving=new Set();
  root.traverse?.(object=>{
   if(!object.isMesh||object.userData?.formaWeatherPreview)return;
   const tag=String(object.userData?.architecturePart||'');
@@ -181,18 +181,39 @@ export function applyWetMaterialResponse(root,atmosphere){
   if(!object.userData?.ground&&!object.userData?.formaWeatherableSurface&&
     !(/^alpha-/.test(tag)&&!/interior|glass|pane|gasket|warm-luminaire/.test(tag)))return;
   for(const m of (Array.isArray(object.material)?object.material:[object.material]))
-   if(m&&Number.isFinite(m.roughness)){materials.add(m);if(/roof|standing-seam|flashing|ridge/.test(tag)||m.metalness>.42)metal.add(m);}
+   if(m&&Number.isFinite(m.roughness)){materials.add(m);if(object.userData?.formaPavingR244)paving.add(m);if(/roof|standing-seam|flashing|ridge/.test(tag)||m.metalness>.42)metal.add(m);}
  });
  for(const m of materials){
   if(!m.userData)m.userData={};
   if(m.userData.formaDryRoughness===undefined)m.userData.formaDryRoughness=m.roughness;
   // No fake mirror-like roof: even at 100%, retain material roughness.
-  const roofMetal=metal.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.18,1);
+  const roofMetal=metal.has(m),path=paving.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:path?.80:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.15,1);
   if(m.userData.formaDryEnvR270===undefined)m.userData.formaDryEnvR270=m.envMapIntensity??1;
-  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:.38));
-  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*.12);}
+  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:path?1.15:.38));
+  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.34:.12));}
+  if(path){
+   // Spatially varying thin water film on the existing paving mesh, not a new overlay.
+   if(!m.userData.formaWetFilmR271){
+    const wet={value:0},prior=m.onBeforeCompile,key=m.customProgramCacheKey?.()||'';
+    m.userData.formaWetFilmR271=wet;
+    m.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);shader.uniforms.formaWetFilm=wet;
+     shader.vertexShader='varying vec3 formaWetWorld;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nformaWetWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
+     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.25*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.15*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3);roughnessFactor=mix(roughnessFactor,mix(.16,.46,wetPattern),formaWetFilm);');
+    };m.customProgramCacheKey=()=>key+'|wet-film-r271';
+   }
+   m.userData.formaWetFilmR271.value=strength;
+  }
   m.needsUpdate=true;
  }
+}
+export function applyWetLawnR271(root,atmosphere){
+ if(!root)return;const wet=weatherEffectsVisible(atmosphere).rain?normalizeWeatherEffects(atmosphere?.effects).surfaceWetness/100:0;
+ const seen=new Set();root.traverse(n=>{if(!n.isMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){
+  if(!m?.isMeshStandardMaterial||seen.has(m))continue;seen.add(m);m.userData=m.userData||{};
+  const u=m.userData,base=u.formaDryGrassR271||(u.formaDryGrassR271={color:m.color.clone(),rough:m.roughness,env:m.envMapIntensity??1,coat:m.clearcoat,coatRough:m.clearcoatRoughness});
+  m.color.copy(base.color).multiplyScalar(1-wet*.22);m.roughness=base.rough*(1-wet*.46);m.envMapIntensity=base.env*(1+wet*1.2);
+  if(m.isMeshPhysicalMaterial){m.clearcoat=Math.max(base.coat||0,wet*.23);m.clearcoatRoughness=wet>0?.32:base.coatRough;}
+ }});
 }
 
 /** Time-based precipitation, no geometry rebuild while recording. */

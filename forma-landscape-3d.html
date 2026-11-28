@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R270</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R271</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -847,7 +847,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
   <option value="full">Показать интерьер</option>
  </select>
  <label for="quickInteriorBrightness">Яркость освещения <output id="quickInteriorBrightnessValue">65%</output></label>
- <input id="quickInteriorBrightness" type="range" min="0" max="100" step="5" value="65">
+ <input id="quickInteriorBrightness" type="range" min="0" max="400" step="5" value="65">
  <label for="quickInteriorTemperature">Температура света</label>
  <select id="quickInteriorTemperature">
   <option value="warm">Тёплый · 2700–3000 К</option>
@@ -1010,7 +1010,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
   <option value="full">Показать интерьер</option>
  </select>
  <label for="desktopInteriorBrightness">Яркость освещения <output id="desktopInteriorBrightnessValue">65%</output></label>
- <input id="desktopInteriorBrightness" type="range" min="0" max="100" step="5" value="65">
+ <input id="desktopInteriorBrightness" type="range" min="0" max="400" step="5" value="65">
  <label for="desktopInteriorTemperature">Температура света</label>
  <select id="desktopInteriorTemperature">
   <option value="warm">Тёплый · 2700–3000 К</option>
@@ -1109,7 +1109,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 import * as THREE from 'three';
 import {isSurfacePrimitive,normalizePrimitive,primitiveLabel,primitiveInspector,createSurfacePrimitive,tickRaisedGrass} from './forma-raised-surfaces-r194.js?v=R194';
 import {LAWN_PROFILES,lawnBlade} from './forma-lawn-profiles-r89.js?v=R89';
-import {createDenseLawn,tickDenseLawn,lawnTerrainMicro,reanchorDenseLawn,setCloverFlowerAmount} from './forma-dense-lawn-r106.js?v=R266';
+import {createDenseLawn,tickDenseLawn,lawnTerrainMicro,reanchorDenseLawn,setCloverFlowerAmount} from './forma-dense-lawn-r106.js?v=R271';
 import {calibrateScenePBR,balanceOutdoorPBR} from './forma-pbr-engine-r70.js?v=R263';
 import {applyPhysicalLight,applyCanopyDepth} from './forma-physical-light-r71.js?v=R71';
 import {createPathTraceMode,physicalSkyR159} from './forma-path-tracing-r75.js?v=R215';
@@ -1133,9 +1133,9 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R244';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R271';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R266';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R271';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R245';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalMaple} from './forma-landscape-3d-maple-r41.js?v=R43';
@@ -1196,13 +1196,13 @@ import {normalizeWeatherEffects,weatherEffectsVisible} from './forma-landscape-w
 import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R221b';
 import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R219';
 import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R268';
-import {addWeatherSceneVisuals,applyWetMaterialResponse,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R270';
+import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R271';
 import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
 import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R268';
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
 import {attachObjectSnowPreview,refreshAllObjectSnowPreview} from './forma-landscape-3d-object-snow-r243.js?v=R248';
-import {normalizeNightInterior,nightInteriorMode} from './forma-landscape-3d-night-interior.js?v=bright-night-v2-20261122';
-import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js';
+import {normalizeNightInterior,nightInteriorMode,effectiveInteriorR271} from './forma-landscape-3d-night-interior.js?v=R271';
+import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R271';
 import {createOutdoorReflectionMap,updateOutdoorReflectionMap} from './forma-landscape-3d-environment.js';
 import {TERRAIN_GRID,resampleTerrainGrid,sampledTerrainNormals} from './forma-landscape-3d-terrain-grid.js?v=grid192-20261126';
 import {walkStep,walkMovementKey,walkCanOccupy,WALK_EYE_HEIGHT} from './forma-landscape-3d-walk.js';
@@ -2459,7 +2459,7 @@ function updateTurfDetail(){
  if(turfCell===key&&turfDetail){if(!turfDetail.visible){turfDetail.visible=true;renderGate.invalidate()}return;}
  disposeTurfDetail();
  turfCell=key;turfMask=turfMask||turfMasks();
- if(dense){const contactSide=squareTerrainSide(doc.site);turfDetail=createDenseLawn(THREE,{profile,focus,mobile,contactMap:groundContactTexture(contactSide),contactSide,low:quality==='eco'||gpuRecoveryR140||(!standardVolume&&autoReduced)||sceneAdaptiveR256.phase==='basic',terrainAt:lawnSurfaceAtR90,contains:(x,z)=>(sakuraWebGLDemoR222||viewR142.contains(x,z))&&lawnAllowedR90(x,z),bounds:{x0:-doc.site.width/2,x1:doc.site.width/2,z0:-doc.site.height/2,z1:doc.site.height/2},outerBounds:profile.edgeWidthR261?{x0:-Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),x1:Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),z0:-Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261),z1:Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261)}:null,edgeWeight:profile.edgeWidthR261?(x,z)=>viewR142.contains(x,z)?lawnEdgeWeightR261(x,z):0:null});root.add(turfDetail);renderGate.invalidate();return;}
+ if(dense){const contactSide=squareTerrainSide(doc.site);turfDetail=createDenseLawn(THREE,{profile,focus,mobile,contactMap:groundContactTexture(contactSide),contactSide,low:quality==='eco'||gpuRecoveryR140||(!standardVolume&&autoReduced)||sceneAdaptiveR256.phase==='basic',terrainAt:lawnSurfaceAtR90,contains:(x,z)=>(sakuraWebGLDemoR222||viewR142.contains(x,z))&&lawnAllowedR90(x,z),bounds:{x0:-doc.site.width/2,x1:doc.site.width/2,z0:-doc.site.height/2,z1:doc.site.height/2},outerBounds:profile.edgeWidthR261?{x0:-Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),x1:Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),z0:-Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261),z1:Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261)}:null,edgeWeight:profile.edgeWidthR261?(x,z)=>viewR142.contains(x,z)?lawnEdgeWeightR261(x,z):0:null});root.add(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();return;}
  const positions=[],colors=[],radius=profile?(mobile?3.6:5.0):specimen?(mobile?9:13):(mobile?6.5:9),step=profile?(mobile?.073:.058)/Math.sqrt(profile.density):mobile?.115:.095;
  const mx=cx*3+1.5,mz=cz*3+1.5;
  const autumn=doc.atmosphere.season==='autumn';
@@ -2496,7 +2496,7 @@ function updateTurfDetail(){
  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();geo.computeBoundingSphere();
  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1,metalness:0,envMapIntensity:.12});
  turfDetail=new THREE.Mesh(geo,mat);turfDetail.name='forma-close-turf-detail';turfDetail.castShadow=false;turfDetail.receiveShadow=true;turfDetail.raycast=()=>{};
- root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});renderGate.invalidate();
+ root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();
 }
 function rebuild(){
  reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();
@@ -2576,7 +2576,7 @@ function rebuild(){
  }});
  window.FORMA_PBR_DIAGNOSTICS=()=>({...pbrStats,sharedLight:scene.userData.formaSharedLightingR257,grassBlades:turfDetail?.userData?.bladeCount||0,solar:{...solarSettings},aoSakuraProfile:scene.userData.formaSakuraR225,adaptive:window.FORMA_ADAPTIVE_LIGHT_R256(),environmentIntensity:scene.environmentIntensity,sunIntensity:scene.getObjectByName('sun')?.intensity,shadowSize:scene.getObjectByName('sun')?.shadow.mapSize.x,hdrSky:!!scene.userData.formaHDRSkyR64,siteShadow:scene.userData.formaSiteShadowR249||null,windPlants:windR74.count,wind:effectiveWindR246(),winterWindOff:winterWindOffR246(),lightProfile:scene.userData.formaLightProfileR235||scene.userData.formaLightProfileR69||null,gtao:!!scene.userData.formaGTAOR66,ssgi:!!scene.userData.formaSSGIR70,atmosphereR70:scene.userData.formaAtmosphereR70||null,photoHDR:!!scene.userData.formaPhotographicHDRR67,oakBark:window.FORMA_OAK_BARK_R67||'loading'});
  if(!treeLineupMode){const seenR258=new Set();root.traverse(n=>{if(!n.isMesh||n.userData?.formaWeatherPreview)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m?.isMeshStandardMaterial||seenR258.has(m))continue;seenR258.add(m);if(m.userData?.formaPBRRoleR63==='glass'){m.envMapIntensity=Math.max(1.55,m.envMapIntensity??1);m.roughness=Math.min(.16,Math.max(.09,m.roughness));}else if(m.userData?.formaPBRRoleR63==='bark'){m.envMapIntensity=Math.max(.42,m.envMapIntensity??0);if(doc.atmosphere.season!=='winter'&&!m.userData.formaBarkSoftR266){if(m.normalMap)m.normalScale.multiplyScalar(.82);if(m.bumpMap)m.bumpScale*=.82;m.userData.formaBarkSoftR266=true;}}}});}
- applyWetMaterialResponse(root,doc.atmosphere);
+ applyWetMaterialResponse(root,doc.atmosphere);applyWetLawnR271(turfDetail,doc.atmosphere);
  // R270: remove low-sun self-shadow acne on the thin sheet-metal roof only during precipitation.
  if(doc.atmosphere.weather==='rain')root.traverse(n=>{if(n.isMesh&&/^(alpha-standing-seam-roof-with-openings|alpha-standing-seam-rib)$/.test(n.userData?.architecturePart||''))n.receiveShadow=false;});
  if(treeLightEnabledR230){for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind))installTreeLightingR230(THREE,group,{species:o.catalogId||o.type,height:o.height||o.width,diameter:o.diameter||o.width});}}
@@ -2585,7 +2585,7 @@ function rebuild(){
 }
 function buildingGroup(b){
  const model=b.modelKey&&importedHouseModels.get(b.modelKey);
- if(!model)return createArchitecturalBuilding(THREE,b,{night:nightInteriorMode(doc.atmosphere.time),interior:doc.atmosphere.interior});
+ if(!model)return createArchitecturalBuilding(THREE,b,{night:nightInteriorMode(doc.atmosphere.time)||doc.atmosphere.weather==='rain',interior:effectiveInteriorR271(doc.atmosphere)});
  // Clone geometry/material, so subsequent edits can safely dispose rebuilt
  // scene resources without destroying the locally stored source asset.
  const content=model.clone(true);
@@ -3699,7 +3699,7 @@ function commitSelectedSpruceGrowth(o,{spruce,height}){
   ', '+dims.height+' м. Изменена исходная GLB-модель.');
 }
 function houseInteriorMarkup(){
- const c=normalizeNightInterior(doc.atmosphere?.interior);
+ const c=effectiveInteriorR271(doc.atmosphere);
  const night=nightInteriorMode(doc.atmosphere?.time);
  const option=(value,name,selected)=>'<option value="'+value+'"'+(value===selected?' selected':'')+'>'+name+'</option>';
  return '<section id="houseNightSettings" class="roof-garland-editor">'+
@@ -3708,18 +3708,19 @@ function houseInteriorMarkup(){
    (night?'✓ Ночной режим включён':'☾ Показать ночной режим')+'</button>'+
   '<label class="roof-garland-toggle"><input id="houseInteriorLights" type="checkbox"'+
    (c.lightsEnabled?' checked':'')+'> Включить внутренний свет</label>'+
+  '<label class="roof-garland-toggle"><input id="houseAutoWeatherR271" type="checkbox"'+(c.autoWeather?' checked':'')+'> Автосвет в дождь и грозу</label>'+
   '<label>Видимость интерьера<select id="houseInteriorVisibility">'+
    option('off','Не показывать',c.visibility)+option('partial','Часть интерьера',c.visibility)+
    option('full','Весь интерьер',c.visibility)+'</select></label>'+
   '<label>Яркость внутри <output id="houseInteriorBrightnessValue">'+c.brightness+'%</output></label>'+
-  '<input id="houseInteriorBrightness" type="range" min="0" max="100" step="5" value="'+c.brightness+'">'+
+  '<input id="houseInteriorBrightness" type="range" min="0" max="400" step="5" value="'+c.brightness+'">'+
   '<label>Цветовая температура<select id="houseInteriorTemperature">'+
    option('warm','Тёплый · 2700–3000 К',c.temperature)+
    option('neutral','Нейтральный · 4000 К',c.temperature)+
    option('cool','Холодный · 6000 К',c.temperature)+'</select></label>'+
   '<label>Свечение через окна <output id="houseWindowGlowValue">'+c.windowGlow+'%</output></label>'+
   '<input id="houseWindowGlow" type="range" min="0" max="100" step="5" value="'+c.windowGlow+'">'+
-  '<small>Свет изменяется внутри существующего дома. Результат виден в ночном режиме; геометрия, окна и мебель не перемещаются.</small>'+
+  '<small>Свет изменяется внутри существующего дома. Результат виден ночью, в дождь и грозу; автосвет можно отключить; геометрия, окна и мебель не перемещаются.</small>'+
   '</section>';
 }
 function wireHouseInteriorEditor(el){
@@ -3744,6 +3745,7 @@ function wireHouseInteriorEditor(el){
   renderProps();status('Ночь включена. Теперь регулируйте свет внутри дома.');
  });
  section.querySelector('#houseInteriorLights')?.addEventListener('change',e=>change('lightsEnabled',e.target.checked));
+ section.querySelector('#houseAutoWeatherR271')?.addEventListener('change',e=>change('autoWeather',e.target.checked));
  section.querySelector('#houseInteriorVisibility')?.addEventListener('change',e=>change('visibility',e.target.value));
  section.querySelector('#houseInteriorTemperature')?.addEventListener('change',e=>change('temperature',e.target.value));
  for(const [id,label,key] of [['houseInteriorBrightness','houseInteriorBrightnessValue','brightness'],
@@ -3768,7 +3770,7 @@ function roofGarlandMarkup(building){
    option('front','Торец кровли',g.placement)+option('perimeter','Торец + боковая подшивка',g.placement)+'</select></label>'+
   '</div>'+
   '<label for="roofGarlandBrightness">Яркость гирлянды <output id="roofGarlandBrightnessValue">'+g.brightness+'%</output></label>'+
-  '<input type="range" id="roofGarlandBrightness" data-roof-garland="brightness" min="0" max="100" step="5" value="'+g.brightness+'">'+
+  '<input type="range" id="roofGarlandBrightness" data-roof-garland="brightness" min="0" max="400" step="5" value="'+g.brightness+'">'+
   '<small>У A-frame гирлянда повторяет контур треугольной кровли. У скатных домов — фронтон и карниз. Ночью видно свечение, днём — сами лампочки.</small>'+
   '</section>';
 }
@@ -4067,11 +4069,11 @@ function syncNightHomeControls(){
  doc.atmosphere.interior=interior;
  for(const prefix of ['quick','desktop']){
   const section=$('#'+prefix+'NightHome');
-  if(section)section.hidden=!nightInteriorMode(doc.atmosphere.time);
+  if(section)section.hidden=!nightInteriorMode(doc.atmosphere.time)&&doc.atmosphere.weather!=='rain';
   for(const field of NIGHT_HOME_FIELDS){
    const control=$('#'+prefix+NIGHT_UI[field]);
    if(!control)continue;
-   if(field==='lightsEnabled')control.checked=interior.lightsEnabled;
+   if(field==='lightsEnabled')control.checked=effectiveInteriorR271(doc.atmosphere).lightsEnabled;
    else control.value=String(interior[field]);
    if(field==='brightness'||field==='windowGlow'){
     const out=$('#'+prefix+NIGHT_UI[field]+'Value');
@@ -4083,7 +4085,7 @@ function syncNightHomeControls(){
 function updateNightHome(field,value,commit=false){
  if(!doc?.atmosphere)return;
  const current=normalizeNightInterior(doc.atmosphere.interior);
- const adjusted=normalizeNightInterior({...current,[field]:value});
+ const adjusted=normalizeNightInterior({...current,[field]:value,...(field==='lightsEnabled'&&!value?{autoWeather:false}:{})});
  if(!nightGestureSaved){push();nightGestureSaved=true}
  doc.atmosphere.interior=adjusted;
  save();syncNightHomeControls();
@@ -6106,7 +6108,7 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
   renderGate.invalidate();
  };
  $('#season').onchange=()=>{push();doc.atmosphere.season=$('#season').value;const old=cachedGroundTexture;cachedGroundTexture=null;save();rebuild();old?.dispose();syncWeatherIntensityControls()};
- $('#weather').onchange=()=>{push();doc.atmosphere.weather=$('#weather').value;if(doc.atmosphere.weather!=='rain'){liveFogR216.storm=false;saveLiveAtmosphereR267();}save();rebuild();syncWeatherIntensityControls();document.querySelectorAll('[data-live-weather]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.liveWeather===(stormActiveR267()?'storm':doc.atmosphere.weather))));};
+ $('#weather').onchange=()=>{push();doc.atmosphere.weather=$('#weather').value;if(doc.atmosphere.weather!=='rain'){liveFogR216.storm=false;saveLiveAtmosphereR267();}save();rebuild();syncWeatherIntensityControls();syncNightHomeControls();document.querySelectorAll('[data-live-weather]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.liveWeather===(stormActiveR267()?'storm':doc.atmosphere.weather))));};
  $('#resizePlot').onclick=()=>resizeParcelR260($('#plotW').value,$('#plotH').value);
  $('#selectMainHouse').onclick=()=>{state.selected='house:main';renderProps();renderHouseLibrary();revealSelectedInspector();status('Главный дом выбран — параметры открыты справа. Каталог типов домов находится ниже.')};
  $('#selectedObjectDelete').onclick=deleteSelectedObject;

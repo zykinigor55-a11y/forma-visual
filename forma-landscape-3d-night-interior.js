@@ -3,21 +3,22 @@
  * Preview never edits facade placement or the user's 3D scene coordinates.
  */
 export const INTERIOR_NIGHT_DEFAULTS=Object.freeze({
- lightsEnabled:false,visibility:'partial',brightness:65,
+ lightsEnabled:false,autoWeather:true,visibility:'partial',brightness:65,
  temperature:'warm',windowGlow:45
 });
-const clamp=(n,fallback)=>n==null||n===''||!Number.isFinite(Number(n))
- ?fallback:Math.round(Math.min(100,Math.max(0,Number(n))));
+const clamp=(n,fallback,max=100)=>n==null||n===''||!Number.isFinite(Number(n))
+ ?fallback:Math.round(Math.min(max,Math.max(0,Number(n))));
 export function normalizeNightInterior(raw){
  const o=raw&&typeof raw==='object'?raw:{};
  return {
-  lightsEnabled:o.lightsEnabled===true,
+  lightsEnabled:o.lightsEnabled===true,autoWeather:o.autoWeather!==false,
   visibility:['off','partial','full'].includes(o.visibility)?o.visibility:INTERIOR_NIGHT_DEFAULTS.visibility,
-  brightness:clamp(o.brightness,INTERIOR_NIGHT_DEFAULTS.brightness),
+  brightness:clamp(o.brightness,INTERIOR_NIGHT_DEFAULTS.brightness,400),
   temperature:['warm','neutral','cool'].includes(o.temperature)?o.temperature:INTERIOR_NIGHT_DEFAULTS.temperature,
   windowGlow:clamp(o.windowGlow,INTERIOR_NIGHT_DEFAULTS.windowGlow)
  };
 }
+export function effectiveInteriorR271(atmosphere={}){const c=normalizeNightInterior(atmosphere?.interior);return {...c,lightsEnabled:c.lightsEnabled||(c.autoWeather&&atmosphere?.weather==='rain')};}
 export function nightInteriorMode(time){
  return time==='night'||time==='evening'||time==='blue-hour';
 }
@@ -32,7 +33,7 @@ export function interiorLightColor(temperature){
 export function interiorLightLevels(raw){
  const c=normalizeNightInterior(raw);
  const enabled=c.lightsEnabled&&c.brightness>0;
- const b=Math.pow(c.brightness/100,1.32);
+ const b=c.brightness<=100?Math.pow(c.brightness/100,1.32):c.brightness/100;
  const g=Math.pow(c.windowGlow/100,1.08);
  return {
   enabled,
@@ -45,8 +46,8 @@ export function interiorLightLevels(raw){
 }
 export function nightInteriorPhotoContract(input){
  const time=input?.atmosphere?.time;
- const cfg=normalizeNightInterior(input?.atmosphere?.interior);
- if(!nightInteriorMode(time))
+ const cfg=effectiveInteriorR271(input?.atmosphere);
+ if(!nightInteriorMode(time)&&input?.atmosphere?.weather!=='rain')
   return 'HOUSE INTERIOR LIGHTING: Day mode. Do not invent switched-on indoor lights; preserve windows and existing interior exactly as the source.';
  const enabled=cfg.lightsEnabled&&cfg.brightness>0;
  const mode=cfg.visibility==='off'?'hidden':cfg.visibility==='full'?'clearly readable':'partially readable';
