@@ -723,7 +723,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R261</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R262</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1100,7 +1100,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 import * as THREE from 'three';
 import {isSurfacePrimitive,normalizePrimitive,primitiveLabel,primitiveInspector,createSurfacePrimitive,tickRaisedGrass} from './forma-raised-surfaces-r194.js?v=R194';
 import {LAWN_PROFILES,lawnBlade} from './forma-lawn-profiles-r89.js?v=R89';
-import {createDenseLawn,tickDenseLawn,lawnTerrainMicro,reanchorDenseLawn,setCloverFlowerAmount} from './forma-dense-lawn-r106.js?v=R261';
+import {createDenseLawn,tickDenseLawn,lawnTerrainMicro,reanchorDenseLawn,setCloverFlowerAmount} from './forma-dense-lawn-r106.js?v=R262';
 import {calibrateScenePBR,balanceOutdoorPBR} from './forma-pbr-engine-r70.js?v=R232';
 import {applyPhysicalLight,applyCanopyDepth} from './forma-physical-light-r71.js?v=R71';
 import {createPathTraceMode,physicalSkyR159} from './forma-path-tracing-r75.js?v=R215';
@@ -2385,9 +2385,10 @@ function grassViewR142(camera,view,focus){
  if(view==='2d'||horizontal<.30||dir.y<-.86)return {key:'all',contains:()=>true};
  const bucket=Math.round(Math.atan2(dir.x,dir.z)/(Math.PI/18)),angle=bucket*Math.PI/18;
  const dx=Math.sin(angle),dz=Math.cos(angle);
- const half=Math.atan(Math.tan((camera.fov||50)*Math.PI/360)*Math.max(.35,camera.aspect||1))+.48;
+ const tight=!treeLineupMode&&(window.FORMA_GRAPHICS_R105||'standard')!=='eco';
+ const half=Math.atan(Math.tan((camera.fov||50)*Math.PI/360)*Math.max(.35,camera.aspect||1))+(tight?.23:.48);
  const cos=Math.cos(Math.min(Math.PI*.95,half)),x=camera.position.x,z=camera.position.z;
- return {key:String(bucket),contains:(px,pz)=>{const a=px-x,b=pz-z,d=Math.hypot(a,b);return d<2.5||(a*dx+b*dz)>=d*cos-2.5;}};
+ return {key:tight?bucket+':'+Math.round(x/2)+':'+Math.round(z/2)+':'+Math.round(camera.fov/5)+':'+Math.round(camera.aspect*10):String(bucket),contains:(px,pz)=>{const a=px-x,b=pz-z,d=Math.hypot(a,b),forward=a*dx+b*dz;return tight?(forward>=-.35&&forward>=d*cos-.85):d<2.5||forward>=d*cos-2.5;}};
 }
 function plantInViewR142(group,frustum){
  const dim=group.userData.formaPlantBoundsR142;
@@ -2443,7 +2444,7 @@ function updateTurfDetail(){
  const focus=lawnEnabledR90?lawnFocusR104(camera,controls,doc.site,ground,state.view):specimen&&camera.position.y-ground>=8?pos(specimen.x,specimen.y):camera.position;
  if(sakuraWebGLDemoR222){const o=doc.objects.find(o=>o.catalogId==='sakura');if(o){const p=pos(o.x,o.y),dx=camera.position.x-p.x,dz=camera.position.z-p.z,d=Math.hypot(dx,dz)||1;focus.set(p.x+dx/d*1.8,0,p.z+dz/d*1.8);}}
  const source=LAWN_PROFILES[lawnTypeR77]||LAWN_PROFILES.universal;
- const profile=lawnEnabledR90?{...source,volumePreviewR231:sakuraWebGLDemoR222||standardVolume,standardVolumeR258:standardVolume,organicR261:standardVolume,edgeWidthR261:standardVolume&&!source.crop?lawnEdgeWidthR261:0,integrated:lawnIntegratedR90,season:doc.atmosphere.season,height:source.crop?lawnWheatHeightR88/100:source.height*lawnHeightR90/100*(standardVolume?1.18:1),density:source.density*lawnDensityR90/100*(standardVolume?1.12:1),pressedAmount:standardVolume&&!source.stripes?lawnPressedR90*.65:lawnPressedR90,flowerAmount:lawnFlowersR88}:null;
+ const profile=lawnEnabledR90?{...source,volumePreviewR231:sakuraWebGLDemoR222||standardVolume,standardVolumeR258:standardVolume,organicR261:standardVolume,viewGrassR262:standardVolume&&!source.crop,edgeWidthR261:standardVolume&&!source.crop?lawnEdgeWidthR261:0,integrated:lawnIntegratedR90,season:doc.atmosphere.season,height:source.crop?lawnWheatHeightR88/100:source.height*lawnHeightR90/100*(standardVolume?1.18:1),density:source.density*lawnDensityR90/100*(standardVolume?1.12:1),pressedAmount:standardVolume&&!source.stripes?lawnPressedR90*.65:lawnPressedR90,flowerAmount:lawnFlowersR88}:null;
  const cx=Math.floor(focus.x/3),cz=Math.floor(focus.z/3);
  const viewR142=grassViewR142(camera,state.view,focus);const dense=!!profile;const cellR106=mobile?(window.FORMA_GRAPHICS_R105==='eco'?2.2:1.8):(lawnIntegratedR90?1.2:.6);const key=(dense?Math.round(focus.x/cellR106)+':'+Math.round(focus.z/cellR106)+':'+autoReduced+':'+quality+':'+(sceneAdaptiveR256.phase==='basic'):cx+':'+cz)+':'+doc.atmosphere.season+':'+mobile+':'+(profile?lawnTypeR77:'default')+':'+viewR142.key;
  if(turfCell===key&&turfDetail){if(!turfDetail.visible){turfDetail.visible=true;renderGate.invalidate()}return;}
