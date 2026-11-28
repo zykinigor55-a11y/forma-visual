@@ -686,7 +686,7 @@ export function createArchitecturalBuilding(THREE,building,{night=false,interior
  const roofMaterial=mat(THREE,roofColor,preset.roofFinish==='standing'?.36:.69,
   preset.roofFinish==='standing'?.48:preset.roofFinish==='tile'?.02:.06,roofTex);
  roofMaterial.envMapIntensity=preset.roofFinish==='standing'?.62:.25;
- roofMaterial.bumpMap=roofTex;roofMaterial.bumpScale=preset.roofFinish==='tile'?.012:.003;
+ roofMaterial.bumpMap=roofTex;roofMaterial.bumpScale=preset.roofFinish==='tile'?.008:.002;
  // UV coordinates now flow uninterrupted across real window/door openings.
  wallTex.repeat.set(1,1);
  roofTex.repeat.set(Math.max(1,w/2.8),Math.max(1,d/3.4));
