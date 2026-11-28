@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R267</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R268</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1119,7 +1119,7 @@ const windR74=createWindSystem(THREE);let windAmountR74=window.innerWidth<=850?1
 let pathTraceR72=null,gpuLostR75=false,gpuMenuR75=null,gpuPendingFallbackR140=false,gpuRecoveryR140=false;
 import {updateHDRSky} from './forma-pbr-sky-r64.js?v=R250';
 import {photographicHDR} from './forma-photo-assets-r73.js?v=R73';
-import {makePhotographicSky,updatePhotographicSky,photographicFog,solarAppearance,continuousSkyPalette} from './forma-photographic-environment-r71.js?v=R267';
+import {makePhotographicSky,updatePhotographicSky,photographicFog,solarAppearance,continuousSkyPalette} from './forma-photographic-environment-r71.js?v=R268';
 import {installSoftPenumbra,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=R266';
 const pbrR63Enabled=new URLSearchParams(location.search).get('pbr')!=='off';
 const r66AOEnabled=pbrR63Enabled&&new URLSearchParams(location.search).get('ao')!=='off';
@@ -1195,10 +1195,10 @@ import {ATMOSPHERE_DEFAULTS,normalizeSceneAtmosphere,atmosphereLighting,makeClou
 import {normalizeWeatherEffects,weatherEffectsVisible} from './forma-landscape-weather-effects.js?v=R244';
 import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R221b';
 import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R219';
-import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R267';
+import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R268';
 import {addWeatherSceneVisuals,applyWetMaterialResponse,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R249';
-import {createLiveFogR217} from './forma-live-fog-r217.js?v=R267';
-import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R218';
+import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
+import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R268';
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
 import {attachObjectSnowPreview,refreshAllObjectSnowPreview} from './forma-landscape-3d-object-snow-r243.js?v=R248';
 import {normalizeNightInterior,nightInteriorMode} from './forma-landscape-3d-night-interior.js?v=bright-night-v2-20261122';
@@ -4261,26 +4261,26 @@ function tickStormR267(now){
  if(!active||!liveFogR216.lightning||matchMedia('(prefers-reduced-motion: reduce)').matches){if(r.light&&(r.light.visible||r.light.intensity>0)){r.light.intensity=0;if(cloudLayer?.material.uniforms.stormFlash)cloudLayer.material.uniforms.stormFlash.value=0;r.light.visible=false;renderGate.invalidate();}r.next=0;r.start=0;return;}
  if(!r.light){r.light=new THREE.DirectionalLight('#d5e2ff',0);r.light.position.set(-35,55,-30);r.light.castShadow=false;scene.add(r.light);}
  r.light.visible=true;if(!r.next)r.next=now+4500+Math.random()*4500;
- if(now>=r.next){r.start=now;r.next=now+8500+Math.random()*14000;}
- const dt=now-r.start,flash=r.start&&dt<650?Math.sin(Math.PI*Math.max(0,Math.min(1,dt/650)))*.72:0;
+ if(now>=r.next){r.start=now;const interval=20000-liveFogR216.lightningFrequency*115;r.next=now+interval+Math.random()*interval*.6;const dir=camera.getWorldDirection(new THREE.Vector3());if(cloudLayer?.material.uniforms.boltAzimuth)cloudLayer.material.uniforms.boltAzimuth.value=Math.atan2(dir.z,dir.x)+(Math.random()-.5)*.7;}
+ const dt=now-r.start,flash=r.start&&dt<650?Math.sin(Math.PI*Math.max(0,Math.min(1,dt/650)))*(.20+liveFogR216.lightningPower*.009):0;
  if(Math.abs(r.light.intensity-flash)>.008){r.light.intensity=flash;if(cloudLayer?.material.uniforms.stormFlash)cloudLayer.material.uniforms.stormFlash.value=flash;renderGate.invalidate();}
 }
 function setupLiveFogR216(){
  try{liveFogR216=normalizeLiveFog(JSON.parse(localStorage.getItem(ATMO+'-live-fog-r216')||'{}'));}catch{}
  $('#liveAtmosphereOpenR267').onclick=()=>setLiveAtmosphereOpenR267($('#liveAtmospherePanelR267').hidden);$('#liveAtmosphereCloseR267').onclick=()=>setLiveAtmosphereOpenR267(false);$('#liveAtmosphereFullR267').onclick=()=>setLiveAtmosphereOpenR267(true);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#liveAtmospherePanelR267').hidden)setLiveAtmosphereOpenR267(false)});
- const fields=[['cloudSpeed','Скорость облаков',0,100,5,'%'],['groundDensity','Туман над землёй',0,100,5,'%'],['groundHeight','Высота над землёй',.1,5,.1,' м'],['waterDensity','Туман над водой',0,100,5,'%'],['waterHeight','Высота над водой',.1,5,.1,' м'],['driftSpeed','Скорость движения',0,100,5,'%']];
+ const fields=[['cloudDarkness','Затемнение дождевых туч',0,100,5,'%'],['lightningPower','Яркость молний',0,100,5,'%'],['lightningFrequency','Частота молний',0,100,5,'%'],['fogSoftness','Мягкость тумана',0,100,5,'%'],['cloudSpeed','Скорость облаков',0,100,5,'%'],['groundDensity','Туман над землёй',0,100,5,'%'],['groundHeight','Высота над землёй',.1,5,.1,' м'],['waterDensity','Туман над водой',0,100,5,'%'],['waterHeight','Высота над водой',.1,5,.1,' м'],['driftSpeed','Скорость движения',0,100,5,'%']];
  const sync=()=>{document.querySelectorAll("[data-live-weather]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.liveWeather===(stormActiveR267()?"storm":doc.atmosphere.weather))));const lightning=$("#lightningR267");if(lightning)lightning.checked=liveFogR216.lightning;document.querySelectorAll("[data-fog-toggle]").forEach(b=>{const on=liveFogR216[b.dataset.fogToggle]>0;b.setAttribute("aria-pressed",String(on));b.style.borderColor=on?"#c6ad85":"";b.style.color=on?"#e8d1ad":"";});for(const [k,,a,b,step,u] of fields){document.querySelectorAll('[data-live-fog="'+k+'"]').forEach(el=>{el.value=liveFogR216[k];});document.querySelectorAll('[data-live-fog-value="'+k+'"]').forEach(el=>{el.textContent=(u===' м'?liveFogR216[k].toFixed(1):liveFogR216[k])+u;});}};
  for(const id of ['liveFogQuickR216']){
   const host=document.getElementById(id);if(!host)continue;
-  host.innerHTML='<strong>ЖИВАЯ АТМОСФЕРА</strong><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0" role="group" aria-label="Быстрый выбор погоды">'+[['sunny','Солнце'],['overcast','Облака'],['rain','Дождь'],['storm','Гроза'],['after-rain','После дождя'],['snow','Снег'],['fog','Дымка']].map(([v,l])=>'<button type="button" data-live-weather="'+v+'" style="font-size:11px;padding:5px 2px;min-width:0">'+l+'</button>').join('')+'</div><div style="display:flex;gap:5px;margin:8px 0"><button type="button" data-fog-toggle="groundDensity" style="flex:1">Туман над землёй</button><button type="button" data-fog-toggle="waterDensity" style="flex:1">Над водой</button></div><div class="weather-strength-sliders">'+fields.map(([k,l,a,b,step])=>'<label data-fog-field="'+k+'">'+l+' <output data-live-fog-value="'+k+'"></output></label><input data-fog-field="'+k+'" aria-label="'+l+'" data-live-fog="'+k+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'">').join('')+'</div><label style="display:flex;align-items:center;gap:8px;padding:8px 0"><input id="lightningR267" type="checkbox"> Вспышки молний (гроза)</label><small>Эффекты видны в 3D и автоматически передаются в AI-фото и видео. Туман над водой действует только на существующие водоёмы.</small>';
-  const preview=document.createElement('div');preview.style.cssText='margin:4px 0 8px';host.querySelector('strong').after(preview);mountLiveWeatherPreviewR217(preview,currentLiveAtmosphereR216);
+  host.innerHTML='<div data-live-tabs style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0 8px">'+[['weather','Погода'],['cloud','Облака'],['fog','Туман'],['bolt','Молнии']].map(([k,n])=>'<button type="button" data-live-tab="'+k+'">'+n+'</button>').join('')+'</div><div data-live-section="weather" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0" role="group" aria-label="Быстрый выбор погоды">'+[['sunny','Солнце'],['overcast','Облака'],['rain','Дождь'],['storm','Гроза'],['after-rain','После дождя'],['snow','Снег'],['fog','Дымка']].map(([v,l])=>'<button type="button" data-live-weather="'+v+'" style="font-size:11px;padding:5px 2px;min-width:0">'+l+'</button>').join('')+'</div><div data-live-section="fog" style="display:flex;gap:5px;margin:8px 0"><button type="button" data-fog-toggle="groundDensity" style="flex:1">Туман над землёй</button><button type="button" data-fog-toggle="waterDensity" style="flex:1">Над водой</button></div><div class="weather-strength-sliders">'+fields.map(([k,l,a,b,step])=>'<label data-fog-field="'+k+'">'+l+' <output data-live-fog-value="'+k+'"></output></label><input data-fog-field="'+k+'" aria-label="'+l+'" data-live-fog="'+k+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'">').join('')+'</div><label data-live-section="bolt" style="display:flex;align-items:center;gap:8px;padding:8px 0"><input id="lightningR267" type="checkbox"> Вспышки молний (гроза)</label><small>Эффекты видны в 3D и автоматически передаются в AI-фото и видео. Туман над водой действует только на существующие водоёмы.</small>';
+  const preview=document.createElement('div');preview.style.cssText='margin:4px 0 8px';host.querySelector('[data-live-tabs]').after(preview);preview.dataset.liveSection='weather';mountLiveWeatherPreviewR217(preview,currentLiveAtmosphereR216);const tabFor=k=>k.startsWith('cloud')?'cloud':k.startsWith('lightning')?'bolt':'fog';for(const el of host.querySelectorAll('[data-fog-field]'))el.dataset.liveSection=tabFor(el.dataset.fogField);const setTab=tab=>{host.querySelectorAll('[data-live-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.liveTab===tab)));host.querySelectorAll('[data-live-section]').forEach(el=>{el.style.display=el.dataset.liveSection===tab?'':'none';if(el.dataset.liveSection===tab&&el.hasAttribute('data-live-section')&&!el.hasAttribute('data-fog-field')&&el!==preview){if(tab==='weather')el.style.display='grid';if(tab==='fog'||tab==='bolt')el.style.display='flex';}});};host.querySelectorAll('[data-live-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.liveTab));setTab('weather');
   host.querySelectorAll('[data-live-weather]').forEach(button=>button.onclick=()=>{
-   const weather=$('#weather'),storm=button.dataset.liveWeather==='storm';liveFogR216.storm=storm;saveLiveAtmosphereR267();weather.value=storm?'rain':button.dataset.liveWeather;weather.dispatchEvent(new Event('change',{bubbles:true}));if(storm){const el=$('#quickWeatherRainIntensity')||$('#weatherRainIntensity');if(el&&Number(el.value)<65){el.value='65';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}syncQuickClimateControls();sync();
+   const weather=$('#weather'),storm=button.dataset.liveWeather==='storm';liveFogR216.storm=storm;saveLiveAtmosphereR267();weather.value=storm?'rain':button.dataset.liveWeather;weather.dispatchEvent(new Event('change',{bubbles:true}));if(storm){doc.atmosphere.effects=normalizeWeatherEffects({...doc.atmosphere.effects,surfaceWetness:90,rainIntensity:Math.max(75,doc.atmosphere.effects.rainIntensity||0)});save();queueWeatherSceneUpdate(true);const el=$('#quickWeatherRainIntensity')||$('#weatherRainIntensity');if(el&&Number(el.value)<65){el.value='65';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}syncQuickClimateControls();sync();
    if(weather.value==='snow'&&doc.atmosphere.effects.snowfall===0){const el=document.querySelector('#quickWeatherSnowfall');if(el){el.value='35';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}
   });
   host.querySelector('#lightningR267').onchange=e=>{liveFogR216.lightning=e.target.checked;saveLiveAtmosphereR267();renderGate.invalidate();};
   host.querySelectorAll('[data-fog-toggle]').forEach(button=>button.onclick=()=>{const key=button.dataset.fogToggle,el=host.querySelector('[data-live-fog="'+key+'"]');el.value=liveFogR216[key]>0?'0':'45';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  host.querySelectorAll('[data-live-fog]').forEach(el=>el.addEventListener('input',()=>{liveFogR216=normalizeLiveFog({...liveFogR216,[el.dataset.liveFog]:el.value});sync();try{localStorage.setItem(ATMO+'-live-fog-r216',JSON.stringify(liveFogR216));}catch{}tickLiveFogR217(performance.now());renderGate.invalidate();}));
+  host.querySelectorAll('[data-live-fog]').forEach(el=>el.addEventListener('input',()=>{liveFogR216=normalizeLiveFog({...liveFogR216,[el.dataset.liveFog]:el.value});sync();saveLiveAtmosphereR267();if(el.dataset.liveFog==='cloudDarkness'&&cloudLayer){cloudLayer.material.uniforms.rainDark.value=doc.atmosphere.weather==='rain'?Math.min(1,(stormActiveR267()?.88:.60)+liveFogR216.cloudDarkness*.0018):0;}tickLiveFogR217(performance.now());renderGate.invalidate();}));
  }
  sync();
 }
@@ -4486,7 +4486,7 @@ function updateSun(){
   uniforms.mieCoefficient.value=doc.atmosphere.weather==='fog'?.022:.005;
  }
  const meadow=root?.getObjectByName('forma-preview-horizon-meadow-r66');if(meadow)meadow.visible=state.view!=='2d';
- const weather=doc.atmosphere.weather||'sunny',factor={sunny:1,overcast:.42,'after-rain':.7,rain:.28,fog:.25,snow:.5}[weather]||1;
+ const weather=doc.atmosphere.weather||'sunny',storm268=stormActiveR267(),factor={sunny:1,overcast:.42,'after-rain':.7,rain:.28,fog:.25,snow:.5}[weather]||1;
  if(outdoorReflectionMap){
   updateOutdoorReflectionMap(outdoorReflectionMap,{time:val,weather,
    azimuth:solarSettings.azimuth,elevation:solarSettings.elevation,clouds:sceneAtmosphere.clouds});
@@ -4515,7 +4515,7 @@ function updateSun(){
   bounced.color.set(val==='night'?'#9bb8d6':val==='evening'?'#f0d8b8':'#c6d8e3')}
  // R235: one final light budget with clear direct sunlight for the normal editor and the detailed tree preview.
  // Preserve atmosphere controls and authored material colors; no additional lights or passes.
- if(cloudLayer)updatePhotographicSky(cloudLayer,{time:val,weather,sun,coverage:atmosphere.clouds,haze:atmosphere.haze,view:state.view,settings:sceneAtmosphere});
+ if(cloudLayer){updatePhotographicSky(cloudLayer,{time:val,weather,sun,coverage:atmosphere.clouds,haze:atmosphere.haze,view:state.view,settings:sceneAtmosphere});const u=cloudLayer.material.uniforms;u.storm.value=storm268?1:0;u.rainDark.value=weather==='rain'?Math.min(1,(storm268?.88:.60)+liveFogR216.cloudDarkness*.0018):0;if(storm268){u.coverage.value=Math.max(.95,u.coverage.value);u.sunGlow.value=0;}}
  renderer.toneMappingExposure=atmosphere.exposure*(daylight?.91:1);
  if(!modellingLight){
   const sat=x=>Math.max(0,Math.min(1,x));
@@ -4526,7 +4526,7 @@ function updateSun(){
   const cover=sat(atmosphere.clouds),density=sat(sceneAtmosphere.cloudDensity/100),thickness=sat(sceneAtmosphere.cloudThickness/100);
   const transmission=sat(sceneAtmosphere.cloudTransmission/100);
   const cloudT=Math.exp(-cover*density*thickness*(1.55-.85*transmission)*.48);
-  const weatherDirect=({sunny:1.18,'after-rain':.86,overcast:.28,rain:.18,fog:.14,snow:.30})[weather]??1;
+  const weatherDirect=storm268?.018:(({sunny:1.18,'after-rain':.86,overcast:.28,rain:.075,fog:.14,snow:.30})[weather]??1);
   const palette=continuousSkyPalette(THREE.Color,solarSettings.elevation,weather);
   const winterDay=season==='winter'&&daylight;
   // R251: snow-balanced photographic daylight. Keep the user's sun direction,
@@ -4561,6 +4561,7 @@ function updateSun(){
   if(!treeLineupMode&&!winterDay&&daylight){scene.environmentIntensity*=1.12;if(sky)sky.intensity*=1.15;if(bounced)bounced.intensity*=1.23;}
   // Retain a brighter sunlit side without lifting the entire frame.
   renderer.toneMappingExposure=daylight?(winterDay?(.99+.035*day-.025*winterSnow):(1.00+.09*day))*(wet?1.04:1):atmosphere.exposure;
+  if(weather==='rain'){const dim=storm268?.58:.80;if(sky){sky.intensity*=dim;sky.color.lerp(new THREE.Color(storm268?'#8499bd':'#b7c5d3'),.45);}if(bounced)bounced.intensity*=dim;scene.environmentIntensity*=storm268?.66:.83;renderer.toneMappingExposure*=storm268?.88:.95;}
   if(sakuraWebGLDemoR222)renderer.toneMappingExposure*=Math.pow(2,sakuraExposureR228);
   if(!sakuraWebGLDemoR222||sakuraQualityR222!=='basic'){
    const worldSun=sun.position.clone().sub(sun.target.position).normalize();
