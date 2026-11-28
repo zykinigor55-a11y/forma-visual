@@ -69,7 +69,14 @@ export function makePhotographicSky(T){
   float alpha=(1.-exp(-den*cloudDensity*cloudThickness*extinction*3./max(.36,dy)))*smoothstep(.025,.16,altitude)*opacity;
   float silver=pow(sunDot,7.)*(1.-den)*smoothstep(.03,.4,den)*(1.-overcast)*.15;
   vec3 light=mix(cloudShade*.76,cloudColor*1.12,shade*.86+.14)+cloudColor*silver;
-  vec3 lead=mix(vec3(.19,.23,.27),vec3(.065,.095,.15),storm);light=mix(light,lead*(.62+shade*.72),rainDark);alpha=max(alpha,rainDark*.77*smoothstep(.015,.19,altitude));color=mix(color,light,alpha);sunTransmittance=1.-alpha;
+  // R270: continuous rolling dark cloud bases, brighter folds, no extra cloud pass.
+  float fold=smoothstep(.27,.73,n*.72+detail*.28);
+  vec3 lead=mix(vec3(.16,.20,.24),vec3(.045,.065,.10),storm);
+  vec3 ridge=mix(vec3(.34,.38,.42),vec3(.16,.205,.27),storm);
+  vec3 rainCloud=mix(lead,ridge,clamp(fold*.72+shade*.28,0.,1.));
+  light=mix(light,rainCloud,rainDark);
+  alpha=max(alpha,rainDark*(.66+.28*den)*smoothstep(.008,.16,altitude));
+  color=mix(color,light,alpha);sunTransmittance=1.-alpha;
  }
  // Single solar disc, angular diameter about half a degree; clouds attenuate it.
  float disk=smoothstep(.999986,.999994,sunDot)*step(0.,sunDirection.y)*sunTransmittance;

@@ -119,13 +119,15 @@ function addRain(T,root,site,precipitation){
  const rnd=randSeed(91389),verts=[],w=site.width||30,h=site.height||40;
  for(let i=0;i<n;i++){
   const x=(rnd()-.5)*w,z=(rnd()-.5)*h,y=1.5+rnd()*15;
-  const l=.10+.23*precipitation/100+rnd()*.24;
+  const l=.08+.21*precipitation/100+rnd()*.22;
   verts.push(x,y,z,x-.044*l,y-l,z+.026*l);
  }
  const geom=new T.BufferGeometry();
  geom.setAttribute('position',new T.Float32BufferAttribute(verts,3));
  const mat=new T.LineBasicMaterial({color:'#BECED9',transparent:true,
-  opacity:.055+.21*precipitation/100,depthWrite:false});
+  opacity:.045+.18*precipitation/100,depthWrite:false});
+ mat.onBeforeCompile=shader=>{shader.vertexShader='varying float formaRainDepth;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nformaRainDepth=-mvPosition.z;');shader.fragmentShader='varying float formaRainDepth;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=smoothstep(.20,1.7,formaRainDepth)*(1.-smoothstep(13.,35.,formaRainDepth));\n#include <opaque_fragment>');};
+ mat.customProgramCacheKey=()=> 'forma-rain-depth-r270';
  const mesh=new T.LineSegments(geom,mat);
  mesh.userData.formaWeatherPreview=true;mesh.userData.livePrecipitationR217={kind:'rain',initial:Float32Array.from(verts),width:w,depth:h};mesh.frustumCulled=false;
  root.add(mesh);
@@ -170,7 +172,7 @@ export function applyWetMaterialResponse(root,atmosphere){
  const effects=normalizeWeatherEffects(atmosphere?.effects),
   {rain}=weatherEffectsVisible(atmosphere);
  const strength=rain?effects.surfaceWetness/100:0;
- const materials=new Set();
+ const materials=new Set(),metal=new Set();
  root.traverse?.(object=>{
   if(!object.isMesh||object.userData?.formaWeatherPreview)return;
   const tag=String(object.userData?.architecturePart||'');
@@ -179,13 +181,15 @@ export function applyWetMaterialResponse(root,atmosphere){
   if(!object.userData?.ground&&!object.userData?.formaWeatherableSurface&&
     !(/^alpha-/.test(tag)&&!/interior|glass|pane|gasket|warm-luminaire/.test(tag)))return;
   for(const m of (Array.isArray(object.material)?object.material:[object.material]))
-   if(m&&Number.isFinite(m.roughness))materials.add(m);
+   if(m&&Number.isFinite(m.roughness)){materials.add(m);if(/roof|standing-seam|flashing|ridge/.test(tag)||m.metalness>.42)metal.add(m);}
  });
  for(const m of materials){
   if(!m.userData)m.userData={};
   if(m.userData.formaDryRoughness===undefined)m.userData.formaDryRoughness=m.roughness;
   // No fake mirror-like roof: even at 100%, retain material roughness.
-  m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*.58),.105,1);
+  const roofMetal=metal.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.18,1);
+  if(m.userData.formaDryEnvR270===undefined)m.userData.formaDryEnvR270=m.envMapIntensity??1;
+  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:.38));
   if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*.12);}
   m.needsUpdate=true;
  }

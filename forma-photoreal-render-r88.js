@@ -121,7 +121,7 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  vec3 lum=vec3(.2126,.7152,.0722);vec3 localMean=(x1+x2+y1+y2)*.25;
  float localRange=dot(max(max(x1,x2),max(y1,y2))-min(min(x1,x2),min(y1,y2)),lum);
  float subpixel=smoothstep(.045,.22,abs(dot(raw-localMean,lum)))*(1.-smoothstep(.28,.65,localRange));
- if(z<.99999)c.rgb=max(vec3(0.),c.rgb+(localMean-raw)*subpixel*mix(.13,.035,winter));
+ if(z<.99999)c.rgb=max(vec3(0.),c.rgb+(localMean-raw)*subpixel*mix(.21,.035,winter));
  // Contrast-adaptive bounded sharpening, avoid sky/foreground halos.
  vec3 crossMean=(x1+x2+y1+y2)*.25;
  // Reuse the already depth-gated edge sample in winter to avoid dark
@@ -130,7 +130,8 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  vec3 lowC=min(min(x1,x2),min(y1,y2)),highC=max(max(x1,x2),max(y1,y2));
  float contrast=dot(highC-lowC,vec3(.2126,.7152,.0722));
  float sharp=0.0; // R266: no digital sharpening, including winter.
- if(z<.99999)c.rgb=clamp(c.rgb+(texture2D(beauty,vUv).rgb-crossMean)*sharp,min(c.rgb,lowC),max(c.rgb,highC));
+ // No RGB clamp to unlit neighbor samples when sharpening is disabled.
+ if(z<.99999&&sharp>0.)c.rgb=clamp(c.rgb+(texture2D(beauty,vUv).rgb-crossMean)*sharp,min(c.rgb,lowC),max(c.rgb,highC));
  if(lowFogActive>.5){vec4 v=inverseProjection*vec4(vUv*2.-1.,z*2.-1.,1.);vec3 ro=cameraWorld[3].xyz;vec3 end=(cameraWorld*vec4(v.xyz/v.w,1.)).xyz;vec3 ray=end-ro;float rayLen=length(ray);vec3 rd=ray/max(.001,rayLen);vec3 inv=1./(sign(rd+vec3(.000001))*max(abs(rd),vec3(.00001)));vec3 boxMin=vec3(-lowFogSite.x*.5,lowFogBounds.x-.05,-lowFogSite.y*.5),boxMax=vec3(lowFogSite.x*.5,lowFogBounds.y+lowFogParams.x,lowFogSite.y*.5);vec3 a=(boxMin-ro)*inv,b=(boxMax-ro)*inv;vec3 lo=min(a,b),hi=max(a,b);float nearT=max(0.,max(lo.x,max(lo.y,lo.z))),farT=min(rayLen,min(hi.x,min(hi.y,hi.z)));if(farT>nearT){float stride=(farT-nearT)/16.;float sumFog=0.;for(int i=0;i<16;i++){vec3 pos=ro+rd*(nearT+(float(i)+.5)*stride);vec2 uv=pos.xz/lowFogSite+.5;vec2 enc=texture2D(lowFogHeightMap,uv).rg;float base=lowFogBounds.x+(enc.r*65280.+enc.g*255.)/65535.*max(.01,lowFogBounds.y-lowFogBounds.x);float h=(pos.y-base)/max(.1,lowFogParams.x);float vertical=smoothstep(-.08,.04,h)*exp(-max(0.,h)*mix(5.,2.8,lowFogParams.z))*(1.-smoothstep(.55,1.,h));vec2 q=pos.xz*.19-vec2(lowFogParams.w*.32,lowFogParams.w*.11);float n=lfNoise(q)*.72+lfNoise(q*2.3+h*.5)*.28;float edge=min(min(uv.x,1.-uv.x)*lowFogSite.x,min(uv.y,1.-uv.y)*lowFogSite.y);sumFog+=vertical*smoothstep(0.,min(5.,min(lowFogSite.x,lowFogSite.y)*.22),edge)*mix(.25,1.,smoothstep(.05,.9,n))*(1.-texture2D(lowFogMask,uv).r*.72)*stride;}c.rgb=mix(c.rgb,lowFogTint,1.-exp(-sumFog*lowFogParams.y*.42));}}
  gl_FragColor=c;
  #include <tonemapping_fragment>

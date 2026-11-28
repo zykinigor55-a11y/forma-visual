@@ -38,13 +38,13 @@ export function createPanoramaEnvironment(T,scene,{mobile=false,onChange=()=>{},
  const far=ring(-31),near=ring(-30);
  // Same lighting, texture and tone mapping as the surveyed parcel.
  // UVs are in parcel units (the existing map.repeat already encodes tile size).
- const gu={edgeWidth:{value:8},plotHalf:{value:20},radius:{value:200},reach:{value:300},nearRadius:{value:180},farRadius:{value:420},nearOn:{value:1},farOn:{value:1},sky:{value:new T.Color('#b5c5cb')},haze:{value:.12},relief:{value:0},snow:{value:0}};
+ const gu={edgeWidth:{value:8},plotHalf:{value:20},radius:{value:200},reach:{value:300},nearRadius:{value:180},farRadius:{value:420},nearOn:{value:1},farOn:{value:1},sky:{value:new T.Color('#b5c5cb')},haze:{value:.12},relief:{value:0},snow:{value:0},rain:{value:0}};
  const floorMat=new T.MeshStandardMaterial({color:'#ffffff',side:T.DoubleSide,roughness:.96,metalness:0,fog:false,envMapIntensity:.21});
  floorMat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{formaEdgeWidth:gu.edgeWidth,formaPlotHalf:gu.plotHalf,formaRadius:gu.radius,formaReach:gu.reach,formaNearRadius:gu.nearRadius,formaFarRadius:gu.farRadius,formaNearOn:gu.nearOn,formaFarOn:gu.farOn,formaSky:gu.sky,formaHaze:gu.haze,formaRelief:gu.relief,formaSnow:gu.snow});
+  Object.assign(shader.uniforms,{formaEdgeWidth:gu.edgeWidth,formaPlotHalf:gu.plotHalf,formaRadius:gu.radius,formaReach:gu.reach,formaNearRadius:gu.nearRadius,formaFarRadius:gu.farRadius,formaNearOn:gu.nearOn,formaFarOn:gu.farOn,formaSky:gu.sky,formaHaze:gu.haze,formaRelief:gu.relief,formaSnow:gu.snow,formaRain:gu.rain});
   shader.vertexShader='varying vec3 formaGroundWorld;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','formaGroundWorld=(modelMatrix*vec4(transformed,1.0)).xyz;\n#include <project_vertex>');
-  shader.fragmentShader='varying vec3 formaGroundWorld; uniform float formaEdgeWidth,formaPlotHalf,formaRadius,formaReach,formaNearRadius,formaFarRadius,formaNearOn,formaFarOn,formaHaze,formaRelief,formaSnow; uniform vec3 formaSky;\n'+shader.fragmentShader;
+  shader.fragmentShader='varying vec3 formaGroundWorld; uniform float formaEdgeWidth,formaPlotHalf,formaRadius,formaReach,formaNearRadius,formaFarRadius,formaNearOn,formaFarOn,formaHaze,formaRelief,formaSnow,formaRain; uniform vec3 formaSky;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    float frDist=length(formaGroundWorld.xz);
@@ -66,10 +66,12 @@ export function createPanoramaEnvironment(T,scene,{mobile=false,onChange=()=>{},
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    float frAtmos=smoothstep(formaPlotHalf+12.,max(formaPlotHalf+13.,formaRadius),frDist);
    outgoingLight=mix(outgoingLight,formaSky,frAtmos*min(.24,formaHaze*.45));
+   float frHorizon=smoothstep(formaRadius*.48,formaReach,frDist);
+   outgoingLight=mix(outgoingLight,formaSky,frHorizon*formaRain*.86);
    #include <opaque_fragment>
   `);
  };
- floorMat.customProgramCacheKey=()=> 'forma-ground-continuity-r242';
+ floorMat.customProgramCacheKey=()=> 'forma-ground-continuity-r270';
  const floorGeo=new T.PlaneGeometry(2,2);floorGeo.rotateX(-Math.PI/2);
  const floor=new T.Mesh(floorGeo,floorMat);floor.position.y=-.055;floor.name='forma-distant-ground-r201';floor.renderOrder=-60;floor.frustumCulled=false;floor.receiveShadow=true;floor.raycast=()=>{};root.add(floor);
  let uvKey='',lastMap=null;
@@ -127,13 +129,13 @@ export function createPanoramaEnvironment(T,scene,{mobile=false,onChange=()=>{},
   const season=['summer','spring','autumn','winter'].indexOf(authoredSeason),tint=wet?(thunder?'#bfcddd':'#e1e8ee'):time==='evening'?'#ffe5c9':time==='night'||time==='blue-hour'?'#afc6ea':'#ffffff';
   for(const [r,p,d,phase,opacity] of [[near,current.near,rNear,0,haze*.55],[far,current.far,rFar,.64,Math.min(.8,haze+.12)]]){
    load(r,p.type);r.mesh.visible=p.type!=='off'&&r.ready;
-   r.mesh.scale.set(d,p.height,d);const embed=relief.has(p.type)?Math.max(1.5,p.height*.025):.85;r.mesh.position.y=p.height/2-embed;r.u.foot.value=relief.has(p.type)?.07:.06;r.u.groundTint.value.copy(floorMat.color).multiply(new T.Color(season===3?'#dbe1e4':'#687a53')).multiplyScalar(light);r.mesh.rotation.y=p.rotation*Math.PI/180;
+   r.mesh.scale.set(d,p.height,d);const embed=relief.has(p.type)?Math.max(1.5,p.height*.025):.85;r.mesh.position.y=p.height/2-embed;r.u.foot.value=relief.has(p.type)?.07:.06;r.u.groundTint.value.copy(floorMat.color).multiply(new T.Color(season===3?'#dbe1e4':'#687a53')).multiplyScalar(light);if(wet)r.u.groundTint.value.lerp(sky,.65);r.mesh.rotation.y=p.rotation*Math.PI/180;
    const image=r.u.photo.value?.image,ratio=(image?.width||4096)/(image?.height||1024),im2=r.u.photo2.value?.image,ratio2=(im2?.width||4096)/(im2?.height||1024);
    r.u.repeats.value=Math.max(2,Math.round(2*Math.PI*d/(p.height*ratio)/2)*2);
    r.u.ratio2.value=Math.max(2,Math.round(r.u.repeats.value*ratio/ratio2/2)*2)/r.u.repeats.value;
    r.u.offset.value=phase;r.u.haze.value=relief.has(p.type)?Math.min(.77,opacity+.10):opacity;r.u.sky.value.copy(sky);r.u.tone.value=light;r.u.tint.value.set(tint);r.u.season.value=season;r.u.snow.value=season===3?snowTrees/100:0;r.u.blur.value=current.blur/100;
   }
-  floor.visible=use||winter;floor.position.y=-.055+(winter?Math.min(.60,snowDepth/100)*.70*snowGround/100:0);const reach=outer+Math.max(winter?180:60,outer*.22);floor.scale.set(reach,1,reach);gu.reach.value=reach;gu.radius.value=outer;gu.plotHalf.value=side*.5;gu.edgeWidth.value=Math.max(0,Math.min(20,Number(edgeWidth)||0));gu.nearRadius.value=rNear;gu.farRadius.value=rFar;gu.nearOn.value=useNear?1:0;gu.farOn.value=useFar?1:0;gu.sky.value.copy(sky);gu.haze.value=haze;gu.relief.value=relief.has(current.far.type)?1:0;gu.snow.value=season===3?snowGround/100:0;syncGroundMaterial(terrainMaterial,side,reach);
+  floor.visible=use||winter;floor.position.y=-.055+(winter?Math.min(.60,snowDepth/100)*.70*snowGround/100:0);const reach=outer+Math.max(winter?180:60,outer*.22);floor.scale.set(reach,1,reach);gu.reach.value=reach;gu.radius.value=outer;gu.plotHalf.value=side*.5;gu.edgeWidth.value=Math.max(0,Math.min(20,Number(edgeWidth)||0));gu.nearRadius.value=rNear;gu.farRadius.value=rFar;gu.nearOn.value=useNear?1:0;gu.farOn.value=useFar?1:0;gu.sky.value.copy(sky);gu.haze.value=haze;gu.rain.value=wet?(thunder?1:.80):0;gu.relief.value=relief.has(current.far.type)?1:0;gu.snow.value=season===3?snowGround/100:0;syncGroundMaterial(terrainMaterial,side,reach);
   if(camera?.isPerspectiveCamera&&root.visible){const needed=reach*2+100;if(camera.far<needed){camera.far=needed;camera.updateProjectionMatrix();}}
   scene.userData.formaPanorama={...current,near:{...current.near,effectiveDistance:rNear,assetIds:sets[current.near.type]||[],loaded:near.ready},far:{...current.far,effectiveDistance:rFar,assetIds:sets[current.far.type]||[],loaded:far.ready},treeLine:use,groundContinuity:'same-pbr-turf-with-forest-edge-transition',weatherGradeR269:{weather,storm:thunder,light,haze},preserveReferenceSkyline:true};
  }
