@@ -93,19 +93,17 @@
  }
  // Touch activation: click/pointerup, not touch pointerdown. Never bypass browser policy.
  function resumeOnInteraction(event){
-  if(!active||closing||gestureBusy||event?.target===recover)return;
-  if(audioContext?.state==='running'&&woodBuffer&&playedTaps>0)return;
+  if(!active||closing||gestureBusy||!sequencePending||event?.target===recover)return;
   gestureBusy=true;const current=run;
-  const wasPending=sequencePending;
+  hint('Подготавливаем звук…');
   const loading=unlockSound();
-  hint('');
-  Promise.race([loading,new Promise(resolve=>setTimeout(()=>resolve(false),950))]).then(ok=>{
-   if(current!==run||!active||closing)return;
+  Promise.race([loading,new Promise(resolve=>setTimeout(()=>resolve(false),6000))]).then(ok=>{
+   if(current!==run||!active||closing||!sequencePending)return;
    gestureBusy=false;
-   if(wasPending&&sequencePending){startSequence(current);if(!ok)loading.then(loaded=>{if(loaded&&current===run&&active&&!closing&&!playedTaps&&previewHold)begin()});return}
-   if(ok&&playedTaps===0&&(previewHold||performance.now()-paintStart<1500)){begin();return}
-   if(woodError&&previewHold)hint('Запись дерева недоступна');
-   else if(!ok&&previewHold)hint('Коснитесь экрана для звука');
+   if(ok){startSequence(current);return;}
+   hint(woodError?'Запись недоступна. Коснитесь для повтора':'Коснитесь экрана ещё раз для звука');
+   if(recover){recover.textContent='Продолжить без звука';recover.hidden=false;}
+   loading.then(loaded=>{if(loaded&&current===run&&active&&!closing&&sequencePending&&!gestureBusy)startSequence(current)});
   });
  }
  screen.addEventListener('click',resumeOnInteraction);
@@ -179,18 +177,18 @@
   lockWorkspace(true);
   screen.getBoundingClientRect();
   const id=run;sequencePending=true;
-  if(touchDevice&&audioContext?.state!=='running'){
-   screen.classList.add('is-grid-visible');
-   hint('Коснитесь экрана');
-   // A brief optional window for gesture; unattended startup still proceeds.
-   addTimeout(()=>{if(sequencePending&&!gestureBusy)startSequence(id)},1800);
-   addTimeout(()=>{if(sequencePending)startSequence(id)},3000);
-  }else startSequence(id);
+  screen.classList.add('is-grid-visible');
+  hint('Коснитесь экрана для запуска со звуком');
+  // Wait for original recording and browser audio permission before animation.
+  unlockSound().then(ok=>{if(ok&&id===run&&active&&!closing&&sequencePending&&!gestureBusy)startSequence(id)});
+  addTimeout(()=>{if(sequencePending&&recover){recover.textContent='Продолжить без звука';recover.hidden=false;}},12000);
+
  }
  function startSequence(id){
   if(id!==run||!active||closing||!sequencePending)return;
   sequencePending=false;
-  if(!previewHold||audioContext?.state==='running')hint('');
+  hint('');
+  if(recover){recover.hidden=true;recover.textContent='Открыть студию';}
   // Run the clock after the browser has shown the first, fully black loader frame.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(id!==run||!active||closing)return;
@@ -212,7 +210,7 @@
  document.addEventListener('forma:app-ready',()=>checkReadiness());
  document.addEventListener('forma:studio-ready',()=>checkReadiness());
  document.addEventListener('DOMContentLoaded',()=>{if(active)lockWorkspace(true)},{once:true});
- recover?.addEventListener('click',()=>revealStudio(true));
+ recover?.addEventListener('click',()=>{if(sequencePending){gestureBusy=false;startSequence(run);}else revealStudio(true);});
  // For navigation restored from browser back-forward cache: rerun the SAME sequence.
  window.addEventListener('pageshow',event=>{if(event.persisted)begin()});
  window.FORMA_INTRO={
