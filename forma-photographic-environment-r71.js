@@ -25,13 +25,13 @@ export function continuousSkyPalette(Color,elevation,weather='sunny'){
 }
 
 export function makePhotographicSky(T){
- const uniforms={coverage:{value:.35},time:{value:0},opacity:{value:1},cloudColor:{value:new T.Color('#f5f6f1')},sunDirection:{value:new T.Vector3(.5,.7,.5)},zenith:{value:new T.Color('#759abb')},horizon:{value:new T.Color('#d9e1e5')},ground:{value:new T.Color('#9eaeb0')},cloudShade:{value:new T.Color('#a7b5c3')},haze:{value:.30},sunGlow:{value:.15},overcast:{value:0},cloudDensity:{value:.65},cloudScale:{value:1},cloudHeight:{value:1},cloudThickness:{value:1},cloudTransmission:{value:.65},cloudDetail:{value:.75}};
+ const uniforms={coverage:{value:.35},time:{value:0},opacity:{value:1},cloudColor:{value:new T.Color('#f5f6f1')},sunDirection:{value:new T.Vector3(.5,.7,.5)},zenith:{value:new T.Color('#759abb')},horizon:{value:new T.Color('#d9e1e5')},ground:{value:new T.Color('#9eaeb0')},cloudShade:{value:new T.Color('#a7b5c3')},haze:{value:.30},sunGlow:{value:.15},overcast:{value:0},cloudDensity:{value:.65},cloudScale:{value:1},cloudHeight:{value:1},cloudThickness:{value:1},cloudTransmission:{value:.65},cloudDetail:{value:.75},storm:{value:0},stormFlash:{value:0}};
  const material=new T.ShaderMaterial({uniforms,defines:{CLOUD_STEPS:typeof window!=='undefined'&&window.innerWidth<=850?5:8},side:T.BackSide,depthWrite:false,depthTest:true,toneMapped:true,fog:false,
  vertexShader:`varying vec3 vSky;
  void main(){vSky=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.0);gl_Position=p.xyww;}`,
  fragmentShader:`varying vec3 vSky;
  uniform vec3 zenith,horizon,ground,cloudColor,cloudShade,sunDirection;
- uniform float coverage,time,opacity,haze,sunGlow,overcast,cloudDensity,cloudScale,cloudHeight,cloudThickness,cloudTransmission,cloudDetail;
+ uniform float coverage,time,opacity,haze,sunGlow,overcast,cloudDensity,cloudScale,cloudHeight,cloudThickness,cloudTransmission,cloudDetail,storm,stormFlash;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  float fbm(vec2 p){float s=0.,a=.52;mat2 r=mat2(.8,-.6,.6,.8);for(int i=0;i<5;i++){s+=noise(p)*a;p=r*p*2.06+vec2(3.1,7.7);a*=.49;}return s;}
@@ -57,7 +57,7 @@ export function makePhotographicSky(T){
   float n=fbm(p*.65+vec2(13.7,8.2));
   float detail=fbm(p*2.4+vec2(4.1,19.7));
   float shape=mix(n,detail,.09*cloudDetail);
-  float threshold=.72-coverage*.52;
+  float threshold=.72-max(coverage,storm*.90)*.52;
   float feather=clamp(fwidth(shape)*1.25,.018,.075);
   float den=smoothstep(threshold-feather,threshold+.20+feather,shape);
   vec2 lightOffset=normalize(sunDirection.xz+vec2(.0001))*.12*cloudThickness;
@@ -69,11 +69,12 @@ export function makePhotographicSky(T){
   float alpha=(1.-exp(-den*cloudDensity*cloudThickness*extinction*3./max(.36,dy)))*smoothstep(.025,.16,altitude)*opacity;
   float silver=pow(sunDot,7.)*(1.-den)*smoothstep(.03,.4,den)*(1.-overcast)*.15;
   vec3 light=mix(cloudShade*.76,cloudColor*1.12,shade*.86+.14)+cloudColor*silver;
-  color=mix(color,light,alpha);sunTransmittance=1.-alpha;
+  light*=mix(1.,.58,storm);color=mix(color,light,alpha);sunTransmittance=1.-alpha;
  }
  // Single solar disc, angular diameter about half a degree; clouds attenuate it.
  float disk=smoothstep(.999986,.999994,sunDot)*step(0.,sunDirection.y)*sunTransmittance;
  color+=disk*sunGlow*12.*vec3(1.,.88,.72);
+ color=mix(color,color*.75+vec3(.045,.055,.07),storm*.75)+vec3(.72,.82,1.)*stormFlash*.25;
  gl_FragColor=vec4(color,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
