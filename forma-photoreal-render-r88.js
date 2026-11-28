@@ -88,10 +88,15 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
   vec2 uv=clamp(vUv+vec2(float(i),float(j))*aoTexel*.55,vec2(.0),vec2(1.));
   float d=linearDepth(texture2D(depth,uv).r);
-  float w=exp(-abs(d-center)/max(.07,center*.006))*exp(-.65*float(i*i+j*j));
+  // R252: reject sky and cross-silhouette samples in winter; a distant
+  // background must not transfer its ambient shadow onto a snowy branch.
+  float dz=texture2D(depth,uv).r;
+  float tolerance=mix(max(.07,center*.006),max(.035,center*.0035),winter);
+  float w=exp(-abs(d-center)/tolerance)*exp(-.65*float(i*i+j*j));
+  if(winter>.5&&z<.99999&&dz>.99999)w=0.;
   sum+=clamp(texture2D(ambient,uv).r,0.,1.)*w;weights+=w;
  }
- float occ=sum/max(weights,.0001);
+ float occ=weights>.0001?sum/weights:1.;
  float weight=strength*(1.-smoothstep(.72,1.2,dot(c.rgb,vec3(.2126,.7152,.0722)))*mix(.55,.30,winter));if(lawnAA>.5){occ=max(occ,.65);weight*=1.-.50*smoothstep(2.,12.,center);}
  if(z<.99999){
  c.rgb*=mix(1.,occ,weight);
@@ -112,9 +117,12 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  if(z<.99999)c.rgb=max(vec3(0.),c.rgb+(along-raw)*edgeAA*mix(.055,.12,max(lawnAA,sakuraAA*.78)));
  // Contrast-adaptive bounded sharpening, avoid sky/foreground halos.
  vec3 crossMean=(x1+x2+y1+y2)*.25;
+ // Reuse the already depth-gated edge sample in winter to avoid dark
+ // outline halos along snow/foliage boundaries, without another pass.
+ crossMean=mix(crossMean,along,winter);
  vec3 lowC=min(min(x1,x2),min(y1,y2)),highC=max(max(x1,x2),max(y1,y2));
  float contrast=dot(highC-lowC,vec3(.2126,.7152,.0722));
- float sharp=.19*(1.-smoothstep(.12,.55,contrast));
+ float sharp=mix(.19,.12,winter)*(1.-smoothstep(.12,.55,contrast));
  if(z<.99999)c.rgb=clamp(c.rgb+(texture2D(beauty,vUv).rgb-crossMean)*sharp,min(c.rgb,lowC),max(c.rgb,highC));
  gl_FragColor=c;
  #include <tonemapping_fragment>
@@ -168,14 +176,20 @@ export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force
    const jitter=[[-.25,-.1667],[.25,.1667],[-.375,.3889],[.125,-.3889]][taa.count%4];
    projection=camera.projectionMatrix.clone();camera.projectionMatrix.elements[8]+=2*jitter[0]/w;camera.projectionMatrix.elements[9]+=2*jitter[1]/h;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }else if(taa)taa.count=0;
-  const winter=scene.userData.formaWinterLightingR250?1:0;u.winter.value=winter;if(state.aoMat){state.aoMat.uniforms.winter.value=winter;state.aoMat.uniforms.radius.value=winter?.85:scene.userData.formaSakuraR225?.42:scene.userData.formaLawnR86?.22:.65;}u.strength.value=winter?(mobile?.56:.59):scene.userData.formaLawnR86?(mobile?.30:.34):scene.userData.formaSakuraR225?(mobile?.40:.44):(mobile?.34:.41);
+  const winter=scene.userData.formaWinterLightingR250?1:0;u.winter.value=winter;if(state.aoMat){state.aoMat.uniforms.winter.value=winter;state.aoMat.uniforms.radius.value=winter?.75:scene.userData.formaSakuraR225?.42:scene.userData.formaLawnR86?.22:.65;}u.strength.value=winter?(mobile?.56:.59):scene.userData.formaLawnR86?(mobile?.30:.34):scene.userData.formaSakuraR225?(mobile?.40:.44):(mobile?.34:.41);
   u.cameraNear.value=camera.near;u.cameraFar.value=camera.far;
   renderer.setRenderTarget(state.target);renderer.autoClear=true;renderer.render(scene,camera);
-  if(state.ao){state.ao.camera=camera;state.ao.scene=scene;state.ao.render(renderer,null,state.target);}
+  if(state.ao){
+   if(state.winterAO!==winter){
+    state.ao.updateGtaoMaterial({radius:winter?.75:scene.userData.formaSakuraR225?.38:scene.userData.formaLawnR86?.22:.85,thickness:winter?.18:scene.userData.formaSakuraR225?.14:scene.userData.formaLawnR86?.07:.28,distanceFallOff:1,scale:1.1,samples:16,screenSpaceRadius:false});
+    state.winterAO=winter;
+   }
+   state.ao.camera=camera;state.ao.scene=scene;state.ao.render(renderer,null,state.target);
+  }
   else{state.aoMat.uniforms.invProjection.value.copy(camera.projectionMatrixInverse);state.aoMat.uniforms.projectionScale.value=camera.projectionMatrix.elements[5];renderer.setRenderTarget(state.aoTarget);renderer.render(state.aoScene,state.aoCamera);}
   const doGI=gi&&selected==='gtao'&&!mobile;
   if(doGI){state.giMat.uniforms.invProjection.value.copy(camera.projectionMatrixInverse);renderer.setRenderTarget(state.giTarget);renderer.render(state.giScene,state.giCamera);}
-  u.giEnabled.value=doGI?1:0;u.giStrength.value=doGI?.16:0;
+  u.giEnabled.value=doGI?1:0;u.giStrength.value=doGI?(winter?.09:.16):0;
   u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.cameraWorld.value.copy(camera.matrixWorld);
   const haze=scene.userData.formaAtmosphereR70||{};u.fogDensity.value=haze.density??0;u.fogStart.value=haze.start??22;if(scene.fog?.color)u.fogColor.value.copy(scene.fog.color);
   if(useTAA){
