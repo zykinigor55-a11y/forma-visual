@@ -78,9 +78,11 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  for(int i=0;i<GI_SAMPLES;i++){float fi=float(i),ang=rot+fi*2.39996;float radius=(.35+fi/float(GI_SAMPLES))*.085/max(1.,-p.z*.12);vec2 uv=vUv+vec2(cos(ang),sin(ang))*radius*vec2(pixel.x/pixel.y,1.);if(any(lessThan(uv,vec2(.002)))||any(greaterThan(uv,vec2(.998))))continue;float dz=texture2D(depth,uv).r;if(dz>.99999)continue;vec3 q=pos(uv,dz),v=q-p;float dist=length(v);if(dist<.04||dist>3.5)continue;float cosine=max(0.,dot(n,v/dist));float weight=cosine*exp(-dist*.65);vec3 light=min(texture2D(beauty,uv).rgb,vec3(1.6));bounce+=light*weight;total+=weight;}
  gl_FragColor=vec4(bounce/max(2.5,total),-p.z);}`});
  const giScene=new T.Scene(),giCamera=new T.Camera(),giQuad=new T.Mesh(new T.PlaneGeometry(2,2),giMat);giQuad.frustumCulled=false;giScene.add(giQuad);
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:true,uniforms:{beauty:{value:target.texture},ambient:{value:ambient},depth:{value:target.depthTexture},strength:{value:.52},detailSharp:{value:0},winter:{value:0},lawnAA:{value:lawn?1:0},sakuraAA:{value:sakura?1:0},aoTexel:{value:new T.Vector2(1/aw,1/ah)},cameraNear:{value:camera.near},cameraFar:{value:camera.far},gi:{value:giTarget.texture},giStrength:{value:0},giEnabled:{value:0},inverseProjection:{value:camera.projectionMatrixInverse.clone()},cameraWorld:{value:camera.matrixWorld.clone()},fogColor:{value:new T.Color('#c4d3df')},fogDensity:{value:.002},fogStart:{value:20},pixel:{value:new T.Vector2(1/w,1/h)}},
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:true,uniforms:{beauty:{value:target.texture},ambient:{value:ambient},depth:{value:target.depthTexture},strength:{value:.52},detailSharp:{value:0},lowFogActive:{value:0},lowFogHeightMap:{value:target.texture},lowFogMask:{value:target.texture},lowFogSite:{value:new T.Vector2(1,1)},lowFogBounds:{value:new T.Vector2(0,1)},lowFogParams:{value:new T.Vector4(.8,0,.75,0)},lowFogTint:{value:new T.Color('#c1ced2')},winter:{value:0},lawnAA:{value:lawn?1:0},sakuraAA:{value:sakura?1:0},aoTexel:{value:new T.Vector2(1/aw,1/ah)},cameraNear:{value:camera.near},cameraFar:{value:camera.far},gi:{value:giTarget.texture},giStrength:{value:0},giEnabled:{value:0},inverseProjection:{value:camera.projectionMatrixInverse.clone()},cameraWorld:{value:camera.matrixWorld.clone()},fogColor:{value:new T.Color('#c4d3df')},fogDensity:{value:.002},fogStart:{value:20},pixel:{value:new T.Vector2(1/w,1/h)}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:`varying vec2 vUv;uniform sampler2D beauty,ambient,depth;uniform float strength,detailSharp,winter,cameraNear,cameraFar,giStrength,giEnabled,fogDensity,fogStart,lawnAA,sakuraAA;uniform vec2 aoTexel,pixel;uniform sampler2D gi;uniform mat4 inverseProjection,cameraWorld;uniform vec3 fogColor;
+ fragmentShader:`varying vec2 vUv;uniform sampler2D beauty,ambient,depth;uniform float strength,detailSharp,winter,cameraNear,cameraFar,giStrength,giEnabled,fogDensity,fogStart,lawnAA,sakuraAA;uniform vec2 aoTexel,pixel;uniform sampler2D gi;uniform mat4 inverseProjection,cameraWorld;uniform vec3 fogColor,lowFogTint;uniform sampler2D lowFogHeightMap,lowFogMask;uniform vec2 lowFogSite,lowFogBounds;uniform vec4 lowFogParams;uniform float lowFogActive;
+ float lfHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float lfNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lfHash(i),lfHash(i+vec2(1,0)),f.x),mix(lfHash(i+vec2(0,1)),lfHash(i+1.),f.x),f.y);}
  float linearDepth(float z){return cameraNear*cameraFar/(cameraFar-z*(cameraFar-cameraNear));}
  void main(){vec4 c=texture2D(beauty,vUv);float z=texture2D(depth,vUv).r;
  float center=linearDepth(z),sum=0.,weights=0.;
@@ -129,6 +131,7 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  float contrast=dot(highC-lowC,vec3(.2126,.7152,.0722));
  float sharp=0.0; // R266: no digital sharpening, including winter.
  if(z<.99999)c.rgb=clamp(c.rgb+(texture2D(beauty,vUv).rgb-crossMean)*sharp,min(c.rgb,lowC),max(c.rgb,highC));
+ if(lowFogActive>.5){vec4 v=inverseProjection*vec4(vUv*2.-1.,z*2.-1.,1.);vec3 ro=cameraWorld[3].xyz;vec3 end=(cameraWorld*vec4(v.xyz/v.w,1.)).xyz;vec3 ray=end-ro;float rayLen=length(ray);vec3 rd=ray/max(.001,rayLen);vec3 inv=1./(sign(rd+vec3(.000001))*max(abs(rd),vec3(.00001)));vec3 boxMin=vec3(-lowFogSite.x*.5,lowFogBounds.x-.05,-lowFogSite.y*.5),boxMax=vec3(lowFogSite.x*.5,lowFogBounds.y+lowFogParams.x,lowFogSite.y*.5);vec3 a=(boxMin-ro)*inv,b=(boxMax-ro)*inv;vec3 lo=min(a,b),hi=max(a,b);float nearT=max(0.,max(lo.x,max(lo.y,lo.z))),farT=min(rayLen,min(hi.x,min(hi.y,hi.z)));if(farT>nearT){float stride=(farT-nearT)/16.;float sumFog=0.;for(int i=0;i<16;i++){vec3 pos=ro+rd*(nearT+(float(i)+.5)*stride);vec2 uv=pos.xz/lowFogSite+.5;vec2 enc=texture2D(lowFogHeightMap,uv).rg;float base=lowFogBounds.x+(enc.r*65280.+enc.g*255.)/65535.*max(.01,lowFogBounds.y-lowFogBounds.x);float h=(pos.y-base)/max(.1,lowFogParams.x);float vertical=smoothstep(-.08,.04,h)*exp(-max(0.,h)*mix(5.,2.8,lowFogParams.z))*(1.-smoothstep(.55,1.,h));vec2 q=pos.xz*.19-vec2(lowFogParams.w*.32,lowFogParams.w*.11);float n=lfNoise(q)*.72+lfNoise(q*2.3+h*.5)*.28;float edge=min(min(uv.x,1.-uv.x)*lowFogSite.x,min(uv.y,1.-uv.y)*lowFogSite.y);sumFog+=vertical*smoothstep(0.,min(5.,min(lowFogSite.x,lowFogSite.y)*.22),edge)*mix(.25,1.,smoothstep(.05,.9,n))*(1.-texture2D(lowFogMask,uv).r*.72)*stride;}c.rgb=mix(c.rgb,lowFogTint,1.-exp(-sumFog*lowFogParams.y*.42));}}
  gl_FragColor=c;
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -168,10 +171,10 @@ export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force
  // Rebuild on actual target size or tier change; never keep stale depth attachments.
  if(state&&(state.w!==w||state.h!==h||state.mode!==selected)){releasePhotorealPipeline(renderer);state=null;}
  const oldTarget=renderer.getRenderTarget(),oldAuto=renderer.autoClear;
- let projection=null;
+ let projection=null,hiddenGround=null;
  try{
   if(!state){state=makePipeline(T,renderer,scene,camera,w,h,mobile,selected);pipelines.set(renderer,state);}
-  const u=state.mat.uniforms;u.detailSharp.value=detailSharp?1:0;camera.updateMatrixWorld();
+  const u=state.mat.uniforms;u.detailSharp.value=detailSharp?1:0;camera.updateMatrixWorld();const fogVolume=scene.formaGroundFogR268;u.lowFogActive.value=fogVolume?.active?1:0;if(fogVolume?.active){u.lowFogHeightMap.value=fogVolume.heightMap;u.lowFogMask.value=fogVolume.mask;u.lowFogSite.value.copy(fogVolume.site);u.lowFogBounds.value.set(fogVolume.minY,fogVolume.maxY);u.lowFogParams.value.set(fogVolume.height,fogVolume.density,fogVolume.softness,fogVolume.clock);u.lowFogTint.value.copy(fogVolume.tint);if(fogVolume.ground.visible){hiddenGround=fogVolume.ground;hiddenGround.visible=false;}}
   const useTAA=temporal&&!force&&w*h<2500000;
   let taa=state.temporal;
   if(useTAA){
@@ -210,8 +213,8 @@ export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force
  }catch(e){
   console.warn('FORMA R236 postFX fallback',e);releasePhotorealPipeline(renderer);
   if(selected==='gtao'){unavailable=true;onReady();}else pipelines.set(renderer,{failed:true});
-  if(projection){camera.projectionMatrix.copy(projection);camera.projectionMatrixInverse.copy(projection).invert();projection=null;}renderer.setRenderTarget(oldTarget);renderer.autoClear=oldAuto;renderer.render(scene,camera);return false;
- }finally{if(projection){camera.projectionMatrix.copy(projection);camera.projectionMatrixInverse.copy(projection).invert();}renderer.setRenderTarget(oldTarget);renderer.autoClear=oldAuto;}
+  if(hiddenGround){hiddenGround.visible=true;hiddenGround=null;}if(projection){camera.projectionMatrix.copy(projection);camera.projectionMatrixInverse.copy(projection).invert();projection=null;}renderer.setRenderTarget(oldTarget);renderer.autoClear=oldAuto;renderer.render(scene,camera);return false;
+ }finally{if(hiddenGround)hiddenGround.visible=true;if(projection){camera.projectionMatrix.copy(projection);camera.projectionMatrixInverse.copy(projection).invert();}renderer.setRenderTarget(oldTarget);renderer.autoClear=oldAuto;}
 }
 export function applyTurfVariation(mat){
  const prior=mat.onBeforeCompile,key=mat.customProgramCacheKey?.()||'';
