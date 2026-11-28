@@ -49,7 +49,7 @@ export function makePhotographicSky(T){
  vec3 color=mix(horizon,zenith,pow(altitude,.47));color=mix(horizon,color,low*.65+.35);
  if(d.y<0.)color=mix(horizon,ground,smoothstep(0.,.28,-d.y));
  float sunDot=max(0.,dot(d,normalize(sunDirection)));color+=sunGlow*vec3(1.,.82,.63)*pow(sunDot,28.);
- if(d.y>.015&&coverage>.005){
+ if(d.y>.015&&(coverage>.005||storm>.5)){
   // One continuous field on a curved projection. No repeated slices or
   // translucent copies; the second probe affects lighting only.
   float dy=max(.10,d.y);
