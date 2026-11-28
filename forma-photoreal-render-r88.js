@@ -114,7 +114,12 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  float ex=abs(dot(x1-x2,vec3(.2126,.7152,.0722))),ey=abs(dot(y1-y2,vec3(.2126,.7152,.0722)));
  vec3 raw=texture2D(beauty,vUv).rgb;vec2 e=ex>ey?vec2(0.,pixel.y):vec2(pixel.x,0.);float d1=linearDepth(texture2D(depth,clamp(vUv+e,0.,1.)).r),d2=linearDepth(texture2D(depth,clamp(vUv-e,0.,1.)).r);float g1=exp(-abs(d1-center)/max(.035,center*.003)),g2=exp(-abs(d2-center)/max(.035,center*.003));vec3 n1=ex>ey?y1:x1,n2=ex>ey?y2:x2;vec3 along=(raw+n1*g1+n2*g2)/(1.+g1+g2);
  float edgeAA=smoothstep(mix(.10,.045,max(lawnAA,sakuraAA*.75)),mix(.55,.25,max(lawnAA,sakuraAA*.75)),max(ex,ey));
- if(z<.99999)c.rgb=max(vec3(0.),c.rgb+(along-raw)*edgeAA*mix(.065,.14,max(lawnAA,sakuraAA*.78)));
+ if(z<.99999)c.rgb=max(vec3(0.),c.rgb+(along-raw)*edgeAA*mix(.10,.19,max(lawnAA,sakuraAA*.78)));
+ // R266: bounded subpixel coverage smoothing on isolated high-contrast details.
+ vec3 lum=vec3(.2126,.7152,.0722);vec3 localMean=(x1+x2+y1+y2)*.25;
+ float localRange=dot(max(max(x1,x2),max(y1,y2))-min(min(x1,x2),min(y1,y2)),lum);
+ float subpixel=smoothstep(.045,.22,abs(dot(raw-localMean,lum)))*(1.-smoothstep(.28,.65,localRange));
+ if(z<.99999)c.rgb=max(vec3(0.),c.rgb+(localMean-raw)*subpixel*mix(.13,.035,winter));
  // Contrast-adaptive bounded sharpening, avoid sky/foreground halos.
  vec3 crossMean=(x1+x2+y1+y2)*.25;
  // Reuse the already depth-gated edge sample in winter to avoid dark
@@ -122,7 +127,7 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  crossMean=mix(crossMean,along,winter);
  vec3 lowC=min(min(x1,x2),min(y1,y2)),highC=max(max(x1,x2),max(y1,y2));
  float contrast=dot(highC-lowC,vec3(.2126,.7152,.0722));
- float sharp=mix(.085+.045*detailSharp,.12,winter)*(1.-smoothstep(.08,.40,contrast));
+ float sharp=0.0; // R266: no digital sharpening, including winter.
  if(z<.99999)c.rgb=clamp(c.rgb+(texture2D(beauty,vUv).rgb-crossMean)*sharp,min(c.rgb,lowC),max(c.rgb,highC));
  gl_FragColor=c;
  #include <tonemapping_fragment>
@@ -143,7 +148,7 @@ function makeTemporalR238(T,w,h){
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec3 x=texture2D(current,clamp(vUv+vec2(float(i),float(j))*pixel,vec2(0.),vec2(1.))).rgb;lo=min(lo,x);hi=max(hi,x);}
  vec3 h=clamp(texture2D(previous,vUv).rgb,lo,hi);gl_FragColor=vec4(mix(c,h,blend),1.);
  }`});
- const output=new T.ShaderMaterial({uniforms:{source:{value:history[0].texture},pixel:{value:new T.Vector2(1/w,1/h)}},vertexShader,depthTest:false,depthWrite:false,toneMapped:true,fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform vec2 pixel;void main(){vec4 c=texture2D(source,vUv);vec3 a=texture2D(source,vUv+vec2(pixel.x,0.)).rgb,b=texture2D(source,vUv-vec2(pixel.x,0.)).rgb,d=texture2D(source,vUv+vec2(0.,pixel.y)).rgb,e=texture2D(source,vUv-vec2(0.,pixel.y)).rgb;vec3 lo=min(c.rgb,min(min(a,b),min(d,e))),hi=max(c.rgb,max(max(a,b),max(d,e)));float k=.075*(1.-smoothstep(.08,.42,dot(hi-lo,vec3(.2126,.7152,.0722))));gl_FragColor=vec4(clamp(c.rgb+(c.rgb-(a+b+d+e)*.25)*k,lo,hi),c.a);
+ const output=new T.ShaderMaterial({uniforms:{source:{value:history[0].texture},pixel:{value:new T.Vector2(1/w,1/h)}},vertexShader,depthTest:false,depthWrite:false,toneMapped:true,fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform vec2 pixel;void main(){vec4 c=texture2D(source,vUv);vec3 a=texture2D(source,vUv+vec2(pixel.x,0.)).rgb,b=texture2D(source,vUv-vec2(pixel.x,0.)).rgb,d=texture2D(source,vUv+vec2(0.,pixel.y)).rgb,e=texture2D(source,vUv-vec2(0.,pixel.y)).rgb;vec3 lo=min(c.rgb,min(min(a,b),min(d,e))),hi=max(c.rgb,max(max(a,b),max(d,e)));float k=0.0;gl_FragColor=vec4(clamp(c.rgb+(c.rgb-(a+b+d+e)*.25)*k,lo,hi),c.a);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
