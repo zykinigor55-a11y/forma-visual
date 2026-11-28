@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R268</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R269</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1140,7 +1140,7 @@ import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalMaple} from './forma-landscape-3d-maple-r41.js?v=R43';
 import {createNaturalWillow} from './forma-landscape-3d-willow-r51.js?v=R51';
-import {createPanoramaEnvironment,normalizePanorama,bindPanoramaPanel} from './forma-landscape-panorama-r201.js?v=R261';
+import {createPanoramaEnvironment,normalizePanorama,bindPanoramaPanel} from './forma-landscape-panorama-r201.js?v=R269';
 import {WALL_LIGHTS,WALL_COLORS,wallLightSettings,wallLightThumb,createWallLight} from './forma-landscape-wall-lights-r214.js?v=R214';
 let wallLightCategoryR214='garden',wallLightDragR214=null,wallLightPlaceR214=null;
 import {normalizeFence,fenceInspector,createLouverFence,perimeterPoints,fenceSideLengths,validateFenceOpenings,snapFencePoint,fenceCategory} from './forma-landscape-fence-r213.js?v=R213';
@@ -1196,7 +1196,7 @@ import {normalizeWeatherEffects,weatherEffectsVisible} from './forma-landscape-w
 import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R221b';
 import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R219';
 import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R268';
-import {addWeatherSceneVisuals,applyWetMaterialResponse,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R249';
+import {addWeatherSceneVisuals,applyWetMaterialResponse,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R269';
 import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
 import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R268';
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
@@ -1234,7 +1234,7 @@ let doc,extra=[],heightmap=[],undo=[],redo=[],scene,renderer,camera,controls,ter
 let pickables=[],pointMode=[],walkYaw=0,walkPitch=0,lastHouseTargetKey='',brushStroke=null,terrainStrokeLast=null,brushRefreshFrame=0,shadowedGardenLights=0,atmosphereSky=null;
 let panoramaR193=null,panoramaPanelR193=null,panoramaSettingsR193=normalizePanorama();
 const panoramaKeyR193='forma-panorama-r198-'+pid;
-function syncPanoramaR193(){if(!panoramaR193||!scene||!doc)return;const oldMeadow=root?.getObjectByName('forma-preview-horizon-meadow-r66');if(oldMeadow)oldMeadow.visible=state.view!=='2d'&&doc.atmosphere.season!=='winter'&&panoramaSettingsR193.near.type==='off'&&panoramaSettingsR193.far.type==='off';const effects=normalizeWeatherEffects(doc.atmosphere.effects);panoramaR193.apply(panoramaSettingsR193,{season:doc.atmosphere.season,snowGround:effects.snowGround,snowTrees:effects.snowTrees,snowDepth:effects.snowDepth,time:doc.atmosphere.time,weather:doc.atmosphere.weather,fog:scene.fog?.color||'#b8c7c4',side:squareTerrainSide(doc.site),mode:state.view,camera,terrainMaterial:terrainMesh?.material,edgeWidth:lawnEdgeWidthR261,tile:LAWN_PROFILES[lawnTypeR77]?.tile||1.05});}
+function syncPanoramaR193(){if(!panoramaR193||!scene||!doc)return;const oldMeadow=root?.getObjectByName('forma-preview-horizon-meadow-r66');if(oldMeadow)oldMeadow.visible=state.view!=='2d'&&doc.atmosphere.season!=='winter'&&panoramaSettingsR193.near.type==='off'&&panoramaSettingsR193.far.type==='off';const effects=normalizeWeatherEffects(doc.atmosphere.effects);panoramaR193.apply(panoramaSettingsR193,{season:doc.atmosphere.season,snowGround:effects.snowGround,snowTrees:effects.snowTrees,snowDepth:effects.snowDepth,time:solarBandR215(solarSettings.elevation,solarSettings.azimuth),weather:doc.atmosphere.weather,storm:stormActiveR267(),cloudDarkness:liveFogR216.cloudDarkness,flash:stormClockR267.light?.intensity||0,fog:scene.fog?.color||'#b8c7c4',side:squareTerrainSide(doc.site),mode:state.view,camera,terrainMaterial:terrainMesh?.material,edgeWidth:lawnEdgeWidthR261,tile:LAWN_PROFILES[lawnTypeR77]?.tile||1.05});}
 let solarSettings=solarPreset('day'),sceneAtmosphere=normalizeSceneAtmosphere(),cloudLayer=null,waterRippleTexture=null,outdoorReflectionMap=null;
 const waterSurfaces=[];let lastAtmosphereAnimationAt=0;
 const heldWalkKeys=new Set();
@@ -4602,6 +4602,25 @@ function updateSun(){
   }
  }
  scene.userData.formaAtmosphereR70={density:weatherFog?.004:wetFog?.002:0,start:weatherFog?5:Math.max(40,extent)};
+ // R269: use the same dark atmospheric color for the horizon, distant
+ // landscape, ground fog and the scene's fallback background.
+ if(weather==='rain'){
+  const dark=THREE.MathUtils.clamp(liveFogR216.cloudDarkness/100,0,1);
+  const daylightWeight=.20+.80*appearance.day;
+  const horizon=new THREE.Color(storm268?'#536478':'#85939d').multiplyScalar(daylightWeight*(1-.19*dark));
+  scene.fog.color.copy(horizon);
+  scene.background.copy(horizon);
+  if(cloudLayer){
+   const u=cloudLayer.material.uniforms;
+   u.horizon.value.copy(horizon);
+   u.ground.value.copy(horizon).multiplyScalar(.80);
+   u.zenith.value.lerp(new THREE.Color(storm268?'#303d51':'#637481').multiplyScalar(daylightWeight),.86);
+   u.cloudColor.value.copy(new THREE.Color(storm268?'#657486':'#9ba8b1').multiplyScalar(daylightWeight));
+   u.cloudShade.value.copy(new THREE.Color(storm268?'#344252':'#65737e').multiplyScalar(daylightWeight));
+   u.coverage.value=Math.max(storm268?.98:.90,u.coverage.value);
+   u.sunGlow.value=0;
+  }
+ }
  const weatherState=weatherEffectsVisible(doc.atmosphere);
  const intensity=normalizeWeatherEffects(doc.atmosphere.effects);
  const extraHaze=weatherState.snow?intensity.winterHaze/100:
