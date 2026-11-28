@@ -4258,7 +4258,7 @@ function stormActiveR267(){return liveFogR216.storm&&doc.atmosphere.weather==='r
 let stormClockR267={light:null,next:0,start:0,cloudTime:0,frame:0};
 function tickStormR267(now){
  const r=stormClockR267,active=stormActiveR267()&&state.view!=='2d'&&!document.hidden;
- if(!active||!liveFogR216.lightning||matchMedia('(prefers-reduced-motion: reduce)').matches){if(r.light){r.light.intensity=0;if(cloudLayer?.material.uniforms.stormFlash)cloudLayer.material.uniforms.stormFlash.value=0;renderGate.invalidate();r.light.visible=false;}r.next=0;r.start=0;return;}
+ if(!active||!liveFogR216.lightning||matchMedia('(prefers-reduced-motion: reduce)').matches){if(r.light&&(r.light.visible||r.light.intensity>0)){r.light.intensity=0;if(cloudLayer?.material.uniforms.stormFlash)cloudLayer.material.uniforms.stormFlash.value=0;r.light.visible=false;renderGate.invalidate();}r.next=0;r.start=0;return;}
  if(!r.light){r.light=new THREE.DirectionalLight('#d5e2ff',0);r.light.position.set(-35,55,-30);r.light.castShadow=false;scene.add(r.light);}
  r.light.visible=true;if(!r.next)r.next=now+4500+Math.random()*4500;
  if(now>=r.next){r.start=now;r.next=now+8500+Math.random()*14000;}
@@ -6314,12 +6314,12 @@ function animate(now=0){
  if(!document.hidden&&!winterWindOffR246()&&now-lastTurfDetailAt>(phone?1400:350)&&(!phone||!turfDetail||now-lastCameraMotionR106>280||state.view==='walk'&&now-lastTurfDetailAt>2400)){lastTurfDetailAt=now;try{updateTurfDetail()}catch(error){invalidateTurfDetail();console.warn("Close turf detail unavailable",error)}}
  // Atmosphere never forces expensive continuous drawing on slow GPUs.
  // On stronger hardware both waves and clouds keep their gentle motion.
- const clock267=stormClockR267;const cloudDt267=clock267.frame?Math.min(.2,Math.max(0,(now-clock267.frame)*.001)):0;clock267.frame=now;if(!document.hidden&&state.view!=='2d')clock267.cloudTime+=cloudDt267*(liveFogR216.cloudSpeed/100)*(.45+effectiveWindR246()/200);tickStormR267(now);if(cloudLayer?.material.uniforms.storm)cloudLayer.material.uniforms.storm.value=stormActiveR267()?1:0;
+ const clock267=stormClockR267;const cloudDt267=clock267.frame?Math.min(.2,Math.max(0,(now-clock267.frame)*.001)):0;clock267.frame=now;if(!document.hidden&&state.view!=='2d')clock267.cloudTime+=cloudDt267*(liveFogR216.cloudSpeed/100)*(.45+effectiveWindR246()/200);tickStormR267(now);if(cloudLayer?.material.uniforms.storm){const storm=stormActiveR267()?1:0;if(cloudLayer.material.uniforms.storm.value!==storm){cloudLayer.material.uniforms.storm.value=storm;renderGate.invalidate();}}
  const atmosphericCadence=Math.max(100,Math.min(1000,lastRenderCost*3));
  const winterStaticR246=winterWindOffR246();
  const canAnimateAtmosphere=!document.hidden&&lastRenderCost<100&&(!phone||!cameraMoved&&!economy);
  if(canAnimateAtmosphere&&state.view!=='2d'&&now-lastAtmosphereAnimationAt>atmosphericCadence&&
-    ((cloudLayer?.visible&&sceneAtmosphere.clouds>1&&liveFogR216.cloudSpeed>0)||(!winterStaticR246&&waterSurfaces.length&&sceneAtmosphere.ripples>0))){
+    ((cloudLayer?.visible&&(sceneAtmosphere.clouds>1||stormActiveR267())&&liveFogR216.cloudSpeed>0)||(!winterStaticR246&&waterSurfaces.length&&sceneAtmosphere.ripples>0))){
   lastAtmosphereAnimationAt=now;
   if(cloudLayer?.visible&&!(sakuraWebGLDemoR222&&new URLSearchParams(location.search).get('still')==='1'&&windAmountR74===0))cloudLayer.material.uniforms.time.value=stormClockR267.cloudTime;
   // R74 water uses the common wind field below.
