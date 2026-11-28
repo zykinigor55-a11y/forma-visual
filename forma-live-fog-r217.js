@@ -22,17 +22,17 @@ function waterMask(T,surfaces,w,d){
 }
 function groundLayers267(T,w,d,terrainAt,mask,mobile){
  const group=new T.Group();group.name='forma-continuous-ground-mist-r267';group.userData.formaWeatherPreview=true;
- const segments=mobile?32:48,count=mobile?6:9,uniforms={clock:{value:0},density:{value:0},height:{value:.8},tint:{value:new T.Color('#c1ced2')},mask:{value:mask},site:{value:new T.Vector2(w,d)}};
+ const segments=mobile?32:48,count=mobile?6:9,uniforms={clock:{value:0},density:{value:0},height:{value:.8},softness:{value:.75},tint:{value:new T.Color('#c1ced2')},mask:{value:mask},site:{value:new T.Vector2(w,d)}};
  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms,
  vertexShader:`attribute float fogLevel;uniform float height;varying vec3 vWorld;varying float vLevel;void main(){vec3 p=position;p.y+=height*fogLevel;vLevel=fogLevel;vWorld=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}`,
- fragmentShader:`uniform float clock,density,height;uniform vec3 tint;uniform sampler2D mask;uniform vec2 site;varying vec3 vWorld;varying float vLevel;
+ fragmentShader:`uniform float clock,density,height,softness;uniform vec3 tint;uniform sampler2D mask;uniform vec2 site;varying vec3 vWorld;varying float vLevel;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){vec2 p=vWorld.xz*.21-vec2(clock*.32,clock*.11);float n=noise(p)*.62+noise(p*2.6+vLevel*.7)*.28+noise(p*5.4)*.10;vec2 uv=vWorld.xz/site+.5;
  float dist=min(min(uv.x,1.-uv.x)*site.x,min(uv.y,1.-uv.y)*site.y);float edge=smoothstep(0.,min(4.,min(site.x,site.y)*.2),dist);
  float shore=texture2D(mask,clamp(uv,0.,1.)).r;
- float vertical=(1.-smoothstep(.12,1.,vLevel));float grazing=clamp(1./max(.24,abs(normalize(cameraPosition-vWorld).y)),1.,2.5);
- float a=density*edge*vertical*smoothstep(.13,.86,n)*grazing*${mobile?'.12':'.08'}*(1.-shore*.72);
+ float vertical=exp(-vLevel*mix(5.,3.,softness))*(1.-smoothstep(.55,1.,vLevel));float grazing=clamp(1./max(.24,abs(normalize(cameraPosition-vWorld).y)),1.,2.5);
+ float a=density*edge*vertical*smoothstep(.04,.90,n)*grazing*${mobile?'.12':'.08'}*(1.-shore*.72);
  gl_FragColor=vec4(tint,a);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -109,7 +109,7 @@ export function createLiveFogR217(T,scene,{width,depth,terrainAt,waterSurfaces=[
   const dt=frame?Math.min(.12,Math.max(0,(now-frame)*.001)):0;frame=now;
   if(visible)flow+=dt*settings.driftSpeed/100;
   const stepMotion=visible&&settings.driftSpeed>0&&now-last>(mobile?110:60);
-  ground.group.visible=visible&&density[0]>0;ground.uniforms.density.value=density[0]/100;ground.uniforms.height.value=height[0];ground.uniforms.clock.value=flow;if(tint?.isColor)ground.uniforms.tint.value.copy(tint).lerp(new T.Color('#d3d8d9'),.25);
+  ground.group.visible=visible&&density[0]>0;ground.uniforms.density.value=density[0]/100;ground.uniforms.height.value=height[0];ground.uniforms.softness.value=(settings.fogSoftness??75)/100;ground.uniforms.clock.value=flow;if(tint?.isColor)ground.uniforms.tint.value.copy(tint).lerp(new T.Color('#d3d8d9'),.25);
   for(const [i,m,seeds] of [[1,water,waterSeeds]]){
    m.visible=visible&&density[i]>0&&seeds.length>0;
    m.material.uniforms.density.value=density[i]/100;
