@@ -1,5 +1,5 @@
 import {alphaOpeningPlanes,ALFA_OPENING_DETAIL} from './forma-landscape-3d-alpha-openings.js?v=alpha-wall-240-v1-20261122';
-import {normalizeNightInterior,interiorLightColor,interiorLightLevels} from './forma-landscape-3d-night-interior.js?v=R272';
+import {normalizeNightInterior,interiorLightColor,interiorLightLevels} from './forma-landscape-3d-night-interior.js?v=R273';
 /* FORMA / ALFA: transparent architectural window assembly.
  * Architectural visualization only, not manufacturer shop drawings.
  * Units: metres; facade front is local +Z.
@@ -242,7 +242,7 @@ export function addAlphaVisibleInterior(T,g,{w,d,eave,rise,half,night=false,inte
   fixture.visible=lit;
   if(lit&&typeof T.PointLight==='function'){
    const bulb=new T.PointLight(interiorLightColor(cfg.temperature),
-    lights,Math.min(6,d*.62),2);
+    lights*1.05,Math.min(5.5,d*.55),2);
    bulb.position.set(0,2.86,z);bulb.castShadow=false;
    bulb.userData.architecturePart='alpha-interior-artificial-light';
    g.add(bulb);
@@ -250,11 +250,12 @@ export function addAlphaVisibleInterior(T,g,{w,d,eave,rise,half,night=false,inte
  }
  if(lit&&typeof T.PointLight==='function'){
   const entryLight=new T.PointLight(interiorLightColor(cfg.temperature),
-   lights*.36,Math.min(4.5,d*.55),2);
+   lights*.40,Math.min(4.5,d*.55),2);
   entryLight.position.set(-.45,2.36,d/2-1.5);
   entryLight.castShadow=false;
   entryLight.userData.architecturePart='alpha-interior-entrance-light';
   g.add(entryLight);
+  const floorGlow=new T.PointLight(interiorLightColor(cfg.temperature),lights*.16,3.2,2);floorGlow.position.set(.55,.93,d*.08);floorGlow.castShadow=false;floorGlow.userData.architecturePart='alpha-interior-artificial-light';g.add(floorGlow);
  }
  g.userData.alphaInterior={visibleBehindGlass:readable,mezzanine:true,
   internalFurniture:true,addedWithinOriginalFootprint:true,

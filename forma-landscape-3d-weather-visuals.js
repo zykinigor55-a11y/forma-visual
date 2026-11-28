@@ -136,29 +136,54 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  if(intensity<2)return;
  const rnd=randSeed(372091),w=site.width||30,h=site.height||40,zones=[];
  const amount=intensity/100;
- const mat=new T.MeshPhysicalMaterial({color:'#222d32',roughness:.075,metalness:.36,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.8,transparent:true,opacity:.93,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- mat.onBeforeCompile=shader=>{shader.vertexShader='varying vec2 formaPuddleUv;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nformaPuddleUv=uv;');shader.fragmentShader='varying vec2 formaPuddleUv;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','float puddleEdge=1.-smoothstep(.76,1.,length(formaPuddleUv*2.-1.));diffuseColor.a*=puddleEdge;\n#include <opaque_fragment>');};
- mat.customProgramCacheKey=()=> 'forma-puddle-edge-r272';
+ const mat=new T.ShaderMaterial({uniforms:{reflection:{value:null},reflectionMatrix:{value:new T.Matrix4()},ready:{value:0},skyTint:{value:new T.Color('#64707a')},clock:{value:0},rain:{value:0}},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:true,
+ vertexShader:`varying vec2 vPuddleUv; varying vec3 vPuddleWorld; varying vec4 vReflection;
+ uniform mat4 reflectionMatrix;
+ void main(){vPuddleUv=uv;vec4 world=modelMatrix*vec4(position,1.);vPuddleWorld=world.xyz;vReflection=reflectionMatrix*world;gl_Position=projectionMatrix*viewMatrix*world;}`,
+ fragmentShader:`varying vec2 vPuddleUv;varying vec3 vPuddleWorld;varying vec4 vReflection;
+ uniform sampler2D reflection;uniform vec3 skyTint;uniform float ready,clock,rain;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){
+ float edge=1.-smoothstep(.78,1.,length(vPuddleUv*2.-1.));if(edge<.01)discard;
+ vec3 V=normalize(cameraPosition-vPuddleWorld);
+ float fres=.035+.965*pow(1.-clamp(V.y,0.,1.),4.);
+ vec2 p=vPuddleWorld.xz*3.;vec2 cell=floor(p);vec2 q=fract(p)-vec2(.2+.6*hash(cell),.2+.6*hash(cell+19.));
+ float r=length(q),phase=fract(clock*.85+hash(cell+7.));
+ float ring=sin((r-phase*.7)*55.)*exp(-pow((r-phase*.7)*12.,2.))*(1.-phase)*rain;
+ vec2 uv=vReflection.xy/max(.0001,vReflection.w)*.5+.5;
+ uv+=normalize(q+vec2(.0001))*ring*.0022;
+ float valid=ready*step(.001,vReflection.w)*step(.002,uv.x)*step(.002,uv.y)*step(uv.x,.998)*step(uv.y,.998);
+ vec3 reflected=skyTint*.65;
+ if(valid>.5)reflected=texture2D(reflection,clamp(uv,.002,.998)).rgb;
+ vec3 bottom=vec3(.019,.023,.020);
+ vec3 color=mix(bottom,reflected,clamp(.20+fres*.75,.0,.94));
+ color+=vec3(.006)*abs(ring);
+ gl_FragColor=vec4(color,edge*.94);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ mat.userData.formaPlanarR273=true;
  const make=(x,z,rx,rz,angle,base,grass)=>{
-  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+.012;
+  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+.018;
   for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(-.018,base(x+dx,z+dz)-height+.012),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
   const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
   if(grass)zones.push({x,z,rx,rz});
  };
  // Pavers: position elongated irregular pools entirely inside measured ribbons.
- let made=0;const maxPath=Math.max(2,Math.round(3+amount*13));
- const candidates=paths.flatMap(rows=>rows.slice(1,-1).map((row,i)=>({row,next:rows[i+2]})));
+ let made=0;const pathCenters=[];const maxPath=Math.max(3,Math.round(5+amount*19));
+ const candidates=paths.flatMap(rows=>rows.length===2?[{row:{x:(rows[0].x+rows[1].x)/2,z:(rows[0].z+rows[1].z)/2,w:Math.min(rows[0].w,rows[1].w)},next:rows[1]}]:rows.slice(1,-1).map((row,i)=>({row,next:rows[i+2]})));
  if(candidates.length)for(let k=0;k<maxPath;k++){
   const i=Math.floor((k+.45)*candidates.length/maxPath);const item=candidates[Math.min(candidates.length-1,i)];if(!item)continue;
-  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.48+amount*.65,Math.max(.23,Math.hypot(next.x-row.x,next.z-row.z)*.80)),width=Math.min(row.w*.68,.27+amount*.18);
+  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.70,.33+amount*.25);
+  if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.12))continue;
   if(Math.abs(groundAt(row.x+Math.cos(a)*len,row.z+Math.sin(a)*len)-groundAt(row.x-Math.cos(a)*len,row.z-Math.sin(a)*len))>.09)continue;
-  make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+.075,false);made++;
+  make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+.075,false);pathCenters.push({x:row.x,z:row.z,len});made++;
  }
  // Lawn: reject houses, other paving and water; reserve a gap in the grass.
- const maxGrass=Math.max(2,Math.round(3+amount*11)),allowed=options.lawnAllowed||(()=>true),base=options.lawnHeight||groundAt;
+ const maxGrass=Math.max(3,Math.round(5+amount*13)),allowed=options.lawnAllowed||(()=>true),base=options.lawnHeight||groundAt;
  for(let k=0,tries=0;k<maxGrass&&tries<maxGrass*35;tries++){
-  const x=(rnd()-.5)*w*.82,z=(rnd()-.5)*h*.82,rx=.43+rnd()*(.55+amount*.7),rz=.27+rnd()*.55;
+  const x=(rnd()-.5)*w*.82,z=(rnd()-.5)*h*.82,rx=.60+rnd()*(.75+amount*.85),rz=.40+rnd()*(.7+amount*.35);
   if(zones.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(rx,rz)+Math.max(p.rx,p.rz)+.35))continue;
   if(![0,1,2,3,4,5,6,7].every(i=>allowed(x+Math.cos(i*Math.PI/4)*rx*1.15,z+Math.sin(i*Math.PI/4)*rz*1.15)))continue;
   if(!allowed(x,z)||Math.abs(base(x-rx,z)-base(x+rx,z))>.09||Math.abs(base(x,z-rz)-base(x,z+rz))>.09)continue;
@@ -204,7 +229,7 @@ export function applyWetMaterialResponse(root,atmosphere){
   const roofMetal=metal.has(m),path=paving.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:path?.80:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.15,1);
   if(m.userData.formaDryEnvR270===undefined)m.userData.formaDryEnvR270=m.envMapIntensity??1;
   m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:path?1.15:.38));
-  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.34:.12));}
+  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.53:.12));}
   if(path){
    // Spatially varying thin water film on the existing paving mesh, not a new overlay.
    if(!m.userData.formaWetFilmR271){
@@ -212,7 +237,7 @@ export function applyWetMaterialResponse(root,atmosphere){
     m.userData.formaWetFilmR271=wet;
     m.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);shader.uniforms.formaWetFilm=wet;
      shader.vertexShader='varying vec3 formaWetWorld;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nformaWetWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
-     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.25*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.15*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3);roughnessFactor=mix(roughnessFactor,mix(.16,.46,wetPattern),formaWetFilm);');
+     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.25*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.15*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3);roughnessFactor=mix(roughnessFactor,mix(.09,.29,wetPattern),formaWetFilm);');
     };m.customProgramCacheKey=()=>key+'|wet-film-r271';
    }
    m.userData.formaWetFilmR271.value=strength;
@@ -251,4 +276,52 @@ export function tickPrecipitationR217(root,seconds,wind,groundAt){
   mesh.geometry.attributes.position.needsUpdate=true;active=true;
  }
  return active;
+}
+
+
+// One shared planar reflection, projected in world space. Flat/near-flat
+// puddles share a representative plane; uneven terrain is an approximation.
+const planarR273=new WeakMap();
+export function releasePuddleReflectionR273(renderer){const p=planarR273.get(renderer);if(p){p.target?.dispose();planarR273.delete(renderer);}}
+export function updatePuddleReflectionR273(T,renderer,scene,root,camera,{mobile=false,low=false,force=false,raining=false,hide=[],revision=0}={}){
+ if(!root||!camera?.isPerspectiveCamera)return;
+ const puddles=root.children.filter(n=>n.visible&&n.userData?.formaPuddleR272&&n.material?.userData?.formaPlanarR273);
+ if(!puddles.length){releasePuddleReflectionR273(renderer);return;}
+ const now=performance.now(),mats=new Set(puddles.map(n=>n.material)),uniforms=[...mats].map(m=>m.uniforms);
+ for(const u of uniforms){u.clock.value=now*.001;u.rain.value=raining?1:0;if(scene.fog?.color)u.skyTint.value.copy(scene.fog.color);}
+ let p=planarR273.get(renderer);
+ const size=low?160:mobile?256:512,aspect=Math.max(.3,Math.min(3,camera.aspect));
+ const width=Math.max(64,Math.round(size*Math.min(1,aspect))),height=Math.max(64,Math.round(size/Math.max(1,aspect)));
+ if(!p||p.width!==width||p.height!==height){
+  releasePuddleReflectionR273(renderer);
+  p={width,height,target:new T.WebGLRenderTarget(width,height,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false}),cam:new T.PerspectiveCamera(),matrix:new T.Matrix4(),last:-Infinity,cost:0,valid:false,revision:null,key:''};
+  p.target.texture.colorSpace=T.LinearSRGBColorSpace;planarR273.set(renderer,p);
+ }
+ const apply=()=>{for(const u of uniforms){u.reflection.value=p.target.texture;u.reflectionMatrix.value.copy(p.matrix);u.ready.value=p.valid?1:0;}};
+ apply();
+ camera.updateMatrixWorld(true);
+ const key=camera.matrixWorld.elements.map(v=>v.toFixed(3)).join(',')+'|'+camera.projectionMatrix.elements.map(v=>v.toFixed(4)).join(',');
+ const interval=Math.max(low?800:mobile?280:120,p.cost*(mobile?5:3));
+ if(!force&&p.valid&&((now-p.last<interval)||(key===p.key&&p.revision===revision&&now-p.last<(raining?1400:4500))))return;
+ const heights=puddles.map(n=>n.position.y).sort((a,b)=>a-b),level=heights[Math.floor(heights.length/2)];
+ const c=p.cam,eye=camera.getWorldPosition(new T.Vector3()),direction=camera.getWorldDirection(new T.Vector3());
+ if(eye.y<level+.06){for(const u of uniforms)u.ready.value=0;return;}
+ const normal=new T.Vector3(0,1,0),rotation=new T.Matrix4().extractRotation(camera.matrixWorld),up=new T.Vector3(0,1,0).applyMatrix4(rotation).reflect(normal);
+ c.position.copy(eye);c.position.y=2*level-eye.y;c.up.copy(up);c.lookAt(c.position.clone().add(direction.reflect(normal)));c.near=camera.near;c.far=camera.far;c.projectionMatrix.copy(camera.projectionMatrix);c.updateMatrixWorld(true);
+ // Oblique near plane, following the standard planar-mirror projection.
+ const clip=new T.Plane(new T.Vector3(0,1,0),-level).applyMatrix4(c.matrixWorldInverse),v=new T.Vector4(clip.normal.x,clip.normal.y,clip.normal.z,clip.constant),e=c.projectionMatrix.elements;
+ const q=new T.Vector4((Math.sign(v.x)+e[8])/e[0],(Math.sign(v.y)+e[9])/e[5],-1,(1+e[10])/e[14]);
+ const dot=v.dot(q);if(Math.abs(dot)<.00001)return;v.multiplyScalar(2/dot);e[2]=v.x;e[6]=v.y;e[10]=v.z+1-.002;e[14]=v.w;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+ const oldTarget=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),oldTone=renderer.toneMapping,oldAuto=renderer.autoClear,shadowAuto=renderer.shadowMap.autoUpdate,shadowDirty=renderer.shadowMap.needsUpdate;
+ const hidden=[];const conceal=n=>{if(n?.visible){hidden.push(n);n.visible=false;}};
+ for(const n of root.children)if(n.userData?.formaWeatherPreview||n.userData?.editorOnly||n.name==='forma-parcel-outline')conceal(n);
+ for(const n of hide)conceal(n);
+ const begin=performance.now();p.last=now;
+ try{
+  renderer.toneMapping=T.NoToneMapping;renderer.autoClear=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+  renderer.setRenderTarget(p.target);renderer.clear();renderer.render(scene,c);
+  p.matrix.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);p.valid=!renderer.getContext().isContextLost();p.key=key;p.revision=revision;
+ }catch(e){p.valid=false;console.warn('Planar puddle pass unavailable',e);}
+ finally{for(const n of hidden)n.visible=true;renderer.toneMapping=oldTone;renderer.autoClear=oldAuto;renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.needsUpdate=shadowDirty;renderer.setRenderTarget(oldTarget,face,mip);p.cost=performance.now()-begin;}
+ apply();
 }

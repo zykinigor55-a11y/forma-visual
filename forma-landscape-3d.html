@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R272</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R273</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1133,9 +1133,9 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R272';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R273';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R272';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R273';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R245';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalMaple} from './forma-landscape-3d-maple-r41.js?v=R43';
@@ -1196,13 +1196,13 @@ import {normalizeWeatherEffects,weatherEffectsVisible} from './forma-landscape-w
 import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R221b';
 import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R219';
 import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R268';
-import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R272';
+import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217,updatePuddleReflectionR273,releasePuddleReflectionR273} from './forma-landscape-3d-weather-visuals.js?v=R273';
 import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
 import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R268';
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
 import {attachObjectSnowPreview,refreshAllObjectSnowPreview} from './forma-landscape-3d-object-snow-r243.js?v=R248';
-import {normalizeNightInterior,nightInteriorMode,effectiveInteriorR271} from './forma-landscape-3d-night-interior.js?v=R272';
-import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R272';
+import {normalizeNightInterior,nightInteriorMode,effectiveInteriorR271} from './forma-landscape-3d-night-interior.js?v=R273';
+import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R273';
 import {createOutdoorReflectionMap,updateOutdoorReflectionMap} from './forma-landscape-3d-environment.js';
 import {TERRAIN_GRID,resampleTerrainGrid,sampledTerrainNormals} from './forma-landscape-3d-terrain-grid.js?v=grid192-20261126';
 import {walkStep,walkMovementKey,walkCanOccupy,WALK_EYE_HEIGHT} from './forma-landscape-3d-walk.js';
@@ -2376,7 +2376,7 @@ function turfMasks(){
 }
 function lawnAllowedR90(x,z){
  if(riverWaterAtR219(x,z))return false;
- if(root?.userData?.formaPuddleZonesR272?.some(p=>((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2<.87))return false;
+ if(root?.userData?.formaPuddleZonesR272?.some(p=>((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2<1.05))return false;
  const px=x+doc.site.width/2,pz=z+doc.site.height/2;
  if(!inParcel({x:px,y:pz},doc.site))return false;
  if(lawnTestMode)return true;
@@ -6230,7 +6230,7 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
  window.addEventListener('resize',resize);
  canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault();gpuPendingFallbackR140=gpuPendingFallbackR140||!!pathTraceR72?.active;
-  gpuLostR75=true;autoReduced=true;window.FORMA_3D_READY=false;try{clearLocalReflectionR265()}catch{}
+  gpuLostR75=true;autoReduced=true;window.FORMA_3D_READY=false;try{clearLocalReflectionR265();releasePuddleReflectionR273(renderer)}catch{}
   closeRenderMenuR75();try{pathTraceR72?.close()}catch(err){console.warn('GPU close',err)}pathTraceR72=null;
   try{releasePhotorealPipeline(renderer)}catch(err){console.warn('GPU pipeline release',err)}
   protectGpuR140();if(!treeLineupMode)save();
@@ -6262,19 +6262,16 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
   if(gpuRecoveryR140||gpuLostR75||quality==='eco'||autoReduced){if(r.target)clearLocalReflectionR265();return;}
   if(r.blocked||!r.dirty||document.hidden||state.painting||state.down||state.drag||motionR156.active||now-lastCameraMotionR106<1400||now-r.changedAt<1000||now-r.last<12000||lastRenderCost>(phone?35:75)||currentPlantCount>(phone?24:70))return;
   const house=pickables.find(n=>n.userData.key==='house:main');if(!house)return;
-  const materials=new Set(),glassMeshes=[],wetMaterials=new Set();
-  root.traverse(n=>{if(n.userData?.formaPuddleR272&&n.material)wetMaterials.add(n.material);});
+  const materials=new Set(),glassMeshes=[];
   house.traverse(n=>{if(!n.isMesh)return;const list=Array.isArray(n.material)?n.material:[n.material];if(list.some(m=>m?.userData?.formaPBRRoleR63==='glass'||m?.name==='aframe-panoramic-glass')){glassMeshes.push(n);for(const m of list)if(m?.userData?.formaPBRRoleR63==='glass'||m?.name==='aframe-panoramic-glass')materials.add(m);}});
-  if(!materials.size&&!wetMaterials.size){r.dirty=false;return;}
+  if(!materials.size){r.dirty=false;return;}
   const origin=house.getWorldPosition(new THREE.Vector3());house.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(house),height=Math.max(1.6,Math.min(3.5,(box.max.y-box.min.y)*.35));
   origin.y+=height;
-  const wetProbe=wetMaterials.size>0;
-  if(wetProbe){const p=root.children.find(n=>n.userData?.formaPuddleR272);if(p){origin.copy(p.position);origin.y+=.24;}}
   const target=new THREE.WebGLCubeRenderTarget(phone?64:128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
   const probe=new THREE.CubeCamera(.25,Math.max(100,Math.min(camera.far,3000)),target);probe.position.copy(origin);probe.updateMatrixWorld(true);
   const hidden=[];const hide=n=>{if(n?.visible){hidden.push(n);n.visible=false;}};
-  if(!wetProbe)hide(house);hide(turfDetail);hide(groundGizmoR171);
+  hide(house);hide(turfDetail);hide(groundGizmoR171);
   for(const n of root.children)if(n.userData?.editorOnly||n.userData?.formaWeatherPreview||n.name==='forma-parcel-outline')hide(n);
   const shadowAuto=renderer.shadowMap.autoUpdate,shadowDirty=renderer.shadowMap.needsUpdate,oldTarget=renderer.getRenderTarget(),oldCubeFace=renderer.getActiveCubeFace(),oldMip=renderer.getActiveMipmapLevel();
   let ok=false;const start=performance.now();r.last=now;
@@ -6283,11 +6280,11 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
   finally{for(const n of hidden)n.visible=true;renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.needsUpdate=shadowDirty;renderer.setRenderTarget(oldTarget,oldCubeFace,oldMip);}
   r.cost=performance.now()-start;
   if(!ok){target.dispose();return;}
-  clearLocalReflectionR265();r.target=target;r.materials=wetProbe?[...wetMaterials]:[...materials];
-  for(const m of r.materials){m.envMap=target.texture;m.envMapIntensity=wetProbe?1.65:1.12;m.needsUpdate=true;}
+  clearLocalReflectionR265();r.target=target;r.materials=[...materials];
+  for(const m of r.materials){m.envMap=target.texture;m.envMapIntensity=1.12;m.needsUpdate=true;}
   r.dirty=false;if(r.cost>(phone?180:450))r.blocked=true;temporalRevisionR238++;renderGate.invalidate();
  }
- function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
+ function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d')try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
  const phone=mobileDeviceR106(),quality=window.FORMA_GRAPHICS_R105,weak=gpuRecoveryR140||autoReduced;
  const settled=performance.now()-lastCameraMotionR106>650;
  const adaptive=adaptiveSceneEnabledR256(),sceneDetail=adaptive&&sceneAdaptiveR256.phase==='detail';
