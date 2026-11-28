@@ -28,7 +28,7 @@ export function tuftGeometry(T,profile,variant,detail,mobile=false){
   const h=(basal?.36:.72)+r(3)*(basal?.29:.42);
   const lean=(basal?.65:.16)+r(4)*(basal?.33:.65);
   const bend=lean*clamp(profile.lean/.30,.65,1.45)*(profile.fullCarpetR263?1.12:1);
-  const widthBoost=(profile.viewGrassR262?(detail>=7?2.35:detail===6?1.85:detail>=3?1.55:1.40):1)*(profile.fullCarpetR263?(detail>=6?1.30:1.25):1);
+  const widthBoost=(profile.viewGrassR262?(detail>=7?2.35:detail===6?1.85:detail>=3?1.55:1.40):1)*(profile.fullCarpetR263?(detail>=6?1.30:1.25):1)*(profile.microGrassR264&&detail>=6?1.12:1);
   const half=ratio*(.43+r(5)*.29)*widthBoost*(mobile?(detail===7?1.10:detail===5?1.05:detail===6?1.10:1.05):(detail===5?3.5:detail===4?3.0:detail===3?2.7:detail===2?1.6:detail===1?1.25:1.0));
   const first=pos.length/3,twist=(r(8)-.5)*1.5,curve=(r(9)-.5)*.20,age=r(10);
   for(let j=0;j<rows;j++){
@@ -356,7 +356,7 @@ function addDistantTurf(T,root,{profile,focus,bounds,outerBounds,edgeWeight,hori
  if(!rows.length){geo.dispose();return 0;}
  const m=new T.InstancedMesh(geo,mat,rows.length);
  rows.forEach(([x,z,v,a,feather,macro,exterior],i)=>{const h=profile.height*(.85+.36*v)*(.48+.52*feather)*(profile.organicR261?.82+.36*macro:1)*(exterior?1.35:1),w=mobile?(volume?Math.max(h*(.95+.20*v),step*(forward?(profile.fullCarpetR263?1.60:1.35):profile.standardVolumeR258?.85:.66)):h*(.95+.20*v)):Math.max(h,step*.96);
-  dummy.position.set(x,terrainAt(x,z)+.006,z);dummy.rotation.set(0,a*6.283185,0);dummy.scale.set(w,h,w);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);color.copy(palette[Math.min(palette.length-1,Math.floor(v*palette.length))]);if(profile.organicR261)color.multiplyScalar(.90+.20*macro).lerp(palette[0],.16);if(exterior)color.lerp(fall,.13);if(profile.season==='autumn')color.lerp(fall,.35+.45*field(x,z,.45,190));m.setColorAt(i,color);
+  dummy.position.set(x,terrainAt(x,z)+.006,z);dummy.rotation.set(0,a*6.283185,0);dummy.scale.set(w,h,w);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);color.copy(palette[Math.min(palette.length-1,Math.floor(v*palette.length))]);if(profile.organicR261)color.multiplyScalar(.90+.20*macro).lerp(palette[0],.16);if(profile.microGrassR264)color.lerp(fall,.045*field(x,z,.32,281)).multiplyScalar(.95+.10*field(x,z,1.7,282));if(exterior)color.lerp(fall,.13);if(profile.season==='autumn')color.lerp(fall,.35+.45*field(x,z,.45,190));m.setColorAt(i,color);
  });
  m.name='forma-parcel-distant-turf-r104';m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.raycast=()=>{};root.add(m);return rows.length*5;
 }
@@ -376,7 +376,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    float flex=clamp(position.y,0.,1.);flex*=flex; transformed.z+=sway*formaGrassWind*.42*flex; transformed.x+=sin(formaGrassTime*1.65+grassAnchor.x*.72+grassAnchor.z*.5)*formaGrassWind*.18*flex;
   #endif`);
   if(volume){shader.vertexShader='varying float vFormaBladeHeightR231;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFormaBladeHeightR231=clamp(position.y,0.,1.);');shader.fragmentShader='varying float vFormaBladeHeightR231;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   float bladeHeight=smoothstep(0.,.88,vFormaBladeHeightR231);diffuseColor.rgb*=mix(${profile.fullCarpetR263?'.88,1.03':'.78,1.10'},bladeHeight);
+   float bladeHeight=smoothstep(0.,.88,vFormaBladeHeightR231);diffuseColor.rgb*=mix(${profile.microGrassR264?'.83,1.055':profile.fullCarpetR263?'.88,1.03':'.78,1.10'},bladeHeight);
   `);}
   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor,.64,.94);
@@ -394,6 +394,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
   }
   shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
    ${contactMap?'float gc=texture2D(formaGrassContact,vFormaGrassContact/formaGrassContactSide+.5).r; reflectedLight.indirectDiffuse*=mix(.58,1.,gc); reflectedLight.indirectSpecular*=mix(.62,1.,gc); reflectedLight.directDiffuse*=mix(.86,1.,gc);':''}
+   ${profile.microGrassR264?'float rootAO264=smoothstep(0.,.55,vFormaBladeHeightR231);reflectedLight.indirectDiffuse*=mix(.83,1.,rootAO264);reflectedLight.directDiffuse*=mix(.94,1.,rootAO264);':''}
    #ifdef USE_MAP
     float formaRoot=smoothstep(0.0,.85,vMapUv.y);
     reflectedLight.indirectDiffuse*=mix(.94,1.0,formaRoot);
@@ -403,7 +404,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
   `);
 
  };
- mat.customProgramCacheKey=()=> 'forma-grass-r263'+(volume?'|volume-r231':'')+(profile.fullCarpetR263?'|carpet':'')+(contactMap?'|contact':'');
+ mat.customProgramCacheKey=()=> 'forma-grass-r264'+(profile.microGrassR264?'|micro':'')+(volume?'|volume-r231':'')+(profile.fullCarpetR263?'|carpet':'')+(contactMap?'|contact':'');
  const pressedColor=new T.Color('#746c47'),color=new T.Color(),palette=profile.palette.map(c=>new T.Color(c).lerp(new T.Color('#46603b'),.12)),dummy=new T.Object3D();const autumnColors=['#7b824c','#a29b56','#b3a15a','#997c43','#806a42','#65794a'].map(c=>new T.Color(c));
  const cx=Math.round(focus.x/.6)*.6,cz=Math.round(focus.z/.6)*.6;
  const integrated=!!profile.integrated;const near=mobile?(integrated?1.05:1.15):1.55,mid=mobile?(integrated?3.0:3.2):4.0,far=mobile?7.5:9.2,horizon=mobile?14:19;
@@ -452,7 +453,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    for(let i=0;i<rows.length;i++){
     const [x,y,z,h,w,a,shade,pressed,patch,stripe]=rows[i];
     dummy.position.set(x,y,z);orient(dummy,x,z,a,profile.stripes?.39:0);dummy.scale.set(w,h,w);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-    color.copy(palette[Math.min(palette.length-1,Math.floor(shade*palette.length))]).multiplyScalar(.94+.12*shade+.10*patch).lerp(pressedColor,pressed*.12) .multiplyScalar(profile.stripes?(stripe?.93:1.04):1);if(profile.season==='autumn'){const a=field(x,z,.37,170)*.65+field(x,z,2.0,171)*.35;const k=Math.min(5,Math.floor(a*6));color.lerp(autumnColors[k],.38+.45*field(x,z,1.3,172));}mesh.setColorAt(i,color);
+    color.copy(palette[Math.min(palette.length-1,Math.floor(shade*palette.length))]).multiplyScalar(.94+.12*shade+.10*patch).lerp(pressedColor,pressed*.12) .multiplyScalar(profile.stripes?(stripe?.93:1.04):1);if(profile.microGrassR264)color.lerp(pressedColor,.045*field(x,z,.32,281)).multiplyScalar(.95+.10*field(x,z,1.7,282));if(profile.season==='autumn'){const a=field(x,z,.37,170)*.65+field(x,z,2.0,171)*.35;const k=Math.min(5,Math.floor(a*6));color.lerp(autumnColors[k],.38+.45*field(x,z,1.3,172));}mesh.setColorAt(i,color);
    }
    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=false;mesh.receiveShadow=true;mesh.raycast=()=>{};root.add(mesh);
    total+=rows.length*(b.detail===6?5:b.detail===0?9:b.detail===1?7:b.detail===2?6:5);triangles+=rows.length*geo.index.count/3;
