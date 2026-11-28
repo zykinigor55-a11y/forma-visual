@@ -720,9 +720,9 @@ export function createArchitecturalBuilding(THREE,building,{night=false,interior
   // The A-frame has a real triangular end wall and low roof eaves; it does not
   // retain the rectangular walls of an ordinary house.
   const rise=Math.max(4.2,Math.min(8,Number(b.roofRise)||0,w*.74));
-  const glass=new THREE.MeshPhysicalMaterial({color:night?'#5D6C67':'#1D4048',metalness:.2,roughness:.1,clearcoat:.9,side:THREE.DoubleSide});
+  const glass=new THREE.MeshPhysicalMaterial({name:'aframe-panoramic-glass',color:night?'#8b9390':'#849093',metalness:0,roughness:.075,ior:1.50,clearcoat:.32,clearcoatRoughness:.08,envMapIntensity:1.65,transparent:true,opacity:night?.46:.68,depthWrite:false,side:THREE.DoubleSide});
   const triangle=[-w*.42,.60,d/2+.03,w*.42,.60,d/2+.03,0,.60+rise*.81,d/2+.03];
-  const front=new THREE.BufferGeometry();front.setAttribute('position',new THREE.Float32BufferAttribute(triangle,3));front.computeVertexNormals();add(g,THREE,front,glass);
+  const front=new THREE.BufferGeometry();front.setAttribute('position',new THREE.Float32BufferAttribute(triangle,3));front.computeVertexNormals();const facadeGlass=add(g,THREE,front,glass);facadeGlass.userData.architecturePart='aframe-panoramic-glass';facadeGlass.castShadow=false;facadeGlass.receiveShadow=false;
   const dark=mat(THREE,'#1A2224',.5,.35);
   edgeBeam(g,THREE,[-w*.42,.60,d/2+.11],[0,.60+rise*.81,d/2+.11],.08,dark);
   edgeBeam(g,THREE,[0,.60+rise*.81,d/2+.11],[w*.42,.60,d/2+.11],.08,dark);
