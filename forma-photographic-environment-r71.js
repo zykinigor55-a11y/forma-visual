@@ -56,9 +56,10 @@ export function makePhotographicSky(T){
   vec2 p=d.xz*(1.25*cloudHeight/dy)/max(.4,cloudScale)+vec2(time*.004,time*.002);
   float n=fbm(p*.65+vec2(13.7,8.2));
   float detail=fbm(p*2.4+vec2(4.1,19.7));
-  float shape=mix(n,detail,.13*cloudDetail);
+  float shape=mix(n,detail,.09*cloudDetail);
   float threshold=.72-coverage*.52;
-  float den=smoothstep(threshold,threshold+.16,shape);
+  float feather=clamp(fwidth(shape)*1.25,.018,.075);
+  float den=smoothstep(threshold-feather,threshold+.20+feather,shape);
   vec2 lightOffset=normalize(sunDirection.xz+vec2(.0001))*.12*cloudThickness;
   float upstream=fbm((p+lightOffset)*.65+vec2(13.7,8.2));
   float deep=fbm((p+lightOffset*2.6)*.65+vec2(13.7,8.2));
