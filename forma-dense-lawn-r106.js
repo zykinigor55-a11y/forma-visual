@@ -27,8 +27,8 @@ export function tuftGeometry(T,profile,variant,detail,mobile=false){
   const basal=n>=count-Math.min(4,Math.floor(count*.45));
   const h=(basal?.36:.72)+r(3)*(basal?.29:.42);
   const lean=(basal?.65:.16)+r(4)*(basal?.33:.65);
-  const bend=lean*clamp(profile.lean/.30,.65,1.45);
-  const widthBoost=profile.viewGrassR262?(detail>=7?2.35:detail===6?1.85:detail>=3?1.55:1.40):1;
+  const bend=lean*clamp(profile.lean/.30,.65,1.45)*(profile.fullCarpetR263?1.12:1);
+  const widthBoost=(profile.viewGrassR262?(detail>=7?2.35:detail===6?1.85:detail>=3?1.55:1.40):1)*(profile.fullCarpetR263?(detail>=6?1.30:1.25):1);
   const half=ratio*(.43+r(5)*.29)*widthBoost*(mobile?(detail===7?1.10:detail===5?1.05:detail===6?1.10:1.05):(detail===5?3.5:detail===4?3.0:detail===3?2.7:detail===2?1.6:detail===1?1.25:1.0));
   const first=pos.length/3,twist=(r(8)-.5)*1.5,curve=(r(9)-.5)*.20,age=r(10);
   for(let j=0;j<rows;j++){
@@ -155,18 +155,18 @@ function addBasalTurf(T,root,{profile,focus,mobile,low,terrainAt,contains,slope,
   idx.push(b,b+2,b+1,b+1,b+2,b+3,b+2,b+4,b+3);
  }
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
- const rows=[],radius=mobile?3.6:5.5,step=(mobile?.038:.032)*(low?1.15:1)/Math.sqrt(Math.min(1.4,profile.density));
+ const carpet=!!profile.fullCarpetR263,rows=[],radius=mobile?(carpet?(low?5:8):3.6):5.5,step=(mobile?(carpet?(low?.17:.135):.038):.032)*(low?1.15:1)/Math.sqrt(Math.min(1.4,profile.density));
  for(let iz=Math.floor((focus.z-radius)/step);iz<=Math.ceil((focus.z+radius)/step);iz++)for(let ix=Math.floor((focus.x-radius)/step);ix<=Math.ceil((focus.x+radius)/step);ix++){
   const x=(ix+hash(ix,iz,101))*step,z=(iz+hash(ix,iz,102))*step,d=Math.hypot(x-focus.x,z-focus.z);
   if(d>radius||!contains(x,z)||hash(ix,iz,103)>clamp((radius-d)/.9,0,1))continue;
   const add=(xx,zz)=>rows.push([xx,zz,hash(ix,iz,104),hash(ix,iz,105)]);
   add(x,z);
-  if(hash(ix,iz,106)<clamp(slope(x,z).area-1,0,1)){const xx=x+(hash(ix,iz,107)-.5)*step,zz=z+(hash(ix,iz,108)-.5)*step;if(contains(xx,zz))add(xx,zz);}
+  if(!mobile&&hash(ix,iz,106)<clamp(slope(x,z).area-1,0,1)){const xx=x+(hash(ix,iz,107)-.5)*step,zz=z+(hash(ix,iz,108)-.5)*step;if(contains(xx,zz))add(xx,zz);}
  }
  const m=new T.InstancedMesh(geo,mat,rows.length),obj=new T.Object3D(),color=new T.Color(),dark=new T.Color('#485b35'),light=new T.Color('#69794c');
- const height=clamp(profile.height*.36,.015,.030);
+ const height=carpet?clamp(profile.height*.50,.018,.065):clamp(profile.height*.36,.015,.030);
  rows.forEach(([x,z,r,a],i)=>{
-  obj.position.set(x,terrainAt(x,z)+.0005,z);orient(obj,x,z,a*6.283185);obj.scale.set(.025+r*.018,height*(.75+r*.5),.025+r*.018);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,color.copy(dark).lerp(light,r));
+  obj.position.set(x,terrainAt(x,z)+.0005,z);orient(obj,x,z,a*6.283185);const spread=carpet&&mobile?step*(.58+r*.32):.025+r*.018;obj.scale.set(spread,height*(.75+r*.5),spread);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,carpet?color.set(profile.palette[Math.min(profile.palette.length-1,Math.floor(r*profile.palette.length))]).multiplyScalar(.94):color.copy(dark).lerp(light,r));
  });
  m.name='forma-basal-turf-r104';m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=true;m.raycast=()=>{};root.add(m);
  return rows.length*count;
@@ -355,7 +355,7 @@ function addDistantTurf(T,root,{profile,focus,bounds,outerBounds,edgeWeight,hori
  }
  if(!rows.length){geo.dispose();return 0;}
  const m=new T.InstancedMesh(geo,mat,rows.length);
- rows.forEach(([x,z,v,a,feather,macro,exterior],i)=>{const h=profile.height*(.85+.36*v)*(.48+.52*feather)*(profile.organicR261?.82+.36*macro:1)*(exterior?1.35:1),w=mobile?(volume?Math.max(h*(.95+.20*v),step*(forward?1.35:profile.standardVolumeR258?.85:.66)):h*(.95+.20*v)):Math.max(h,step*.96);
+ rows.forEach(([x,z,v,a,feather,macro,exterior],i)=>{const h=profile.height*(.85+.36*v)*(.48+.52*feather)*(profile.organicR261?.82+.36*macro:1)*(exterior?1.35:1),w=mobile?(volume?Math.max(h*(.95+.20*v),step*(forward?(profile.fullCarpetR263?1.60:1.35):profile.standardVolumeR258?.85:.66)):h*(.95+.20*v)):Math.max(h,step*.96);
   dummy.position.set(x,terrainAt(x,z)+.006,z);dummy.rotation.set(0,a*6.283185,0);dummy.scale.set(w,h,w);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);color.copy(palette[Math.min(palette.length-1,Math.floor(v*palette.length))]);if(profile.organicR261)color.multiplyScalar(.90+.20*macro).lerp(palette[0],.16);if(exterior)color.lerp(fall,.13);if(profile.season==='autumn')color.lerp(fall,.35+.45*field(x,z,.45,190));m.setColorAt(i,color);
  });
  m.name='forma-parcel-distant-turf-r104';m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.raycast=()=>{};root.add(m);return rows.length*5;
@@ -376,7 +376,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    float flex=clamp(position.y,0.,1.);flex*=flex; transformed.z+=sway*formaGrassWind*.42*flex; transformed.x+=sin(formaGrassTime*1.65+grassAnchor.x*.72+grassAnchor.z*.5)*formaGrassWind*.18*flex;
   #endif`);
   if(volume){shader.vertexShader='varying float vFormaBladeHeightR231;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFormaBladeHeightR231=clamp(position.y,0.,1.);');shader.fragmentShader='varying float vFormaBladeHeightR231;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   float bladeHeight=smoothstep(0.,.88,vFormaBladeHeightR231);diffuseColor.rgb*=mix(.78,1.10,bladeHeight);
+   float bladeHeight=smoothstep(0.,.88,vFormaBladeHeightR231);diffuseColor.rgb*=mix(${profile.fullCarpetR263?'.88,1.03':'.78,1.10'},bladeHeight);
   `);}
   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor,.64,.94);
@@ -403,11 +403,11 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
   `);
 
  };
- mat.customProgramCacheKey=()=> 'forma-grass-r262'+(volume?'|volume-r231':'')+(contactMap?'|contact':'');
+ mat.customProgramCacheKey=()=> 'forma-grass-r263'+(volume?'|volume-r231':'')+(profile.fullCarpetR263?'|carpet':'')+(contactMap?'|contact':'');
  const pressedColor=new T.Color('#746c47'),color=new T.Color(),palette=profile.palette.map(c=>new T.Color(c).lerp(new T.Color('#46603b'),.12)),dummy=new T.Object3D();const autumnColors=['#7b824c','#a29b56','#b3a15a','#997c43','#806a42','#65794a'].map(c=>new T.Color(c));
  const cx=Math.round(focus.x/.6)*.6,cz=Math.round(focus.z/.6)*.6;
  const integrated=!!profile.integrated;const near=mobile?(integrated?1.05:1.15):1.55,mid=mobile?(integrated?3.0:3.2):4.0,far=mobile?7.5:9.2,horizon=mobile?14:19;
- const bands=mobile?(profile.viewGrassR262?[{min:0,max:low?2.3:3.0,step:low?.063:.052,detail:2},{min:low?1.8:2.4,max:low?6.3:8.0,step:low?.115:.095,detail:6},{min:low?5.2:6.8,max:low?12:16,step:low?.21:.175,detail:7}]:volume?[{min:0,max:low?2.1:2.6,step:low?.055:.045,detail:2},{min:low?1.7:2.1,max:low?4.8:5.8,step:low?.092:.079,detail:6},{min:low?4.0:4.9,max:low?7.2:9.0,step:low?.15:.125,detail:7}]:[{min:0,max:low?2.1:2.5,step:low?.046:.039,detail:2},{min:low?1.7:2.1,max:low?4.6:6.0,step:low?.088:.073,detail:6}]):[{min:0,max:near+.24,step:.020,detail:0},{min:near-.24,max:mid+.36,step:.028,detail:1},{min:mid-.36,max:far+1.2,step:.048,detail:2},{min:far-1.2,max:horizon,step:.065,detail:3}];
+ const bands=mobile?(profile.viewGrassR262?[{min:0,max:low?2.3:3.0,step:low?.063:.052,detail:2},{min:low?1.8:2.4,max:low?6.3:8.0,step:low?.115:.087,detail:6},{min:low?5.2:6.8,max:low?12:20,step:low?.21:.16,detail:7}]:volume?[{min:0,max:low?2.1:2.6,step:low?.055:.045,detail:2},{min:low?1.7:2.1,max:low?4.8:5.8,step:low?.092:.079,detail:6},{min:low?4.0:4.9,max:low?7.2:9.0,step:low?.15:.125,detail:7}]:[{min:0,max:low?2.1:2.5,step:low?.046:.039,detail:2},{min:low?1.7:2.1,max:low?4.6:6.0,step:low?.088:.073,detail:6}]):[{min:0,max:near+.24,step:.020,detail:0},{min:near-.24,max:mid+.36,step:.028,detail:1},{min:mid-.36,max:far+1.2,step:.048,detail:2},{min:far-1.2,max:horizon,step:.065,detail:3}];
  const slopeCache=new Map(),up=new T.Vector3(0,1,0),normal=new T.Vector3(),axis=new T.Vector3(1,0,0),qYaw=new T.Quaternion(),qTilt=new T.Quaternion();
  function slope(x,z){
   const ix=Math.round(x/.18),iz=Math.round(z/.18),key=ix+':'+iz;
@@ -435,7 +435,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    const patch=profile.organicR261?field(x,z,.48,272)*.36+field(x,z,1.45,32)*.42+field(x,z,4.1,33)*.22:field(x,z,1.45,32)*.65+field(x,z,4.1,33)*.35;
    const tuft=field(x,z,15,34);const pressed=clamp(smooth(clamp((field(x,z,.83,35)*.73+field(x,z,2.1,36)*.27-.46)/.29,0,1))*(profile.pressedAmount??45)/45,0,1);
    const r=hash(ix,iz,3),h=profile.height*(1+(hash(ix,iz,4)-.5)*2*profile.variation)*(.72+.62*patch)*(.84+.32*tuft);
-   const w=Math.max(h*(.94+.24*r)*(1+pressed*.50)*(bandIndex===3?1.5:bandIndex===2?1.13:1),bandIndex>=2?step*(profile.viewGrassR262?1.18:volume?.73:.92):0);
+   const w=Math.max(h*(.94+.24*r)*(1+pressed*.50)*(bandIndex===3?1.5:bandIndex===2?1.13:1),bandIndex>=2?step*(profile.fullCarpetR263?1.45:profile.viewGrassR262?1.18:volume?.73:.92):0);
    const shade=hash(ix,iz,6),variant=Math.min(2,Math.floor(hash(ix,iz,7)*3));
    const angle=field(x,z,.65,39)*Math.PI*4;const randomAngle=hash(ix,iz,8)*Math.PI*2;
    const stripe=profile.stripes?Math.floor((x+12)/profile.stripes)%2:0;
@@ -459,7 +459,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
   }
  }
  if(bounds)total+=addDistantTurf(T,root,{profile,focus:{x:cx,z:cz},bounds,outerBounds,edgeWeight,horizon,mobile,low,terrainAt,contains,mat,palette});
- if(!mobile)total+=addBasalTurf(T,root,{profile,focus,mobile,low,terrainAt,contains,slope,orient,mat});
+ if(!mobile||(profile.fullCarpetR263&&!low))total+=addBasalTurf(T,root,{profile,focus,mobile,low,terrainAt,contains,slope,orient,mat});
  addHerbs(T,root,{profile,focus,mobile,low,terrainAt,contains});
  for(const m of (root.userData.herbMaterials||[]))botanicalWind(m,u,2.0);
  if(profile.herbs==='clover'||profile.flowers)addFlowerField(T,root,{focus,mobile,low,terrainAt,contains,wind:u,flowerAmount:profile.flowerAmount??65,kind:profile.flowers||'clover'});
