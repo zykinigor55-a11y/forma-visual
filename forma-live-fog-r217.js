@@ -74,6 +74,13 @@ export function createLiveFogR217(T,scene,{width,depth,terrainAt,waterSurfaces=[
  const w=Math.max(1,width),d=Math.max(1,depth),{map}=waterMask(T,waterSurfaces,w,d);
  const group=new T.Group();group.name='forma-live-mist-r217';group.userData.formaWeatherPreview=true;scene.add(group);
  const ground=groundLayers267(T,w,d,terrainAt,map,mobile),water=layer(T,mobile?50:100,map,w,d,true);
+ // R268: byte-encoded terrain elevation map, shared with the depth-aware fog compositor.
+ const grid=64,heights=new Float32Array(grid*grid);let minY=Infinity,maxY=-Infinity;
+ for(let j=0;j<grid;j++)for(let i=0;i<grid;i++){const h=Number(terrainAt(((i+.5)/grid-.5)*w,((j+.5)/grid-.5)*d))||0;heights[j*grid+i]=h;minY=Math.min(minY,h);maxY=Math.max(maxY,h);}
+ const range=Math.max(.01,maxY-minY),data=new Uint8Array(grid*grid*4);
+ for(let i=0;i<heights.length;i++){const h=Math.round(clamp((heights[i]-minY)/range,0,1)*65535);data[i*4]=h>>8;data[i*4+1]=h&255;data[i*4+3]=255;}
+ const heightMap=new T.DataTexture(data,grid,grid,T.RGBAFormat);heightMap.minFilter=T.LinearFilter;heightMap.magFilter=T.LinearFilter;heightMap.generateMipmaps=false;heightMap.needsUpdate=true;
+ const volume={ground:ground.group,heightMap,mask:map,site:new T.Vector2(w,d),minY,maxY,range,height:.8,density:0,softness:.75,clock:0,tint:new T.Color('#c1ced2'),active:false};scene.formaGroundFogR268=volume;
  group.add(ground.group,water);
  const rnd=seeded(901722),dummy=new T.Object3D();
  
@@ -109,7 +116,7 @@ export function createLiveFogR217(T,scene,{width,depth,terrainAt,waterSurfaces=[
   const dt=frame?Math.min(.12,Math.max(0,(now-frame)*.001)):0;frame=now;
   if(visible)flow+=dt*settings.driftSpeed/100;
   const stepMotion=visible&&settings.driftSpeed>0&&now-last>(mobile?110:60);
-  ground.group.visible=visible&&density[0]>0;ground.uniforms.density.value=density[0]/100;ground.uniforms.height.value=height[0];ground.uniforms.softness.value=(settings.fogSoftness??75)/100;ground.uniforms.clock.value=flow;if(tint?.isColor)ground.uniforms.tint.value.copy(tint).lerp(new T.Color('#d3d8d9'),.25);
+  volume.active=visible&&density[0]>0;volume.density=density[0]/100;volume.height=height[0];volume.softness=(settings.fogSoftness??75)/100;volume.clock=flow;if(tint?.isColor)volume.tint.copy(tint).lerp(new T.Color('#d3d8d9'),.25);ground.group.visible=volume.active;ground.uniforms.density.value=density[0]/100;ground.uniforms.height.value=height[0];ground.uniforms.softness.value=(settings.fogSoftness??75)/100;ground.uniforms.clock.value=flow;if(tint?.isColor)ground.uniforms.tint.value.copy(tint).lerp(new T.Color('#d3d8d9'),.25);
   for(const [i,m,seeds] of [[1,water,waterSeeds]]){
    m.visible=visible&&density[i]>0&&seeds.length>0;
    m.material.uniforms.density.value=density[i]/100;
@@ -131,5 +138,5 @@ export function createLiveFogR217(T,scene,{width,depth,terrainAt,waterSurfaces=[
   const moving=active&&stepMotion;
   if(moving)last=now;return changed||moving;
  }
- return {update,dispose(){scene.remove(group);ground.dispose();water.geometry.dispose();water.material.dispose();map.dispose();},diagnostics:()=>({groundLayers:ground.count,waterPatches:water.count,waterSamples:waterSeeds.length,visible:group.visible})};
+ return {update,dispose(){scene.remove(group);if(scene.formaGroundFogR268===volume)delete scene.formaGroundFogR268;heightMap.dispose();ground.dispose();water.geometry.dispose();water.material.dispose();map.dispose();},diagnostics:()=>({groundLayers:ground.count,waterPatches:water.count,waterSamples:waterSeeds.length,visible:group.visible})};
 }
