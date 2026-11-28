@@ -723,7 +723,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R265</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R266</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1100,7 +1100,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 import * as THREE from 'three';
 import {isSurfacePrimitive,normalizePrimitive,primitiveLabel,primitiveInspector,createSurfacePrimitive,tickRaisedGrass} from './forma-raised-surfaces-r194.js?v=R194';
 import {LAWN_PROFILES,lawnBlade} from './forma-lawn-profiles-r89.js?v=R89';
-import {createDenseLawn,tickDenseLawn,lawnTerrainMicro,reanchorDenseLawn,setCloverFlowerAmount} from './forma-dense-lawn-r106.js?v=R265';
+import {createDenseLawn,tickDenseLawn,lawnTerrainMicro,reanchorDenseLawn,setCloverFlowerAmount} from './forma-dense-lawn-r106.js?v=R266';
 import {calibrateScenePBR,balanceOutdoorPBR} from './forma-pbr-engine-r70.js?v=R263';
 import {applyPhysicalLight,applyCanopyDepth} from './forma-physical-light-r71.js?v=R71';
 import {createPathTraceMode,physicalSkyR159} from './forma-path-tracing-r75.js?v=R215';
@@ -1110,8 +1110,8 @@ const windR74=createWindSystem(THREE);let windAmountR74=window.innerWidth<=850?1
 let pathTraceR72=null,gpuLostR75=false,gpuMenuR75=null,gpuPendingFallbackR140=false,gpuRecoveryR140=false;
 import {updateHDRSky} from './forma-pbr-sky-r64.js?v=R250';
 import {photographicHDR} from './forma-photo-assets-r73.js?v=R73';
-import {makePhotographicSky,updatePhotographicSky,photographicFog,solarAppearance,continuousSkyPalette} from './forma-photographic-environment-r71.js?v=R239';
-import {installSoftPenumbra,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=R265';
+import {makePhotographicSky,updatePhotographicSky,photographicFog,solarAppearance,continuousSkyPalette} from './forma-photographic-environment-r71.js?v=R266';
+import {installSoftPenumbra,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=R266';
 const pbrR63Enabled=new URLSearchParams(location.search).get('pbr')!=='off';
 const r66AOEnabled=pbrR63Enabled&&new URLSearchParams(location.search).get('ao')!=='off';
 let postFXEnabledR236=r66AOEnabled,postFXSlowR236=0,postFXCooldownR236=0,temporalRevisionR238=0;
@@ -1126,7 +1126,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
 import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R244';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R264';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R266';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R245';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalMaple} from './forma-landscape-3d-maple-r41.js?v=R43';
@@ -2566,7 +2566,7 @@ function rebuild(){
   return '';
  }});
  window.FORMA_PBR_DIAGNOSTICS=()=>({...pbrStats,sharedLight:scene.userData.formaSharedLightingR257,grassBlades:turfDetail?.userData?.bladeCount||0,solar:{...solarSettings},aoSakuraProfile:scene.userData.formaSakuraR225,adaptive:window.FORMA_ADAPTIVE_LIGHT_R256(),environmentIntensity:scene.environmentIntensity,sunIntensity:scene.getObjectByName('sun')?.intensity,shadowSize:scene.getObjectByName('sun')?.shadow.mapSize.x,hdrSky:!!scene.userData.formaHDRSkyR64,siteShadow:scene.userData.formaSiteShadowR249||null,windPlants:windR74.count,wind:effectiveWindR246(),winterWindOff:winterWindOffR246(),lightProfile:scene.userData.formaLightProfileR235||scene.userData.formaLightProfileR69||null,gtao:!!scene.userData.formaGTAOR66,ssgi:!!scene.userData.formaSSGIR70,atmosphereR70:scene.userData.formaAtmosphereR70||null,photoHDR:!!scene.userData.formaPhotographicHDRR67,oakBark:window.FORMA_OAK_BARK_R67||'loading'});
- if(!treeLineupMode){const seenR258=new Set();root.traverse(n=>{if(!n.isMesh||n.userData?.formaWeatherPreview)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m?.isMeshStandardMaterial||seenR258.has(m))continue;seenR258.add(m);if(m.userData?.formaPBRRoleR63==='glass'){m.envMapIntensity=Math.max(1.75,m.envMapIntensity??1);m.roughness=Math.min(.15,Math.max(.075,m.roughness));}else if(m.userData?.formaPBRRoleR63==='bark'){m.envMapIntensity=Math.max(.42,m.envMapIntensity??0);}}});}
+ if(!treeLineupMode){const seenR258=new Set();root.traverse(n=>{if(!n.isMesh||n.userData?.formaWeatherPreview)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m?.isMeshStandardMaterial||seenR258.has(m))continue;seenR258.add(m);if(m.userData?.formaPBRRoleR63==='glass'){m.envMapIntensity=Math.max(1.55,m.envMapIntensity??1);m.roughness=Math.min(.16,Math.max(.09,m.roughness));}else if(m.userData?.formaPBRRoleR63==='bark'){m.envMapIntensity=Math.max(.42,m.envMapIntensity??0);if(doc.atmosphere.season!=='winter'&&!m.userData.formaBarkSoftR266){if(m.normalMap)m.normalScale.multiplyScalar(.82);if(m.bumpMap)m.bumpScale*=.82;m.userData.formaBarkSoftR266=true;}}}});}
  applyWetMaterialResponse(root,doc.atmosphere);
  if(treeLightEnabledR230){for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind))installTreeLightingR230(THREE,group,{species:o.catalogId||o.type,height:o.height||o.width,diameter:o.diameter||o.width});}}
  if(!winterWindOffR246())for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind)||(ref.type==='extra'&&/fern|periwinkle|wild-shrub|pine|spruce|fir|thuja|juniper|cedar/i.test(o.type)))windR74.add(group,Number(o.height)||Number(o.width)||2);}
@@ -4530,7 +4530,7 @@ function updateSun(){
    if(snowBounce>0)bounced.color.lerp(new THREE.Color('#e8edf1'),snowBounce*.80);
   }
   scene.environmentIntensity=(.08+.32*day+.08*twilight+(winterDay?.055:.075)*snowBounce*day)*(wet?1.08:1);
-  if(!treeLineupMode&&!winterDay&&daylight){scene.environmentIntensity*=1.12;if(sky)sky.intensity*=1.12;if(bounced)bounced.intensity*=1.20;}
+  if(!treeLineupMode&&!winterDay&&daylight){scene.environmentIntensity*=1.12;if(sky)sky.intensity*=1.15;if(bounced)bounced.intensity*=1.23;}
   // Retain a brighter sunlit side without lifting the entire frame.
   renderer.toneMappingExposure=daylight?(winterDay?(.99+.035*day-.025*winterSnow):(1.00+.09*day))*(wet?1.04:1):atmosphere.exposure;
   if(sakuraWebGLDemoR222)renderer.toneMappingExposure*=Math.pow(2,sakuraExposureR228);
@@ -6238,7 +6238,7 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
  const allowed=postFXEnabledR236&&state.view!=='2d'&&!gpuRecoveryR140&&quality!=='eco'&&(!sakuraWebGLDemoR222||sakuraQualityR222!=='basic')&&(force||performance.now()>postFXCooldownR236)&&(force||!adaptive||sceneDetail)&&(force||detail||!phone||settled);
  const stillTest=sakuraWebGLDemoR222&&new URLSearchParams(location.search).get('still')==='1';
  const temporal=settled&&!weak&&(!phone||new URLSearchParams(location.search).get('taa')==='1'||sceneDetail)&&!state.painting&&!state.down&&!motionR156.active&&effectiveWindR246()===0&&!waterSurfaces.length&&!['rain','snow','fog'].includes(doc.atmosphere.weather)&&(stillTest||winterWindOffR246()||sceneAtmosphere.clouds<=1);
- ao=renderPhotorealFrame(THREE,renderer,scene,camera,{enabled:allowed,force,mode:phone||weak?'ssao':'gtao',gi:!phone&&!weak&&(force||sceneDetail||['high','ultra'].includes(quality)),temporal,detailSharp:!treeLineupMode&&settled&&!state.painting&&!state.down&&!motionR156.active&&!gpuRecoveryR140&&quality!=='eco',temporalKey:String(temporalRevisionR238),onReady:()=>renderGate.invalidate()});
+ ao=renderPhotorealFrame(THREE,renderer,scene,camera,{enabled:allowed,force,mode:phone||weak?'ssao':'gtao',gi:!phone&&!weak&&(force||sceneDetail||['high','ultra'].includes(quality)),temporal,detailSharp:false,temporalKey:String(temporalRevisionR238),onReady:()=>renderGate.invalidate()});
  }finally{if(authored){fog.near=authored.near;fog.far=authored.far;}scene.userData.formaAtmosphereR70=post;}
  scene.userData.formaGTAOR66=ao&&scene.userData.formaPostFXR236.startsWith('gtao');
  const label=scene.userData.formaPostFXR236==='gtao + ssgi'?'GTAO + экранное отражённое освещение':scene.userData.formaPostFXR236==='gtao'?'GTAO · пространственные тени':scene.userData.formaPostFXR236==='ssao'?'SSAO · пространственные тени':'PBR · локальные тени';
