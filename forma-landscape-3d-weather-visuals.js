@@ -132,28 +132,42 @@ function addRain(T,root,site,precipitation){
  mesh.userData.formaWeatherPreview=true;mesh.userData.livePrecipitationR217={kind:'rain',initial:Float32Array.from(verts),width:w,depth:h};mesh.frustumCulled=false;
  root.add(mesh);
 }
-function addPuddles(T,root,site,groundAt,intensity){
+function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  if(intensity<2)return;
- const count=Math.min(15,Math.round(intensity*.14));
- if(!count)return;
- const mat=new T.MeshPhysicalMaterial({color:'#75858A',roughness:.085,
-  metalness:.17,transparent:true,opacity:.10+intensity*.003,
-  depthWrite:false,side:T.DoubleSide});
- const rnd=randSeed(372091);const w=site.width||30,h=site.height||40;
- for(let i=0;i<count;i++){
-  const x=(rnd()-.5)*w,z=(rnd()-.5)*h;
-  // These are transient shader-like 3D puddles, NOT persistent objects.
-  // No terrain edits, no saved object IDs and no pickable meshes.
-  const r=.3+rnd()*.8;
-  const mesh=new T.Mesh(new T.CircleGeometry(r,22),mat);
-  mesh.rotation.x=-Math.PI/2;
-  mesh.scale.y=.50+rnd()*.55;
-  mesh.position.set(x,groundAt(x,z)+.047,z);
-  mesh.userData.formaWeatherPreview=true;mesh.renderOrder=2;
-  root.add(mesh);
+ const rnd=randSeed(372091),w=site.width||30,h=site.height||40,zones=[];
+ const amount=intensity/100;
+ const mat=new T.MeshPhysicalMaterial({color:'#222d32',roughness:.075,metalness:.36,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.8,transparent:true,opacity:.93,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ mat.onBeforeCompile=shader=>{shader.vertexShader='varying vec2 formaPuddleUv;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nformaPuddleUv=uv;');shader.fragmentShader='varying vec2 formaPuddleUv;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','float puddleEdge=1.-smoothstep(.76,1.,length(formaPuddleUv*2.-1.));diffuseColor.a*=puddleEdge;\n#include <opaque_fragment>');};
+ mat.customProgramCacheKey=()=> 'forma-puddle-edge-r272';
+ const make=(x,z,rx,rz,angle,base,grass)=>{
+  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+.012;
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(-.018,base(x+dx,z+dz)-height+.012),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
+  if(grass)zones.push({x,z,rx,rz});
+ };
+ // Pavers: position elongated irregular pools entirely inside measured ribbons.
+ let made=0;const maxPath=Math.max(2,Math.round(3+amount*13));
+ const candidates=paths.flatMap(rows=>rows.slice(1,-1).map((row,i)=>({row,next:rows[i+2]})));
+ if(candidates.length)for(let k=0;k<maxPath;k++){
+  const i=Math.floor((k+.45)*candidates.length/maxPath);const item=candidates[Math.min(candidates.length-1,i)];if(!item)continue;
+  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.48+amount*.65,Math.max(.23,Math.hypot(next.x-row.x,next.z-row.z)*.80)),width=Math.min(row.w*.68,.27+amount*.18);
+  if(Math.abs(groundAt(row.x+Math.cos(a)*len,row.z+Math.sin(a)*len)-groundAt(row.x-Math.cos(a)*len,row.z-Math.sin(a)*len))>.09)continue;
+  make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+.075,false);made++;
  }
+ // Lawn: reject houses, other paving and water; reserve a gap in the grass.
+ const maxGrass=Math.max(2,Math.round(3+amount*11)),allowed=options.lawnAllowed||(()=>true),base=options.lawnHeight||groundAt;
+ for(let k=0,tries=0;k<maxGrass&&tries<maxGrass*35;tries++){
+  const x=(rnd()-.5)*w*.82,z=(rnd()-.5)*h*.82,rx=.43+rnd()*(.55+amount*.7),rz=.27+rnd()*.55;
+  if(zones.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(rx,rz)+Math.max(p.rx,p.rz)+.35))continue;
+  if(![0,1,2,3,4,5,6,7].every(i=>allowed(x+Math.cos(i*Math.PI/4)*rx*1.15,z+Math.sin(i*Math.PI/4)*rz*1.15)))continue;
+  if(!allowed(x,z)||Math.abs(base(x-rx,z)-base(x+rx,z))>.09||Math.abs(base(x,z-rz)-base(x,z+rz))>.09)continue;
+  make(x,z,rx,rz,0,base,true);k++;
+ }
+ root.userData.formaPuddleZonesR272=zones;
+ if(!made&&!zones.length)mat.dispose();
 }
-export function addWeatherSceneVisuals(T,root,terrainMesh,doc,terrainAt,paths=[]){
+export function addWeatherSceneVisuals(T,root,terrainMesh,doc,terrainAt,paths=[],options={}){
  if(!root||!doc)return;
  const state=doc.atmosphere||{},effects=normalizeWeatherEffects(state.effects);
  const {snow,rain}=weatherEffectsVisible(state);
@@ -164,7 +178,7 @@ export function addWeatherSceneVisuals(T,root,terrainMesh,doc,terrainAt,paths=[]
  }
  if(rain){
   if(state.weather==='rain')addRain(T,root,doc.site,effects.rainIntensity);
-  addPuddles(T,root,doc.site,terrainAt,effects.puddles);
+  addPuddles(T,root,doc.site,terrainAt,effects.puddles,paths,options);
  }
 }
 export function applyWetMaterialResponse(root,atmosphere){

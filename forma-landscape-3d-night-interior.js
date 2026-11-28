@@ -23,7 +23,7 @@ export function nightInteriorMode(time){
  return time==='night'||time==='evening'||time==='blue-hour';
 }
 export function interiorLightColor(temperature){
- return {warm:'#FFD2A0',neutral:'#EEE8DA',cool:'#C7E4FF'}[temperature]||'#FFD2A0';
+ return {warm:'#FFA94D',neutral:'#EEE8DA',cool:'#C7E4FF'}[temperature]||'#FFA94D';
 }
 /** Perceptually progressive, intentionally restrained physically visible night lighting.
  * Both sliders matter: brightness controls fixture power and indirect light,
@@ -37,10 +37,10 @@ export function interiorLightLevels(raw){
  const g=Math.pow(c.windowGlow/100,1.08);
  return {
   enabled,
-  pointIntensity:enabled?0.6+19*b:0,
+  pointIntensity:enabled?0.6+16*b:0,
   fixtureEmission:enabled?0.18+5.8*b:0,
-  windowEmission:enabled?(0.045+1.35*b)*(0.08+0.92*g):0,
-  floorEmission:enabled?0.045+0.46*b:0,
+  windowEmission:enabled?(0.018+0.22*b)*(0.08+0.92*g):0,
+  floorEmission:enabled?0.018+0.095*b:0,
   glassClarity:enabled?Math.min(.40,.34*b):0
  };
 }

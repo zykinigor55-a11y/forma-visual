@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R271</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R272</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1133,9 +1133,9 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R271';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R272';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R271';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R272';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R245';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalMaple} from './forma-landscape-3d-maple-r41.js?v=R43';
@@ -1196,13 +1196,13 @@ import {normalizeWeatherEffects,weatherEffectsVisible} from './forma-landscape-w
 import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R221b';
 import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R219';
 import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R268';
-import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R271';
+import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217} from './forma-landscape-3d-weather-visuals.js?v=R272';
 import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
 import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R268';
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
 import {attachObjectSnowPreview,refreshAllObjectSnowPreview} from './forma-landscape-3d-object-snow-r243.js?v=R248';
-import {normalizeNightInterior,nightInteriorMode,effectiveInteriorR271} from './forma-landscape-3d-night-interior.js?v=R271';
-import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R271';
+import {normalizeNightInterior,nightInteriorMode,effectiveInteriorR271} from './forma-landscape-3d-night-interior.js?v=R272';
+import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R272';
 import {createOutdoorReflectionMap,updateOutdoorReflectionMap} from './forma-landscape-3d-environment.js';
 import {TERRAIN_GRID,resampleTerrainGrid,sampledTerrainNormals} from './forma-landscape-3d-terrain-grid.js?v=grid192-20261126';
 import {walkStep,walkMovementKey,walkCanOccupy,WALK_EYE_HEIGHT} from './forma-landscape-3d-walk.js';
@@ -2376,6 +2376,7 @@ function turfMasks(){
 }
 function lawnAllowedR90(x,z){
  if(riverWaterAtR219(x,z))return false;
+ if(root?.userData?.formaPuddleZonesR272?.some(p=>((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2<.87))return false;
  const px=x+doc.site.width/2,pz=z+doc.site.height/2;
  if(!inParcel({x:px,y:pz},doc.site))return false;
  if(lawnTestMode)return true;
@@ -2499,7 +2500,7 @@ function updateTurfDetail(){
  root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();
 }
 function rebuild(){
- reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();
+ if(reflectionR265.target)clearLocalReflectionR265();reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();
  temporalRevisionR238++;
  updateRiverCacheR219();
  disposeLiveFogR217();
@@ -2563,8 +2564,9 @@ function rebuild(){
    attachObjectSnowPreview(THREE,group,kind,doc.atmosphere,{mobile:phone,budget:perPlant});
   }
  }
- const winterPathsR244=[];if(weatherEffectsVisible(doc.atmosphere).snow)for(const o of doc.objects){if(catalog(o.catalogId)?.group!=='pavers'||!o.points||o.points.length<2)continue;for(const part of pavingSegments(o,Math.max(.35,lineLength(o.points)/2400))){winterPathsR244.push(part.rows.map(r=>({x:(r.left.x+r.right.x)/2-doc.site.width/2,z:(r.left.y+r.right.y)/2-doc.site.height/2,w:Math.hypot(r.left.x-r.right.x,r.left.y-r.right.y)/2,lx:r.left.x-doc.site.width/2,lz:r.left.y-doc.site.height/2,rx:r.right.x-doc.site.width/2,rz:r.right.y-doc.site.height/2})));}}
- addWeatherSceneVisuals(THREE,root,terrainMesh,doc,terrainAt,winterPathsR244);
+ const winterPathsR244=[];if(weatherEffectsVisible(doc.atmosphere).snow||weatherEffectsVisible(doc.atmosphere).rain)for(const o of doc.objects){if(catalog(o.catalogId)?.group!=='pavers'||!o.points||o.points.length<2)continue;for(const part of pavingSegments(o,Math.max(.35,lineLength(o.points)/2400))){winterPathsR244.push(part.rows.map(r=>({x:(r.left.x+r.right.x)/2-doc.site.width/2,z:(r.left.y+r.right.y)/2-doc.site.height/2,w:Math.hypot(r.left.x-r.right.x,r.left.y-r.right.y)/2,lx:r.left.x-doc.site.width/2,lz:r.left.y-doc.site.height/2,rx:r.right.x-doc.site.width/2,rz:r.right.y-doc.site.height/2})));}}
+ root.userData.formaPuddleZonesR272=[];
+ addWeatherSceneVisuals(THREE,root,terrainMesh,doc,terrainAt,winterPathsR244,{lawnAllowed:lawnAllowedR90,lawnHeight:lawnSurfaceAtR90});
  const pbrStats=calibrateScenePBR(THREE,root,{enabled:pbrR63Enabled,classify:n=>{
   const key=n.userData?.key;
   if(!key)return n.name==='forma-close-turf-detail'?'plants':'';
@@ -4279,7 +4281,7 @@ function setupLiveFogR216(){
   host.innerHTML='<div data-live-tabs style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0 8px">'+[['weather','Погода'],['cloud','Облака'],['fog','Туман'],['bolt','Молнии']].map(([k,n])=>'<button type="button" data-live-tab="'+k+'">'+n+'</button>').join('')+'</div><div data-live-section="weather" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0" role="group" aria-label="Быстрый выбор погоды">'+[['sunny','Солнце'],['overcast','Облака'],['rain','Дождь'],['storm','Гроза'],['after-rain','После дождя'],['snow','Снег'],['fog','Дымка']].map(([v,l])=>'<button type="button" data-live-weather="'+v+'" style="font-size:11px;padding:5px 2px;min-width:0">'+l+'</button>').join('')+'</div><div data-live-section="fog" style="display:flex;gap:5px;margin:8px 0"><button type="button" data-fog-toggle="groundDensity" style="flex:1">Туман над землёй</button><button type="button" data-fog-toggle="waterDensity" style="flex:1">Над водой</button></div><div class="weather-strength-sliders">'+fields.map(([k,l,a,b,step])=>'<label data-fog-field="'+k+'">'+l+' <output data-live-fog-value="'+k+'"></output></label><input data-fog-field="'+k+'" aria-label="'+l+'" data-live-fog="'+k+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'">').join('')+'</div><label data-live-section="bolt" style="display:flex;align-items:center;gap:8px;padding:8px 0"><input id="lightningR267" type="checkbox"> Вспышки молний (гроза)</label><small>Эффекты видны в 3D и автоматически передаются в AI-фото и видео. Туман над водой действует только на существующие водоёмы.</small>';
   const preview=document.createElement('div');preview.style.cssText='margin:4px 0 8px';host.querySelector('[data-live-tabs]').after(preview);preview.dataset.liveSection='weather';mountLiveWeatherPreviewR217(preview,currentLiveAtmosphereR216);const tabFor=k=>k.startsWith('cloud')?'cloud':k.startsWith('lightning')?'bolt':'fog';for(const el of host.querySelectorAll('[data-fog-field]'))el.dataset.liveSection=tabFor(el.dataset.fogField);const cloudFields=document.createElement('div');cloudFields.dataset.liveSection='cloud';cloudFields.className='weather-strength-sliders';for(const [id,label] of [['cloudCover','Облачность'],['cloudDensity','Плотность облаков'],['cloudHeight','Высота облаков'],['cloudThickness','Толщина слоя']]){const base=$('#'+id);if(!base)continue;const line=document.createElement('label'),out=document.createElement('output'),slider=document.createElement('input');line.textContent=label+' ';line.append(out);slider.type='range';slider.min=base.min;slider.max=base.max;slider.step=base.step;const update=()=>{slider.value=base.value;out.textContent=slider.value+'%';};update();slider.oninput=()=>{base.value=slider.value;base.dispatchEvent(new Event('input',{bubbles:true}));out.textContent=slider.value+'%';};slider.onchange=()=>base.dispatchEvent(new Event('change',{bubbles:true}));base.addEventListener('input',update);base.addEventListener('change',update);cloudFields.append(line,slider);}host.append(cloudFields);const setTab=tab=>{host.querySelectorAll('[data-live-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.liveTab===tab)));host.querySelectorAll('[data-live-section]').forEach(el=>{el.style.display=el.dataset.liveSection===tab?'':'none';if(el.dataset.liveSection===tab&&el.hasAttribute('data-live-section')&&!el.hasAttribute('data-fog-field')&&el!==preview){if(tab==='weather')el.style.display='grid';if(tab==='fog'||tab==='bolt')el.style.display='flex';}});};host.querySelectorAll('[data-live-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.liveTab));setTab('weather');
   host.querySelectorAll('[data-live-weather]').forEach(button=>button.onclick=()=>{
-   const weather=$('#weather'),storm=button.dataset.liveWeather==='storm';liveFogR216.storm=storm;saveLiveAtmosphereR267();weather.value=storm?'rain':button.dataset.liveWeather;weather.dispatchEvent(new Event('change',{bubbles:true}));if(storm){doc.atmosphere.effects=normalizeWeatherEffects({...doc.atmosphere.effects,surfaceWetness:90,rainIntensity:Math.max(75,doc.atmosphere.effects.rainIntensity||0)});save();queueWeatherSceneUpdate(true);const el=$('#quickWeatherRainIntensity')||$('#weatherRainIntensity');if(el&&Number(el.value)<65){el.value='65';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}syncQuickClimateControls();sync();
+   const weather=$('#weather'),storm=button.dataset.liveWeather==='storm';liveFogR216.storm=storm;saveLiveAtmosphereR267();weather.value=storm?'rain':button.dataset.liveWeather;weather.dispatchEvent(new Event('change',{bubbles:true}));if(storm){doc.atmosphere.effects=normalizeWeatherEffects({...doc.atmosphere.effects,surfaceWetness:90,puddles:Math.max(55,doc.atmosphere.effects.puddles||0),rainIntensity:Math.max(75,doc.atmosphere.effects.rainIntensity||0)});save();queueWeatherSceneUpdate(true);const el=$('#quickWeatherRainIntensity')||$('#weatherRainIntensity');if(el&&Number(el.value)<65){el.value='65';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}syncQuickClimateControls();sync();
    if(weather.value==='snow'&&doc.atmosphere.effects.snowfall===0){const el=document.querySelector('#quickWeatherSnowfall');if(el){el.value='35';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}
   });
   host.querySelector('#lightningR267').onchange=e=>{liveFogR216.lightning=e.target.checked;saveLiveAtmosphereR267();renderGate.invalidate();};
@@ -6260,16 +6262,19 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
   if(gpuRecoveryR140||gpuLostR75||quality==='eco'||autoReduced){if(r.target)clearLocalReflectionR265();return;}
   if(r.blocked||!r.dirty||document.hidden||state.painting||state.down||state.drag||motionR156.active||now-lastCameraMotionR106<1400||now-r.changedAt<1000||now-r.last<12000||lastRenderCost>(phone?35:75)||currentPlantCount>(phone?24:70))return;
   const house=pickables.find(n=>n.userData.key==='house:main');if(!house)return;
-  const materials=new Set(),glassMeshes=[];
+  const materials=new Set(),glassMeshes=[],wetMaterials=new Set();
+  root.traverse(n=>{if(n.userData?.formaPuddleR272&&n.material)wetMaterials.add(n.material);});
   house.traverse(n=>{if(!n.isMesh)return;const list=Array.isArray(n.material)?n.material:[n.material];if(list.some(m=>m?.userData?.formaPBRRoleR63==='glass'||m?.name==='aframe-panoramic-glass')){glassMeshes.push(n);for(const m of list)if(m?.userData?.formaPBRRoleR63==='glass'||m?.name==='aframe-panoramic-glass')materials.add(m);}});
-  if(!materials.size){r.dirty=false;return;}
+  if(!materials.size&&!wetMaterials.size){r.dirty=false;return;}
   const origin=house.getWorldPosition(new THREE.Vector3());house.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(house),height=Math.max(1.6,Math.min(3.5,(box.max.y-box.min.y)*.35));
   origin.y+=height;
+  const wetProbe=wetMaterials.size>0;
+  if(wetProbe){const p=root.children.find(n=>n.userData?.formaPuddleR272);if(p){origin.copy(p.position);origin.y+=.24;}}
   const target=new THREE.WebGLCubeRenderTarget(phone?64:128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
   const probe=new THREE.CubeCamera(.25,Math.max(100,Math.min(camera.far,3000)),target);probe.position.copy(origin);probe.updateMatrixWorld(true);
   const hidden=[];const hide=n=>{if(n?.visible){hidden.push(n);n.visible=false;}};
-  hide(house);hide(turfDetail);hide(groundGizmoR171);
+  if(!wetProbe)hide(house);hide(turfDetail);hide(groundGizmoR171);
   for(const n of root.children)if(n.userData?.editorOnly||n.userData?.formaWeatherPreview||n.name==='forma-parcel-outline')hide(n);
   const shadowAuto=renderer.shadowMap.autoUpdate,shadowDirty=renderer.shadowMap.needsUpdate,oldTarget=renderer.getRenderTarget(),oldCubeFace=renderer.getActiveCubeFace(),oldMip=renderer.getActiveMipmapLevel();
   let ok=false;const start=performance.now();r.last=now;
@@ -6278,8 +6283,8 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
   finally{for(const n of hidden)n.visible=true;renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.needsUpdate=shadowDirty;renderer.setRenderTarget(oldTarget,oldCubeFace,oldMip);}
   r.cost=performance.now()-start;
   if(!ok){target.dispose();return;}
-  clearLocalReflectionR265();r.target=target;r.materials=[...materials];
-  for(const m of r.materials){m.envMap=target.texture;m.envMapIntensity=doc.atmosphere.weather==='rain'?1.28:1.12;m.needsUpdate=true;}
+  clearLocalReflectionR265();r.target=target;r.materials=wetProbe?[...wetMaterials]:[...materials];
+  for(const m of r.materials){m.envMap=target.texture;m.envMapIntensity=wetProbe?1.65:1.12;m.needsUpdate=true;}
   r.dirty=false;if(r.cost>(phone?180:450))r.blocked=true;temporalRevisionR238++;renderGate.invalidate();
  }
  function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{

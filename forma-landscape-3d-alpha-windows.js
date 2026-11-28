@@ -1,5 +1,5 @@
 import {alphaOpeningPlanes,ALFA_OPENING_DETAIL} from './forma-landscape-3d-alpha-openings.js?v=alpha-wall-240-v1-20261122';
-import {normalizeNightInterior,interiorLightColor,interiorLightLevels} from './forma-landscape-3d-night-interior.js?v=R271';
+import {normalizeNightInterior,interiorLightColor,interiorLightLevels} from './forma-landscape-3d-night-interior.js?v=R272';
 /* FORMA / ALFA: transparent architectural window assembly.
  * Architectural visualization only, not manufacturer shop drawings.
  * Units: metres; facade front is local +Z.
@@ -41,7 +41,7 @@ function glassMaterial(T,{night=false,inner=false,interior=null}={}){
  // Source geometry, glazed area, two pane depths and 140mm installation
  // are untouched. Only authored translucency and indoor light change.
  const baseOpacity=inner?.20:night?.69:.76;
- const opacity=visible?(inner?.10:Math.max(.25,.69-.21*clarity-levels.glassClarity)):
+ const opacity=visible?(inner?.10:Math.max(.15,.54-.22*clarity-levels.glassClarity)):
   night?(inner?.22:.81):baseOpacity;
  const temp=interiorLightColor(cfg.temperature);
  const m=new T.MeshPhysicalMaterial({
@@ -50,7 +50,7 @@ function glassMaterial(T,{night=false,inner=false,interior=null}={}){
   transparent:true,opacity,depthWrite:false,side:T.DoubleSide,ior:1.52,
   clearcoat:.76,clearcoatRoughness:.055,envMapIntensity:inner?.40:1.38,
   emissive:temp,
-  emissiveIntensity:visible?levels.windowEmission*(inner?.24:1):0
+  emissiveIntensity:visible?levels.windowEmission*(inner?.12:.45):0
  });
  m.userData.alphaSmokedGlass={
   tinted:true,tint:'graphite-smoke',isInnerLeaf:inner,
@@ -242,7 +242,7 @@ export function addAlphaVisibleInterior(T,g,{w,d,eave,rise,half,night=false,inte
   fixture.visible=lit;
   if(lit&&typeof T.PointLight==='function'){
    const bulb=new T.PointLight(interiorLightColor(cfg.temperature),
-    lights,Math.min(13,d*1.15),2);
+    lights,Math.min(6,d*.62),2);
    bulb.position.set(0,2.86,z);bulb.castShadow=false;
    bulb.userData.architecturePart='alpha-interior-artificial-light';
    g.add(bulb);
@@ -250,7 +250,7 @@ export function addAlphaVisibleInterior(T,g,{w,d,eave,rise,half,night=false,inte
  }
  if(lit&&typeof T.PointLight==='function'){
   const entryLight=new T.PointLight(interiorLightColor(cfg.temperature),
-   lights*.72,Math.min(10,d*.95),2);
+   lights*.36,Math.min(4.5,d*.55),2);
   entryLight.position.set(-.45,2.36,d/2-1.5);
   entryLight.castShadow=false;
   entryLight.userData.architecturePart='alpha-interior-entrance-light';

@@ -71,7 +71,7 @@ export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='
  group.userData.architecturePart='architectural-roof-string-lights';
  group.userData.garland={...cfg};
  const isLit=night&&cfg.brightness>0;
- const hue=cfg.temperature==='cool'?'#D7EEFF':'#FFD1A0';
+ const hue=cfg.temperature==='cool'?'#D7EEFF':'#FFA33D';
  const pitch=cfg.type==='retro'?.63:cfg.type==='icicle'?.32:.24;
  const paths=garlandLayout({width,depth,height:eave,rise,overhang,roof,style,placement:cfg.placement});
  const {samples,segments}=sampledSegments(paths,pitch,340);
@@ -120,6 +120,10 @@ export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='
  instances.instanceMatrix.needsUpdate=true;
  instances.name='roof-garland-'+cfg.type+'-'+cfg.temperature;
  group.add(instances);
+ if(isLit){
+  const haloGeo=new T.PlaneGeometry(1,1),haloMat=new T.ShaderMaterial({uniforms:{hue:{value:new T.Color(hue)},strength:{value:Math.min(.62,.18+cfg.brightness/400*.44)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 p=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);p.xy+=position.xy*length(instanceMatrix[0].xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec2 vUv;uniform vec3 hue;uniform float strength;void main(){float r=length(vUv-.5)*2.;float a=exp(-r*r*7.)*(1.-smoothstep(.65,1.,r))*strength;gl_FragColor=vec4(hue,a);\n#include <colorspace_fragment>\n}`});
+  const halos=new T.InstancedMesh(haloGeo,haloMat,bulbs.length);for(let i=0;i<bulbs.length;i++){dummy.position.set(...bulbs[i]);dummy.scale.setScalar(retro?.34:.19);dummy.updateMatrix();halos.setMatrixAt(i,dummy.matrix);}halos.instanceMatrix.needsUpdate=true;halos.frustumCulled=false;halos.raycast=()=>{};halos.renderOrder=8;group.add(halos);
+ }
  // Only two tiny unshadowed light sources even when dozens of bulbs are rendered.
  // On phones this avoids dozens of dynamic punctual lights and GPU stalls.
  if(isLit&&typeof T.PointLight==='function'){

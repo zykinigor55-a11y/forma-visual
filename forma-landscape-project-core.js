@@ -2,11 +2,11 @@ import {normalizeWillowGrowth} from './forma-landscape-willow-growth.js';
 import {normalizeMapleGrowth} from './forma-landscape-maple-growth.js?v=R39';
 import {normalizePineGrowth} from './forma-landscape-pine-growth.js';
 import {WEATHER_EFFECT_DEFAULTS,normalizeWeatherEffects} from './forma-landscape-weather-effects.js?v=R244';
-import {INTERIOR_NIGHT_DEFAULTS,normalizeNightInterior} from './forma-landscape-3d-night-interior.js?v=R271';
-import {ROOF_GARLAND_DEFAULTS,normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R271';
+import {INTERIOR_NIGHT_DEFAULTS,normalizeNightInterior} from './forma-landscape-3d-night-interior.js?v=R272';
+import {ROOF_GARLAND_DEFAULTS,normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R272';
 import {sprucePromptStage} from './forma-landscape-tree-photo-identity.js';
 import {visibleSurfaceAreas} from './forma-landscape-area.js?v=paving-segments-P22';
-import {housePresetIds} from './forma-landscape-3d-buildings.js?v=R271';
+import {housePresetIds} from './forma-landscape-3d-buildings.js?v=R272';
 /* FORMA Landscape Project — real-world geometry is authoritative.
    Units are metres. AI is never trusted for measurements or object coordinates.
  */
