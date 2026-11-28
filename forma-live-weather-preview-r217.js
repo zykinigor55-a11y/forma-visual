@@ -13,11 +13,11 @@ export function mountLiveWeatherPreviewR217(host,read){
   if(document.hidden||!host.getClientRects().length||host.offsetWidth===0||now-last<65){last=host.getClientRects().length?last:0;return;}
   clock+=last?Math.min(.1,(now-last)/1000):0;last=now;
   const t=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:clock,s=read();if(!s)return;
-  const e=s.sunElevation,day=Math.max(0,Math.min(1,(e+14)/35)),warm=Math.max(0,1-Math.abs(e-3)/22);
+  const storm=s.storm&&s.weather==='rain',rain=s.weather==='rain',e=s.sunElevation,day=Math.max(0,Math.min(1,(e+14)/35))*(storm?.48:rain?.72:1),warm=Math.max(0,1-Math.abs(e-3)/22);
   const rgb=(a,b,f)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',')+')';
-  const sky=c.createLinearGradient(0,0,0,h*.77);sky.addColorStop(0,rgb([18,31,50],[89,132,168],day));sky.addColorStop(1,rgb([53+55*warm,67+30*warm,94],[210,218-32*warm,219-55*warm],day));c.fillStyle=sky;c.fillRect(0,0,w,h);
-  if(e>0){const x=w*.76,y=h*.60-Math.min(85,e)*1.1;c.fillStyle='#f5dfb8';c.globalAlpha=.85*(1-s.clouds/160);c.beginPath();c.arc(x,y,8,0,7);c.fill();c.globalAlpha=1;}
-  for(let i=0;i<9;i++){const x=wrap(i*109+t*(2+s.wind*.17),w+180)-90,y=18+(i*29)%55;const g=c.createRadialGradient(x,y,2,x,y,65);g.addColorStop(0,day>.5?'#e6e9e8aa':'#8492ad88');g.addColorStop(1,'#b8c6d000');c.globalAlpha=s.clouds/100;c.save();c.translate(x,y);c.scale(1,.26);c.translate(-x,-y);c.fillStyle=g;c.fillRect(x-66,y-66,132,132);c.restore();}c.globalAlpha=1;
+  const sky=c.createLinearGradient(0,0,0,h*.77);sky.addColorStop(0,rgb([18,31,50],[89,132,168],day));sky.addColorStop(1,rgb([53+55*warm,67+30*warm,94],[210,218-32*warm,219-55*warm],day));c.fillStyle=sky;c.fillRect(0,0,w,h);if(rain){const dark=c.createLinearGradient(0,0,0,150);dark.addColorStop(0,storm?'#17243b':'#424d5b');dark.addColorStop(1,storm?'#566579':'#85919b');c.fillStyle=dark;c.fillRect(0,0,w,h);}
+  if(e>0&&!rain){const x=w*.76,y=h*.60-Math.min(85,e)*1.1;c.fillStyle='#f5dfb8';c.globalAlpha=.85*(1-s.clouds/160);c.beginPath();c.arc(x,y,8,0,7);c.fill();c.globalAlpha=1;}
+  for(let i=0;i<9;i++){const x=wrap(i*109+t*(.6+s.cloudSpeed*.035),w+180)-90,y=18+(i*29)%55;const g=c.createRadialGradient(x,y,2,x,y,65);g.addColorStop(0,storm?'#152033e8':rain?'#384451cc':day>.5?'#e6e9e8aa':'#8492ad88');g.addColorStop(1,'#b8c6d000');c.globalAlpha=s.clouds/100;c.save();c.translate(x,y);c.scale(1,.26);c.translate(-x,-y);c.fillStyle=g;c.fillRect(x-66,y-66,132,132);c.restore();}c.globalAlpha=1;
   c.fillStyle=rgb([29,44,49],[80,105,97],day);c.beginPath();c.moveTo(0,133);for(let x=0;x<=w;x+=5)c.lineTo(x,113+10*Math.sin(x*.027)+5*Math.cos(x*.067));c.lineTo(w,h);c.lineTo(0,h);c.fill();
   c.fillStyle=rgb([25,38,38],[69,87,70],day);c.fillRect(0,145,w,55);
   if(s.snowGround){c.fillStyle='rgba(222,232,235,'+s.snowGround/130+')';c.fillRect(0,145,w,55);}
@@ -33,7 +33,8 @@ export function mountLiveWeatherPreviewR217(host,read){
   c.fillStyle='rgba(200,211,217,'+s.haze/450+')';c.fillRect(0,88,w,112);
   if(s.rain){c.strokeStyle='rgba(213,228,238,.55)';c.lineWidth=.8;for(let i=0;i<s.rain*1.4;i++){const x=wrap(i*73.17+t*s.wind*1.6,w),y=wrap(i*41.3+t*210,h);c.beginPath();c.moveTo(x,y);c.lineTo(x+s.wind*.09,y+10);c.stroke();}}
   if(s.snowfall){c.fillStyle='#eff2f2';for(let i=0;i<s.snowfall*1.1;i++){const x=wrap(i*61.7+t*s.wind*.58+Math.sin(t+i)*3,w),y=wrap(i*47.3+t*(19+i%10),h);c.globalAlpha=.45+(i%3)*.2;c.beginPath();c.arc(x,y,.75+(i%3)*.35,0,7);c.fill();}c.globalAlpha=1;}
-  note.textContent='Ветер '+s.wind+'% · Облака '+s.clouds+'%'+(s.rain?' · Дождь '+s.rain+'%':'')+(s.snowfall?' · Снег '+s.snowfall+'%':'')+(s.groundDensity?' · Туман '+s.groundDensity+'%':'')+(s.hasWater&&s.waterDensity?' · Над водой '+s.waterDensity+'%':'');
+  if(storm&&s.lightning&&t>0&&t%9<.40){c.strokeStyle='#e5edff';c.lineWidth=1.8;c.shadowColor='#a6c7ff';c.shadowBlur=9;c.beginPath();c.moveTo(355,14);c.lineTo(339,40);c.lineTo(360,48);c.lineTo(325,86);c.lineTo(337,91);c.lineTo(312,122);c.moveTo(360,48);c.lineTo(390,62);c.lineTo(378,83);c.stroke();c.shadowBlur=0;}
+  note.textContent=(storm?'Гроза · ':rain?'Дождь · ':'')+'Ветер '+s.wind+'% · Облака '+s.clouds+'%'+(s.rain?' · Дождь '+s.rain+'%':'')+(s.snowfall?' · Снег '+s.snowfall+'%':'')+(s.groundDensity?' · Туман '+s.groundDensity+'%':'')+(s.hasWater&&s.waterDensity?' · Над водой '+s.waterDensity+'%':'');
  }
  requestAnimationFrame(frame);return canvas;
 }
