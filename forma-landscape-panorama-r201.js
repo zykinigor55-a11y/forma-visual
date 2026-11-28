@@ -111,26 +111,31 @@ export function createPanoramaEnvironment(T,scene,{mobile=false,onChange=()=>{},
  }
  function apply(v,o={}){
   current=normalizePanorama(v);lastOptions=o;
-  const {time='day',weather='sunny',fog='#b8c7c4',side=40,mode='3d',camera=null,terrainMaterial=null,tile=1.05,edgeWidth=8,season:authoredSeason=current.season,snowGround=0,snowTrees=0,snowDepth=18}=o;
+  const {time='day',weather='sunny',storm=false,cloudDarkness=50,flash=0,fog='#b8c7c4',side=40,mode='3d',camera=null,terrainMaterial=null,tile=1.05,edgeWidth=8,season:authoredSeason=current.season,snowGround=0,snowTrees=0,snowDepth=18}=o;
   const useNear=current.near.type!=='off',useFar=current.far.type!=='off',use=useNear||useFar;
   const winter=authoredSeason==='winter';root.visible=(use||winter)&&mode!=='2d';
   const minimum=Math.max(side*Math.SQRT2*.5+12,mode==='3d'&&camera?Math.hypot(camera.position.x,camera.position.z)+20:0);
   const rNear=Math.max(current.near.distance,minimum),rFar=Math.max(current.far.distance,minimum+(useNear?100:0),useNear?rNear+100:0);
   const outer=Math.max(useNear?rNear:0,useFar?rFar:0,minimum);
-  const sky=new T.Color(fog),light=({day:1,morning:.88,evening:.69,'blue-hour':.38,night:.14})[time]||1;
-  const haze=Math.min(.75,current.haze/100+(weather==='fog'?.40:['rain','snow'].includes(weather)?.14:0));
-  const season=['summer','spring','autumn','winter'].indexOf(authoredSeason),tint=time==='evening'?'#ffe5c9':time==='night'||time==='blue-hour'?'#afc6ea':'#ffffff';
+  // R269: photo rings bypass scene tone mapping, so explicitly match the weather.
+  const wet=weather==='rain',thunder=wet&&storm,dark=clamp(cloudDarkness,0,100,50)/100;
+  const sky=new T.Color(fog),dayLight=({day:1,morning:.88,evening:.69,'blue-hour':.38,night:.14})[time]||1;
+  const weatherLight=wet?(thunder?.31-.09*dark:.62-.13*dark):weather==='overcast'?.82:1;
+  const light=dayLight*weatherLight+Math.min(.20,Math.max(0,flash)*.12);
+  const hazeLight=wet?(thunder?.92:.96):1;sky.multiplyScalar(hazeLight);
+  const haze=Math.min(.75,current.haze/100+(weather==='fog'?.40:wet?(thunder?.32:.22):weather==='snow'?.14:0));
+  const season=['summer','spring','autumn','winter'].indexOf(authoredSeason),tint=wet?(thunder?'#bfcddd':'#e1e8ee'):time==='evening'?'#ffe5c9':time==='night'||time==='blue-hour'?'#afc6ea':'#ffffff';
   for(const [r,p,d,phase,opacity] of [[near,current.near,rNear,0,haze*.55],[far,current.far,rFar,.64,Math.min(.8,haze+.12)]]){
    load(r,p.type);r.mesh.visible=p.type!=='off'&&r.ready;
    r.mesh.scale.set(d,p.height,d);const embed=relief.has(p.type)?Math.max(1.5,p.height*.025):.85;r.mesh.position.y=p.height/2-embed;r.u.foot.value=relief.has(p.type)?.07:.06;r.u.groundTint.value.copy(floorMat.color).multiply(new T.Color(season===3?'#dbe1e4':'#687a53')).multiplyScalar(light);r.mesh.rotation.y=p.rotation*Math.PI/180;
    const image=r.u.photo.value?.image,ratio=(image?.width||4096)/(image?.height||1024),im2=r.u.photo2.value?.image,ratio2=(im2?.width||4096)/(im2?.height||1024);
    r.u.repeats.value=Math.max(2,Math.round(2*Math.PI*d/(p.height*ratio)/2)*2);
    r.u.ratio2.value=Math.max(2,Math.round(r.u.repeats.value*ratio/ratio2/2)*2)/r.u.repeats.value;
-   r.u.offset.value=phase;r.u.haze.value=relief.has(p.type)?Math.min(.65,opacity+.06):opacity;r.u.sky.value.copy(sky);r.u.tone.value=light;r.u.tint.value.set(tint);r.u.season.value=season;r.u.snow.value=season===3?snowTrees/100:0;r.u.blur.value=current.blur/100;
+   r.u.offset.value=phase;r.u.haze.value=relief.has(p.type)?Math.min(.77,opacity+.10):opacity;r.u.sky.value.copy(sky);r.u.tone.value=light;r.u.tint.value.set(tint);r.u.season.value=season;r.u.snow.value=season===3?snowTrees/100:0;r.u.blur.value=current.blur/100;
   }
   floor.visible=use||winter;floor.position.y=-.055+(winter?Math.min(.60,snowDepth/100)*.70*snowGround/100:0);const reach=outer+Math.max(winter?180:60,outer*.22);floor.scale.set(reach,1,reach);gu.reach.value=reach;gu.radius.value=outer;gu.plotHalf.value=side*.5;gu.edgeWidth.value=Math.max(0,Math.min(20,Number(edgeWidth)||0));gu.nearRadius.value=rNear;gu.farRadius.value=rFar;gu.nearOn.value=useNear?1:0;gu.farOn.value=useFar?1:0;gu.sky.value.copy(sky);gu.haze.value=haze;gu.relief.value=relief.has(current.far.type)?1:0;gu.snow.value=season===3?snowGround/100:0;syncGroundMaterial(terrainMaterial,side,reach);
   if(camera?.isPerspectiveCamera&&root.visible){const needed=reach*2+100;if(camera.far<needed){camera.far=needed;camera.updateProjectionMatrix();}}
-  scene.userData.formaPanorama={...current,near:{...current.near,effectiveDistance:rNear,assetIds:sets[current.near.type]||[],loaded:near.ready},far:{...current.far,effectiveDistance:rFar,assetIds:sets[current.far.type]||[],loaded:far.ready},treeLine:use,groundContinuity:'same-pbr-turf-with-forest-edge-transition',preserveReferenceSkyline:true};
+  scene.userData.formaPanorama={...current,near:{...current.near,effectiveDistance:rNear,assetIds:sets[current.near.type]||[],loaded:near.ready},far:{...current.far,effectiveDistance:rFar,assetIds:sets[current.far.type]||[],loaded:far.ready},treeLine:use,groundContinuity:'same-pbr-turf-with-forest-edge-transition',weatherGradeR269:{weather,storm:thunder,light,haze},preserveReferenceSkyline:true};
  }
  return {apply,retry(){for(const r of rings)r.active='';apply(current,lastOptions);onChange();},dispose(){disposed=true;for(const r of rings)r.request++;root.traverse(n=>{n.geometry?.dispose();n.material?.dispose();});for(const p of cache.values())p.then(t=>t.dispose()).catch(()=>{});cache.clear();blank.dispose();scene.remove(root);}};
 }
