@@ -723,7 +723,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R259</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R260</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1522,6 +1522,12 @@ function readLawnSettingsR90(){
 function commitLawnR90(){
  push();doc.lawn=normalizeLawnR90({profile:lawnTypeR77,height:lawnHeightR90,density:lawnDensityR90,pressed:lawnPressedR90,flowers:lawnFlowersR88,wheatHeight:lawnWheatHeightR88});save();
 }
+function resizeParcelR260(w,h){
+ w=Number(w);h=Number(h);
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<5||h<5||w>500||h>500){status('Размеры: от 5 до 500 м');return false;}
+ if(w!==doc.site.width||h!==doc.site.height){push();doc.site.width=w;doc.site.height=h;save();rebuild();setView(state.view);}
+ $('#plotW').value=doc.site.width;$('#plotH').value=doc.site.height;lawnPanelSyncR90?.();renderGate.invalidate();return true;
+}
 function openLawnPanelR90(){
  if(!lawnPanelR90&&lawnEnabledR90)setupLawnPreviewR77();if(!lawnPanelR90)return;
  if(window.innerWidth>850){dockDesktopLawnR137();showDesktopSectionR137('site');}
@@ -1529,11 +1535,18 @@ function openLawnPanelR90(){
  if(firTestMode||rowanTestMode){const tree=$('#forma-lineup-panel-r74');if(tree)tree.style.display='none';}lawnPanelR90.hidden=false;lawnPanelR90.style.display='grid';lawnPanelSyncR90?.(true);renderGate.invalidate();
 }
 function setupLawnPreviewR77(){
- if(lawnPanelR90)return;const panel=document.createElement('div');lawnPanelR90=panel;panel.id='lawnSettingsR92';panel.setAttribute('aria-label','Настройки газона');
+ if(lawnPanelR90)return;const panel=document.createElement('div');lawnPanelR90=panel;panel.id='lawnSettingsR92';panel.setAttribute('aria-label',lawnIntegratedR90?'Участок и газон':'Настройки газона');
  panel.style.cssText='position:absolute;z-index:26;bottom:76px;left:50%;transform:translateX(-50%);width:min(390px,94%);padding:10px;display:grid;gap:6px;background:#24282df5;border:1px solid #777;border-radius:10px;color:#eee;max-height:65dvh;overflow:auto';
- const title=document.createElement('button');title.textContent='ГАЗОН · R128 ▾';title.type='button';title.style.cssText='min-height:34px;font-weight:600';
+ const title=document.createElement('button');const panelTitle=lawnIntegratedR90?'УЧАСТОК И ГАЗОН':'ГАЗОН';title.textContent=panelTitle+' ▾';title.type='button';title.style.cssText='min-height:34px;font-weight:600';
  const body=document.createElement('div');body.style.cssText='display:grid;gap:6px';
- const options=document.createElement('div');options.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:25dvh;overflow:auto';
+ const parcel=document.createElement('section');parcel.id='lawnParcelR260';parcel.style.cssText='display:grid;gap:7px;padding:9px 5px;border-bottom:1px solid #7776';
+ parcel.innerHTML='<strong style="font-size:12px">РАЗМЕР УЧАСТКА</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="display:grid;gap:3px;font-size:12px">Ширина, м<input id="lawnPlotWR260" type="number" inputmode="decimal" min="5" max="500" step=".5" style="width:100%;min-width:0;box-sizing:border-box;min-height:38px"></label><label style="display:grid;gap:3px;font-size:12px">Длина, м<input id="lawnPlotHR260" type="number" inputmode="decimal" min="5" max="500" step=".5" style="width:100%;min-width:0;box-sizing:border-box;min-height:38px"></label></div><output id="lawnPlotAreaR260" style="font-size:12px"></output><button type="button" id="lawnPlotApplyR260" style="min-height:38px">Применить размеры</button><small id="lawnPlotErrorR260" role="status" style="color:#dc9b87" hidden></small>';
+ const plotW=parcel.querySelector('#lawnPlotWR260'),plotH=parcel.querySelector('#lawnPlotHR260'),plotArea=parcel.querySelector('#lawnPlotAreaR260'),plotError=parcel.querySelector('#lawnPlotErrorR260');
+ const showArea=()=>{const w=Number(plotW.value),h=Number(plotH.value);plotArea.textContent=w>=5&&h>=5&&w<=500&&h<=500?'Площадь прямоугольника: '+(w*h).toLocaleString('ru-RU',{maximumFractionDigits:2})+' м²':'Размеры от 5 до 500 м';};
+ plotW.oninput=plotH.oninput=()=>{plotError.hidden=true;showArea();};
+ parcel.querySelector('#lawnPlotApplyR260').onclick=()=>{if(!resizeParcelR260(plotW.value,plotH.value)){plotError.textContent='Введите ширину и длину от 5 до 500 м.';plotError.hidden=false;}else{plotError.hidden=true;status('Размеры участка применены.');}};
+ function syncParcel(){plotW.value=doc.site.width;plotH.value=doc.site.height;plotError.hidden=true;showArea();}
+ const options=document.createElement('div');options.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:5px';
  const desc=document.createElement('small');desc.style.cssText='text-align:center;color:#c9c9c9';
  const settings=document.createElement('div');settings.style.cssText='display:grid;gap:3px';
  const sliders=[];
@@ -1552,13 +1565,13 @@ function setupLawnPreviewR77(){
  const wheatRow=range('Высота колосьев',35,140,()=>lawnWheatHeightR88,' см',n=>{lawnWheatHeightR88=n;},regen);
  const views=document.createElement('div');views.style.cssText='display:flex;gap:6px;justify-content:center';
  function view(close=false){if(state.view!=='3d')setView('3d');controls.target.set(0,0,0);camera.position.set(close?.65:3.7,close?.38:3.5,close?1.25:5.4);camera.lookAt(controls.target);controls.update();updateSun();invalidateTurfDetail();updateTurfDetail();renderGate.invalidate();renderPhotoFrame();}
- function sync(expand=false){if(expand){body.hidden=false;body.style.display='grid';title.textContent='ГАЗОН · R128 ▾';}const source=LAWN_PROFILES[lawnTypeR77];flowerRow.style.display=(source.herbs==='clover'||source.flowers)?'grid':'none';flowerRow.firstElementChild.textContent=lawnTypeR77==='clover'?'Количество белых цветов':lawnTypeR77==='dandelionPuff'?'Количество пушистых головок':'Количество жёлтых цветов';wheatRow.style.display=source.crop?'grid':'none';heightRow.style.display=pressedRow.style.display=source.crop?'none':'grid';desc.textContent=source.description+(lawnIntegratedR90?' · весь участок':' · тестовая сцена');sliders.forEach(fn=>fn());for(const b of options.children){const active=b.dataset.lawn===lawnTypeR77;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#514839':'';b.style.borderColor=active?'#c9ae85':'';}}
+ function sync(expand=false){if(expand){body.hidden=false;body.style.display='grid';title.textContent=panelTitle+' ▾';panel.scrollTop=0;}if(lawnIntegratedR90)syncParcel();const source=LAWN_PROFILES[lawnTypeR77];flowerRow.style.display=(source.herbs==='clover'||source.flowers)?'grid':'none';flowerRow.firstElementChild.textContent=lawnTypeR77==='clover'?'Количество белых цветов':lawnTypeR77==='dandelionPuff'?'Количество пушистых головок':'Количество жёлтых цветов';wheatRow.style.display=source.crop?'grid':'none';heightRow.style.display=pressedRow.style.display=source.crop?'none':'grid';desc.textContent=source.description+(lawnIntegratedR90?' · весь участок':' · тестовая сцена');sliders.forEach(fn=>fn());for(const b of options.children){const active=b.dataset.lawn===lawnTypeR77;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#514839':'';b.style.borderColor=active?'#c9ae85':'';}}
  lawnPanelSyncR90=sync;
  for(const [id,p] of Object.entries(LAWN_PROFILES)){const b=document.createElement('button');b.type='button';b.dataset.lawn=id;b.textContent=p.name;b.style.cssText='min-height:38px;font-size:12px;white-space:normal';b.onclick=()=>{if(lawnTypeR77===id)return;lawnTypeR77=id;commitLawnR90();const old=cachedGroundTexture;cachedGroundTexture=null;rebuild();old?.dispose();sync();updateTurfDetail();renderGate.invalidate();};options.append(b);}
  if(lawnTestMode)for(const [label,close] of [['Общий вид',false],['Макро',true]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='flex:1;min-height:38px';b.onclick=()=>view(close);views.append(b);}
  if(lawnIntegratedR90){const close=document.createElement('button');close.type='button';close.textContent='Закрыть настройки';close.style.cssText='flex:1;min-height:36px';close.onclick=()=>{panel.style.display='none';if(firTestMode||rowanTestMode){const tree=$('#forma-lineup-panel-r74');if(tree)tree.style.display='flex';}};views.append(close);}
- title.onclick=()=>{body.hidden=!body.hidden;body.style.display=body.hidden?'none':'grid';title.textContent='ГАЗОН · R128 '+(body.hidden?'▴':'▾');};
- body.append(options,desc,settings,views);panel.append(title,body);document.querySelector('main').append(panel);
+ title.onclick=()=>{body.hidden=!body.hidden;body.style.display=body.hidden?'none':'grid';title.textContent=panelTitle+' '+(body.hidden?'▴':'▾');};
+ if(lawnIntegratedR90)body.append(parcel);const typeHeading=document.createElement('strong');typeHeading.textContent='ТИП ГАЗОНА';typeHeading.style.cssText='font-size:12px;padding:5px';body.append(typeHeading,options,desc,settings,views);panel.append(title,body);document.querySelector('main').append(panel);
  if(lawnTestMode){for(const id of ['mobileHouseSelect','sceneCameraCycle','focusHouse','renderComposition','alphaSceneButton']){const b=$('#'+id);if(b)b.style.setProperty('display','none','important');}sync();view(true);}else{sync();panel.style.display='none';const shortcut=document.createElement('button');shortcut.id='lawnShortcutR92';shortcut.type='button';shortcut.textContent='Газон';shortcut.setAttribute('aria-label','Открыть настройки газона');shortcut.onclick=e=>{e.stopPropagation();if(state.tool!=='select')chooseTool('select');openLawnPanelR90();};document.querySelector('main').append(shortcut);}
 }
 let sakuraExposureR228=0;let sakuraQualityR222='auto',sakuraPhaseR222='',sakuraLastSwitchR222=0,sakuraGpuCostR222=0,sakuraSlowR222=0,sakuraRetryDetailR239=0;
@@ -6020,7 +6033,7 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
  };
  $('#season').onchange=()=>{push();doc.atmosphere.season=$('#season').value;const old=cachedGroundTexture;cachedGroundTexture=null;save();rebuild();old?.dispose();syncWeatherIntensityControls()};
  $('#weather').onchange=()=>{push();doc.atmosphere.weather=$('#weather').value;save();rebuild();syncWeatherIntensityControls()};
- $('#resizePlot').onclick=()=>{let w=Number($('#plotW').value),h=Number($('#plotH').value);if(w<5||h<5||w>500||h>500)return status('Размеры: от 5 до 500 м');push();doc.site.width=w;doc.site.height=h;save();rebuild();setView(state.view)};
+ $('#resizePlot').onclick=()=>resizeParcelR260($('#plotW').value,$('#plotH').value);
  $('#selectMainHouse').onclick=()=>{state.selected='house:main';renderProps();renderHouseLibrary();revealSelectedInspector();status('Главный дом выбран — параметры открыты справа. Каталог типов домов находится ниже.')};
  $('#selectedObjectDelete').onclick=deleteSelectedObject;
  const closeMobileObjectEditor=()=>{
