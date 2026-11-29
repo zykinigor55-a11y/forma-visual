@@ -41,6 +41,16 @@ function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))retur
 .forma-growth-image-r346{height:clamp(46px,7vw,78px);width:100%;object-fit:contain;border-radius:5px;display:block;background:#30372f}
 .forma-growth-caption-r346{display:block;text-align:center;padding:3px 0 4px}
 @media(max-width:850px){.forma-growth-image-r346{height:52px}.forma-growth-card-r346{font-size:11px!important}}
+
+/* Botanical V9: static approved artwork, selection light only. */
+.forma-growth-card-r346.forma-botanical-v9{background:#222a25!important;border-color:#414d43!important;gap:3px!important;position:relative;transition:border-color .35s ease,box-shadow .35s ease,background-color .35s ease,color .35s ease;box-shadow:none}
+.forma-growth-card-r346.forma-botanical-v9[aria-pressed=true],.forma-growth-card-r346.forma-botanical-v9.active{border-color:#cbb28a!important;background:#222a25!important;color:#ebd5ad!important;box-shadow:inset 0 0 13px 1px #d4b77d30,0 0 9px #d4b77d38, inset 0 0 0 1px #d4b77d60}
+.forma-botanical-v9 .forma-growth-image-r346{height:auto!important;aspect-ratio:46/35;width:100%;max-height:102px;object-fit:contain;background:#222a25}
+.forma-botanical-v9 .forma-growth-caption-r346{padding:3px 0 0;font-weight:550}
+.forma-botanical-v9 .forma-growth-dims-v9{font-size:10px;line-height:1.3;text-align:center;color:#aab5a9;padding:0 0 3px;transition:color .35s ease}
+.forma-botanical-v9[aria-pressed=true] .forma-growth-dims-v9,.forma-botanical-v9.active .forma-growth-dims-v9{color:#d9c39d}
+@media(max-width:850px){.forma-botanical-v9 .forma-growth-image-r346{max-height:82px}.forma-botanical-v9 .forma-growth-dims-v9{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.forma-botanical-v9,.forma-botanical-v9 *{transition:none!important}}
 `;document.head.append(style);}
 export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,variant='1'){
  ensureCSS();
@@ -49,6 +59,13 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
   button.dataset.formaGrowthCard='1';button.classList.add('forma-growth-card-r346');
   const span=document.createElement('span');span.className='forma-growth-caption-r346';span.textContent=labels[i];button.replaceChildren(span);button.setAttribute('aria-label',labels[i]);
   const img=document.createElement('img');img.className='forma-growth-image-r346';img.alt='';img.hidden=true;
+  if(id==='willow-nana'){
+   button.classList.add('forma-botanical-v9');
+   img.src=new URL('./assets/botanical/nana-v9-'+(i+1)+'.webp',import.meta.url).href;
+   img.hidden=false;img.decoding='async';button.prepend(img);
+   const dim=document.createElement('span');dim.className='forma-growth-dims-v9';dim.textContent=['0,5 × 0,7 м','1,0 × 1,4 м','1,5 × 2,0 м'][i];button.append(dim);
+   return;
+  }
   const key=[id,season,variant,i,stages[i].age].join('|');
   function load(){request(T,key,factory,stages[i],url=>{if(!url||!button.isConnected)return;img.src=url;img.hidden=false;button.prepend(img);});}
   if(typeof IntersectionObserver==='function'){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();load();}});observer.observe(button);}else load();
