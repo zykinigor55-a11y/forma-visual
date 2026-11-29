@@ -68,38 +68,38 @@ export function createNaturalAppleR314(T,o,{season='summer',mobile=false}={}){
  #ifdef USE_MAP
  vec3 p=vApplePos;
  vec3 weights=pow(abs(normalize(vAppleNormal)),vec3(4.0)); weights/=max(.0001,weights.x+weights.y+weights.z);
- // R322: multiscale non-periodic domain warp and decorrelated bark layers.
+ // R323: fine bark, restrained anti-tiling and stable color.
  float noiseA=sin(dot(p,vec3(3.17,2.31,4.73)))*cos(dot(p,vec3(1.91,-3.81,2.17)));
  float noiseB=sin(dot(p,vec3(-6.13,4.71,3.29)))*cos(dot(p,vec3(2.53,1.37,-5.19)));
  float noiseC=sin(dot(p,vec3(8.19,5.33,-7.11)))*cos(dot(p,vec3(-3.27,9.13,4.71)));
- vec2 warp=vec2(noiseA*.38+noiseC*.065,noiseB*.24+noiseC*.05);
+ vec2 warp=vec2(noiseA*.16+noiseC*.025,noiseB*.10+noiseC*.02);
  vec2 localUV=vAppleUV*25.2+warp;
  vec3 axialA=texture2D(map,localUV).rgb;
  mat2 rot=mat2(.985,.174,-.174,.985);
  vec2 uvB=rot*(localUV*vec2(1.173,.839))+vec2(.417,.683)+warp*.73;
  vec3 axialB=texture2D(map,uvB).rgb;
- float blendB=smoothstep(-.65,.65,noiseA*.70+noiseB*.30);
- vec3 axial=mix(axialA,axialB,.24+.52*blendB);
+ float blendB=smoothstep(-.55,.55,noiseA*.55+noiseB*.20);
+ vec3 axial=mix(axialA,axialB,.12+.22*blendB);
  vec3 tri=texture2D(map,p.zy*13.7+warp+vec2(.37,.11)).rgb*weights.x
           +texture2D(map,p.xz*15.1+warp.yx+vec2(.61,.19)).rgb*weights.y
           +texture2D(map,p.xy*14.3-warp+vec2(.29,.73)).rgb*weights.z;
- vec3 detail=mix(tri,axial,${fusedMesh?'0.52':'0.76'});
- // Broad subtle color variation breaks repetition without changing the fine grain size.
- detail*=.97+.075*noiseA+.035*noiseB;
+ vec3 detail=mix(tri,axial,${fusedMesh?'0.60':'0.82'});
+ // Nearly constant tone: no broad dark patches.
+ detail*=.992+.018*noiseA+.008*noiseB;
  // Desaturate and soften contrast; younger shoots have much smoother gray-brown bark.
  float smoothBark=1.0-smoothstep(.003,.043,vAppleRadius);
  vec3 neutral=vec3(.105,.076,.052);
  detail=mix(detail,vec3(dot(detail,vec3(.299,.587,.114))),.13);
- detail=mix(detail,neutral,.10+smoothBark*.38);
+ detail=mix(detail,neutral,.08+smoothBark*.26);
  float lenticel=pow(max(0.0,sin(localUV.y*73.0+sin(localUV.x*31.0)*2.0)),18.0)*pow(max(0.0,sin(localUV.x*29.0)),8.0);
- detail*=1.0-smoothBark*lenticel*.13;
+ detail*=1.0-smoothBark*lenticel*.08;
  diffuseColor.rgb*=detail*mix(.88,.82,smoothBark);
  #endif
  `);
- };m.customProgramCacheKey=()=>fusedMesh?'apple-bark-fused-r322':'apple-bark-branch-r322';return m;
+ };m.customProgramCacheKey=()=>fusedMesh?'apple-bark-fused-r323':'apple-bark-branch-r323';return m;
  }
- const trunkMesh=new T.Mesh(wood,barkMaterial(false));trunkMesh.name='apple-trunk-branches-r322';trunkMesh.castShadow=trunkMesh.receiveShadow=true;trunkMesh.userData.textures=[tex];g.add(trunkMesh);
- if(fused){const m=new T.Mesh(fused,barkMaterial(true));m.name='apple-fused-scaffold-r322';m.castShadow=m.receiveShadow=true;g.add(m);}
+ const trunkMesh=new T.Mesh(wood,barkMaterial(false));trunkMesh.name='apple-trunk-branches-r323';trunkMesh.castShadow=trunkMesh.receiveShadow=true;trunkMesh.userData.textures=[tex];g.add(trunkMesh);
+ if(fused){const m=new T.Mesh(fused,barkMaterial(true));m.name='apple-fused-scaffold-r323';m.castShadow=m.receiveShadow=true;g.add(m);}
  const dummy=new T.Object3D(),color=new T.Color();
  function inst(name,geo,mat,entries,shadow=true){if(!entries.length){geo.dispose();mat.dispose();return;}const mesh=new T.InstancedMesh(geo,mat,entries.length);entries.forEach((e,i)=>{dummy.position.copy(e.p);if(e.dir){dummy.quaternion.setFromUnitVectors(V(0,0,1),e.dir);dummy.rotateZ(e.roll||0);}else dummy.rotation.set(e.rx||0,e.ry||0,e.rz||0);dummy.scale.set(e.sx,e.sy,e.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,color.set(e.c));});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.name=name;g.add(mesh);}
  // Curved lamina: arch along midrib, cupped cross-section, drooping tip and subtle serration.
@@ -153,14 +153,14 @@ export function createNaturalAppleR314(T,o,{season='summer',mobile=false}={}){
  }
 
  const stemGeo=()=>{const geo=new T.CylinderGeometry(1,1,1,5);geo.rotateX(Math.PI/2);return geo;};
- const lc=document.createElement('canvas');lc.width=128;lc.height=256;const lx=lc.getContext('2d');lx.fillStyle='#e3e3d5';lx.fillRect(0,0,128,256);const grad=lx.createLinearGradient(0,0,128,0);grad.addColorStop(0,'#aeb6a0');grad.addColorStop(.5,'#f0f1e1');grad.addColorStop(1,'#b6bca8');lx.fillStyle=grad;lx.fillRect(0,0,128,256);lx.strokeStyle='rgba(120,135,91,.7)';lx.lineWidth=1.5;lx.beginPath();lx.moveTo(64,0);lx.lineTo(64,256);lx.stroke();for(let j=1;j<10;j++){const y=j*24;lx.lineWidth=.75;lx.beginPath();lx.moveTo(4,y-18);lx.quadraticCurveTo(26,y+2,64,y+20);lx.quadraticCurveTo(99,y+2,124,y-18);lx.stroke();}const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;const lm=new T.MeshPhysicalMaterial({map:lt,color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.83,clearcoat:.02});inst('apple-leaves-r322',lg,lm,leaves);
- if(fruits.length){const skin=fruitSkin();const mat=new T.MeshPhysicalMaterial({color:0xffffff,map:skin.map,bumpMap:skin.bump,bumpScale:.00032,roughness:.52,clearcoat:.13,clearcoatRoughness:.57});inst('apple-fruits-r322',fruitGeo,mat,fruits);const mesh=g.getObjectByName('apple-fruits-r322');if(mesh)mesh.userData.textures=[skin.map,skin.bump];}else fruitGeo.dispose();
- inst('apple-fruit-calyx-r322',new T.SphereGeometry(1,6,4),new T.MeshStandardMaterial({color:0xffffff,roughness:.95}),fruitCalyxes,false);
- inst('apple-fruit-stems-r322',stemGeo(),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),fruitStems);
- inst('apple-blossom-r322',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),petals,false);
- inst('apple-buds-r322',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0xffffff,roughness:.8}),buds,false);
- inst('apple-stamens-r322',new T.SphereGeometry(1,5,4),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),centers,false);
- inst('apple-flower-stems-r322',stemGeo(),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),flowerStems,false);
+ const lc=document.createElement('canvas');lc.width=128;lc.height=256;const lx=lc.getContext('2d');lx.fillStyle='#e3e3d5';lx.fillRect(0,0,128,256);const grad=lx.createLinearGradient(0,0,128,0);grad.addColorStop(0,'#aeb6a0');grad.addColorStop(.5,'#f0f1e1');grad.addColorStop(1,'#b6bca8');lx.fillStyle=grad;lx.fillRect(0,0,128,256);lx.strokeStyle='rgba(120,135,91,.7)';lx.lineWidth=1.5;lx.beginPath();lx.moveTo(64,0);lx.lineTo(64,256);lx.stroke();for(let j=1;j<10;j++){const y=j*24;lx.lineWidth=.75;lx.beginPath();lx.moveTo(4,y-18);lx.quadraticCurveTo(26,y+2,64,y+20);lx.quadraticCurveTo(99,y+2,124,y-18);lx.stroke();}const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;const lm=new T.MeshPhysicalMaterial({map:lt,color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.83,clearcoat:.02});inst('apple-leaves-r323',lg,lm,leaves);
+ if(fruits.length){const skin=fruitSkin();const mat=new T.MeshPhysicalMaterial({color:0xffffff,map:skin.map,bumpMap:skin.bump,bumpScale:.00032,roughness:.52,clearcoat:.13,clearcoatRoughness:.57});inst('apple-fruits-r323',fruitGeo,mat,fruits);const mesh=g.getObjectByName('apple-fruits-r323');if(mesh)mesh.userData.textures=[skin.map,skin.bump];}else fruitGeo.dispose();
+ inst('apple-fruit-calyx-r323',new T.SphereGeometry(1,6,4),new T.MeshStandardMaterial({color:0xffffff,roughness:.95}),fruitCalyxes,false);
+ inst('apple-fruit-stems-r323',stemGeo(),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),fruitStems);
+ inst('apple-blossom-r323',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),petals,false);
+ inst('apple-buds-r323',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0xffffff,roughness:.8}),buds,false);
+ inst('apple-stamens-r323',new T.SphereGeometry(1,5,4),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),centers,false);
+ inst('apple-flower-stems-r323',stemGeo(),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),flowerStems,false);
  g.userData={nativeAppleR314:true,physicalHeight:h,crownDiameter:d,appleAge:s.age,leafCount:leaves.length,fruitCount:fruits.length,blossomCount:centers.length,budCount:buds.length,shootCount:shoots.length,season,allLeavesAttached:true};return g;
 }
 export function appleInspectorR314(o){const p=appleSettingsR314(o),fields=[['age','Возраст, лет',3,65,1],['density','Густота листвы, %',20,120,5],['fruit','Количество яблок, %',0,100,5],['fruitSize','Диаметр плодов, м',.045,.11,.005],['blossom','Цветение, %',0,100,5]];return '<div class="roof-garland-editor"><strong>САДОВАЯ ЯБЛОНЯ</strong>'+fields.map(([k,l,min,max,step])=>'<label>'+l+' <output>'+p[k]+'</output><input type="range" data-apple="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+p[k]+'"></label>').join('')+'<label>Цвет плодов<select data-apple="fruitColor">'+[['red','Красные'],['green','Зелёные'],['yellow','Жёлтые']].map(([v,l])=>'<option value="'+v+'"'+(v===p.fruitColor?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>';}
