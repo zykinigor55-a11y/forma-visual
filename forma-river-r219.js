@@ -1,11 +1,12 @@
-import {riverBotanySettingsR307,riverBotanyLayoutR307,riverBotanyMeshR307,riverBotanyPromptR307} from './forma-river-botany-r307.js?v=R307';
+import {winterWaterSettingsR308,winterEffectiveWaterR308,addWinterWaterR308} from './forma-water-winter-r308.js?v=R308';
+import {riverBotanySettingsR307,riverBotanyLayoutR307,riverBotanyMeshR307,riverBotanyPromptR307} from './forma-river-botany-r307.js?v=R308';
 import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304,shorePaintMeshR305} from './forma-water-material-r299.js?v=R305';
 // Procedural river modifier. Source heightmap is never mutated.
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export function normalizeRiver(o={}){
  const p=o.river||o,bank=SHORE_TYPES_R304.includes(p.bank)?p.bank:'grass';
- return {width:clamp(p.width,.5,50,8),depth:clamp(p.depth,.1,5,1.5),left:clamp(p.left,0,6,1.2),right:clamp(p.right,0,6,1.2),slope:clamp(p.slope,0,100,45),influence:clamp(p.influence,1,50,12),variation:clamp(p.variation,0,100,15),flow:clamp(p.flow,0,100,35),reverse:!!p.reverse,mode:['local','natural','high'].includes(p.mode)?p.mode:'natural',bank,...shoreSettingsR304(p,bank),...riverBotanySettingsR307(p),level:clamp(p.level,-12,8,-1),widthKeys:Array.isArray(p.widthKeys)?p.widthKeys.slice(0,64).map(k=>({t:clamp(k.t,0,1,0),width:clamp(k.width,.5,50,8)})).sort((a,b)=>a.t-b.t):[]};
+ return {width:clamp(p.width,.5,50,8),depth:clamp(p.depth,.1,5,1.5),left:clamp(p.left,0,6,1.2),right:clamp(p.right,0,6,1.2),slope:clamp(p.slope,0,100,45),influence:clamp(p.influence,1,50,12),variation:clamp(p.variation,0,100,15),flow:clamp(p.flow,0,100,35),reverse:!!p.reverse,mode:['local','natural','high'].includes(p.mode)?p.mode:'natural',bank,...shoreSettingsR304(p,bank),...riverBotanySettingsR307(p),...winterWaterSettingsR308(p,'river'),level:clamp(p.level,-12,8,-1),widthKeys:Array.isArray(p.widthKeys)?p.widthKeys.slice(0,64).map(k=>({t:clamp(k.t,0,1,0),width:clamp(k.width,.5,50,8)})).sort((a,b)=>a.t-b.t):[]};
 }
 export function riverPath(points){
  let p=(Array.isArray(points)?points:[]).filter(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)).filter((v,i,a)=>!i||Math.hypot(v.x-a[i-1].x,v.y-a[i-1].y)>.08);
@@ -46,8 +47,8 @@ export function riverRows(p,step=.5){
 export function riverConflict(p,buildings){
  for(const v of riverRows(p,.3))for(const k of [-1,-.5,0,.5,1])if(buildingProtection(v.x-v.ty*v.half*k,v.y+v.tx*v.half*k,buildings)<.01)return true;return false;
 }
-export function riverMesh(T,p,{pos,terrainAt,texture,width=Infinity,height=Infinity,buildings=[]}){
- const g=new T.Group(),r=p.r,rows=riverRows(p,.45);
+export function riverMesh(T,p,{pos,terrainAt,texture,width=Infinity,height=Infinity,buildings=[],season='summer'}){
+ const g=new T.Group(),r=winterEffectiveWaterR308(p.r,'river',season),rows=riverRows(p,.45);
  if(rows.length<2)return {group:g,water:null};
  const strip=(range,material,water=false,uvRange=[0,1])=>{const vs=[],uv=[],ix=[];for(let i=0;i<rows.length;i++){const v=rows[i],offsets=range(v);for(let j=0;j<2;j++){const k=offsets[j],a=pos(v.x-v.ty*k,v.y+v.tx*k);vs.push(a.x,water?r.level+.018:terrainAt(a.x,a.z)+.018,a.z);uv.push(water?v.t*p.length/4:a.x*.8,water?uvRange[j]:a.z*.8);}if(i){const a=(i-1)*2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();const m=new T.Mesh(geo,material);g.add(m);return m;};
@@ -59,7 +60,7 @@ export function riverMesh(T,p,{pos,terrainAt,texture,width=Infinity,height=Infin
  for(const sign of [-1,1]){const bed=strip(v=>[sign*Math.max(0,v.half-Math.min(v.half*.65,r.shallows)),sign*v.half],shoreMaterialR299(T,'sand'));bed.receiveShadow=true;}
  for(const sign of [-1,1]){const cols=8;for(let j=0;j<cols;j++){const mat=shoreMaterialR299(T,shoreBaseR304(r.bank));mat.color.setScalar(1-Math.exp(-j/cols*5)*r.wetness/100*.32);const beach=strip(v=>[sign*(v.half+.04+r.shoreWidth*j/cols),sign*(v.half+.04+r.shoreWidth*(j+1)/cols)],mat);beach.receiveShadow=true;shorePaintMeshR305(T,beach,r,pos);}}
  if(r.stoneDensity>0||r.shoreGrass>0||r.shorePaint.length){const candidates=[],band=r.shoreWidth;for(let i=0;i<rows.length;i++){const v=rows[i];for(const sign of [-1,1])for(let d=.18;d<band;d+=Math.max(.16,r.stoneSize*.57)){const k=sign*(v.half+d),q=pos(v.x-v.ty*k+v.tx*.12*Math.sin(i*17+d*9),v.y+v.tx*k+v.ty*.12*Math.sin(i*17+d*9));candidates.push({x:q.x,z:q.z,t:d/band});}}shoreScatterR304(T,g,r,candidates,terrainAt,(x,z)=>{const origin=pos(0,0),px=x-origin.x,py=z-origin.z,n=p.nearest(px,py);return px>=0&&py>=0&&px<=width&&py<=height&&n&&n.distance>n.half&&n.distance<n.half+r.shoreWidth&&buildingProtection(px,py,buildings)>.95;},pos);}
- const layout=riverBotanyLayoutR307(p,rows,{width,height,protect:(x,y)=>buildingProtection(x,y,buildings)>.95});riverBotanyMeshR307(T,g,r,layout,{pos,terrainAt});g.userData.riverBotanyR307=Object.fromEntries(Object.entries(layout).map(([k,v])=>[k,v.length]));
+ const layout=riverBotanyLayoutR307({...p,r},rows,{width,height,protect:(x,y)=>buildingProtection(x,y,buildings)>.95});riverBotanyMeshR307(T,g,r,layout,{pos,terrainAt,season});g.userData.riverBotanyLayoutR308=layout;addWinterWaterR308(T,g,water,p,'river',{pos,width,height,season});g.userData.riverBotanyR307=Object.fromEntries(Object.entries(layout).map(([k,v])=>[k,v.length]));
  return {group:g,water};
 }
 export function riverPrompt(rivers,video=false){

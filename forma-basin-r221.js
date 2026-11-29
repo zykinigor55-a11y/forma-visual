@@ -1,3 +1,4 @@
+import {winterWaterSettingsR308,winterEffectiveWaterR308,addWinterWaterR308} from './forma-water-winter-r308.js?v=R308';
 import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304,shorePaintMeshR305} from './forma-water-material-r299.js?v=R305';
 // R221: non-destructive closed lake and straight coastal sea, metric terrain modifiers.
 import {buildingProtection} from './forma-river-r219.js?v=R305';
@@ -5,7 +6,7 @@ const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export function normalizeBasin(o={}){
  const p=o.basin||o,sea=o.type==='sea'||p.kind==='sea',bank=SHORE_TYPES_R304.includes(p.bank)?p.bank:sea?'sand':'grass';
- return {kind:sea?'sea':'lake',depth:clamp(p.depth,.2,12,sea?5:3),level:clamp(p.level,-12,8,-.8),bankHeight:clamp(p.bankHeight,0,6,1),beachWidth:clamp(p.beachWidth,.5,30,sea?8:3),influence:clamp(p.influence,1,50,sea?20:10),bank,...shoreSettingsR304(p,bank),side:p.side==='right'?'right':'left',waves:clamp(p.waves,0,100,sea?45:12),speed:clamp(p.speed,0,100,sea?45:15),foam:clamp(p.foam,0,100,sea?55:0)};
+ return {kind:sea?'sea':'lake',depth:clamp(p.depth,.2,12,sea?5:3),level:clamp(p.level,-12,8,-.8),bankHeight:clamp(p.bankHeight,0,6,1),beachWidth:clamp(p.beachWidth,.5,30,sea?8:3),influence:clamp(p.influence,1,50,sea?20:10),bank,...shoreSettingsR304(p,bank),...winterWaterSettingsR308(p,sea?'sea':'lake'),side:p.side==='right'?'right':'left',waves:clamp(p.waves,0,100,sea?45:12),speed:clamp(p.speed,0,100,sea?45:15),foam:clamp(p.foam,0,100,sea?55:0)};
 }
 export function basinPoints(points,sea=false){
  let p=(points||[]).filter(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)).filter((v,i,a)=>!i||Math.hypot(v.x-a[i-1].x,v.y-a[i-1].y)>.15);
@@ -47,8 +48,8 @@ export function seaPolygon(p,w,h,extent){
  const x=w/2,y=h/2,b=extent/2;const corners=[{x:x-b,y:y-b},{x:x+b,y:y-b},{x:x+b,y:y+b},{x:x-b,y:y+b}],out=[];
  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],da=p.signed(a.x,a.y),db=p.signed(b.x,b.y);if(da>=0)out.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}}return out;
 }
-export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundExtent=Math.max(width,height),buildings=[]}){
- const g=new T.Group(),r=p.r,sea=r.kind==='sea',points=sea?seaPolygon(p,width,height,extent):p.p;
+export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundExtent=Math.max(width,height),buildings=[],season='summer'}){
+ const g=new T.Group(),r=winterEffectiveWaterR308(p.r,p.r.kind,season),sea=r.kind==='sea',points=sea?seaPolygon(p,width,height,extent):p.p;
  const poly=(pts)=>{const shape=new T.Shape();pts.forEach((v,i)=>{const q=pos(v.x,v.y);if(i)shape.lineTo(q.x,-q.z);else shape.moveTo(q.x,-q.z);});shape.closePath();const geo=new T.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv,vert=geo.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,vert.getX(i)/4,vert.getZ(i)/4);uv.needsUpdate=true;return geo;};
  if(points.length<3)return {group:g,water:null};
  const mat=new T.MeshPhysicalMaterial({color:sea?'#487780':'#567e82',roughness:.16,metalness:.02,transparent:true,opacity:sea?.91:.84,depthWrite:false,clearcoat:.8,side:T.DoubleSide,bumpMap:texture,bumpScale:.04,envMapIntensity:1});
@@ -85,6 +86,7 @@ export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundE
    if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();shoreTintR304(T,geo,r,cols+1);const beachMat=shoreMaterialR299(T,shoreBaseR304(r.bank));beachMat.vertexColors=true;const beach=new T.Mesh(geo,beachMat);beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;shorePaintMeshR305(T,beach,r,pos);g.add(beach);if(r.stoneDensity>0||r.shoreGrass>0||r.shorePaint.length){const candidates=[];const step=Math.max(.14,r.stoneSize*.57,Math.sqrt(samples.length*.8*shoreWidth/2400));for(let i=0;i<samples.length;i++){const v=samples[i];for(let d=step*.5;d<shoreWidth-.1;d+=step){const jitter=.22*Math.sin(i*31.7+d*17.9),q=pos(v.x+v.nx*d+v.ny*jitter,v.y+v.ny*d-v.nx*jitter);candidates.push({x:q.x,z:q.z,t:d/shoreWidth});}}shoreScatterR304(T,g,r,candidates,terrainAt,(x,z)=>Math.abs(x)<width/2&&Math.abs(z)<height/2&&p.signed(x+width/2,z+height/2)<-.1&&p.signed(x+width/2,z+height/2)>-shoreWidth&&buildingProtection(x+width/2,z+height/2,buildings)>.95,pos);}}
   }
  }
+ addWinterWaterR308(T,g,water,p,r.kind,{pos,width,height,season});
  return {group:g,water};
 }
 export function basinPrompt(objects,video=false){

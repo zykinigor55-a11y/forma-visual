@@ -27,10 +27,10 @@ function pathDistanceR244(paths){
 }
 function smoothR248(x){x=clamp(x,0,1);return x*x*(3-2*x);}
 function clearMaskR244(d,clear){return 1-clear*(1-smoothR248((d+.22)/.14));}
-function snowAtlas(T,coverage,side,distance,clear){
+function snowAtlas(T,coverage,side,distance,clear,waterMask=()=>1){
  const size=side<=55?768:512,el=document.createElement('canvas');el.width=el.height=size;const ctx=el.getContext('2d');if(!ctx)return null;
  const img=ctx.createImageData(size,size),p=coverage/100;
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wx=(x/(size-1)-.5)*side,wz=(.5-y/(size-1))*side;const mask=snowMask(wx,wz,p)*clearMaskR244(distance(wx,wz),clear);const v=Math.round(220+22*snowNoise(wx*3.2,wz*3.2)+9*snowNoise(wx*13.7,wz*13.7));const i=(y*size+x)*4;img.data[i]=v;img.data[i+1]=v+2;img.data[i+2]=v+3;img.data[i+3]=Math.round(mask*255);}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wx=(x/(size-1)-.5)*side,wz=(.5-y/(size-1))*side;const mask=snowMask(wx,wz,p)*clearMaskR244(distance(wx,wz),clear)*waterMask(wx,wz);const v=Math.round(220+22*snowNoise(wx*3.2,wz*3.2)+9*snowNoise(wx*13.7,wz*13.7));const i=(y*size+x)*4;img.data[i]=v;img.data[i+1]=v+2;img.data[i+2]=v+3;img.data[i+3]=Math.round(mask*255);}
  ctx.putImageData(img,0,0);const t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
 }
 function snowMicroR242(T,side){
@@ -67,13 +67,13 @@ export function addSnowToPlant(T,group,plant,atmosphere){
  snowMesh.userData.formaWeatherPreview=true;
  group.add(snowMesh);return snowMesh;
 }
-function addSnowGround(T,root,terrainMesh,effects,paths){
+function addSnowGround(T,root,terrainMesh,effects,paths,options={}){
  const intensity=effects.snowGround;if(intensity<=0||!terrainMesh)return;
  const geom=terrainMesh.geometry.clone(),positions=geom.getAttribute('position');geom.computeBoundingBox();
  const side=Math.max(1,geom.boundingBox.max.x-geom.boundingBox.min.x,geom.boundingBox.max.z-geom.boundingBox.min.z);
- const distance=pathDistanceR244(paths),clear=effects.pathClear/100;const map=snowAtlas(T,intensity,side,distance,clear);if(!map){geom.dispose();return;}const micro=snowMicroR242(T,side);
+ const distance=pathDistanceR244(paths),clear=effects.pathClear/100;const map=snowAtlas(T,intensity,side,distance,clear,options.waterSnowMask);if(!map){geom.dispose();return;}const micro=snowMicroR242(T,side);
  const depth=effects.snowDepth/100,relief=effects.snowRelief/100,drifts=effects.snowDrifts/100,p=intensity/100;
- for(let i=0;i<positions.count;i++){const x=positions.getX(i),z=positions.getZ(i),mask=snowMask(x,z,p);
+ for(let i=0;i<positions.count;i++){const x=positions.getX(i),z=positions.getZ(i),mask=snowMask(x,z,p)*(options.waterSnowMask?.(x,z)??1);
   const swell=Math.pow(snowNoise(x*.29+13,z*.29),2.4),rough=snowNoise(x*1.45,z*1.45+17)-.5;
   const d=distance(x,z),cleared=clearMaskR244(d,clear);const natural=Math.max(0,depth*(.76+.56*relief*rough)+drifts*depth*1.2*swell);const transition=smoothR248((d+.16)/.40);const edgeHeight=.085+(natural-.085)*transition;const bank=Number.isFinite(d)?Math.exp(-Math.pow((d-.37)/.34,2))*smoothR248((d+.05)/.22):0;const layer=.003+Math.max(0,natural*(1-clear)+clear*edgeHeight)*mask*cleared+bank*clear*(effects.pathBanks/100)*(effects.pathBankHeight/100)*(.76+.30*snowNoise(x*1.2,z*1.2))*p;
   positions.setY(i,positions.getY(i)+layer);
@@ -197,7 +197,7 @@ export function addWeatherSceneVisuals(T,root,terrainMesh,doc,terrainAt,paths=[]
  const state=doc.atmosphere||{},effects=normalizeWeatherEffects(state.effects);
  const {snow,rain}=weatherEffectsVisible(state);
  if(snow){
-  addSnowGround(T,root,terrainMesh,effects,paths);
+  addSnowGround(T,root,terrainMesh,effects,paths,options);
   addPathDustR244(T,root,effects);
   addSnowfall(T,root,doc.site,effects.snowfall);
  }
