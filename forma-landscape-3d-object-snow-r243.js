@@ -34,7 +34,34 @@ function branchShellR245(T,group,kind,mobile,budget){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));geo.computeBoundingSphere();
  const mat=material(T);mat.color.set('#e5ebef');mat.roughness=1;const mesh=new T.Mesh(geo,mat);mesh.name='forma-continuous-branch-snow-r245';mesh.userData.formaWeatherPreview=true;mesh.raycast=()=>{};mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return {kind,mesh,ends,boughSnow:!!fir?.length};
 }
+// R336: snow volumes conform to supported outer thuja shoots, independent of foliage alpha.
+function thujaSnowR336(T,group,kind,mobile,budget){
+ const caps=group.userData.formaThujaSnowCapsR336;if(!caps?.length)return null;
+ const sorted=[...caps].sort((a,b)=>a.rank-b.rank).slice(0,Math.min(caps.length,Math.max(24,Math.min(mobile?180:320,budget))));
+ const positions=[],ends=[];const sides=mobile?10:14,rings=5;
+ for(let k=0;k<sorted.length;k++){
+  const q=sorted[k],rows=[],cs=Math.cos(q.az),sn=Math.sin(q.az);
+  for(let i=0;i<=rings;i++){const theta=i/rings*Math.PI*.5,rad=Math.sin(theta),rise=Math.cos(theta),row=[];
+   for(let j=0;j<sides;j++){const a=j/sides*Math.PI*2,noise=1+.12*Math.sin(a*3+k*2.1)+.07*Math.cos(a*5+k);
+    const x=Math.cos(a)*q.depth*rad*noise,z=Math.sin(a)*q.width*rad*noise;
+    row.push([q.x+cs*x-sn*z,q.y+q.thick*(rise-.25)+.12*x,q.z+sn*x+cs*z]);}
+   rows.push(row);
+  }
+  const tri=(a,b,c)=>positions.push(...a,...b,...c);
+  for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const n=(j+1)%sides;tri(rows[i][j],rows[i+1][n],rows[i+1][j]);tri(rows[i][j],rows[i][n],rows[i+1][n]);}
+  const base=[q.x,q.y-q.thick*.34,q.z];for(let j=0;j<sides;j++)tri(rows[rings][j],rows[rings][(j+1)%sides],base);
+  ends.push(positions.length/3);
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ // Merge coincident points for smooth snow normals without an additional dependency.
+ const normals=new Map(),p=geo.attributes.position;geo.computeVertexNormals();const n=geo.attributes.normal;
+ for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*100000)).join(',');let v=normals.get(key);if(!v)normals.set(key,v=new T.Vector3());v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i);}
+ for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*100000)).join(',');const v=normals.get(key).normalize();n.setXYZ(i,v.x,v.y,v.z);}n.needsUpdate=true;
+ geo.computeBoundingSphere();const mat=material(T);mat.color.set('#edf0f2');const mesh=new T.Mesh(geo,mat);mesh.name='forma-thuja-volume-snow-r336';mesh.userData.formaWeatherPreview=true;mesh.raycast=()=>{};mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
+ return {kind,mesh,ends,boughSnow:true,thujaSnow:true};
+}
 function plantSnow(T,group,kind,mobile,budget){
+ if(group.userData.nativeThujaR327){const snow=thujaSnowR336(T,group,kind,mobile,budget);return snow?[snow]:[];}
  if(kind==='trees'&&group.userData?.formaSnowPreview?.branchSnow)return [];
  const native=branchShellR245(T,group,kind,mobile,budget),nativeFir=!!group.userData.formaFirBoughsR245?.length;if(native)return [native];
  // Fallback for other native or imported plants: a conforming layer on real
