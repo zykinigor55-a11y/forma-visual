@@ -87,7 +87,7 @@ function assemble(images,format='A4'){
 
 /* Measured drawing: source geometry, never generated from a render. */
 function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[]){
- const presentation=mode==='presentation',planting=mode==='planting';
+ const presentation=mode==='presentation',planting=mode==='planting',engineering=mode==='engineering';
  const W=519,H=500,boxX=38,boxY=132;
  const scale=Math.min((W-88)/d.site.width,(H-86)/d.site.height);
  const ox=boxX+(W-d.site.width*scale)/2,oy=boxY+(H-d.site.height*scale)/2;
@@ -135,18 +135,18 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[]){
   }
   if(!planting||['trees','shrubs'].includes(e.group))mark(o.x,o.y,n);
  }
- for(const q of extras){if(!q.polygon&&!q.points&&q.anchor&&Number.isFinite(q.anchor.x)&&Number.isFinite(q.anchor.y)){const x=X(q.anchor.x),y=Y(q.anchor.y);c.fillStyle='#807d71';c.fillRect(x-1.4,y-1.4,2.8,2.8);if(!planting)mark(q.anchor.x,q.anchor.y,q.number);}}
+ for(const q of extras){if(q.engineering){if(engineering&&q.anchor){const x=X(q.anchor.x),y=Y(q.anchor.y);c.save();c.strokeStyle='#547986';c.fillStyle='#e9f0f1';c.lineWidth=.85;const z=5.5;if(q.shape==='square'){c.fillRect(x-z,y-z,z*2,z*2);c.strokeRect(x-z,y-z,z*2,z*2);}else{c.beginPath();c.arc(x,y,z,0,Math.PI*2);c.fill();c.stroke();}c.textAlign='center';text(c,q.code||'И',x,y+2,6,'#355e6d',true);c.restore();mark(q.anchor.x,q.anchor.y,q.number);}continue;}if(!q.polygon&&!q.points&&q.anchor&&Number.isFinite(q.anchor.x)&&Number.isFinite(q.anchor.y)){const x=X(q.anchor.x),y=Y(q.anchor.y);c.fillStyle='#807d71';c.fillRect(x-1.4,y-1.4,2.8,2.8);if(!planting)mark(q.anchor.x,q.anchor.y,q.number);}}
  for(const [i,b] of [d.house,...d.buildings].entries()){
   const p=corners(b);if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');if(!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1));
  }
  c.restore();c.beginPath();trace(boundary);c.strokeStyle='#303d35';c.lineWidth=1.2;c.stroke();
  const areaSign=Math.sign(boundary.reduce((v,p,i)=>{const q=boundary[(i+1)%boundary.length];return v+p.x*q.y-q.x*p.y},0))||1;
- if(!presentation&&!planting){for(let i=0;i<boundary.length;i++){const a=boundary[i],b=boundary[(i+1)%boundary.length];if(segmentLength(a,b)*scale>=24)dim(a,b,-areaSign*15,fmt(segmentLength(a,b))+' м');}
+ if(!presentation&&!planting&&!engineering){for(let i=0;i<boundary.length;i++){const a=boundary[i],b=boundary[(i+1)%boundary.length];if(segmentLength(a,b)*scale>=24)dim(a,b,-areaSign*15,fmt(segmentLength(a,b))+' м');}
  for(const b of [d.house,...d.buildings]){const p=corners(b);if(b.width*scale>34)dim(p[0],p[1],-8,fmt(b.width));if(b.height*scale>34)dim(p[1],p[2],-8,fmt(b.height));}}
  // Offset overlapping labels and link displaced labels to their true anchor.
  const used=[];
- for(const m of (presentation?[]:planting?marks.filter(m=>entries.some(e=>String(e.number)===m.label&&['trees','shrubs'].includes(e.entry.group))):marks)){const ax=X(m.x),ay=Y(m.y),label=m.label;let x=ax,y=ay;const rr=label.length>2?9:7;
-  const candidates=[[0,0],[0,-16],[16,0],[0,16],[-16,0],[16,-16],[16,16],[-16,16],[-16,-16]];
+ for(const m of (presentation?[]:engineering?marks.filter(m=>extras.some(q=>q.engineering&&q.number===m.label)):planting?marks.filter(m=>entries.some(e=>String(e.number)===m.label&&['trees','shrubs'].includes(e.entry.group))):marks)){const ax=X(m.x),ay=Y(m.y),label=m.label;let x=ax,y=ay;const rr=label.length>2?9:7;
+  const candidates=[...(engineering?[]:[[0,0]]),[0,-16],[16,0],[0,16],[-16,0],[16,-16],[16,16],[-16,16],[-16,-16]];
   const candidate=candidates.find(([dx,dy])=>ax+dx>boxX+8&&ax+dx<boxX+W-8&&ay+dy>boxY+8&&ay+dy<boxY+H-8&&!used.some(p=>Math.hypot(p.x-ax-dx,p.y-ay-dy)<p.r+rr+2));
   if(!candidate)continue;
   x+=candidate[0];y+=candidate[1];if(x!==ax||y!==ay)line(ax,ay,x,y,'#68716b',.45);used.push({x,y,r:rr});
@@ -159,7 +159,7 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[]){
  const legend=[['trees','Деревья'],['shrubs','Кустарники'],['pavers','Мощение'],['fills','Отсыпка'],['lawns','Газон'],['ponds','Вода'],['lights','Свет'],['boulders','Камень']];
  for(let i=0;i<legend.length;i++){const [k,l]=legend[i],x=38+i%4*132,y=691+Math.floor(i/4)*18;c.fillStyle=palette[k][0];c.fillRect(x,y-8,11,10);c.strokeStyle=palette[k][1];c.strokeRect(x,y-8,11,10);text(c,l,x+16,y,9);}
  text(c,'Площадь '+fmt(summary.siteArea)+' м² · периметр '+fmt(summary.sitePerimeter)+' м',38,732,9,ink,true);
- text(c,(presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; X — 3D-объекты; номера — каталог. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
+ text(c,(engineering?'Инженерные точки · проектное положение, не рабочая схема коммуникаций.':presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; X — 3D-объекты; номера — каталог. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
 }
 
 const chunks=(arr,n=19)=>arr.length?Array.from({length:Math.ceil(arr.length/n)},(_,i)=>arr.slice(i*n,(i+1)*n)):[];
@@ -194,7 +194,8 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
  const plan=push('Размерный генплан','Контуры, габариты и привязки · номера соответствуют ведомостям');
  measuredPlan(plan.c,d,entries,summary,format,'technical',extras);add(plan);
  if(entries.some(e=>['trees','shrubs'].includes(e.entry.group))){const planting=push('Посадочный план','Положение и размеры крон · номера посадок соответствуют ведомости');measuredPlan(planting.c,d,entries,summary,format,'planting',extras);add(planting);}
- if(extras.length)sections('Дополнительные 3D-объекты','Координаты и исходные параметры; контуры воды и трассы ограждений схематичны', [['№',45],['Объект',185],['X / Y, м',125],['Параметры',164]],extras.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));
+ const eng=extras.filter(q=>q.engineering);if(eng.length){const p=push('Инженерный план','Размещение оборудования · проектные координаты');measuredPlan(p.c,d,entries,summary,format,'engineering',extras);add(p);sections('Ведомость инженерии','Справочные параметры. Технические решения требуют проверки специалистом.',[['№',45],['Оборудование',185],['X / Y, м',125],['Параметры',164]],eng.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));}
+ if(extras.some(q=>!q.engineering))sections('Дополнительные 3D-объекты','Координаты и исходные параметры; контуры воды и трассы ограждений схематичны', [['№',45],['Объект',185],['X / Y, м',125],['Параметры',164]],extras.filter(q=>!q.engineering).map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));
  const boundary=d.site.boundary||rectBoundary(d.site.width,d.site.height);
  sections('Границы участка','Вершины контура и длины сторон в метрах',
   [['Сторона',82],['Начало X / Y',160],['Конец X / Y',160],['Длина, м',105]],
@@ -247,6 +248,6 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
 
 export function previewLandscapePlan(project,{format='A3',extras=[],mode='presentation'}={}){
  const d=normalizeProject(project),summary=report(d),entries=d.objects.flatMap((item,index)=>{const entry=byId(item.catalogId);return entry?[{item,entry,number:index+1}]:[]});
- const p=page(mode==='technical'?'Размерный генплан':mode==='planting'?'Посадочный план':'Презентационный генплан',d.title,mode==='technical'?3:mode==='planting'?4:2);
+ const p=page(mode==='engineering'?'Инженерный план':mode==='technical'?'Размерный генплан':mode==='planting'?'Посадочный план':'Презентационный генплан',d.title,mode==='technical'?3:mode==='planting'?4:2);
  measuredPlan(p.c,d,entries,summary,format,mode,extras);warning(p.c,d.verified,770);return p.cv.toDataURL('image/png');
 }
