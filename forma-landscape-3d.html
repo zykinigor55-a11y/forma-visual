@@ -1118,7 +1118,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295} from './forma-landscape-project-prompts.js?v=R299';
+import {photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295} from './forma-landscape-project-prompts.js?v=R302';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
 let formaAccessTokenR274='';try{formaAccessTokenR274=localStorage.getItem(formaTokenKeyR300)||'';}catch{}
@@ -5472,15 +5472,17 @@ function projectedPhotoAnchorsR286(c){
   const key=g.userData.key||'',ref=selectable(key),o=ref?.obj;
   const cat=(o?.catalogId||o?.type)?catalog(o.catalogId||o.type):null;
   const creature=ref?.type==='extra'&&o?creatureById(o.type):null;
-  const kind=key.startsWith('house:')||key.startsWith('building:')?'building':cat?.group==='lights'?'garden-light':o?.type==='wall-light'?'wall-light':cat?.group==='trees'?'tree':cat?.group==='shrubs'?'shrub':creature?'creature':null;
+  const imported=ref?.type==='extra'&&o?realModelById(o.type):null;
+  const tuft=/ornamental-grass|pennisetum|miscanthus|sedge|grass-tuft/i.test(o?.catalogId||o?.type||'');
+  const kind=key.startsWith('house:')||key.startsWith('building:')?'building':cat?.group==='lights'?'garden-light':o?.type==='wall-light'?'wall-light':creature?'creature':tuft?'ornamental-grass':cat?.group==='trees'?'tree':cat?.group==='shrubs'?'shrub':['trees','shrubs','plants'].includes(imported?.group)||cat?.group==='plants'?'plant':null;
   if(!kind||!g.visible)continue;
   const box=new THREE.Box3();
-  if(kind==='tree'||kind==='shrub'){
+  if(kind==='tree'||kind==='shrub'||(kind==='ornamental-grass'&&cat?.group==='shrubs')){
    const p=g.getWorldPosition(new THREE.Vector3()),bounds=g.userData.formaPlantBoundsR142;
    const h=Number(bounds?.height??o.height),d=Number(bounds?.diameter??o.diameter??o.width??cat.diameter);
-   if(!(h>0&&d>0))continue;
-   box.set(new THREE.Vector3(p.x-d/2,p.y,p.z-d/2),new THREE.Vector3(p.x+d/2,p.y+h,p.z+d/2));
-  }else g.traverseVisible(n=>{
+   if(h>0&&d>0)box.set(new THREE.Vector3(p.x-d/2,p.y,p.z-d/2),new THREE.Vector3(p.x+d/2,p.y+h,p.z+d/2));
+  }
+  if(box.isEmpty())g.traverseVisible(n=>{
    if(!n.isMesh||!n.geometry||n.userData?.editorOnly||n.userData?.selectionProxy||n.userData?.selectionRing||n.material?.colorWrite===false)return;
    if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();
    if(n.geometry.boundingBox)box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));
@@ -5495,8 +5497,8 @@ function projectedPhotoAnchorsR286(c){
   if(right<0||left>100||bottom<0||top>100)continue;
   const centre=box.getCenter(new THREE.Vector3()).project(c);
   const size=box.getSize(new THREE.Vector3());
-  const row={id:key,kind,label:cat?.name||creature?.name||o?.model||o?.archStyle||key,x:pct(centre.x),y:pct(centre.y,true),left,top,right,bottom,heightCm:Math.round(size.y*100)};
-  if(kind==='tree'||kind==='shrub'){row.catalogId=cat.id;row.diameterCm=Math.round(size.x*100);}
+  const row={id:key,kind,label:cat?.name||creature?.name||imported?.name||o?.model||o?.archStyle||key,x:pct(centre.x),y:pct(centre.y,true),left,top,right,bottom,heightCm:Math.round(size.y*100)};
+  if(['tree','shrub','plant','ornamental-grass'].includes(kind)){row.catalogId=cat?.id||o?.catalogId||o?.type;row.diameterCm=Math.round(Math.max(size.x,size.z)*100);}
   if(kind==='garden-light'){const s=gardenLightingState(o.catalogId,{time:doc.atmosphere.time,weather:doc.atmosphere.weather,height:o.height,brightness:o.brightness,kelvin:o.kelvin});row.kelvin=s?.kelvin;row.brightnessPercent=Math.round((s?.brightness??1)*100);if(o.catalogId==='globe')row.diameterCm=Math.round((g.userData.sphereDiameter||size.x)*100);}
   if(kind==='wall-light'){const s=wallLightSettings(o);row.kelvin=s.kelvin;row.brightnessPercent=s.brightness;}
   rows.push(row);
