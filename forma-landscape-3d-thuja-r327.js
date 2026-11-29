@@ -55,26 +55,27 @@ export function createNaturalThujaR327(T,o,{season='summer',mobile=false}={}){
  tube(V(0,-.012,0),V(0,h*.985,0),trunkR,trunkR*.085);
  const irr=s.irregularity/100;
  const tiers=Math.round((mobile?22:30)*Math.sqrt(h/3.3)),branchCount=Math.max(18,tiers*5);
- const silhouette=t=>Math.pow(Math.max(.012,1-t),.72)*Math.min(1,.47+t*4.8);
+ // R328: broad lower skirt, straight tapering sides and a single narrow leader.
+ const silhouette=t=>Math.min(1,.82+t*3.6)*Math.pow(Math.max(.012,(1-t)/.93),.98);
  for(let i=0;i<branchCount;i++){
-  const t=.035+.92*(i+.5)/branchCount,az=i*2.399963+(rand()-.5)*.26,radial=V(Math.cos(az),0,Math.sin(az)),lateral=V(-Math.sin(az),0,Math.cos(az));
-  const l=d*.5*silhouette(t)*(.89+rand()*.15+irr*.13*Math.sin(az*3+t*17)),base=V(0,t*h,0),tip=base.clone().addScaledVector(radial,l*.88).add(V(0,l*(.22+.22*rand()),0)),mid=base.clone().lerp(tip,.46).add(V(0,-l*.07,0));
+  const t=.023+.94*(i+.5)/branchCount,az=i*2.399963+(rand()-.5)*.26,radial=V(Math.cos(az),0,Math.sin(az)),lateral=V(-Math.sin(az),0,Math.cos(az));
+  const l=d*.46*silhouette(t)*(.94+rand()*.10+irr*.10*Math.sin(az*3+t*17)),base=V(0,t*h,0),tip=base.clone().addScaledVector(radial,l*.88).add(V(0,l*(.12+.18*rand()),0)),mid=base.clone().lerp(tip,.46).add(V(0,-l*.07,0));
   tube(base,mid,trunkR*(1-t)*.30,trunkR*(1-t)*.13);tube(mid,tip,trunkR*(1-t)*.13,.0015);
   const count=Math.round((mobile?8:12)*s.density/100);
   for(let j=0;j<count;j++){
-   const q=.20+.78*(j+.5)/count,sign=j%2?1:-1,root=base.clone().lerp(tip,q).addScaledVector(lateral,sign*l*(.10+.28*rand())*Math.sin(q*Math.PI));
-   const sprayLen=Math.max(.045,Math.min(h*.14,l*(.36+.33*rand()))),aim=radial.clone().multiplyScalar(.62+.28*rand()).addScaledVector(lateral,sign*(.25+.50*rand())).add(V(0,.38+.65*rand(),0)).normalize();
+   const q=.12+.86*(j+.5)/count,sign=j%2?1:-1,root=base.clone().lerp(tip,q).addScaledVector(lateral,sign*l*(.10+.28*rand())*Math.sin(q*Math.PI));
+   const sprayLen=Math.max(.045,Math.min(h*.14,l*(.29+.24*rand()))),aim=radial.clone().multiplyScalar(.47+.25*rand()).addScaledVector(lateral,sign*(.25+.50*rand())).add(V(0,.63+.66*rand(),0)).normalize();
    const scale=sprayLen*(.82+.30*rand());sprays.push({p:root,aim,scale,roll:(rand()-.5)*1.8,c:greens[Math.floor(rand()*greens.length)]});
   }
  }
  // Fill the pointed leader with smaller upright sprays.
- for(let j=0;j<14;j++){const t=.87+j*.008,az=j*2.399; sprays.push({p:V(Math.cos(az)*d*.025,t*h,Math.sin(az)*d*.025),aim:V(Math.cos(az)*.30,1,Math.sin(az)*.30).normalize(),scale:h*(.035+.017*rand())*(1-j*.035),roll:az,c:greens[j%greens.length]});}
+ for(let j=0;j<14;j++){const t=.87+j*.008,az=j*2.399; sprays.push({p:V(Math.cos(az)*d*.025,t*h,Math.sin(az)*d*.025),aim:V(Math.cos(az)*.30,1,Math.sin(az)*.30).normalize(),scale:h*(.035+.012*rand())*(1-j*.048),roll:az,c:greens[j%greens.length]});}
  const stemGeo=new T.CylinderGeometry(1,1,1,mobile?5:7,1),stems=new T.InstancedMesh(stemGeo,bark,wood.length);
- wood.forEach((w,i)=>{const axis=w.b.clone().sub(w.a);dummy.position.copy(w.a).lerp(w.b,.5);dummy.quaternion.setFromUnitVectors(up,axis.clone().normalize());dummy.scale.set((w.r1+w.r2)*.5,axis.length(),(w.r1+w.r2)*.5);dummy.updateMatrix();stems.setMatrixAt(i,dummy.matrix);});stems.instanceMatrix.needsUpdate=true;stems.name='thuja-woody-stems-r327';stems.castShadow=stems.receiveShadow=true;g.add(stems);
+ wood.forEach((w,i)=>{const axis=w.b.clone().sub(w.a);dummy.position.copy(w.a).lerp(w.b,.5);dummy.quaternion.setFromUnitVectors(up,axis.clone().normalize());dummy.scale.set((w.r1+w.r2)*.5,axis.length(),(w.r1+w.r2)*.5);dummy.updateMatrix();stems.setMatrixAt(i,dummy.matrix);});stems.instanceMatrix.needsUpdate=true;stems.name='thuja-woody-stems-r328';stems.castShadow=stems.receiveShadow=true;g.add(stems);
  const foliage=new T.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.76,side:T.DoubleSide,emissive:'#18291a',emissiveIntensity:.13});
  const leaves=new T.InstancedMesh(fan,foliage,sprays.length);
  sprays.forEach((p,i)=>{dummy.position.copy(p.p);dummy.quaternion.setFromUnitVectors(forward,p.aim);dummy.rotateZ(p.roll);dummy.scale.set(p.scale*(.83+.23*rand()),p.scale,p.scale);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);leaves.setColorAt(i,C.set(p.c));});
- leaves.instanceMatrix.needsUpdate=true;leaves.instanceColor.needsUpdate=true;leaves.name='thuja-scale-foliage-r327';leaves.castShadow=leaves.receiveShadow=true;g.add(leaves);
+ leaves.instanceMatrix.needsUpdate=true;leaves.instanceColor.needsUpdate=true;leaves.name='thuja-scale-foliage-r328';leaves.castShadow=leaves.receiveShadow=true;g.add(leaves);
  g.userData={nativeThujaR327:true,species:'thuja',physicalHeight:h,crownDiameter:d,age:s.age,sprayCount:sprays.length,season};return g;
 }
 export function thujaInspectorR327(o){const p=thujaSettingsR327(o);return '<div class="roof-garland-editor"><strong>ТУЯ СМАРАГД</strong>'+[['age','Возраст, лет',3,60,1],['density','Густота хвои, %',35,125,5],['irregularity','Естественная форма, %',0,100,5]].map(([k,l,min,max,step])=>'<label>'+l+' <output>'+p[k]+'</output><input type="range" data-thuja="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+p[k]+'"></label>').join('')+'</div>';}
