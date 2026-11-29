@@ -1,3 +1,4 @@
+import {shoreMaterialR299,waterOpticsR299} from './forma-water-material-r299.js';
 // Procedural river modifier. Source heightmap is never mutated.
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -47,11 +48,12 @@ export function riverConflict(p,buildings){
 export function riverMesh(T,p,{pos,terrainAt,texture}){
  const g=new T.Group(),r=p.r,rows=riverRows(p,.45);
  if(rows.length<2)return {group:g,water:null};
- const strip=(range,material,water=false)=>{const vs=[],uv=[],ix=[];for(let i=0;i<rows.length;i++){const v=rows[i],offsets=range(v);for(let j=0;j<2;j++){const k=offsets[j],a=pos(v.x-v.ty*k,v.y+v.tx*k);vs.push(a.x,water?r.level+.018:terrainAt(a.x,a.z)+.018,a.z);uv.push(v.t*p.length/4,j);}if(i){const a=(i-1)*2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}}
+ const strip=(range,material,water=false)=>{const vs=[],uv=[],ix=[];for(let i=0;i<rows.length;i++){const v=rows[i],offsets=range(v);for(let j=0;j<2;j++){const k=offsets[j],a=pos(v.x-v.ty*k,v.y+v.tx*k);vs.push(a.x,water?r.level+.018:terrainAt(a.x,a.z)+.018,a.z);uv.push(water?v.t*p.length/4:a.x*.8,water?j:a.z*.8);}if(i){const a=(i-1)*2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();const m=new T.Mesh(geo,material);g.add(m);return m;};
  const mat=new T.MeshPhysicalMaterial({color:'#527c83',roughness:.19,metalness:.02,transparent:true,opacity:.86,depthWrite:false,clearcoat:.8,side:T.DoubleSide,bumpMap:texture,bumpScale:.019,envMapIntensity:1});
+ waterOpticsR299(mat,{kind:'river',strength:r.flow,depth:r.depth});
  const water=strip(v=>[-v.half,v.half],mat,true);water.userData.formaWater=true;water.userData.riverFlow=r.flow;water.userData.riverReverse=r.reverse;water.renderOrder=2;
- if(r.bank!=='grass'){const color={sand:'#b0a184',gravel:'#8a8980',rock:'#777a77',soil:'#77624b'}[r.bank];for(const sign of [-1,1])strip(v=>[sign*(v.half+.06),sign*(v.half+Math.min(2,r.influence*.23))],new T.MeshStandardMaterial({color,roughness:.98,side:T.DoubleSide}));}
+ if(r.bank!=='grass'){const color={sand:'#b0a184',gravel:'#8a8980',rock:'#777a77',soil:'#77624b'}[r.bank];for(const sign of [-1,1])strip(v=>[sign*(v.half+.06),sign*(v.half+Math.min(2,r.influence*.23))],shoreMaterialR299(T,r.bank));}
  return {group:g,water};
 }
 export function riverPrompt(rivers,video=false){
