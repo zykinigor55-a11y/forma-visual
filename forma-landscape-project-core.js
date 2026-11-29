@@ -21,7 +21,7 @@ export const GROUPS=Object.freeze([
  {id:'pools',name:'Бассейны',qty:3,symbol:'▣'},
  {id:'boulders',name:'Валуны',qty:4,symbol:'⬡'}
 ]);
-export const TREE_HEIGHT_M=Object.freeze({pine:14,spruce:12,birch:16,oak:17,maple:13,linden:14,willow:11,rowan:8,apple:6,sakura:7,ash:16,aspen:18,poplar:24,'ph-fir-sapling':3,'ph-pine-sapling':2.8,'ph-quiver-01':4.5,'ph-quiver-02':3.7});
+export const TREE_HEIGHT_M=Object.freeze({pine:14,spruce:12,birch:16,oak:17,maple:13,linden:14,willow:11,rowan:8,apple:6,'thuja-smaragd':3.3,sakura:7,ash:16,aspen:18,poplar:24,'ph-fir-sapling':3,'ph-pine-sapling':2.8,'ph-quiver-01':4.5,'ph-quiver-02':3.7});
 export const SCENE_OPTIONS=Object.freeze({
  time:[['morning','Утро'],['day','День'],['evening','Закат'],['blue-hour','Синий час'],['night','Ночь']],
  season:[['spring','Весна'],['summer','Лето'],['autumn','Осень'],['winter','Зима']],
@@ -57,6 +57,7 @@ export const CATALOG=Object.freeze([
  ['willow','Ива плакучая','#91a45e',9,'Salix babylonica','willow'],
  ['rowan','Рябина обыкновенная','#7a9c51',5,'Sorbus aucuparia','berries'],
  ['apple','Яблоня садовая','#77834d',5.6,'Malus domestica','round'],
+ ['thuja-smaragd','Туя западная «Смарагд»','#52744d',1.25,'Thuja occidentalis Smaragd','conifer'],
  ['sakura','Сакура','#d4a8bf',5,'Prunus serrulata','flower'],
  ['ash','Ясень обыкновенный','#678e50',8,'Fraxinus excelsior','pinnate'],
  ['aspen','Осина европейская','#a4be76',6,'Populus tremula','aspen'],
@@ -182,6 +183,7 @@ export function normalizeProject(raw){
     ...(entry.id==='birch'?{birch:{age:[10,35,75].includes(Number(item.birch?.age))?Number(item.birch.age):35}}:{}),
     ...(entry.id==='oak'?{oak:{age:[15,60,150].includes(Number(item.oak?.age))?Number(item.oak.age):(Number(item.height)>0&&Number(item.height)<12?15:Number(item.height)>21?150:60)}}:{}),
     ...(entry.id==='sakura'?{sakura:{age:[10,35,75].includes(Number(item.sakura?.age))?Number(item.sakura.age):(Number(item.height)>0&&Number(item.height)<4?10:Number(item.height)>8?75:35)}}:{}),
+    ...(entry.id==='thuja-smaragd'?{thuja:{age:finite(item.thuja?.age,3,60,15),density:finite(item.thuja?.density,35,125,100),irregularity:finite(item.thuja?.irregularity,0,100,38)}}:{}),
     ...(entry.id==='apple'?{apple:{age:finite(item.apple?.age,3,65,18),density:finite(item.apple?.density,20,120,85),fruit:finite(item.apple?.fruit,0,100,55),fruitSize:finite(item.apple?.fruitSize,.045,.11,.075),blossom:finite(item.apple?.blossom,0,100,65),fruitColor:['red','green','yellow'].includes(item.apple?.fruitColor)?item.apple.fruitColor:'red'}}:{}),
     ...(entry.id==='rowan'?{rowan:{age:[10,35,75].includes(Number(item.rowan?.age))?Number(item.rowan.age):(Number(item.height)>0&&Number(item.height)<5?10:Number(item.height)>9?75:35)}}:{}),
     ...(entry.id==='maple'?{maple:normalizeMapleGrowth(item.maple)}:{}),
