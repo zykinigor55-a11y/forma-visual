@@ -1,23 +1,23 @@
 /* Self-contained A4/A3 landscape project album. Measurements come ONLY from the 2D model.
  * Rasterized Cyrillic text ensures reliable browser PDF rendering without a remote font.
  */
-import {normalizeProject,report,byId,areaFor,lineLength,rectBoundary,segmentLength} from './forma-landscape-project-core.js';
-const WIDTH=595,HEIGHT=842,SCALE=2;
+import {normalizeProject,report,byId,areaFor,lineLength,rectBoundary,segmentLength,pavingSegments} from './forma-landscape-project-core.js';
+const WIDTH=595,HEIGHT=842,SCALE=3;
 const fmt=x=>Number(x||0).toFixed(2);
-const ink='#222527',gold='#a88c64',muted='#666b6c',pale='#f5f4f1';
+const ink='#303a34',gold='#8c7860',muted='#6e756e',pale='#f4f2ed';
 function text(c,s,x,y,size=10,color=ink,bold=false){
  c.font=(bold?'700 ':'400 ')+size+'px Arial,sans-serif';c.fillStyle=color;c.fillText(String(s??''),x,y);
 }
 function page(name,description,n){
  const cv=document.createElement('canvas');cv.width=WIDTH*SCALE;cv.height=HEIGHT*SCALE;
  const c=cv.getContext('2d',{alpha:false});c.scale(SCALE,SCALE);
- c.fillStyle='#ffffff';c.fillRect(0,0,WIDTH,HEIGHT);c.fillStyle=ink;c.fillRect(0,0,WIDTH,10);
+ c.fillStyle='#ffffff';c.fillRect(0,0,WIDTH,HEIGHT);
  text(c,'F O R M A',38,43,20,ink,true);
- text(c,'ЛАНДШАФТНЫЙ ПРОЕКТ',377,43,9,gold,true);
+ text(c,'L A N D S C A P E  /  S T U D I O',365,43,8,gold,true);
  c.fillStyle='#deddd8';c.fillRect(38,57,519,1);
- text(c,name,38,92,22,ink,true);text(c,description,38,111,10,muted);
+ text(c,name,38,92,22,ink,true);c.font='9px Arial';c.fillStyle=muted;c.fillText(description,38,111,519);
  c.fillStyle='#deddd8';c.fillRect(38,791,519,1);
- text(c,'FORMA VISUAL · 2D-модель — источник размеров',38,808,8,muted);
+ text(c,'FORMA VISUAL  /  ЛАНДШАФТНАЯ АРХИТЕКТУРА',38,808,8,muted);
  text(c,'Лист '+n,515,808,8,muted);
  return {cv,c};
 }
@@ -57,7 +57,7 @@ function table(c,heads,rows,y=152){
  });
 }
 function jpeg(c){
- const b64=c.toDataURL('image/jpeg',.85).split(',')[1],str=atob(b64),out=new Uint8Array(str.length);
+ const b64=c.toDataURL('image/jpeg',.95).split(',')[1],str=atob(b64),out=new Uint8Array(str.length);
  for(let i=0;i<str.length;i++)out[i]=str.charCodeAt(i);
  return out;
 }
@@ -84,16 +84,94 @@ function assemble(images,format='A4'){
  put('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
  return new Blob(parts,{type:'application/pdf'});
 }
+
+/* Measured drawing: source geometry, never generated from a render. */
+function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[]){
+ const presentation=mode==='presentation',planting=mode==='planting';
+ const W=519,H=500,boxX=38,boxY=132;
+ const scale=Math.min((W-88)/d.site.width,(H-86)/d.site.height);
+ const ox=boxX+(W-d.site.width*scale)/2,oy=boxY+(H-d.site.height*scale)/2;
+ const X=x=>ox+x*scale,Y=y=>oy+y*scale;
+ const boundary=d.site.boundary||rectBoundary(d.site.width,d.site.height);
+ const palette={trees:['#a9b99b','#596e53'],shrubs:['#c5c9a9','#788567'],pavers:['#d9d5ca','#969084'],fills:['#d7c8b1','#a18f75'],lawns:['#dce5ce','#9aad86'],ponds:['#aecbd0','#718e92'],pools:['#a2c6cf','#668a95'],lights:['#e5d3a3','#96804f'],boulders:['#b5b4aa','#777971']};
+ function trace(pts,close=true){if(!pts?.length)return;c.moveTo(X(pts[0].x),Y(pts[0].y));for(const p of pts.slice(1))c.lineTo(X(p.x),Y(p.y));if(close)c.closePath();}
+ function poly(pts,fill,stroke,holes=[]){c.beginPath();trace(pts);for(const h of holes)trace(h);c.fillStyle=fill;c.fill('evenodd');c.strokeStyle=stroke;c.lineWidth=.65;c.stroke();}
+ function line(x1,y1,x2,y2,col='#66716a',w=.55){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+ function dim(a,b,off,label){
+  const ax=X(a.x),ay=Y(a.y),bx=X(b.x),by=Y(b.y),dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
+  if(len<.1)return;const nx=-dy/len,ny=dx/len,x1=ax+nx*off,y1=ay+ny*off,x2=bx+nx*off,y2=by+ny*off;
+  line(ax,ay,x1+nx*3*Math.sign(off),y1+ny*3*Math.sign(off),'#879087',.4);line(bx,by,x2+nx*3*Math.sign(off),y2+ny*3*Math.sign(off),'#879087',.4);line(x1,y1,x2,y2,'#414b45',.65);
+  for(const [x,y] of [[x1,y1],[x2,y2]])line(x-2.4*(dx/len+nx),y-2.4*(dy/len+ny),x+2.4*(dx/len+nx),y+2.4*(dy/len+ny),'#414b45',.7);
+  c.save();c.translate((x1+x2)/2,(y1+y2)/2);let ang=Math.atan2(dy,dx);if(ang>Math.PI/2)ang-=Math.PI;else if(ang< -Math.PI/2)ang+=Math.PI;c.rotate(ang);c.font='8px Arial';const tw=c.measureText(label).width;c.fillStyle='#fff';c.fillRect(-tw/2-3,-7,tw+6,12);c.fillStyle=ink;c.textAlign='center';c.fillText(label,0,2);c.restore();
+ }
+ const marks=[];
+ function mark(x,y,label){if(Number.isFinite(x)&&Number.isFinite(y))marks.push({x,y,label:String(label)});}
+ function corners(b){const ang=(b.rotation||0)*Math.PI/180,co=Math.cos(ang),si=Math.sin(ang);return [[-b.width/2,-b.height/2],[b.width/2,-b.height/2],[b.width/2,b.height/2],[-b.width/2,b.height/2]].map(([x,y])=>({x:b.x+x*co-y*si,y:b.y+x*si+y*co}));}
+ c.save();c.beginPath();trace(boundary);c.clip();c.fillStyle='#f0f2e8';c.fillRect(boxX,boxY,W,H);
+ const step=[1,2,5,10,20,50].find(v=>v*scale>=18)||100;
+ if(!presentation){for(let x=0;x<=d.site.width;x+=step)line(X(x),Y(0),X(x),Y(d.site.height),'#dfe5d9',.25);
+ for(let y=0;y<=d.site.height;y+=step)line(X(0),Y(y),X(d.site.width),Y(y),'#dfe5d9',.25);}
+ for(const {item:o,entry:e,number:n} of entries){
+  if(!['lawns','fills','pavers','ponds'].includes(e.group))continue;
+  const [fill,stroke]=palette[e.group];
+  if(e.group==='pavers'){for(const seg of pavingSegments(o)){const mat=byId(seg.catalogId);poly(seg.polygon,fill,stroke);if(presentation){c.save();c.beginPath();trace(seg.polygon);c.clip();const spacing=Math.max(3,scale*.6);for(let xx=boxX;xx<boxX+W;xx+=spacing)line(xx,boxY,xx,boxY+H,'#bdb8ac',.18);for(let yy=boxY;yy<boxY+H;yy+=spacing)line(boxX,yy,boxX+W,yy,'#bdb8ac',.18);c.restore();}}}
+  else if(o.geometry==='strip'){c.beginPath();trace(o.points,false);c.strokeStyle=fill;c.lineWidth=o.width*scale;c.lineCap='round';c.lineJoin='round';c.stroke();}
+  else poly(o.points,fill,stroke,o.holes||[]);
+  const p=o.points[Math.floor(o.points.length/2)];if(p)mark(p.x,p.y,n);
+ }
+ for(const q of extras){if(q.polygon?.length>=3){poly(q.polygon,'#afc8c9','#729293');if(!presentation&&!planting&&q.anchor)mark(q.anchor.x,q.anchor.y,q.number);}else if(q.type==='fence'&&q.points?.length>=2){c.beginPath();trace(q.points,false);c.strokeStyle='#5e6259';c.lineWidth=1.1;c.stroke();if(!presentation&&!planting)mark(q.points[0].x,q.points[0].y,q.number);}}
+ for(const {item:o,entry:e,number:n} of entries){
+  if(!['trees','shrubs','boulders','lights','pools'].includes(e.group))continue;
+  const [fill,stroke]=palette[e.group];const x=X(o.x),y=Y(o.y),r=Math.max(.6,(Number(o.diameter)||1)*scale/2);
+  if(e.group==='pools'&&o.catalogId==='pool-fixed'){poly(corners({...o,width:o.diameter,height:o.width}),fill,stroke);}
+  else{
+   if(presentation&&(e.group==='trees'||e.group==='shrubs')){c.save();c.fillStyle='#455b4321';c.beginPath();c.ellipse(x+r*.17,y+r*.23,r*1.04,r*.95,.4,0,Math.PI*2);c.fill();c.restore();}
+   c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=.65;c.stroke();
+   if(e.group==='trees'||e.group==='shrubs'){
+    if(presentation){const seed=String(o.id).split('').reduce((v,ch)=>((v*31+ch.charCodeAt(0))>>>0),1);const rnd=k=>((Math.sin(seed%100003+k*78.233)*43758.5453)%1+1)%1;c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();for(let k=0;k<26;k++){const a=rnd(k*3)*Math.PI*2,dist=Math.sqrt(rnd(k*3+1))*r*.83,rr=r*(.13+rnd(k*3+2)*.2);c.beginPath();c.arc(x+Math.cos(a)*dist,y+Math.sin(a)*dist,rr,0,Math.PI*2);c.fillStyle=k%3===0?'#708b572f':k%3===1?'#f6f4d644':'#48684926';c.fill();}c.restore();}
+    else{c.beginPath();c.arc(x,y,r*.75,0,2*Math.PI);c.strokeStyle=stroke;c.lineWidth=.35;c.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4;line(x+Math.cos(a)*r*.28,y+Math.sin(a)*r*.28,x+Math.cos(a+.2)*r*.8,y+Math.sin(a+.2)*r*.8,stroke,.32);}}
+    c.fillStyle=stroke;c.beginPath();c.arc(x,y,Math.min(1.3,r*.2),0,Math.PI*2);c.fill();}
+   if(e.group==='lights'){line(x-2,y,x+2,y,stroke,1);line(x,y-2,x,y+2,stroke,1);}
+  }
+  if(!planting||['trees','shrubs'].includes(e.group))mark(o.x,o.y,n);
+ }
+ for(const q of extras){if(!q.polygon&&!q.points&&q.anchor&&Number.isFinite(q.anchor.x)&&Number.isFinite(q.anchor.y)){const x=X(q.anchor.x),y=Y(q.anchor.y);c.fillStyle='#807d71';c.fillRect(x-1.4,y-1.4,2.8,2.8);if(!planting)mark(q.anchor.x,q.anchor.y,q.number);}}
+ for(const [i,b] of [d.house,...d.buildings].entries()){
+  const p=corners(b);if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');if(!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1));
+ }
+ c.restore();c.beginPath();trace(boundary);c.strokeStyle='#303d35';c.lineWidth=1.2;c.stroke();
+ const areaSign=Math.sign(boundary.reduce((v,p,i)=>{const q=boundary[(i+1)%boundary.length];return v+p.x*q.y-q.x*p.y},0))||1;
+ if(!presentation&&!planting){for(let i=0;i<boundary.length;i++){const a=boundary[i],b=boundary[(i+1)%boundary.length];if(segmentLength(a,b)*scale>=24)dim(a,b,-areaSign*15,fmt(segmentLength(a,b))+' м');}
+ for(const b of [d.house,...d.buildings]){const p=corners(b);if(b.width*scale>34)dim(p[0],p[1],-8,fmt(b.width));if(b.height*scale>34)dim(p[1],p[2],-8,fmt(b.height));}}
+ // Offset overlapping labels and link displaced labels to their true anchor.
+ const used=[];
+ for(const m of (presentation?[]:planting?marks.filter(m=>entries.some(e=>String(e.number)===m.label&&['trees','shrubs'].includes(e.entry.group))):marks)){const ax=X(m.x),ay=Y(m.y),label=m.label;let x=ax,y=ay;const rr=label.length>2?9:7;
+  const candidates=[[0,0],[0,-16],[16,0],[0,16],[-16,0],[16,-16],[16,16],[-16,16],[-16,-16]];
+  const candidate=candidates.find(([dx,dy])=>ax+dx>boxX+8&&ax+dx<boxX+W-8&&ay+dy>boxY+8&&ay+dy<boxY+H-8&&!used.some(p=>Math.hypot(p.x-ax-dx,p.y-ay-dy)<p.r+rr+2));
+  if(!candidate)continue;
+  x+=candidate[0];y+=candidate[1];if(x!==ax||y!==ay)line(ax,ay,x,y,'#68716b',.45);used.push({x,y,r:rr});
+  c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.strokeStyle='#46584a';c.lineWidth=.6;c.stroke();c.save();c.textAlign='center';text(c,label,x,y+2.5,label.length>2?6.5:8,ink,true);c.restore();
+ }
+ const m=[1,2,5,10,20,50,100].filter(n=>n*scale<=105).pop()||1;
+ const sx=38,sy=655;for(let i=0;i<4;i++){c.fillStyle=i%2?'#fff':'#34453b';c.fillRect(sx+i*m*scale/4,sy,m*scale/4,5);}c.strokeStyle='#34453b';c.lineWidth=.5;c.strokeRect(sx,sy,m*scale,5);text(c,'0',sx,sy-4,8);text(c,m+' м',sx+m*scale-9,sy-4,8);
+ const physicalScale=Math.round(1000/(scale*(format==='A3'?842/595:1)*25.4/72));text(c,'М 1:'+physicalScale+' (прибл.) · печать 100%',sx,sy+18,8,muted);
+ c.save();c.translate(535,650);c.rotate((d.north||0)*Math.PI/180);c.beginPath();c.moveTo(0,-15);c.lineTo(-5,5);c.lineTo(0,1);c.lineTo(5,5);c.closePath();c.fillStyle=ink;c.fill();c.restore();text(c,d.northVerified?'С':'С*',530,628,9,ink,true);
+ const legend=[['trees','Деревья'],['shrubs','Кустарники'],['pavers','Мощение'],['fills','Отсыпка'],['lawns','Газон'],['ponds','Вода'],['lights','Свет'],['boulders','Камень']];
+ for(let i=0;i<legend.length;i++){const [k,l]=legend[i],x=38+i%4*132,y=691+Math.floor(i/4)*18;c.fillStyle=palette[k][0];c.fillRect(x,y-8,11,10);c.strokeStyle=palette[k][1];c.strokeRect(x,y-8,11,10);text(c,l,x+16,y,9);}
+ text(c,'Площадь '+fmt(summary.siteArea)+' м² · периметр '+fmt(summary.sitePerimeter)+' м',38,732,9,ink,true);
+ text(c,(presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; X — 3D-объекты; номера — каталог. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
+}
+
 const chunks=(arr,n=19)=>arr.length?Array.from({length:Math.ceil(arr.length/n)},(_,i)=>arr.slice(i*n,(i+1)*n)):[];
 const groups={
  trees:'Деревья',shrubs:'Кустарники',pavers:'Дорожки и мощение',fills:'Отсыпки и мульча',
- lawns:'Газоны',ponds:'Водоёмы',lights:'Светильники',boulders:'Камни'
+ lawns:'Газоны',ponds:'Водоёмы',pools:'Бассейны',lights:'Светильники',boulders:'Камни'
 };
 const buildings={house:'Дом',bath:'Баня',garage:'Гараж',gazebo:'Беседка',outbuilding:'Хозпостройка',greenhouse:'Теплица',carport:'Навес'};
-export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format='A4',nightImage=null}={}){
+export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format='A4',nightImage=null,extras=[]}={}){
  const d=normalizeProject(project),summary=report(d),images=[];
  const push=(name,sub)=>page(name,sub,images.length+1);
- const add=p=>{warning(p.c,d.verified);images.push(jpeg(p.cv));};
+ const add=p=>{warning(p.c,d.verified,770);images.push(jpeg(p.cv));};
  const entries=d.objects.flatMap((item,index)=>{
   const entry=byId(item.catalogId);
   return entry?[{item,entry,number:index+1}]:[];
@@ -111,10 +189,12 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
  text(cover.c,'Габариты '+fmt(d.site.width)+' × '+fmt(d.site.height)+' м',38,224,12);
  text(cover.c,'Объектов '+d.objects.length+' · Строений '+(d.buildings.length+1),38,248,11);
  await picture(cover.c,planImage,38,270,519,433);add(cover);
- const plan=push('Генеральный план · вид сверху','Размерная схема. Номера объектов соответствуют ведомостям.');
- await picture(plan.c,planImage,38,135,519,555);
- text(plan.c,'Периметр участка '+fmt(summary.sitePerimeter)+' м',38,715,11);
- add(plan);
+ const concept=push('Презентационный генплан','Ландшафтная концепция · графическая подача');
+ measuredPlan(concept.c,d,entries,summary,format,'presentation',extras);add(concept);
+ const plan=push('Размерный генплан','Контуры, габариты и привязки · номера соответствуют ведомостям');
+ measuredPlan(plan.c,d,entries,summary,format,'technical',extras);add(plan);
+ if(entries.some(e=>['trees','shrubs'].includes(e.entry.group))){const planting=push('Посадочный план','Положение и размеры крон · номера посадок соответствуют ведомости');measuredPlan(planting.c,d,entries,summary,format,'planting',extras);add(planting);}
+ if(extras.length)sections('Дополнительные 3D-объекты','Координаты и исходные параметры; контуры воды и трассы ограждений схематичны', [['№',45],['Объект',185],['X / Y, м',125],['Параметры',164]],extras.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));
  const boundary=d.site.boundary||rectBoundary(d.site.width,d.site.height);
  sections('Границы участка','Вершины контура и длины сторон в метрах',
   [['Сторона',82],['Начало X / Y',160],['Конец X / Y',160],['Длина, м',105]],
@@ -124,7 +204,7 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
   }));
  sections('Строения','Габариты, положение и ориентация в координатах проекта',
   [['Строение',145],['X / Y, м',136],['Ширина × глубина, м',151],['Поворот',80]],
-  [d.house,...d.buildings].map(b=>[buildings[b.type]||'Постройка',fmt(b.x)+' / '+fmt(b.y),fmt(b.width)+' × '+fmt(b.height),fmt(b.rotation)+'°']));
+  [d.house,...d.buildings].map((b,i)=>['B'+(i+1)+' · '+(buildings[b.type]||'Постройка'),fmt(b.x)+' / '+fmt(b.y),fmt(b.width)+' × '+fmt(b.height),fmt(b.rotation)+'°']));
  for(const [group,title] of Object.entries(groups)){
   const items=entries.filter(x=>x.entry.group===group);
   if(!items.length)continue;
@@ -163,4 +243,10 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
   await picture(p.c,nightImage,38,139,519,562);add(p);
  }
  return assemble(images,format);
+}
+
+export function previewLandscapePlan(project,{format='A3',extras=[],mode='presentation'}={}){
+ const d=normalizeProject(project),summary=report(d),entries=d.objects.flatMap((item,index)=>{const entry=byId(item.catalogId);return entry?[{item,entry,number:index+1}]:[]});
+ const p=page(mode==='technical'?'Размерный генплан':mode==='planting'?'Посадочный план':'Презентационный генплан',d.title,mode==='technical'?3:mode==='planting'?4:2);
+ measuredPlan(p.c,d,entries,summary,format,mode,extras);warning(p.c,d.verified,770);return p.cv.toDataURL('image/png');
 }
