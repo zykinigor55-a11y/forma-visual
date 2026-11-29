@@ -92,10 +92,23 @@ function surfaceSnow(T,group,kind,mobile){
  }
  return result;
 }
+
+function roofSnowCoatR309(T,group){
+ const result=[];group.traverse(n=>{if(!usable(n)||n.isInstancedMesh)return;const part=n.userData.architecturePart||'';if(!roofPart.test(part)&&part!=='alpha-standing-seam-rib'&&!(group.userData.archStyle==='custom-glb'&&/(?:roof|кровл|крыш)/i.test(n.name)))return;
+ const apply=old=>{if(!old?.isMeshStandardMaterial)return old;const mat=old.clone(),prior=old.onBeforeCompile,key=old.customProgramCacheKey.bind(old),u={value:0};mat.onBeforeCompile=function(sh,renderer){prior.call(this,sh,renderer);sh.uniforms.roofSnow309=u;sh.vertexShader='varying vec3 rsP309; varying vec3 rsN309;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrsP309=(modelMatrix*vec4(position,1.)).xyz;rsN309=normalize(mat3(modelMatrix)*objectNormal);');sh.fragmentShader='varying vec3 rsP309; varying vec3 rsN309; uniform float roofSnow309;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float cross309=rsP309.z;float down309=rsP309.y;
+ float edge309=.48+.18*sin(cross309*2.6)+.09*sin(cross309*6.7+down309*.30)+.10*sin(down309*.75+cross309*.45);
+ float face309=smoothstep(.14,.44,abs(normalize(rsN309).y));
+ float snow309=smoothstep(edge309-.07,edge309+.03,roofSnow309)*face309*step(.001,roofSnow309);
+ snow309=max(snow309,step(.995,roofSnow309)*face309);
+ float grain309=.97+.025*sin(rsP309.x*41.+rsP309.z*29.)*cos(rsP309.y*35.-rsP309.z*37.);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.83,.86)*grain309,snow309);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,snow309);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.,snow309);');};mat.customProgramCacheKey=()=>key()+'|roof-snow-coat-r309';mat.needsUpdate=true;result.push({kind:'roof',coat:u});return mat;};n.material=Array.isArray(n.material)?n.material.map(apply):apply(n.material);
+ });return result;
+}
 export function attachObjectSnowPreview(T,group,kind,atmosphere,{mobile=false,budget=600}={}){
  if(!group||!weatherEffectsVisible(atmosphere).snow||group.userData.formaObjectSnowR243)return 0;
  group.updateWorldMatrix(true,true);
- let entries=kind==='trees'||kind==='shrubs'?plantSnow(T,group,kind,mobile,budget):kind==='building'?[...surfaceSnow(T,group,'roof',mobile),...surfaceSnow(T,group,'deck',mobile)]:surfaceSnow(T,group,'object',mobile);
+ let entries=kind==='trees'||kind==='shrubs'?plantSnow(T,group,kind,mobile,budget):kind==='building'?[...roofSnowCoatR309(T,group),...surfaceSnow(T,group,'deck',mobile)]:surfaceSnow(T,group,'object',mobile);
  if(!entries.length)return 0;
  group.userData.formaObjectSnowR243=entries;updateObjectSnowPreview(group,atmosphere);return entries.reduce((n,e)=>n+(e.capacity||0),0);
 }

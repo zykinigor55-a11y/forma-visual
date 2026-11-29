@@ -1,5 +1,5 @@
-import {basinPrompt} from './forma-basin-r221.js?v=R308';
-import {riverPrompt} from './forma-river-r219.js?v=R308';
+import {basinPrompt} from './forma-basin-r221.js?v=R309';
+import {riverPrompt} from './forma-river-r219.js?v=R309';
 import {liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R306';
 import {byId} from './forma-landscape-project-core.js';
 import {professionalPlanPrompt} from './forma-landscape-professional-sheet.js';
@@ -667,4 +667,13 @@ export function photoWeatherWaterPriorityR306(input,mode='photo'){
  if((input?.rivers||[]).length)out.push('STRICT NEGATIVE TREE INVENTORY: no invented pines or trees on the left frame edge, opposite bank, foreground or background. Preserve the exact visible count and positions of trees in Image 1, including any existing distant landscape, and leave every empty skyline and bank empty. Never add a pine to balance composition.');
  if((input?.objects||[]).some(o=>['pine','ph-pine-sapling'].includes(o.catalogId)))out.push('EXACT PINE SILHOUETTE: every pine in Image 1 retains the same trunk bends, major branches, crown shape, gaps, top, projected size and position, including distant background trees. No replacement or generic tree beautification.');
  return out.length?'R306 EXPLICIT AUTHOR CONTROLS — HIGHEST PRIORITY FOR WEATHER, WATER AND TREE IDENTITY. Apply before ordinary photographic guidance and as final acceptance criteria. '+out.join('\n'):'';
+}
+
+export function photoRoofLandscapeLockR309(input){
+ const a=input?.atmosphere||{},p=input?.panorama||{},winter=a.season==='winter',roof=Number(a.effects?.snowRoofs??0);
+ const out=['EXACT BACKGROUND INVENTORY: IMAGE 1 is the sole authority for the visible horizon and skyline. Do not invent or enlarge mountains, hills, cliffs, forests, extra pines, islands or distant buildings. Never use winter as a reason to introduce alpine scenery. '+panoramaPhotoContract(input)];
+ out.push('ROOF GEOMETRY LOCK FOR EVERY HOUSE: preserve the continuous existing roof planes, cladding seams, ridges, eaves and EXACT number, shape and position of original roof windows. No new holes, circular black marks, vents, pipes, dark discs, stains, missing panels or new roof objects. Exposed roofing is intact original material, not a hole.');
+ if(winter)out.push('WINTER ROOF: authored snow coverage '+roof+'%. '+(roof===0?'No roof snow.':'Reconstruct natural coherent irregular snow sheets with tapered elongated gravity-directed slide marks parallel to the actual slope, exposed original metal seams, soft thaw transitions around existing skylights, no circular isolated black cutouts or fake holes. On flat roofs use broader natural accumulation. Do not copy procedural snow artefacts. The roof remains completely intact. No invented snow guards.'));
+ if((input?.rivers||[]).length)out.push('RIVER BANK PHOTOGRAPHIC MATERIAL: the source defines stone footprint, density and size distribution, not the primitive mesh shape. Recreate real water-worn rounded irregular pebbles, mixed small and medium gravel and only existing large stones, partially embedded in sediment with natural contact shadows, wet darker stones near water, matte dry higher stones, no faceted plastic or repeated geometric shapes. Preserve all existing plant cluster locations; freely reconstruct botanical form. No additional pines.');
+ return out.join('\n');
 }

@@ -1,5 +1,5 @@
-import {winterWaterSettingsR308,winterEffectiveWaterR308,addWinterWaterR308} from './forma-water-winter-r308.js?v=R308';
-import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304,shorePaintMeshR305} from './forma-water-material-r299.js?v=R305';
+import {winterWaterSettingsR308,winterEffectiveWaterR308,addWinterWaterR308} from './forma-water-winter-r308.js?v=R309';
+import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304,shorePaintMeshR305} from './forma-water-material-r299.js?v=R309';
 // R221: non-destructive closed lake and straight coastal sea, metric terrain modifiers.
 import {buildingProtection} from './forma-river-r219.js?v=R305';
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
@@ -86,7 +86,7 @@ export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundE
    if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();shoreTintR304(T,geo,r,cols+1);const beachMat=shoreMaterialR299(T,shoreBaseR304(r.bank));beachMat.vertexColors=true;const beach=new T.Mesh(geo,beachMat);beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;shorePaintMeshR305(T,beach,r,pos);g.add(beach);if(r.stoneDensity>0||r.shoreGrass>0||r.shorePaint.length){const candidates=[];const step=Math.max(.14,r.stoneSize*.57,Math.sqrt(samples.length*.8*shoreWidth/2400));for(let i=0;i<samples.length;i++){const v=samples[i];for(let d=step*.5;d<shoreWidth-.1;d+=step){const jitter=.22*Math.sin(i*31.7+d*17.9),q=pos(v.x+v.nx*d+v.ny*jitter,v.y+v.ny*d-v.nx*jitter);candidates.push({x:q.x,z:q.z,t:d/shoreWidth});}}shoreScatterR304(T,g,r,candidates,terrainAt,(x,z)=>Math.abs(x)<width/2&&Math.abs(z)<height/2&&p.signed(x+width/2,z+height/2)<-.1&&p.signed(x+width/2,z+height/2)>-shoreWidth&&buildingProtection(x+width/2,z+height/2,buildings)>.95,pos);}}
   }
  }
- addWinterWaterR308(T,g,water,p,r.kind,{pos,width,height,season});
+ addWinterWaterR308(T,g,water,p,r.kind,{pos,width,height,season,terrainAt});
  return {group:g,water};
 }
 export function basinPrompt(objects,video=false){
