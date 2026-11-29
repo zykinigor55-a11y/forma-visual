@@ -86,7 +86,7 @@ function assemble(images,format='A4'){
 }
 
 /* Measured drawing: source geometry, never generated from a render. */
-function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[]){
+function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],houseProjections=[]){
  const presentation=mode==='presentation',planting=mode==='planting',engineering=mode==='engineering';
  const W=519,H=500,boxX=38,boxY=132;
  const scale=Math.min((W-88)/d.site.width,(H-86)/d.site.height);
@@ -137,7 +137,7 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[]){
  }
  for(const q of extras){if(q.engineering){if(engineering&&q.anchor){const x=X(q.anchor.x),y=Y(q.anchor.y);c.save();c.strokeStyle='#547986';c.fillStyle='#e9f0f1';c.lineWidth=.85;const z=5.5;if(q.shape==='square'){c.fillRect(x-z,y-z,z*2,z*2);c.strokeRect(x-z,y-z,z*2,z*2);}else{c.beginPath();c.arc(x,y,z,0,Math.PI*2);c.fill();c.stroke();}c.textAlign='center';text(c,q.code||'И',x,y+2,6,'#355e6d',true);c.restore();mark(q.anchor.x,q.anchor.y,q.number);}continue;}if(!q.polygon&&!q.points&&q.anchor&&Number.isFinite(q.anchor.x)&&Number.isFinite(q.anchor.y)){const x=X(q.anchor.x),y=Y(q.anchor.y);c.fillStyle='#807d71';c.fillRect(x-1.4,y-1.4,2.8,2.8);if(!planting)mark(q.anchor.x,q.anchor.y,q.number);}}
  for(const [i,b] of [d.house,...d.buildings].entries()){
-  const p=corners(b);if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');if(!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1));
+  const p=corners(b),projection=houseProjections[i];if(projection){c.save();c.translate(X(b.x),Y(b.y));c.rotate((b.rotation||0)*Math.PI/180);if(presentation){c.shadowColor='#59625326';c.shadowBlur=2;c.shadowOffsetX=2;c.shadowOffsetY=3;}c.drawImage(projection,-b.width*scale/2,-b.height*scale/2,b.width*scale,b.height*scale);c.restore();}else{if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');}if(!projection&&!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1));
  }
  c.restore();c.beginPath();trace(boundary);c.strokeStyle='#303d35';c.lineWidth=1.2;c.stroke();
  const areaSign=Math.sign(boundary.reduce((v,p,i)=>{const q=boundary[(i+1)%boundary.length];return v+p.x*q.y-q.x*p.y},0))||1;
@@ -168,7 +168,7 @@ const groups={
  lawns:'Газоны',ponds:'Водоёмы',pools:'Бассейны',lights:'Светильники',boulders:'Камни'
 };
 const buildings={house:'Дом',bath:'Баня',garage:'Гараж',gazebo:'Беседка',outbuilding:'Хозпостройка',greenhouse:'Теплица',carport:'Навес'};
-export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format='A4',nightImage=null,extras=[]}={}){
+export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format='A4',nightImage=null,extras=[],houseProjections=[]}={}){
  const d=normalizeProject(project),summary=report(d),images=[];
  const push=(name,sub)=>page(name,sub,images.length+1);
  const add=p=>{warning(p.c,d.verified,770);images.push(jpeg(p.cv));};
@@ -190,11 +190,11 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
  text(cover.c,'Объектов '+d.objects.length+' · Строений '+(d.buildings.length+1),38,248,11);
  await picture(cover.c,planImage,38,270,519,433);add(cover);
  const concept=push('Презентационный генплан','Ландшафтная концепция · графическая подача');
- measuredPlan(concept.c,d,entries,summary,format,'presentation',extras);add(concept);
+ measuredPlan(concept.c,d,entries,summary,format,'presentation',extras,houseProjections);add(concept);
  const plan=push('Размерный генплан','Контуры, габариты и привязки · номера соответствуют ведомостям');
- measuredPlan(plan.c,d,entries,summary,format,'technical',extras);add(plan);
- if(entries.some(e=>['trees','shrubs'].includes(e.entry.group))){const planting=push('Посадочный план','Положение и размеры крон · номера посадок соответствуют ведомости');measuredPlan(planting.c,d,entries,summary,format,'planting',extras);add(planting);}
- const eng=extras.filter(q=>q.engineering);if(eng.length){const p=push('Инженерный план','Размещение оборудования · проектные координаты');measuredPlan(p.c,d,entries,summary,format,'engineering',extras);add(p);sections('Ведомость инженерии','Справочные параметры. Технические решения требуют проверки специалистом.',[['№',45],['Оборудование',185],['X / Y, м',125],['Параметры',164]],eng.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));}
+ measuredPlan(plan.c,d,entries,summary,format,'technical',extras,houseProjections);add(plan);
+ if(entries.some(e=>['trees','shrubs'].includes(e.entry.group))){const planting=push('Посадочный план','Положение и размеры крон · номера посадок соответствуют ведомости');measuredPlan(planting.c,d,entries,summary,format,'planting',extras,houseProjections);add(planting);}
+ const eng=extras.filter(q=>q.engineering);if(eng.length){const p=push('Инженерный план','Размещение оборудования · проектные координаты');measuredPlan(p.c,d,entries,summary,format,'engineering',extras,houseProjections);add(p);sections('Ведомость инженерии','Справочные параметры. Технические решения требуют проверки специалистом.',[['№',45],['Оборудование',185],['X / Y, м',125],['Параметры',164]],eng.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));}
  if(extras.some(q=>!q.engineering))sections('Дополнительные 3D-объекты','Координаты и исходные параметры; контуры воды и трассы ограждений схематичны', [['№',45],['Объект',185],['X / Y, м',125],['Параметры',164]],extras.filter(q=>!q.engineering).map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));
  const boundary=d.site.boundary||rectBoundary(d.site.width,d.site.height);
  sections('Границы участка','Вершины контура и длины сторон в метрах',
@@ -246,8 +246,8 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
  return assemble(images,format);
 }
 
-export function previewLandscapePlan(project,{format='A3',extras=[],mode='presentation'}={}){
+export function previewLandscapePlan(project,{format='A3',extras=[],mode='presentation',houseProjections=[]}={}){
  const d=normalizeProject(project),summary=report(d),entries=d.objects.flatMap((item,index)=>{const entry=byId(item.catalogId);return entry?[{item,entry,number:index+1}]:[]});
  const p=page(mode==='engineering'?'Инженерный план':mode==='technical'?'Размерный генплан':mode==='planting'?'Посадочный план':'Презентационный генплан',d.title,mode==='technical'?3:mode==='planting'?4:2);
- measuredPlan(p.c,d,entries,summary,format,mode,extras);warning(p.c,d.verified,770);return p.cv.toDataURL('image/png');
+ measuredPlan(p.c,d,entries,summary,format,mode,extras,houseProjections);warning(p.c,d.verified,770);return p.cv.toDataURL('image/png');
 }
