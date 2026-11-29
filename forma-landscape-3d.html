@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R276</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R277</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1107,7 +1107,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {photographicReconstructionR276} from './forma-landscape-project-prompts.js?v=R276';
+import {photographicReconstructionR276} from './forma-landscape-project-prompts.js?v=R277';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 let formaAccessTokenR274='';
 import {isSurfacePrimitive,normalizePrimitive,primitiveLabel,primitiveInspector,createSurfacePrimitive,tickRaisedGrass} from './forma-raised-surfaces-r194.js?v=R194';
@@ -1776,7 +1776,7 @@ function openRenderMenuR75(reason=''){
  overlay.style.cssText='position:fixed;inset:0;z-index:100001;background:#101216b8;display:grid;place-items:center;padding:16px';
  const card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','AI-рендер');
  card.style.cssText='box-sizing:border-box;width:min(400px,100%);max-height:90dvh;overflow:auto;background:#24282a;color:#edf0ef;border:1px solid #505b56;border-radius:14px;padding:20px;display:grid;gap:12px;box-shadow:0 20px 80px #0006';
- card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:20px">Рендер</strong><button data-close aria-label="Закрыть">✕</button></div><small style="color:#b6c0bc">Текущий ракурс · FORMA AI</small><label>Режим<select data-mode style="width:100%;margin-top:5px;padding:10px"><option value="photo" selected>FORMA Photo · настоящая фотография</option><option value="precision">FORMA Precision · точная геометрия</option></select></label><small data-mode-info></small><label>Пропорции кадра<select data-aspect style="width:100%;margin-top:5px;padding:10px"><option value="auto">Как в текущем ракурсе</option><option value="16:9">16:9 · широкий</option><option value="3:2">3:2 · фотография</option><option value="4:3">4:3 · классический</option><option value="1:1">1:1 · квадрат</option><option value="4:5">4:5 · портрет</option><option value="3:4">3:4 · портрет</option><option value="2:3">2:3 · портрет</option><option value="9:16">9:16 · вертикальный</option><option value="21:9">21:9 · панорама</option></select></label><small data-crop-info>При смене пропорций кадр обрезается по центру без растяжения.</small><label>Разрешение результата<select data-resolution style="width:100%;margin-top:5px;padding:10px"><option value="1K">1K · быстрый</option><option value="2K" selected>2K · стандарт</option><option value="4K">4K · максимальное</option></select></label><label>Файл<select data-file style="width:100%;margin-top:5px;padding:10px"><option value="png">PNG</option><option value="jpeg">JPEG · 95%</option></select></label><button data-api-check style="min-height:42px">Проверить API · бесплатно</button><button data-ai class="primary" style="min-height:48px">Создать рендер</button><small style="color:#b6c0bc">CoreInfra · ориентир 4,44–24,68 ₽ за кадр; фактическая стоимость после генерации.</small><small data-info style="color:#b6c0bc"></small>';
+ card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:20px">Рендер</strong><button data-close aria-label="Закрыть">✕</button></div><small style="color:#b6c0bc">Текущий ракурс · FORMA AI</small><label>Режим<select data-mode style="width:100%;margin-top:5px;padding:10px"><option value="photo" selected>FORMA Photo · настоящая фотография</option><option value="precision">FORMA Precision · точная геометрия</option></select></label><small data-mode-info></small><label>Пропорции кадра<select data-aspect style="width:100%;margin-top:5px;padding:10px"><option value="auto">Как в текущем ракурсе</option><option value="16:9">16:9 · широкий</option><option value="3:2">3:2 · фотография</option><option value="4:3">4:3 · классический</option><option value="1:1">1:1 · квадрат</option><option value="4:5">4:5 · портрет</option><option value="3:4">3:4 · портрет</option><option value="2:3">2:3 · портрет</option><option value="9:16">9:16 · вертикальный</option><option value="21:9">21:9 · панорама</option></select></label><small data-crop-info>Камера снимает сразу в выбранных пропорциях, без обрезки.</small><label class="roof-garland-toggle"><input type="checkbox" data-fit-house checked> Дом целиком (с запасом по краям)</label><button data-preview-frame style="min-height:42px">Предпросмотр кадра · бесплатно</button><label>Разрешение результата<select data-resolution style="width:100%;margin-top:5px;padding:10px"><option value="1K">1K · быстрый</option><option value="2K" selected>2K · стандарт</option><option value="4K">4K · максимальное</option></select></label><label>Файл<select data-file style="width:100%;margin-top:5px;padding:10px"><option value="png">PNG</option><option value="jpeg">JPEG · 95%</option></select></label><button data-api-check style="min-height:42px">Проверить API · бесплатно</button><button data-ai class="primary" style="min-height:48px">Создать рендер</button><small style="color:#b6c0bc">CoreInfra · ориентир 4,44–24,68 ₽ за кадр; фактическая стоимость после генерации.</small><small data-info style="color:#b6c0bc"></small>';
  const unavailable=!renderer||gpuLostR75||!!renderer.getContext().isContextLost();
  const mode=card.querySelector('[data-mode]');if(!camera?.isPerspectiveCamera){mode.value='photo';mode.querySelector('[value="precision"]').disabled=true;}const syncMode=()=>{card.querySelector('[data-mode-info]').textContent=mode.value==='precision'?'Фотореконструкция с картами глубины и контуров для точности архитектуры.':'Полная фотореконструкция материалов, света и растительности. Геометрия и ракурс сохраняются; крупные планы поддерживаются.';};mode.onchange=syncMode;syncMode();
  card.querySelector('[data-ai]').disabled=unavailable||aiRenderActive;
@@ -1784,7 +1784,10 @@ function openRenderMenuR75(reason=''){
  card.querySelector('[data-info]').textContent=unavailable?'3D-сцена недоступна. Восстановите редактор перед рендером.':'Платный запрос отправляется только после подтверждения.';
  card.querySelector('[data-close]').onclick=closeRenderMenuR75;
  card.querySelector('[data-api-check]').onclick=async()=>{const b=card.querySelector('[data-api-check]'),out=card.querySelector('[data-info]');b.disabled=true;try{if(!formaAccessTokenR274)formaAccessTokenR274=String(window.prompt('Введите пароль FORMA_ACCESS_TOKEN (не ключ CoreInfra)')||'').trim();if(!formaAccessTokenR274){out.textContent='Проверка отменена.';return;}out.textContent='Проверяем Worker и CoreInfra без генерации…';const r=await fetch(FORMA_COREINFRA_URL+'/api/check',{headers:{Authorization:'Bearer '+formaAccessTokenR274},cache:'no-store',signal:AbortSignal.timeout(25000)});const d=await r.json().catch(()=>({}));if(r.status===401)formaAccessTokenR274='';out.textContent=d.ok?'CoreInfra доступен · HTTP '+d.http+' · '+d.elapsed_ms+' мс. Генерация не запускалась.':'Проверка: '+(d.error||d.kind||('HTTP '+(d.http||r.status)))+' · '+(d.stage||'Worker')+'. '+(r.status===404?'Обновите код Worker до R275.':'Генерация не запускалась.');}catch(e){out.textContent='Не удалось проверить API: '+(e.name||'network')+'. Генерация не запускалась.';}finally{b.disabled=false;}};
- card.querySelector('[data-ai]').onclick=()=>{const settings={resolution:card.querySelector('[data-resolution]').value,aspect:card.querySelector('[data-aspect]').value,file:card.querySelector('[data-file]').value};const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
+ const frameSettings=()=>({resolution:card.querySelector('[data-resolution]').value,aspect:card.querySelector('[data-aspect]').value,file:card.querySelector('[data-file]').value,fitHouse:card.querySelector('[data-fit-house]').checked});
+ card.querySelector('[data-preview-frame]').disabled=unavailable;
+ card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(false,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);card.querySelector('[data-info]').textContent='Это исходный кадр для AI. Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
+ card.querySelector('[data-ai]').onclick=()=>{const settings=frameSettings();const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
 }
 function renderSafeGPU75(reason=''){
@@ -5392,6 +5395,46 @@ function captureHighQuality3dReference(precision=false){
  }
 }
 
+// Capture at the requested aspect, without cropping source pixels or changing editor camera.
+function captureFramedR277(precision=false,settings={}){
+ const oldCamera=camera,oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();
+ const ratioText=settings?.aspect||'auto',parts=ratioText.split(':').map(Number),aspect=parts.length===2&&parts.every(v=>v>0)?parts[0]/parts[1]:oldSize.x/Math.max(1,oldSize.y);
+ const c=oldCamera.clone();c.updateMatrixWorld(true);
+ if(c.isPerspectiveCamera){
+  const oldAspect=Math.max(.1,oldCamera.aspect),tan=Math.tan(THREE.MathUtils.degToRad(oldCamera.fov/2));
+  c.aspect=aspect;c.fov=THREE.MathUtils.radToDeg(2*Math.atan(tan*Math.max(1,oldAspect/aspect)));
+  c.updateProjectionMatrix();
+  if(settings.fitHouse!==false){
+   const house=pickables.find(n=>n.userData.key==='house:main');
+   if(house){house.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(house);
+    if(!bounds.isEmpty()){
+     const center=bounds.getCenter(new THREE.Vector3()),direction=c.getWorldDirection(new THREE.Vector3());
+     // Retain viewing direction. Shift optical axis only as needed to centre the house.
+     const dist=Math.max(1,center.clone().sub(c.position).dot(direction));
+     c.position.copy(center).addScaledVector(direction,-dist);c.updateMatrixWorld(true);
+     const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z));
+     const vertical=Math.tan(THREE.MathUtils.degToRad(c.fov/2))/c.zoom,horizontal=vertical*aspect;
+     let retreat=0;for(const corner of corners){const v=corner.clone().applyMatrix4(c.matrixWorldInverse);retreat=Math.max(retreat,Math.abs(v.x)/Math.max(.001,horizontal*.83)+v.z,Math.abs(v.y)/Math.max(.001,vertical*.83)+v.z,c.near-v.z*-1);}
+     if(retreat>0)c.position.addScaledVector(direction,-retreat-.08);c.updateMatrixWorld(true);
+    }
+   }
+  }
+ }else if(c.isOrthographicCamera){const halfH=(c.top-c.bottom)/2,halfW=(c.right-c.left)/2,hh=Math.max(halfH,halfW/aspect);c.left=-hh*aspect;c.right=hh*aspect;c.top=hh;c.bottom=-hh;c.updateProjectionMatrix();}
+ const mobile=window.innerWidth<=850,cap=mobile?1600:2400;
+ const width=Math.max(1,Math.round(cap*Math.min(1,aspect))),height=Math.max(1,Math.round(cap/Math.max(1,aspect)));
+ const gizmo=groundGizmoR171?.visible,shadows=renderer.shadowMap.enabled;
+ try{
+  camera=c;renderer.setPixelRatio(1);renderer.setSize(width,height,false);if(groundGizmoR171)groundGizmoR171.visible=false;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;root.updateMatrixWorld(true);
+  if(autoReduced){releasePhotorealPipeline(renderer);renderer.render(scene,c);}else renderPhotoFrame(true);
+  const image=renderer.domElement.toDataURL('image/png');
+  const guides=precision?capturePrecisionGuidesR172():{};
+  return {image,...guides,cameraMeta:{cameraPosition:{x:c.position.x,y:c.position.y,z:c.position.z},cameraFovDegrees:c.isPerspectiveCamera?c.fov:null,cameraQuaternion:c.quaternion.toArray(),cameraAspect:aspect,cameraNear:c.near,cameraFar:c.far},aspect:ratioText};
+ }finally{
+  camera=oldCamera;renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;if(groundGizmoR171)groundGizmoR171.visible=!!gizmo;renderGate.invalidate();renderPhotoFrame();
+ }
+}
+
 async function renderOutputImageR175(url,aspect='auto',file='png',guide=false){
  const img=new Image();img.src=url;await img.decode();const w=img.naturalWidth,h=img.naturalHeight;
  let cw=w,ch=h;if(aspect!=='auto'){const [a,b]=aspect.split(':').map(Number),r=a/b;if(w/h>r)cw=Math.max(1,Math.round(h*r));else ch=Math.max(1,Math.round(w/r));}
@@ -5410,8 +5453,7 @@ async function renderAi(series=null,precision=null,settings=null){
  try{
   setAiProgress('capturing',series?'Снимаем кадр '+series.label:'Снимаем 3D-кадр в повышенном качестве с солнечными тенями…');
   if(precision&&!camera.isPerspectiveCamera)throw Error('Для точного рендера выберите 3D или Прогулку.');
-  const captured=captureHighQuality3dReference(precision);let image=precision?captured.image:captured;
-  if(settings?.aspect&&settings.aspect!=='auto'){image=(await renderOutputImageR175(image,settings.aspect)).url;if(precision){const d=await renderOutputImageR175(captured.depth,settings.aspect,'png',true),e=await renderOutputImageR175(captured.edges,settings.aspect,'png',true);captured.depth=d.url;captured.edges=e.url;captured.guideSize=[d.width,d.height];}}
+  const captured=captureFramedR277(precision,settings||{});let image=captured.image;
   const inputQuality=await inspectRenderDataURL(image,{season:doc.atmosphere.season});
   if(inputQuality.whiteFraction>.91||inputQuality.transparentFraction>.60)
    throw Error('Исходный 3D-кадр захвачен не полностью: '+inputQuality.reason+
@@ -5487,7 +5529,7 @@ async function renderAi(series=null,precision=null,settings=null){
     group:creatureById(o.type)?.group||realModelById(o.type)?.group||'structures',
     speciesLatin:creatureById(o.type)?.species||CATALOG.find(a=>a.id===o.type)?.latin||null}))};
   if(precision){sceneInfo.cameraQuaternion=camera.quaternion.toArray();sceneInfo.cameraAspect=camera.aspect;sceneInfo.cameraNear=camera.near;sceneInfo.cameraFar=camera.far;sceneInfo.precisionGuideSize=captured.guideSize;sceneInfo.precisionDepthRangeM=captured.depthRangeM;}
-  if(settings)sceneInfo.outputCropAspect=settings.aspect;
+  Object.assign(sceneInfo,captured.cameraMeta);if(settings){sceneInfo.outputCropAspect=settings.aspect;sceneInfo.fitHouse=settings.fitHouse!==false;}
   const payload=JSON.stringify({image,landscapeMasterplan:sceneInfo,landscapeModel:model,quality:'high',quantity:1,...(settings?{outputResolution:settings.resolution,outputAspect:settings.aspect}:{}),...(precision?{precision:true,precisionGuideVersion:2,material:captured.depth,reference:captured.edges}:{})});
   let response;
   if(location.hostname==='zykinigor55-a11y.github.io'){
