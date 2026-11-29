@@ -2,7 +2,7 @@
    Pure botanical rules are testable without Three.js and keep the native 3D
    editable, as opposed to substituting a flat sprite or an AI image. */
 export const SHRUB_HEIGHT_M=Object.freeze({
- juniper:.55,hydrangea:1.55,spirea:.85,barberry:1.15,
+ 'willow-nana':1.0,juniper:.55,hydrangea:1.55,spirea:.85,barberry:1.15,
  dogwood:2.25,'thuja-globe':.89,lavender:.63,boxwood:.95,pennisetum:.76,hosta:.55,'ornamental-grass':1.10,fern:.29,'fern-02':.43,'fern-03':.35,'fern-04':.22,periwinkle:.23,'wild-shrub':1.7
 });
 export function naturalCrown(id,t){

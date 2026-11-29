@@ -29,6 +29,7 @@ export const SCENE_OPTIONS=Object.freeze({
 });
 export const CATALOG=Object.freeze([
  ...[
+ ['willow-nana','Ива пурпурная «Nana»','#73866c',1.4,'Salix purpurea Nana'],
  ['juniper','Можжевельник горизонтальный','#647d6b',1.8,'Juniperus horizontalis'],
  ['hydrangea','Гортензия метельчатая','#96a773',1.6,'Hydrangea paniculata'],
  ['spirea','Спирея японская','#9caa6e',1.2,'Spiraea japonica'],
