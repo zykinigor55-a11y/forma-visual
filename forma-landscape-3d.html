@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R285</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R286</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1107,7 +1107,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285} from './forma-landscape-project-prompts.js?v=R285';
+import {photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286} from './forma-landscape-project-prompts.js?v=R286';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 let formaAccessTokenR274='';
 import {isSurfacePrimitive,normalizePrimitive,primitiveLabel,primitiveInspector,createSurfacePrimitive,tickRaisedGrass} from './forma-raised-surfaces-r194.js?v=R194';
@@ -2222,6 +2222,7 @@ function mark(group,key){
    new THREE.MeshBasicMaterial({color:'#ecc28b',side:THREE.DoubleSide,transparent:true,opacity:.92,depthWrite:false,depthTest:false}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.11;ring.renderOrder=45;
   ring.castShadow=false;ring.receiveShadow=false;ring.raycast=()=>{};
+  ring.name='forma-editor-selection-ring';ring.userData.editorOnly=true;ring.userData.selectionRing=true;
   group.add(ring);
  }
  return group;
@@ -5396,6 +5397,38 @@ function captureHighQuality3dReference(precision=false){
 }
 
 // Capture at the requested aspect, without cropping source pixels or changing editor camera.
+function projectedPhotoAnchorsR286(c){
+ c.updateMatrixWorld(true);root.updateMatrixWorld(true);
+ const rows=[];
+ const pct=(v,flip=false)=>Math.round((flip?1-v:v+1)*50*10)/10;
+ for(const g of pickables){
+  const key=g.userData.key||'',ref=selectable(key),o=ref?.obj;
+  const cat=o?.catalogId?catalog(o.catalogId):null;
+  const kind=key.startsWith('house:')||key.startsWith('building:')?'building':cat?.group==='lights'?'garden-light':o?.type==='wall-light'?'wall-light':null;
+  if(!kind||!g.visible)continue;
+  const box=new THREE.Box3();
+  g.traverseVisible(n=>{
+   if(!n.isMesh||!n.geometry||n.userData?.editorOnly||n.userData?.selectionProxy||n.userData?.selectionRing||n.material?.colorWrite===false)return;
+   if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();
+   if(n.geometry.boundingBox)box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));
+  });
+  if(box.isEmpty())continue;
+  const projected=[];
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+   const v=new THREE.Vector3(x,y,z);if(v.clone().applyMatrix4(c.matrixWorldInverse).z>=-c.near)continue;projected.push(v.project(c));
+  }
+  if(!projected.length)continue;
+  const left=Math.min(...projected.map(v=>pct(v.x))),right=Math.max(...projected.map(v=>pct(v.x))),top=Math.min(...projected.map(v=>pct(v.y,true))),bottom=Math.max(...projected.map(v=>pct(v.y,true)));
+  if(right<0||left>100||bottom<0||top>100)continue;
+  const centre=box.getCenter(new THREE.Vector3()).project(c);
+  const size=box.getSize(new THREE.Vector3());
+  const row={id:key,kind,label:cat?.name||o?.model||o?.archStyle||key,x:pct(centre.x),y:pct(centre.y,true),left,top,right,bottom,heightCm:Math.round(size.y*100)};
+  if(kind==='garden-light'){const s=gardenLightingState(o.catalogId,{time:doc.atmosphere.time,weather:doc.atmosphere.weather,height:o.height,brightness:o.brightness,kelvin:o.kelvin});row.kelvin=s?.kelvin;row.brightnessPercent=Math.round((s?.brightness??1)*100);if(o.catalogId==='globe')row.diameterCm=Math.round((g.userData.sphereDiameter||size.x)*100);}
+  if(kind==='wall-light'){const s=wallLightSettings(o);row.kelvin=s.kelvin;row.brightnessPercent=s.brightness;}
+  rows.push(row);
+ }
+ return rows;
+}
 function captureFramedR277(precision=false,settings={}){
  const oldCamera=camera,oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();
  const ratioText=settings?.aspect||'auto',parts=ratioText.split(':').map(Number),aspect=parts.length===2&&parts.every(v=>v>0)?parts[0]/parts[1]:oldSize.x/Math.max(1,oldSize.y);
@@ -5412,7 +5445,7 @@ function captureFramedR277(precision=false,settings={}){
    if(!bounds.isEmpty()){
     const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z));
     const local=corners.map(p=>p.clone().applyMatrix4(c.matrixWorldInverse));
-    if(settings.fitHouse===true&&local.every(p=>p.z<-c.near)){
+    if(!groundClose&&settings.fitHouse===true&&local.every(p=>p.z<-c.near)){
      const need=Math.max(...local.map(p=>Math.max(Math.abs(p.y)/(-p.z*.86),Math.abs(p.x)/(-p.z*aspect*.86))))*c.zoom;
      const current=Math.tan(THREE.MathUtils.degToRad(c.fov/2));
      c.fov=Math.max(c.fov,Math.min(105,THREE.MathUtils.radToDeg(2*Math.atan(Math.max(current,need)))));
@@ -5425,6 +5458,8 @@ function captureFramedR277(precision=false,settings={}){
  const mobile=window.innerWidth<=850,cap=mobile?1600:2400;
  const width=Math.max(1,Math.round(cap*Math.min(1,aspect))),height=Math.max(1,Math.round(cap/Math.max(1,aspect)));
  const gizmo=groundGizmoR171?.visible,shadows=renderer.shadowMap.enabled;
+ const hiddenEditor=[];const hideEditor=n=>{if(n?.visible){hiddenEditor.push(n);n.visible=false;}};
+ scene.traverse(n=>{if(n===groundGizmoR171||n===brushCursor||n.userData?.editorOnly||n.userData?.selectionRing||n.userData?.selectionProxy||n.name==='forma-parcel-outline'||/selection|preview.*cursor|brush|gizmo|underlay/i.test(n.name||''))hideEditor(n);});
  try{
   camera=c;releasePhotorealPipeline(renderer);renderer.setPixelRatio(1);renderer.setSize(width,height,false);renderer.setRenderTarget(null);if(groundGizmoR171)groundGizmoR171.visible=false;
   renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;root.updateMatrixWorld(true);
@@ -5433,9 +5468,10 @@ function captureFramedR277(precision=false,settings={}){
   if(renderer.domElement.width!==width||renderer.domElement.height!==height)throw Error('GPU не выдержал выбранный формат. Платный запрос не отправлен.');
   const image=renderer.domElement.toDataURL('image/png');
   const guides=precision?capturePrecisionGuidesR172():{};
-  return {image,...guides,cameraMeta:{cameraPosition:{x:c.position.x,y:c.position.y,z:c.position.z},cameraFovDegrees:c.isPerspectiveCamera?c.fov:null,cameraQuaternion:c.quaternion.toArray(),cameraAspect:aspect,cameraNear:c.near,cameraFar:c.far,cameraHeightAboveGroundM:eyeHeight,cameraDirection:{x:direction.x,y:direction.y,z:direction.z},groundClose,houseFits,sourceCameraFovDegrees:oldCamera.isPerspectiveCamera?oldCamera.fov:null},aspect:ratioText,width,height};
+  const photoAnchors=projectedPhotoAnchorsR286(c);
+  return {image,...guides,cameraMeta:{cameraPosition:{x:c.position.x,y:c.position.y,z:c.position.z},cameraFovDegrees:c.isPerspectiveCamera?c.fov:null,cameraQuaternion:c.quaternion.toArray(),cameraAspect:aspect,cameraNear:c.near,cameraFar:c.far,cameraHeightAboveGroundM:eyeHeight,cameraDirection:{x:direction.x,y:direction.y,z:direction.z},groundClose,houseFits,photoAnchors,sourceCameraFovDegrees:oldCamera.isPerspectiveCamera?oldCamera.fov:null},aspect:ratioText,width,height};
  }finally{
-  camera=oldCamera;renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;if(groundGizmoR171)groundGizmoR171.visible=!!gizmo;renderGate.invalidate();renderPhotoFrame();
+  camera=oldCamera;renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;for(const n of hiddenEditor)n.visible=true;if(groundGizmoR171)groundGizmoR171.visible=!!gizmo;renderGate.invalidate();renderPhotoFrame();
  }
 }
 
@@ -5534,7 +5570,7 @@ async function renderAi(series=null,precision=null,settings=null){
     group:creatureById(o.type)?.group||realModelById(o.type)?.group||'structures',
     speciesLatin:creatureById(o.type)?.species||CATALOG.find(a=>a.id===o.type)?.latin||null}))};
   if(precision){sceneInfo.cameraQuaternion=camera.quaternion.toArray();sceneInfo.cameraAspect=camera.aspect;sceneInfo.cameraNear=camera.near;sceneInfo.cameraFar=camera.far;sceneInfo.precisionGuideSize=captured.guideSize;sceneInfo.precisionDepthRangeM=captured.depthRangeM;}
-  Object.assign(sceneInfo,captured.cameraMeta);if(settings){sceneInfo.outputCropAspect=settings.aspect;sceneInfo.fitHouse=settings.fitHouse===true&&captured.cameraMeta.houseFits===true;}
+  Object.assign(sceneInfo,captured.cameraMeta);if(settings){sceneInfo.outputCropAspect=settings.aspect;sceneInfo.fitHouse=!captured.cameraMeta.groundClose&&settings.fitHouse===true&&captured.cameraMeta.houseFits===true;}
   const payload=JSON.stringify({image,landscapeMasterplan:sceneInfo,landscapeModel:model,quality:'high',quantity:1,...(settings?{outputResolution:settings.resolution,outputAspect:settings.aspect}:{}),...(precision?{precision:true,precisionGuideVersion:2,material:captured.depth,reference:captured.edges}:{})});
   let response;
   if(location.hostname==='zykinigor55-a11y.github.io'){
@@ -5544,7 +5580,7 @@ async function renderAi(series=null,precision=null,settings=null){
    if(!formaAccessTokenR274)formaAccessTokenR274=String(window.prompt('Введите секретный пароль FORMA_ACCESS_TOKEN (не ключ CoreInfra)')||'').trim();
    if(!formaAccessTokenR274)throw Error('Генерация отменена: пароль не введён.');
    const p=JSON.parse(payload);
-   p.prompt=(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo)+'\n\n'+photoTreeLockR280(sceneInfo)+'\n\n'+photoCameraLockR285(sceneInfo)+'\n\nOUTPUT FRAME: '+(p.outputAspect&&p.outputAspect!=='auto'?p.outputAspect:'same as the supplied image')+'. Match source image aspect and orientation exactly. Never crop or rotate. Source pixels '+sourceCheck.naturalWidth+' × '+sourceCheck.naturalHeight+'.';
+   p.prompt=(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo)+'\n\n'+photoTreeLockR280(sceneInfo)+'\n\n'+photoCameraLockR285(sceneInfo)+'\n\n'+photoSceneLockR286(sceneInfo)+'\n\nOUTPUT FRAME: '+(p.outputAspect&&p.outputAspect!=='auto'?p.outputAspect:'same as the supplied image')+'. Match source image aspect and orientation exactly. Never crop or rotate. Source pixels '+sourceCheck.naturalWidth+' × '+sourceCheck.naturalHeight+'.';
    response=await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401)formaAccessTokenR274='';
   }else{
