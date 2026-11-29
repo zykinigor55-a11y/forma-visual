@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R278</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R279</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1107,7 +1107,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {photographicReconstructionR276,cameraPhotoR278} from './forma-landscape-project-prompts.js?v=R278';
+import {photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279} from './forma-landscape-project-prompts.js?v=R279';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 let formaAccessTokenR274='';
 import {isSurfacePrimitive,normalizePrimitive,primitiveLabel,primitiveInspector,createSurfacePrimitive,tickRaisedGrass} from './forma-raised-surfaces-r194.js?v=R194';
@@ -5539,7 +5539,7 @@ async function renderAi(series=null,precision=null,settings=null){
    if(!formaAccessTokenR274)formaAccessTokenR274=String(window.prompt('Введите секретный пароль FORMA_ACCESS_TOKEN (не ключ CoreInfra)')||'').trim();
    if(!formaAccessTokenR274)throw Error('Генерация отменена: пароль не введён.');
    const p=JSON.parse(payload);
-   p.prompt=precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'});
+   p.prompt=(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo);
    response=await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401)formaAccessTokenR274='';
   }else{
