@@ -71,8 +71,8 @@ export function makePhotographicSky(T){
   vec3 light=mix(cloudShade*.76,cloudColor*1.12,shade*.86+.14)+cloudColor*silver;
   // R270: continuous rolling dark cloud bases, brighter folds, no extra cloud pass.
   float fold=smoothstep(.27,.73,n*.72+detail*.28);
-  vec3 lead=mix(vec3(.16,.20,.24),vec3(.045,.065,.10),storm);
-  vec3 ridge=mix(vec3(.34,.38,.42),vec3(.16,.205,.27),storm);
+  vec3 lead=mix(vec3(.16,.20,.24),vec3(.018,.030,.052),storm);
+  vec3 ridge=mix(vec3(.34,.38,.42),vec3(.085,.12,.19),storm);
   vec3 rainCloud=mix(lead,ridge,clamp(fold*.72+shade*.28,0.,1.));
   light=mix(light,rainCloud,rainDark);
   alpha=max(alpha,rainDark*(.66+.28*den)*smoothstep(.008,.16,altitude));
@@ -82,7 +82,7 @@ export function makePhotographicSky(T){
  float disk=smoothstep(.999986,.999994,sunDot)*step(0.,sunDirection.y)*sunTransmittance;
  color+=disk*sunGlow*12.*vec3(1.,.88,.72);
  color=mix(color,color*.63+vec3(.026,.038,.055),rainDark*.55)+vec3(.72,.82,1.)*stormFlash*.16;
- if(stormFlash>.01&&d.y>.055){float az=atan(d.z,d.x)-boltAzimuth;az=atan(sin(az),cos(az));float y=asin(clamp(d.y,-1.,1.));float trunk=.025*sin(y*37.)+.018*sin(y*83.);float aa=max(.0015,fwidth(az));float bolt=(1.-smoothstep(aa*.6,aa*2.4,abs(az-trunk)))*smoothstep(.065,.12,y)*(1.-smoothstep(.48,.54,y));float branch=(1.-smoothstep(aa*.5,aa*1.8,abs(az-trunk-(.31-y)*.48)))*smoothstep(.12,.17,y)*(1.-smoothstep(.29,.33,y));color+=vec3(.78,.87,1.)*(bolt+branch*.7)*stormFlash*5.;}
+ if(stormFlash>.01&&d.y>.055){float az=atan(d.z,d.x)-boltAzimuth;az=atan(sin(az),cos(az));float y=asin(clamp(d.y,-1.,1.));float trunk=.025*sin(y*37.)+.018*sin(y*83.);float aa=max(.0025,fwidth(az));float bolt=(1.-smoothstep(aa*.6,aa*2.4,abs(az-trunk)))*smoothstep(.065,.12,y)*(1.-smoothstep(.48,.54,y));float branch=(1.-smoothstep(aa*.5,aa*1.8,abs(az-trunk-(.31-y)*.48)))*smoothstep(.12,.17,y)*(1.-smoothstep(.29,.33,y));color+=vec3(.78,.87,1.)*(bolt+branch*.7)*stormFlash*7.;}
  gl_FragColor=vec4(color,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
