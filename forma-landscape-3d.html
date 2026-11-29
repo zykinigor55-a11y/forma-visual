@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R290</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R291</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -886,6 +886,16 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 <style>
 #walkMoveDockR164{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:38;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #748278;border-radius:12px;background:#212925f5;color:#edf0eb;box-shadow:0 8px 28px #0006;font-size:12px;max-width:calc(100% - 32px)}
 #walkMoveDockR164[hidden]{display:none!important}#walkMoveDockR164 .walk-axis{display:grid;grid-template-columns:auto 76px;align-items:center;gap:5px}#walkMoveDockR164 input{width:76px;min-width:0;padding:6px 4px;font:12px system-ui;text-align:center;background:#171e1b;color:#f1f4ef;border:1px solid #697b70;border-radius:5px}#walkMoveDockR164 [data-axis]{cursor:ew-resize;touch-action:none;user-select:none;min-width:38px}#walkMoveDockR164 [data-pad]{cursor:move;touch-action:none;user-select:none;min-width:66px;min-height:38px}#walkMoveDockR164 button{white-space:nowrap}#walkMoveDockR164 .walk-move-label{display:grid;gap:3px;max-width:140px}#walkMoveDockR164 small{color:#b6c2b9;font-size:10px}#walkMoveDockR164 [data-axis=x]{color:#f2aaa1}#walkMoveDockR164 [data-axis=y]{color:#9ed5ac}body[data-presentation=true] #walkMoveDockR164{display:none!important}@media(max-width:850px){#walkMoveDockR164{display:none!important}}
+
+/* R291 — texture-free architectural materialization, independent of WebGL */
+html body #shell #aiProgress{position:fixed;inset:0;z-index:1000;padding:0;overflow:hidden;display:block;background:radial-gradient(ellipse at 50% 57%,#30302e 0%,#18191b 55%,#101113 90%)!important;background-image:radial-gradient(ellipse at 50% 57%,#30302e 0%,#18191b 55%,#101113 90%)!important;backdrop-filter:none;color:#e5d5ba!important}
+html body #shell #aiProgress[hidden]{display:none!important}
+#formaMaterializationR291{display:block;width:100%;height:100%;pointer-events:none}
+#aiProgressHide{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;border:1px solid #d9c7a733;border-radius:14px;background:#161719a6;color:#d5c5a9;cursor:pointer;z-index:2}
+#aiProgressHide:hover,#aiProgressHide:focus-visible{border-color:#e6c998;outline:none}
+#aiProgressDetail{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#aiProgress[data-stage="failed"] #formaMaterializationR291{opacity:.18}
+#aiProgress[data-stage="failed"] #aiProgressDetail{width:min(86vw,560px);height:auto;min-height:0;left:50%;top:50%;transform:translate(-50%,-50%);clip-path:none;white-space:normal;overflow-wrap:anywhere;padding:24px;border-radius:16px;border:1px solid #c18b784a;background:#202124;color:#f0e1d6;font-size:15px;line-height:1.55;box-shadow:0 18px 60px #0008}
 </style>
 <div id="walkMoveDockR164" hidden role="group" aria-label="Перемещение растения в прогулке"><div class="walk-move-label"><strong data-title>Перемещение</strong><small>Потяните X / Y или крест</small></div><div class="walk-axis"><button data-axis="x" title="Потяните влево или вправо, чтобы изменить X">↔ X</button><input data-coordinate="x" type="number" step=".1" aria-label="Координата X в метрах"></div><div class="walk-axis"><button data-axis="y" title="Потяните влево или вправо, чтобы изменить Y">↔ Y</button><input data-coordinate="y" type="number" step=".1" aria-label="Координата Y в метрах"></div><button data-pad title="Перетащите крест мышью: перемещение по земле относительно камеры">✥ Двигать</button><button data-done title="Снять выделение">✓</button></div>
 <div id="selectedObjectDock" role="group" aria-label="Действия с выбранным объектом" hidden>
@@ -1085,16 +1095,10 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 </div>
 <div id="hint">ЛКМ — кисть или выбор объекта · ПКМ — вращение камеры · колесо — масштаб. Рельеф и озеленение сохраняются в метрах.</div>
 <div id="status">3D-модель загружается…</div>
-<div id="aiProgress" hidden role="dialog" aria-modal="true" aria-labelledby="aiProgressTitle" data-stage="queued">
- <div class="ai-progress-card">
-  <span class="ai-progress-eyebrow">FORMA · ФОТОРЕАЛИСТИЧНЫЙ РЕНДЕР</span>
-  <h3 id="aiProgressTitle">Создаём фотографию из 3D-сцены</h3>
-  <p id="aiProgressDetail" role="status" aria-live="polite">Подготавливаем точный ракурс и материалы…</p>
-  <div class="ai-progress-metrics"><strong id="aiProgressPercent">0%</strong><small id="aiProgressEstimateLabel">Подготовка</small></div>
-  <div id="aiProgressTrack" class="ai-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Приблизительный прогресс AI-рендера"><div class="ai-progress-fill" id="aiProgressFill"></div></div>
-  <p>Фотореалистичные материалы, естественное солнце, ботанически достоверные деревья и кустарники. Геометрия участка и положение камеры сохраняются.</p>
-  <div class="ai-progress-actions"><small>≈ Проценты оценочные: AI не сообщает точную готовность. 100% — после получения файла.</small><button id="aiProgressHide" type="button">Скрыть окно</button></div>
- </div>
+<div id="aiProgress" hidden role="dialog" aria-modal="true" aria-label="Фотореалистичный рендер" data-stage="queued">
+ <canvas id="formaMaterializationR291" aria-hidden="true"></canvas>
+ <p id="aiProgressDetail" role="status" aria-live="polite"></p>
+ <button id="aiProgressHide" type="button" aria-label="Свернуть окно рендера" title="Свернуть окно"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 18h12M8 6h10v7"/></svg></button>
 </div>
 <div id="aiResult" hidden role="dialog" aria-label="Фотореалистичный AI-результат">
  <div class="ai-result-card"><div class="ai-result-head"><strong>FORMA · РЕЗУЛЬТАТ</strong><button type="button" id="closeAiResult">× Закрыть</button></div>
@@ -5266,37 +5270,54 @@ async function export3dPdf(){
  finally{button.disabled=false}
 }
 let aiRenderActive=false;
-let aiProgressPercent=0,aiProgressPhase='idle',aiProgressStarted=0,aiProgressTicker=null;
-function showAiPercent(value,{estimated=true}={}){
- const next=Math.max(0,Math.min(100,Math.round(value)));
- aiProgressPercent=next;
- $('#aiProgressTrack').setAttribute('aria-valuenow',String(next));
- $('#aiProgressFill').style.width=next+'%';
- $('#aiProgressPercent').textContent=(estimated&&next>0&&next<100?'≈':'')+next+'%';
- $('#aiProgressEstimateLabel').textContent=next===100?'Готово':
-  estimated?'Оценка по этапам · не прогресс модели':'Подготовка';
+
+let aiProgressTicker=null;
+let formaMaterializationFrameR291=0,formaMaterializationStartR291=0;
+function stopMaterializationR291(){if(formaMaterializationFrameR291){cancelAnimationFrame(formaMaterializationFrameR291);formaMaterializationFrameR291=0;}}
+function startMaterializationR291(){
+ stopMaterializationR291();
+ const overlay=$('#aiProgress'),c=$('#formaMaterializationR291'),g=c?.getContext('2d');if(!g||overlay.hidden)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ formaMaterializationStartR291=performance.now();
+ const v=[[-1,.04,-.8],[1,.04,-.8],[1,.04,.8],[-1,.04,.8],[-1,1.42,-.8],[1,1.42,-.8],[1,1.42,.8],[-1,1.42,.8],[0,2.45,-.8],[0,2.45,.8]];
+ const faces=[[[0,1,5,4],'#8e8980'],[[1,2,6,5],'#4b4c4e'],[[2,3,7,6],'#9e988c'],[[3,0,4,7],'#626360'],[[4,5,8],'#817a70'],[[6,7,9],'#a29b90'],[[4,8,9,7],'#515153'],[[5,8,9,6],'#343638']];
+ function frame(now){
+  formaMaterializationFrameR291=0;if(overlay.hidden||overlay.dataset.stage==='failed'||!aiRenderActive)return;
+  const w=c.clientWidth,h=c.clientHeight,d=Math.min(window.devicePixelRatio||1,1.5);
+  if(!w||!h){formaMaterializationFrameR291=requestAnimationFrame(frame);return;}
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const t=reduce?3:(now-formaMaterializationStartR291)/1000,a=.65+Math.sin(t*.19)*.30,s=Math.min(w/4.95,h/5.1,145),base=h*.65,sy=1.24+1.33*Math.sin(t*.65-1.57),sx=1.22*Math.sin(t*.48);
+  function p(v){const [x,y,z]=v,X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return [w/2+X*s,base-y*s+Z*s*.34,Z]}
+  function poly(v){g.beginPath();v.forEach((v,i)=>{const q=p(v);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath()}
+  function line(a,b,col,wd=.6){const A=p(a),B=p(b);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.strokeStyle=col;g.lineWidth=wd;g.stroke()}
+  const glow=g.createRadialGradient(w/2,base,2,w/2,base,s*2.3);glow.addColorStop(0,'#c4a66e28');glow.addColorStop(1,'#c4a66e00');g.fillStyle=glow;g.fillRect(0,0,w,h);
+  for(let i=-7;i<=7;i++){line([i*.35,0,-2.45],[i*.35,0,2.45],'#b49d741c');line([-2.45,0,i*.35],[2.45,0,i*.35],'#b49d741c')}
+  poly([[-1.46,0,-1.1],[1.46,0,-1.1],[1.46,0,1.1],[-1.46,0,1.1]]);g.fillStyle='#353537';g.fill();g.strokeStyle='#ab957066';g.stroke();
+  const fs=faces.slice().sort((A,B)=>A[0].reduce((n,i)=>n+p(v[i])[2],0)/A[0].length-B[0].reduce((n,i)=>n+p(v[i])[2],0)/B[0].length);
+  for(const [f,color] of fs){poly(f.map(i=>v[i]));g.fillStyle=color;g.globalAlpha=.25+.13*Math.sin(t*.65);g.fill();g.globalAlpha=1;g.strokeStyle='#d8c5a29c';g.lineWidth=.85;g.stroke();}
+  for(let x of [-.6,0,.6]){line([x,.04,.805],[x,1.42,.805],'#ccb59088');line([x,1.42,.805],[x,2.45-Math.abs(x)*1.03,.805],'#ccb59066')}
+  line([-1,.72,.805],[1,.72,.805],'#ccb59077');
+  function plane(q,alpha){poly(q);g.fillStyle='rgba(220,190,137,'+(alpha*.065)+')';g.fill();g.shadowColor='#efd2a2';g.shadowBlur=12;g.strokeStyle='rgba(235,205,154,'+alpha+')';g.lineWidth=.9;g.stroke();g.shadowBlur=0;}
+  plane([[-1.27,sy,-1.02],[1.27,sy,-1.02],[1.27,sy,1.02],[-1.27,sy,1.02]],.78);
+  plane([[sx,.02,-1.02],[sx,.02,1.02],[sx,2.64,1.02],[sx,2.64,-1.02]],.48);
+  g.shadowColor='#f0cea1';g.shadowBlur=12;line([sx,sy,-1.02],[sx,sy,1.02],'#f4d8b2bb',1.1);g.shadowBlur=0;
+  for(let i=0;i<96;i++){const u=(t*(.025+(i%7)*.004)+i*.173)%1,x=Math.sin(i*9.71+t*.11)*2.2,z=Math.cos(i*4.37+t*.09)*1.6,y=u*3.1;const q=p([x,y,z]);g.globalAlpha=Math.sin(u*Math.PI)*(.12+(i%5)*.073);g.fillStyle=i%4===0?'#fff2d5':'#d2b88c';g.beginPath();g.arc(q[0],q[1],.45+(i%6)*.19,0,Math.PI*2);g.fill();}
+  g.globalAlpha=1;if(!reduce)formaMaterializationFrameR291=requestAnimationFrame(frame);
+ }
+ formaMaterializationFrameR291=requestAnimationFrame(frame);
 }
+function showAiPercent(){/* R291: no fabricated progress percentages. */}
 function resetAiProgress(){
- if(aiProgressTicker!==null)clearInterval(aiProgressTicker);
- aiProgressPhase='preparing';aiProgressStarted=performance.now();
- showAiPercent(0,{estimated:false});
- aiProgressTicker=setInterval(()=>{
-  if(!aiRenderActive||aiProgressPhase!=='running')return;
-  const elapsed=Math.max(0,(performance.now()-aiProgressStarted)/1000);
-  // Provider sends ONLY queued/running/completed; cap the estimate below 100.
-  const estimate=Math.min(90,40+Math.round(49*(1-Math.exp(-elapsed/70))));
-  if(estimate>aiProgressPercent)showAiPercent(estimate);
- },1000);
+ $('#aiProgress').dataset.stage='preparing';
+ startMaterializationR291();
 }
 function setAiProgress(stage,message){
  $('#aiProgress').dataset.stage=stage;
  $('#aiProgressDetail').textContent=message;
- aiProgressPhase=stage;
- const stages={preparing:8,capturing:14,queued:27,running:40,recovering:50,completed:96};
- const estimate=stages[stage];
- if(Number.isFinite(estimate)&&estimate>aiProgressPercent)showAiPercent(estimate);
- if(stage==='failed')$('#aiProgressEstimateLabel').textContent='Ошибка генерации';
+ if(stage==='failed'||stage==='completed')stopMaterializationR291();
 }
+new MutationObserver(()=>{if($('#aiProgress').hidden)stopMaterializationR291();}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('forma:render-job-status',event=>{
  if(!aiRenderActive)return;
  const state=event.detail||{};
