@@ -53,8 +53,8 @@ function thujaSnowR338(T,group,kind,mobile,budget){
  for(let k=0;k<4;k++){
   const x=(k%2)*w/2,y=Math.floor(k/2)*h/2,tile=h/2;
   const fade=mc.createLinearGradient(0,y,0,y+tile);
-  fade.addColorStop(0,'rgba(255,255,255,1)');fade.addColorStop(.64,'rgba(255,255,255,1)');
-  fade.addColorStop(.84,'rgba(255,255,255,.36)');fade.addColorStop(.94,'rgba(255,255,255,0)');fade.addColorStop(1,'rgba(255,255,255,0)');
+  fade.addColorStop(0,'rgba(255,255,255,1)');fade.addColorStop(.70,'rgba(255,255,255,1)');
+  fade.addColorStop(.88,'rgba(255,255,255,.36)');fade.addColorStop(.97,'rgba(255,255,255,0)');fade.addColorStop(1,'rgba(255,255,255,0)');
   mc.fillStyle=fade;mc.fillRect(x+2,y+2,w/2-4,tile-4);
  }
  cx.globalCompositeOperation='destination-in';cx.drawImage(mask,0,0);cx.globalCompositeOperation='source-over';
@@ -76,7 +76,7 @@ function thujaSnowR338(T,group,kind,mobile,budget){
   all.push({k,i,score:t>.965?score*.3:score});
  }}
  all.sort((a,b)=>a.score-b.score);
- const limit=Math.min(all.length,Math.max(240,Math.min(mobile?2400:4300,Math.round(budget*3.2))),Math.ceil(all.length*.80));
+ const limit=Math.min(all.length,Math.max(240,Math.min(mobile?2850:5100,Math.round(budget*3.8))),Math.ceil(all.length*.90));
  const selected=all.slice(0,limit);
  for(let k=0;k<foliage.length;k++){
   const list=selected.filter(q=>q.k===k),node=foliage[k];if(!list.length)continue;
@@ -85,10 +85,10 @@ function thujaSnowR338(T,group,kind,mobile,budget){
   for(let layer=0;layer<2;layer++){
    const mesh=new T.InstancedMesh(node.geometry.clone(),mat,list.length);
    list.forEach((q,i)=>{node.getMatrixAt(q.i,m);mesh.setMatrixAt(i,m);});
-   mesh.instanceMatrix.needsUpdate=true;mesh.name='forma-thuja-settled-snow-r338-'+k+'-'+layer;
+   mesh.instanceMatrix.needsUpdate=true;mesh.name='forma-thuja-settled-snow-r339-'+k+'-'+layer;
    mesh.userData.formaWeatherPreview=true;mesh.raycast=()=>{};mesh.receiveShadow=true;mesh.castShadow=layer===1;
    mesh.frustumCulled=false;group.add(mesh);
-   entries.push({kind,mesh,capacity:list.length,thujaSettled:true,offsetY:layer===0?.004:.014});
+   entries.push({kind,mesh,capacity:list.length,thujaSettled:true,offsetY:layer===0?.004:.017});
   }
  }
  if(!entries.length){tex.dispose();mat.dispose();}
