@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA · Ландшафт 3D · R328</title>
+<title>FORMA · Ландшафт 3D · R329</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -747,7 +747,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA · сборка R328">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ · R328</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R328</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA · сборка R329">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ · R329</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R329</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1136,7 +1136,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295} from './forma-landscape-project-prompts.js?v=R311';
+import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295} from './forma-landscape-project-prompts.js?v=R329';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
 let formaAccessTokenR274='';try{formaAccessTokenR274=localStorage.getItem(formaTokenKeyR300)||'';}catch{}
@@ -1168,7 +1168,7 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R327';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=R329';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
 import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R273';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
@@ -1263,7 +1263,7 @@ const sakuraWebGLDemoR222=['sakura-webgl-r222','sakura-webgl-r223','sakura-webgl
 const sakuraTestMode=['sakura-webgl-r232','sakura-webgl-r233','sakura-webgl-r234','sakura-webgl-r235','sakura-webgl-r236','sakura-webgl-r237','sakura-webgl-r238','sakura-webgl-r239','sakura-webgl-r240','sakura-webgl-r241','sakura-webgl-r242','sakura-webgl-r243','sakura-webgl-r244','sakura-webgl-r245','sakura-webgl-r246','sakura-webgl-r247','sakura-webgl-r248','sakura-webgl-r249','sakura-webgl-r250','sakura-webgl-r251','sakura-webgl-r252','sakura-webgl-r231','sakura-webgl-r230','sakura-webgl-r229','sakura-webgl-r228','sakura-webgl-r227','sakura-webgl-r226','sakura-webgl-r225','sakura-webgl-r224','sakura-webgl-r223','sakura-webgl-r222','sakura-test','sakura-r191','sakura-r192','sakura-r202','sakura-r203','sakura-r204','sakura-r205','sakura-r206'].includes(treeTestScene);
 const fenceTestMode=['fence-test','fence-r207','fence-r208','fence-r209','fence-r210','fence-r211','fence-r212','fence-r213','fence-r214'].includes(treeTestScene);
 const winterDemoR243=sakuraTestMode&&new URLSearchParams(location.search).get('winterDemo')==='1';
-const appleTestMode=['apple-r314','apple-r315','apple-r316','apple-r317','apple-r318','apple-r319','apple-r320','apple-r321','apple-r322','apple-r323','apple-r324','apple-r325','apple-r326'].includes(treeTestScene);
+const appleTestMode=['apple-r314','apple-r315','apple-r316','apple-r317','apple-r318','apple-r319','apple-r320','apple-r321','apple-r322','apple-r323','apple-r324','apple-r325','apple-r326','apple-r329'].includes(treeTestScene);
 const thujaTestMode=['thuja-r327','thuja-r328'].includes(treeTestScene);
 const treeLineupMode=thujaTestMode||appleTestMode||fenceTestMode||sakuraTestMode||rowanTestMode||lawnTestMode||firTestMode||oakTestMode||birchTestMode||['trees-r45','trees-r46','willow-r48','willow-r49','willow-r50','willow-r51'].includes(treeTestScene);
 const lawnIntegratedR90=!treeLineupMode||firTestMode||rowanTestMode||appleTestMode||thujaTestMode,lawnEnabledR90=lawnTestMode||lawnIntegratedR90||sakuraWebGLDemoR222;
@@ -1302,7 +1302,7 @@ const gardenLightPreviewCache=new Map();let gardenLightPreviewBusy=false;
 let plantSpeciesStored=new Set();
 function readBuildInfo(){
  const el=$('#buildInfo');if(!el)return;
- if(location.hostname==='zykinigor55-a11y.github.io'){el.textContent='GitHub Pages · R328 · туя Смарагд';return;}
+ if(location.hostname==='zykinigor55-a11y.github.io'){el.textContent='GitHub Pages · R329 · яблоня и туя';return;}
  fetch('/api/build',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Сервер без диагностики релиза');return r.json()}).then(data=>{
   if(!data.deployed){el.textContent='Локальная сборка · диагностика 3D доступна';return}
   const branch=String(data.branch||'неизвестно'),commit=String(data.commit||'').slice(0,12);
