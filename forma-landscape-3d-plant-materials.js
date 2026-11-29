@@ -2,6 +2,7 @@
  * defensible leaf energy/roughness and grayscale bump relief.
  * No third-party textures or images need to be shipped to the client. */
 export const BOTANICAL_PHOTO_PROFILES=Object.freeze({
+ 'willow-nana':Object.freeze({latin:"Salix purpurea 'Nana'",crown:'clipped low rounded multi-stem shrub with fine layered lanceolate foliage',leafLengthCm:4,leafWidthCm:.7,leafRoughness:.91,barkBump:.009,twigFrequency:1.8,shade:'#486044',sunlit:'#74866c',fall:['#88834a','#9a914b','#727747']}),
  birch:Object.freeze({latin:'Betula pendula',crown:'airy pendant small-leaf sprays',leafLengthCm:4.5,leafWidthCm:3.4,
   leafRoughness:.68,barkBump:.022,twigFrequency:1.35,shade:'#36572c',sunlit:'#87ab5b',fall:['#ad8735','#d7b44d','#827d32']}),
  oak:Object.freeze({latin:'Quercus robur',crown:'deep lobed foliage on articulated lateral shoots',leafLengthCm:9,leafWidthCm:5.5,
