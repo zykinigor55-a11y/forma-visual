@@ -11,7 +11,7 @@ function usable(n){
 function material(T){return new T.MeshStandardMaterial({color:'#e9edf0',roughness:1,metalness:0,envMapIntensity:.35,side:T.DoubleSide});}
 // R245: contiguous tapered covers, not independent snow balls.
 function branchShellR245(T,group,kind,mobile,budget){
- const fir=group.userData.formaFirBoughsR245,decid=group.userData.formaDeciduousSnowPathsR245;
+ const fir=group.userData.formaFirBoughsR245,decid=group.userData.formaDeciduousSnowPathsR245,apple=!!group.userData.nativeAppleR314;
  if(!fir?.length&&!decid?.length)return null;
  const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0),h=group.userData.physicalHeight||group.userData.formaPlantBoundsR142?.height||5;
  const candidates=(fir?.length?fir.map((b,i)=>({points:b.points,rank:rnd(i,89),bough:b})):decid.map((points,i)=>({points,rank:rnd(i,89)}))).filter(q=>q.points.length>1);
@@ -22,8 +22,8 @@ function branchShellR245(T,group,kind,mobile,budget){
    if(side.lengthSq()<.01){side.set(1,0,0);top.set(0,1,0);}
    const taper=Math.pow(Math.max(.01,Math.sin(Math.PI*t)),.58),slope=Math.sqrt(Math.max(0,1-axis.y*axis.y));let w,thick,offset;
    if(q.bough){const L=q.bough.length;const outer=.94+.13*Math.sin(i*1.9+k*.91);w=Math.max(.038,L*(.49-.06*t)*taper*outer);thick=Math.max(.047,Math.min(.36,L*.29+.025)*taper*(.94+.12*Math.sin(k*2+i*.9)));offset=Math.min(.28,L*.29+.05)*taper;valid=true;}
-   else{const r=q.points[i][3]||.001;const extra=Math.min(.045,Math.max(.003,r*.65+h*.0014))*slope;w=Math.max(.001,r+extra*.72*taper);thick=r+extra*taper;offset=0;if(slope>.30&&p.y>h*.18)valid=true;}
-   const row=[];for(let j=0;j<=across;j++){const u=j/across,angle=-Math.PI*.12+u*Math.PI*1.24,noise=1+(q.bough?.10:.06)*Math.sin(k*1.4+i*1.9+j*2.7);const pos=p.clone().addScaledVector(side,Math.cos(angle)*w*noise).addScaledVector(top,Math.sin(angle)*thick*noise+offset);const norm=side.clone().multiplyScalar(Math.cos(angle)/Math.max(.001,w)).addScaledVector(top,Math.sin(angle)/Math.max(.001,thick)).normalize();row.push({pos,norm});}rows.push(row);
+   else{const r=q.points[i][3]||.001;const extra=(apple?Math.min(.070,Math.max(.008,r*.85+h*.0028)):Math.min(.045,Math.max(.003,r*.65+h*.0014)))*slope;w=Math.max(.001,r+extra*.72*taper);thick=r+extra*taper;offset=0;if(slope>.30&&p.y>h*.18)valid=true;}
+   const row=[];for(let j=0;j<=across;j++){const u=j/across,angle=apple&&!q.bough?Math.PI*(.04+u*.92):-Math.PI*.12+u*Math.PI*1.24,noise=1+(q.bough?.10:.06)*Math.sin(k*1.4+i*1.9+j*2.7);const pos=p.clone().addScaledVector(side,Math.cos(angle)*w*noise).addScaledVector(top,Math.sin(angle)*thick*noise+offset);const norm=side.clone().multiplyScalar(Math.cos(angle)/Math.max(.001,w)).addScaledVector(top,Math.sin(angle)/Math.max(.001,thick)).normalize();row.push({pos,norm});}rows.push(row);
   }
   if(!valid)continue;
   const tri=(a,b,c)=>{const n=b.pos.clone().sub(a.pos).cross(c.pos.clone().sub(a.pos));if(n.dot(a.norm.clone().add(b.norm).add(c.norm))<0){const tmp=b;b=c;c=tmp;}for(const p of [a,b,c]){positions.push(p.pos.x,p.pos.y,p.pos.z);normals.push(p.norm.x,p.norm.y,p.norm.z);}};
