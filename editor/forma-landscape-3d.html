@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA · Ландшафт 3D · R347</title>
+<title>FORMA · Ландшафт 3D · R348</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -769,7 +769,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA · сборка R347">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ · R347</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R347</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA · сборка R348">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ · R348</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R347</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1159,6 +1159,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
+import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js';
 import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295} from './forma-landscape-project-prompts.js?v=R345';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
@@ -1278,7 +1279,7 @@ window.addEventListener('forma-house-pbr-ready',()=>{
 });
 const canvas=$('#viewport'),state={tool:'select',item:'pine',view:'3d',placing:null,selected:null,drag:false,draggingMoved:false,mobileMoveMode:false,mobileObjectCollapsed:true,mobileSnap:true,mobileNudgeStep:.1,down:null,building:null};
 const treeTestScene=new URLSearchParams(location.search).get('scene');
-const nanaTestMode=['nana-r341','nana-r342','nana-r343','nana-r344','nana-r345'].includes(treeTestScene);
+const nanaTestMode=['nana-r341','nana-r342','nana-r343','nana-r344','nana-r345','nana-r346','nana-r348'].includes(treeTestScene);
 const birchTestMode=['birch-test','birch-r52','birch-r53','birch-r54','birch-r55','birch-r56'].includes(treeTestScene);
 const oakTestMode=['oak-test','oak-r59','oak-r60','oak-r61','oak-r62','oak-r63','oak-r64','oak-r65','oak-r66','oak-r67','oak-r68','oak-r69','oak-r70','oak-r71','oak-r72','oak-r73','oak-r74','oak-r75','oak-r76','oak-r132','oak-r133','oak-r134','oak-r135','oak-r136','oak-r137','oak-r138','oak-r139'].includes(treeTestScene);
 const lawnTestMode=['lawn-r77','lawn-r78','lawn-r79','lawn-r80','lawn-r81','lawn-r82','lawn-r83','lawn-r84','lawn-r85','lawn-r86','lawn-r87','lawn-r88','lawn-r89','lawn-r90','lawn-r91','lawn-r92','lawn-test'].includes(treeTestScene);let lawnTypeR77='universal',lawnFlowersR88=75,lawnWheatHeightR88=76,lawnHeightR90=100,lawnDensityR90=100,lawnPressedR90=45,lawnPanelR90=null,lawnPanelSyncR90=null;
@@ -1702,6 +1703,39 @@ function setupSakuraQualityR222(){
  const lawn=document.createElement('div');lawn.style.cssText='display:grid;gap:5px;border-top:1px solid #68716a;padding-top:5px';const toggle=document.createElement('button');toggle.type='button';const options=document.createElement('div');options.style.cssText='display:none;gap:4px';const syncLawn=()=>{toggle.textContent='3D-газон: '+(sakuraLawnR230?'вкл':'выкл');toggle.setAttribute('aria-pressed',String(sakuraLawnR230));options.style.display=sakuraLawnR230?'grid':'none';};toggle.onclick=()=>{sakuraLawnR230=!sakuraLawnR230;syncLawn();invalidateTurfDetail();updateTurfDetail();renderGate.invalidate();};lawn.append(toggle,options);const types=document.createElement('div');types.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:4px';for(const [id,label] of [['formal','Стриженный'],['universal','Садовый'],['meadow','Естественный']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.lawnR230=id;b.setAttribute('aria-pressed',String(lawnTypeR77===id));b.onclick=()=>{lawnTypeR77=id;types.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));const old=cachedGroundTexture;cachedGroundTexture=null;rebuild();old?.dispose();updateTurfDetail();renderGate.invalidate();};types.append(b);}options.append(types);for(const [label,min,max,get,set] of [['Высота',50,180,()=>lawnHeightR90,n=>lawnHeightR90=n],['Плотность',45,160,()=>lawnDensityR90,n=>lawnDensityR90=n]]){const row=document.createElement('label');row.style.cssText='display:grid;font-size:11px';row.innerHTML='<span>'+label+' · <b>'+get()+'%</b></span><input type="range" min="'+min+'" max="'+max+'" value="'+get()+'" style="width:100%">';const i=row.querySelector('input');i.setAttribute('aria-label',label+' газона');i.oninput=()=>{set(Number(i.value));row.querySelector('b').textContent=i.value+'%';};i.onchange=()=>{invalidateTurfDetail();updateTurfDetail();renderGate.invalidate();};options.append(row);}syncLawn();dock.append(lawn);
  (panel.querySelector('[data-sakura-fold-body]')||panel).append(dock);dock.querySelector('[data-sakura-quality=auto]').style.background='#46564b';applySakuraQualityR222(performance.now(),false,true);
 }
+// R346: use the same model factories as the scene, not generic tree pictograms.
+function growthPreviewR346(id,stage,original={}){
+ const i=stage.index, age=stage.age, opt={season:doc.atmosphere.season,mobile:true};
+ let obj={...original,id:'growth-thumbnail-'+id,catalogId:id,rotation:0,variant:original.variant||1},p;
+ const build=(factory,profile,key)=>{p=profile(age);Object.assign(obj,{height:p.height,diameter:p.diameter,[key]:{...original[key],age:p.age??age}});return {object:factory(THREE,obj,opt),height:p.height,diameter:p.diameter};};
+ switch(id){
+  case 'willow-nana':{const [height,diameter]=[[.5,.7],[1,1.4],[1.5,2]][i];Object.assign(obj,{height,diameter});return {object:createNanaR345(THREE,obj,opt),height,diameter};}
+  case 'thuja-smaragd':return build(createNaturalThujaR327,thujaStageR327,'thuja');
+  case 'apple':return build(createNaturalAppleR314,appleStageR314,'apple');
+  case 'sakura':return build(createNaturalSakura,sakuraStage,'sakura');
+  case 'rowan':return build(createNaturalRowan,rowanStage,'rowan');
+  case 'birch':return build(createNaturalBirch,birchStage,'birch');
+  case 'oak':return build(createNaturalOak,oakStage,'oak');
+  case 'ph-fir-sapling':return build(createDetailedFir,firStage,'fir');
+  case 'willow':return build(createNaturalWillow,a=>({...willowDimensions({age:a}),age:a}),'willow');
+  case 'maple':return build(createNaturalMaple,a=>({...mapleDimensions({age:a}),age:a}),'maple');
+ }
+ if(catalog(id)?.group==='shrubs'){
+  const dims=shrubSizePreset(SHRUB_HEIGHT_M[id]||.85,catalog(id)?.diameter||1.2,['young','normal','adult'][i]);if(!dims)return null;Object.assign(obj,dims);
+  const src=importedPlantModels.get(id)||((opt.season==='summer'||['thuja-globe','boxwood'].includes(id))?bundledModelSources.get(id):null);
+  const object=src?makeRealVegetation(THREE,src,obj,{shareGeometry:false,canopyCopies:0}):VEGETATION_SPECIES[id]?createVegetation(THREE,obj,{season:opt.season,quality:.40,mode:'premium'}):null;
+  return object?{object,...dims}:null;
+ }
+ return null;
+}
+function applyGrowthCardsR346(buttons,id,original={}){
+ const list=Array.from(buttons);if(list.length!==3)return;
+ const stages=list.map((b,index)=>({index,age:Number(b.getAttribute('data-test-age')||Array.from(b.attributes).find(a=>/^data-.*-age$/.test(a.name))?.value)||[10,35,75][index]}));
+ if(id==='willow-nana')stages.forEach((s,i)=>s.age=[10,35,75][i]);
+ decorateGrowthCardsR346(THREE,list,stages,id,doc.atmosphere.season,(s)=>growthPreviewR346(id,s,original),String(original.variant||1));
+}
+
+
 function setupLineupNavigation(){
  const panel=document.createElement('div');
  panel.style.cssText='position:absolute;z-index:15;bottom:76px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:min(380px,94%);max-width:94%;padding:9px;background:#24282df5;border:1px solid #777;border-radius:9px;color:#eee';
@@ -1728,6 +1762,7 @@ function setupLineupNavigation(){
  window.FORMA_FINISH_TREE_MOVE_R74=()=>{mover.textContent='Переместить';state.r74LineupMove=false;};
  if(nanaTestMode||appleTestMode||thujaTestMode){const ageButtons=contents.querySelector('[data-test-age]')?.parentElement;if(!ageButtons)throw Error('Age controls missing');panel.replaceChildren(ageButtons);panel.style.padding='6px';panel.style.width='min(380px,94%)';}else if(sakuraTestMode||window.innerWidth<=850&&!firTestMode&&!rowanTestMode)collapse(true);
  document.querySelector('main').append(panel);
+ if(!lawnTestMode&&!fenceTestMode){const species=nanaTestMode?'willow-nana':thujaTestMode?'thuja-smaragd':appleTestMode?'apple':sakuraTestMode?'sakura':rowanTestMode?'rowan':firTestMode?'ph-fir-sapling':oakTestMode?'oak':birchTestMode?'birch':'willow';applyGrowthCardsR346(panel.querySelectorAll('[data-test-age]'),species);}
  function view(mode){
   const o=doc.objects.find(o=>o.catalogId===(nanaTestMode?'willow-nana':thujaTestMode?'thuja-smaragd':appleTestMode?'apple':sakuraTestMode?'sakura':rowanTestMode?'rowan':firTestMode?'ph-fir-sapling':oakTestMode?'oak':birchTestMode?'birch':'willow'));if(!o)return;
   if(state.view!=='3d')setView('3d');
@@ -4179,6 +4214,7 @@ function renderProps(){
  if(isPine){el.querySelector('#pineRetryModel')?.addEventListener('click',()=>{
   bundledModelFailures.delete('pine');loadMatureScotsPine();renderProps();
  });}
+ if(isShrub||isTreeEditor){const ageButtons=el.querySelectorAll('[data-willow-age],[data-maple-age],[data-oak-age],[data-sakura-age],[data-thuja-age],[data-rowan-age],[data-birch-age],[data-shrub-size]');applyGrowthCardsR346(ageButtons,o.catalogId,o);}
  if(isPine)mountPineGrowth(el,o,{onCommit:value=>commitSelectedPineGrowth(o,value)});
  if(isSpruce)mountSpruceGrowth(el,o,{onCommit:value=>commitSelectedSpruceGrowth(o,value)});
  if(isMaple)mountMapleGrowth(el,o,value=>commitSelectedMapleGrowth(o,value));
@@ -4235,7 +4271,7 @@ function renderProps(){
    status('Вариант куста '+choice+' сохранён.');
   });
   el.querySelectorAll('[data-shrub-size]').forEach(button=>button.onclick=()=>{
-   const dims=shrubSizePreset(SHRUB_HEIGHT_M[o.catalogId]||.85,catalog(o.catalogId)?.diameter||1.2,button.dataset.shrubSize);
+   const dims=o.catalogId==='willow-nana'?({young:{height:.5,diameter:.7},normal:{height:1,diameter:1.4},adult:{height:1.5,diameter:2}}[button.dataset.shrubSize]):shrubSizePreset(SHRUB_HEIGHT_M[o.catalogId]||.85,catalog(o.catalogId)?.diameter||1.2,button.dataset.shrubSize);
    if(!dims)return;
    if(Math.abs(o.height-dims.height)<.001&&Math.abs(o.diameter-dims.diameter)<.001)return;
    push();Object.assign(o,dims);save();rebuild();renderProps();revealSelectedInspector();
