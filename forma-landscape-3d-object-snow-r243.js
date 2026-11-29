@@ -96,7 +96,7 @@ function surfaceSnow(T,group,kind,mobile){
 function roofSnowCoatR309(T,group){
  const result=[];group.traverse(n=>{if(!usable(n)||n.isInstancedMesh)return;const part=n.userData.architecturePart||'';if(!roofPart.test(part)&&part!=='alpha-standing-seam-rib'&&!(group.userData.archStyle==='custom-glb'&&/(?:roof|кровл|крыш)/i.test(n.name)))return;
  const apply=old=>{if(!old?.isMeshStandardMaterial)return old;const mat=old.clone(),prior=old.onBeforeCompile,key=old.customProgramCacheKey.bind(old),u={value:0};mat.onBeforeCompile=function(sh,renderer){prior.call(this,sh,renderer);sh.uniforms.roofSnow309=u;sh.vertexShader='varying vec3 rsP309; varying vec3 rsN309;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrsP309=(modelMatrix*vec4(position,1.)).xyz;rsN309=normalize(mat3(modelMatrix)*objectNormal);');sh.fragmentShader='varying vec3 rsP309; varying vec3 rsN309; uniform float roofSnow309;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float cross309=rsP309.z;float down309=rsP309.y;
+ vec3 rn309=normalize(rsN309);vec2 horizontal309=rn309.xz;vec2 ridge309=length(horizontal309)>.05?normalize(vec2(-horizontal309.y,horizontal309.x)):vec2(0.,1.);float cross309=dot(rsP309.xz,ridge309);float down309=rsP309.y;
  float edge309=.48+.18*sin(cross309*2.6)+.09*sin(cross309*6.7+down309*.30)+.10*sin(down309*.75+cross309*.45);
  float face309=smoothstep(.14,.44,abs(normalize(rsN309).y));
  float snow309=smoothstep(edge309-.07,edge309+.03,roofSnow309)*face309*step(.001,roofSnow309);
