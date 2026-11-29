@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R300</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R301</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1210,8 +1210,8 @@ import {smoothPaintPath,simplifyPaintStroke,erasePaintedStrips} from './forma-la
 import {applyTerrainBrush,terrainStrokeSamples} from './forma-landscape-3d-terrain-brush.js?v=local-20261126';
 import {ATMOSPHERE_DEFAULTS,normalizeSceneAtmosphere,atmosphereLighting,makeCloudLayer,makeWaterRippleTexture,animateWaterRipple} from './forma-landscape-3d-atmosphere.js?v=R130';
 import {normalizeWeatherEffects,weatherEffectsVisible} from './forma-landscape-weather-effects.js?v=R244';
-import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R299';
-import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R299';
+import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTerrain,basinMesh,basinPrompt} from './forma-basin-r221.js?v=R301';
+import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R301';
 import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R268';
 import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217,updatePuddleReflectionR273,releasePuddleReflectionR273} from './forma-landscape-3d-weather-visuals.js?v=R295';
 import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
@@ -1564,7 +1564,7 @@ function lawnEdgeDistanceR261(x,z){
  let d=Infinity;for(let i=0;i<b.length;i++){const a=b[i],c=b[(i+1)%b.length],dx=c.x-a.x,dy=c.y-a.y,t=Math.max(0,Math.min(1,((px-a.x)*dx+(pz-a.y)*dy)/Math.max(.000001,dx*dx+dy*dy)));d=Math.min(d,Math.hypot(px-a.x-t*dx,pz-a.y-t*dy));}return d;
 }
 function lawnEdgeWeightR261(x,z){
- if(lawnEdgeWidthR261<=0||riverWaterAtR219(x,z)||inParcel({x:x+doc.site.width/2,y:z+doc.site.height/2},doc.site))return 0;
+ if(lawnEdgeWidthR261<=0||riverWaterAtR219(x,z)||bareShoreR301(x,z)||inParcel({x:x+doc.site.width/2,y:z+doc.site.height/2},doc.site))return 0;
  const half=squareTerrainSide(doc.site)*.5;
  const outer=Math.min(half-Math.abs(x),half-Math.abs(z));if(outer<=0)return 0;
  const t=Math.max(0,Math.min(1,lawnEdgeDistanceR261(x,z)/lawnEdgeWidthR261));
@@ -2105,6 +2105,11 @@ function riverObjectsR219(){return extra.filter(o=>o.type==='river');}
 function updateRiverCacheR219(){riverBuildingsR219=treeLineupMode?[]:[doc.house,...doc.buildings].filter(Boolean);riverCacheR219=riverObjectsR219().map(prepareRiver).filter(p=>p.length>0);basinCacheR221=basinObjectsR221().filter(basinValid).map(prepareBasin);}
 function terrainAt(x,z){const px=x+doc.site.width/2,py=z+doc.site.height/2;return basinTerrain(riverTerrain(baseTerrainR219(x,z),px,py,riverCacheR219,riverBuildingsR219),px,py,basinCacheR221,riverBuildingsR219)}
 function riverWaterAtR219(x,z){return basinCacheR221.some(p=>p.signed(x+doc.site.width/2,z+doc.site.height/2)>=0)||riverCacheR219.some(p=>{const n=p.nearest(x+doc.site.width/2,z+doc.site.height/2);return n&&n.distance<n.half;});}
+function bareShoreR301(x,z){
+ const px=x+doc.site.width/2,py=z+doc.site.height/2;
+ return basinCacheR221.some(p=>p.r.bank!=='grass'&&p.signed(px,py)>=-p.r.beachWidth-.12)||riverCacheR219.some(p=>{if(p.r.bank==='grass')return false;const n=p.nearest(px,py);return n&&n.distance<=n.half+Math.min(2,p.r.influence*.23)+.12;});
+}
+
 function validateRiverR219(o){const p=prepareRiver(o);if(!p.length||p.length<1)return 'Нарисуйте русло длиной не менее 1 м.';if(riverConflict(p,treeLineupMode?[]:[doc.house,...doc.buildings]))return 'Русло пересекает защищённую площадку здания. Измените ширину или линию.';return '';}
 function validateBasinR221(o){if(!basinValid(o))return o.type==='sea'?'Проведите линию берега длиной от 2 м.':'Обведите замкнутый контур озера без пересечений.';if(basinConflict(prepareBasin(o),treeLineupMode?[]:[doc.house,...doc.buildings]))return 'Вода пересекает защищённую площадку здания. Измените берег или сторону моря.';return '';}
 function drawBasinR221(o){const tex=waterRippleTexture?.clone();if(tex)tex.needsUpdate=true;const {group,water}=basinMesh(THREE,prepareBasin(o),{pos,width:doc.site.width,height:doc.site.height,extent:Math.max(1600,squareTerrainSide(doc.site)*4),texture:tex,terrainAt,groundExtent:squareTerrainSide(doc.site)});if(water){waterSurfaces.push(water);if(tex)water.userData.textures=[tex];}mark(group,'extra:'+o.id);root.add(group);}
@@ -2413,7 +2418,7 @@ function turfMasks(){
  return result;
 }
 function lawnAllowedR90(x,z){
- if(riverWaterAtR219(x,z))return false;
+ if(riverWaterAtR219(x,z)||bareShoreR301(x,z))return false;
  if(root?.userData?.formaPuddleZonesR272?.some(p=>((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2<1.05))return false;
  const px=x+doc.site.width/2,pz=z+doc.site.height/2;
  if(!inParcel({x:px,y:pz},doc.site))return false;
