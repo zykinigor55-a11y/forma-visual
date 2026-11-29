@@ -36,16 +36,7 @@ export async function openWorkspace(id){
   return;
  }
  if(id==='world'){active=null;window.location.assign('forma-world.html');return;}
- if(id==='landscape-project'){
-  active=null;
-  // The category must open the top-down masterplan, not scenario-flow.
-  try{
-   if(!window.FORMA_LANDSCAPE_PROJECT?.open)await import('./forma-landscape-project.js?v=tree-atlas-scene-panel-v9-20261117');
-   if(!window.FORMA_LANDSCAPE_PROJECT?.open)throw Error('Модуль генплана не загрузился');
-   await window.FORMA_LANDSCAPE_PROJECT.open();
-  }catch(error){window.FORMA_ART_BRIDGE?.notify?.('Не удалось открыть «Ландшафтный проект»: '+error.message);}
-  return;
- }
+ if(id==='landscape-project'){active=null;window.location.assign('forma-landscape-3d.html?v=351');return;}
  if(id==='landscape'||id==='atmosphere'){active=null;window.FORMA_ART_DIRECTION?.[id==='landscape'?'openLandscape':'openAtmosphere']();return;}
  if(id==='nodes'){active=null;window.FORMA_NODES?.open();return;}
  const task=tasks.find(t=>t[0]===id);mountDialog(id,task?.[1]||({project:'Проект',settings:'Настройки'}[id]||id));
@@ -75,8 +66,9 @@ function refreshHome(){
 }
 function init(){
  document.body.classList.add('fa-unified-studio');
- const home=document.createElement('section');home.id='formaStudioHome';home.innerHTML=`<div class="fa-studio-home-heading"><div><small>ФОРМА / РАБОЧАЯ СТУДИЯ</small><h1>Пространство для архитектуры.</h1><p>От первого скриншота до готовой подачи проекта.</p></div><div class="fa-studio-main-actions"><button type="button" class="fa-studio-gallery-launch" data-studio-gallery>▤ Галерея</button><button type="button" class="fa-studio-primary" data-studio-new>＋ Новый проект</button></div></div><div class="fa-studio-task-grid">${tasks.map(([id,name,desc])=>`<button id="faStudioTool-${id}" type="button" data-studio-tool="${id}" aria-label="${name}: ${desc}" class="fa-studio-task">${studioIcon(id)}<strong>${name}</strong><small>${desc}</small><span>↗</span></button>`).join('')}</div><div class="fa-studio-section-title"><h2>Последние проекты</h2><button type="button" data-studio-tool="project">Все проекты ↗</button></div><div id="studioRecent"></div><div class="fa-studio-utilities"><button type="button" data-studio-tool="nodes">${studioIcon('nodes')}Сценарии<span>Соберите цепочку обработки</span></button><button type="button" data-studio-tool="settings">${studioIcon('settings')}Настройки<span>Формат и качество</span></button></div>`;
+ const home=document.createElement('section');home.id='formaStudioHome';home.innerHTML=`<div class="fa-studio-home-heading"><div><small>ФОРМА / РАБОЧАЯ СТУДИЯ</small><h1>Пространство для архитектуры.</h1><p>От первого скриншота до готовой подачи проекта.</p></div><div class="fa-studio-main-actions"><button type="button" class="fa-studio-gallery-launch" data-studio-gallery>▤ Галерея</button><button type="button" class="fa-studio-primary" data-studio-new>＋ Новый проект</button></div></div><section class="flk-card" id="formaLandscapeKinetic" aria-label="Ландшафтная архитектура"><div><small>ПРОЕКТНАЯ СТУДИЯ</small><h2>Ландшафтная архитектура</h2><p>Генеральный план, 3D и инженерия.</p><a href="forma-landscape-3d.html?v=351">Открыть редактор ↗</a> · <button type="button" data-studio-tool="landscape">Благоустройство фотографии</button></div></section><div class="fa-studio-task-grid">${tasks.filter(([id])=>!['landscape','landscape-project'].includes(id)).map(([id,name,desc])=>`<button id="faStudioTool-${id}" type="button" data-studio-tool="${id}" aria-label="${name}: ${desc}" class="fa-studio-task">${studioIcon(id)}<strong>${name}</strong><small>${desc}</small><span>↗</span></button>`).join('')}</div><div class="fa-studio-section-title"><h2>Последние проекты</h2><button type="button" data-studio-tool="project">Все проекты ↗</button></div><div id="studioRecent"></div><div class="fa-studio-utilities"><button type="button" data-studio-tool="nodes">${studioIcon('nodes')}Сценарии<span>Соберите цепочку обработки</span></button><button type="button" data-studio-tool="settings">${studioIcon('settings')}Настройки<span>Формат и качество</span></button></div>`;
  $('.topline')?.after(home);
+ import('./forma-landscape-kinetic.js?v=352').then(m=>m.mountLandscapeKinetic(home.querySelector('#formaLandscapeKinetic'),()=>openWorkspace('landscape'))).catch(error=>console.warn('FORMA landscape preview:',error));
  // Расширенный каталог находится в отдельной вкладке «Инструменты» кабинета.
  document.addEventListener('click',e=>{
   if(bypass)return;if(e.target.closest('[data-studio-enhance]')){e.preventDefault();e.stopImmediatePropagation();openWorkspace('enhance');return;}if(e.target.closest('[data-studio-gallery]')){e.preventDefault();e.stopImmediatePropagation();if(closeWorkspace()){window.FORMA_CABINET?.open('gallery');}return;}if(e.target.closest('.top-actions [data-studio-action=commands]')){e.preventDefault();e.stopImmediatePropagation();closeWorkspace();$('#formaStudioHome').scrollIntoView({behavior:'smooth'});return;}const tool=e.target.closest('[data-studio-tool]');
