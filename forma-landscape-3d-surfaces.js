@@ -87,7 +87,34 @@ function terrainPBR(T,id){
  terrainCache.set(id,maps);
  return maps;
 }
+// R297: deterministic local albedo, separate relief and roughness maps.
+const slabCacheR297=new WeakMap();
+function slabMapsR297(T){
+ if(slabCacheR297.has(T))return slabCacheR297.get(T);
+ const N=1024,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c;};
+ const albedo=make(),height=make(),rough=make(),a=albedo.getContext('2d'),h=height.getContext('2d'),q=rough.getContext('2d');
+ let seed=297;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ // 2.4 x 2.4 metres per repeat: four 600 mm square modules each way.
+ const cell=256,joint=3.4,bevel=2.2;
+ a.fillStyle='#77756e';a.fillRect(0,0,N,N);h.fillStyle='#303030';h.fillRect(0,0,N,N);q.fillStyle='#dddddd';q.fillRect(0,0,N,N);
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+  const X=x*cell+joint/2,Y=y*cell+joint/2,W=cell-joint,t=168+Math.floor(rand()*15);
+  a.fillStyle='rgb('+t+','+(t-1)+','+(t-5)+')';a.fillRect(X,Y,W,W);
+  h.fillStyle='#909090';h.fillRect(X,Y,W,W);h.fillStyle='#d5d5d5';h.fillRect(X+bevel,Y+bevel,W-2*bevel,W-2*bevel);
+  q.fillStyle='#c4c4c4';q.fillRect(X,Y,W,W);
+  a.fillStyle='rgba(250,245,230,.10)';a.fillRect(X,Y,W,bevel);a.fillRect(X,Y,bevel,W);
+  a.fillStyle='rgba(35,32,29,.12)';a.fillRect(X,Y+W-bevel,W,bevel);a.fillRect(X+W-bevel,Y,bevel,W);
+  for(let i=0;i<1550;i++){const px=X+bevel+rand()*(W-2*bevel),py=Y+bevel+rand()*(W-2*bevel),rad=.25+rand()*.85;a.fillStyle=rand()<.55?'rgba(53,50,45,.10)':'rgba(235,230,218,.12)';a.fillRect(px,py,rad,rad);if(i%5===0){h.fillStyle='rgba(55,55,55,.15)';h.fillRect(px,py,rad,rad);}}
+ }
+ const tex=(canvas,color)=>{const t=new T.CanvasTexture(canvas);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(color)t.colorSpace=T.SRGBColorSpace;return t;};
+ const maps={map:tex(albedo,true),bumpMap:tex(height,false),roughnessMap:tex(rough,false)};slabCacheR297.set(T,maps);return maps;
+}
 export function surfaceMaterial(T,id,color='#888888'){
+ if(id==='concrete-pavers'){
+  const maps=slabMapsR297(T);
+  const m=new T.MeshStandardMaterial({...maps,color:'#ffffff',bumpScale:.009,roughness:.94,metalness:0,envMapIntensity:.42,side:T.DoubleSide});
+  m.userData.formaMaterialId=id;m.userData.formaSlabModuleM=.6;return m;
+ }
  const data=GROUND_PBR_SOURCES[id];
  if(data){
   const maps=terrainPBR(T,id);
