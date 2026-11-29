@@ -1,4 +1,4 @@
-import {shoreMaterialR299,waterOpticsR299} from './forma-water-material-r299.js';
+import {shoreMaterialR299,waterOpticsR299,shoreStonesR301} from './forma-water-material-r299.js?v=R301';
 // Procedural river modifier. Source heightmap is never mutated.
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -54,6 +54,7 @@ export function riverMesh(T,p,{pos,terrainAt,texture}){
  waterOpticsR299(mat,{kind:'river',strength:r.flow,depth:r.depth});
  const water=strip(v=>[-v.half,v.half],mat,true);water.userData.formaWater=true;water.userData.riverFlow=r.flow;water.userData.riverReverse=r.reverse;water.renderOrder=2;
  if(r.bank!=='grass'){const color={sand:'#b0a184',gravel:'#8a8980',rock:'#777a77',soil:'#77624b'}[r.bank];for(const sign of [-1,1])strip(v=>[sign*(v.half+.06),sign*(v.half+Math.min(2,r.influence*.23))],shoreMaterialR299(T,r.bank));}
+ if(['gravel','rock'].includes(r.bank)){const candidates=[],band=Math.min(2,r.influence*.23);for(let i=0;i<rows.length;i++){const v=rows[i];for(const sign of [-1,1])for(let d=.18;d<band;d+=.24){const k=sign*(v.half+d),q=pos(v.x-v.ty*k+v.tx*.12*Math.sin(i*17+d*9),v.y+v.tx*k+v.ty*.12*Math.sin(i*17+d*9));candidates.push({x:q.x,z:q.z});}}shoreStonesR301(T,g,r.bank,candidates,terrainAt,()=>true);}
  return {group:g,water};
 }
 export function riverPrompt(rivers,video=false){
