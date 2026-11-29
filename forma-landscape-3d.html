@@ -887,18 +887,21 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 #walkMoveDockR164{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:38;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #748278;border-radius:12px;background:#212925f5;color:#edf0eb;box-shadow:0 8px 28px #0006;font-size:12px;max-width:calc(100% - 32px)}
 #walkMoveDockR164[hidden]{display:none!important}#walkMoveDockR164 .walk-axis{display:grid;grid-template-columns:auto 76px;align-items:center;gap:5px}#walkMoveDockR164 input{width:76px;min-width:0;padding:6px 4px;font:12px system-ui;text-align:center;background:#171e1b;color:#f1f4ef;border:1px solid #697b70;border-radius:5px}#walkMoveDockR164 [data-axis]{cursor:ew-resize;touch-action:none;user-select:none;min-width:38px}#walkMoveDockR164 [data-pad]{cursor:move;touch-action:none;user-select:none;min-width:66px;min-height:38px}#walkMoveDockR164 button{white-space:nowrap}#walkMoveDockR164 .walk-move-label{display:grid;gap:3px;max-width:140px}#walkMoveDockR164 small{color:#b6c2b9;font-size:10px}#walkMoveDockR164 [data-axis=x]{color:#f2aaa1}#walkMoveDockR164 [data-axis=y]{color:#9ed5ac}body[data-presentation=true] #walkMoveDockR164{display:none!important}@media(max-width:850px){#walkMoveDockR164{display:none!important}}
 
-/* R294 — champagne-gold optical atmosphere over fixed live viewport. */
+/* R303 — graphite and platinum dot-matrix render screen. */
 body.forma-render-clean-r293 #shell>header{visibility:hidden!important;pointer-events:none!important}
 body.forma-render-clean-r293 #shell>main>:not(#viewport):not(#aiProgress){visibility:hidden!important;pointer-events:none!important}
 body.forma-render-clean-r293> :not(#shell):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
 body.forma-render-clean-r293 #shell{background:#101113!important}
 body.forma-render-clean-r293 #viewport{pointer-events:none!important}
-html body #shell #aiProgress{position:fixed;inset:0;z-index:1000;padding:0;overflow:hidden;display:block;background:transparent!important;background-image:none!important;backdrop-filter:none!important;color:#e5d5ba!important;touch-action:none;overscroll-behavior:none}
+html body #shell #aiProgress{position:fixed;inset:0;z-index:1000;padding:0;overflow:hidden;display:block;background:#141416!important;background-image:none!important;backdrop-filter:none!important;color:#e6e3df!important;touch-action:none;overscroll-behavior:none}
 html body #shell #aiProgress[hidden]{display:none!important}
-#aiProgress:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 51%,transparent 52%,#08090b14 80%,#08090b36 100%)}
-#formaMaterializationR291{position:absolute;display:block;pointer-events:none}
-#aiProgressHide{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;border:1px solid #d9c7a733;border-radius:14px;background:#161719a6;color:#d5c5a9;cursor:pointer;z-index:2}
-#aiProgressHide:hover,#aiProgressHide:focus-visible{border-color:#e6c998;outline:none}
+#aiProgress:before{content:none}
+#formaMaterializationR291{position:absolute;display:block;pointer-events:none;border-radius:18px}
+#aiResult:not([hidden]) #aiResultImage{animation:forma-photo-reveal-r303 .65s cubic-bezier(.2,.65,.3,1) both}
+@keyframes forma-photo-reveal-r303{from{opacity:0;transform:scale(.994)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#aiResult:not([hidden]) #aiResultImage{animation:none}}
+#aiProgressHide{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:14px;background:#1b1b1d;color:#d6d3ce;cursor:pointer;z-index:2}
+#aiProgressHide:hover,#aiProgressHide:focus-visible{border-color:#aaa7a2;outline:none}
 #aiProgressDetail{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 #aiProgress[data-stage="failed"]{background:#111315a8!important}
 #aiProgress[data-stage="failed"] #formaMaterializationR291{opacity:.18}
@@ -5326,35 +5329,53 @@ function startMaterializationR291(){
  stopMaterializationR291();
  const overlay=$('#aiProgress'),c=$('#formaMaterializationR291'),g=c?.getContext('2d');if(!g||overlay.hidden)return;
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- formaMaterializationStartR291=performance.now();let last=0;
- // R294: three optical depth layers; pre-render soft particles, no per-particle blur.
- let seed=294;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const sprites=Array.from({length:3},(_,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=48;const x=cv.getContext('2d'),r=x.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,i===2?'rgba(255,238,202,.95)':'rgba(255,228,179,1)');r.addColorStop(.18,'rgba(235,196,132,.75)');r.addColorStop(.48,'rgba(218,177,105,.19)');r.addColorStop(1,'rgba(218,177,105,0)');x.fillStyle=r;x.fillRect(0,0,48,48);return cv;});
- const dust=[];for(let layer=0;layer<3;layer++)for(let i=0;i<[130,94,24][layer];i++)dust.push({layer,x:rand(),y:rand(),p:rand()*6.283,s:rand(),v:.007+rand()*.011});
+ formaMaterializationStartR291=performance.now();let last=-Infinity;
+ // R303: restrained platinum dot matrix. One broad elliptical light field, no gold, blue, scan lines or dust.
+ const palette=Array.from({length:32},(_,i)=>{const q=i/31;return 'rgb('+Math.round(48+183*q)+','+Math.round(48+179*q)+','+Math.round(49+173*q)+')';});
  function frame(now){
-  formaMaterializationFrameR291=0;if(overlay.hidden||overlay.dataset.stage==='failed'||!aiRenderActive)return;
+  formaMaterializationFrameR291=0;
+  if(overlay.hidden||overlay.dataset.stage==='failed'||!aiRenderActive)return;
   if(!reduce)formaMaterializationFrameR291=requestAnimationFrame(frame);
-  if(!reduce&&now-last<42)return;last=now;
-  const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,d=Math.min(window.devicePixelRatio||1,1.25);
-  if(!w||!h)return;
-  c.style.left=rect.left+'px';c.style.top=rect.top+'px';c.style.width=w+'px';c.style.height=h+'px';
-  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
-  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
-  const t=reduce?4:(now-formaMaterializationStartR291)/1000;
-  function haze(x,y,r,alpha){const z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,'rgba(224,183,117,'+alpha+')');z.addColorStop(.4,'rgba(224,183,117,'+(alpha*.27)+')');z.addColorStop(1,'rgba(224,183,117,0)');g.fillStyle=z;g.fillRect(Math.max(0,x-r),Math.max(0,y-r),Math.min(w,x+r)-Math.max(0,x-r),Math.min(h,y+r)-Math.max(0,y-r));}
-  haze(w*(.22+.07*Math.sin(t*.12)),h*.28,Math.max(w,h)*.39,.065+.012*Math.sin(t*.19));
-  haze(w*(.78+.06*Math.cos(t*.1)),h*.73,Math.max(w,h)*.38,.048);
-  const sy=(.5+.49*Math.sin(t*.33-1.57))*h,sx=(.5+.49*Math.sin(t*.23))*w;
-  function scan(pos,vertical){const span=vertical?w:h,other=vertical?h:w,band=Math.max(12,span*.045),grad=vertical?g.createLinearGradient(pos-band,0,pos+band,0):g.createLinearGradient(0,pos-band,0,pos+band);grad.addColorStop(0,'rgba(231,205,159,0)');grad.addColorStop(.45,'rgba(231,205,159,.025)');grad.addColorStop(.5,'rgba(248,224,180,.36)');grad.addColorStop(.55,'rgba(231,205,159,.025)');grad.addColorStop(1,'rgba(231,205,159,0)');g.fillStyle=grad;if(vertical)g.fillRect(pos-band,0,band*2,other);else g.fillRect(0,pos-band,other,band*2);}
-  if(!reduce){scan(sy,false);scan(sx,true);haze(sx,sy,Math.min(w,h)*.14,.13);}
-  for(const p of dust){const l=p.layer,u=((p.y-t*p.v*(1+l*.35))%1+1)%1,x=((p.x+.026*Math.sin(t*.17+p.p)+t*.0017*(l+1))%1+1)%1*w,y=u*h,fade=Math.min(1,u*12,(1-u)*12),pulse=.75+.25*Math.sin(t*.6+p.p),size=[2.4,4.8,13][l]*(.65+p.s*.85);g.globalAlpha=fade*pulse*[.32,.65,.40][l];g.drawImage(sprites[l],x-size/2,y-size/2,size,size);}
-  g.globalAlpha=1;
+  if(!reduce&&now-last<33)return;last=now;
+  const ow=overlay.clientWidth,oh=overlay.clientHeight;if(!ow||!oh)return;
+  const source=canvas.getBoundingClientRect();
+  const ratio=Number(overlay.dataset.frameRatio)||source.width/Math.max(1,source.height)||16/9;
+  const margin=ow<600?24:56,maxW=Math.max(1,ow-margin*2),maxH=Math.max(1,oh-margin*2);
+  const w=Math.min(maxW,maxH*ratio),h=w/ratio,d=Math.min(window.devicePixelRatio||1,1.5);
+  c.style.left=(ow-w)/2+'px';c.style.top=(oh-h)/2+'px';c.style.width=w+'px';c.style.height=h+'px';
+  const cw=Math.max(1,Math.round(w*d)),ch=Math.max(1,Math.round(h*d));
+  if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
+  g.setTransform(d,0,0,d,0,0);g.fillStyle='#141416';g.fillRect(0,0,w,h);
+  const t=reduce?1.2:(now-formaMaterializationStartR291)/1000;
+  const angle=t*Math.PI*2/11;
+  const cx=.5+.32*Math.sin(angle),cy=.5+.27*Math.sin(angle+.85);
+  const step=Math.max(12,Math.min(25,Math.min(w,h)/24));
+  const nx=Math.max(1,Math.floor(w/step)),ny=Math.max(1,Math.floor(h/step));
+  const ox=(w-(nx-1)*step)/2,oy=(h-(ny-1)*step)/2;
+  const buckets=Array.from({length:32},()=>[]);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const x=ox+i*step,y=oy+j*step;
+   const dx=(x/w-cx)/.33,dy=(y/h-cy)/.38;
+   const q=Math.exp(-1.65*(dx*dx+dy*dy));
+   const edge=Math.min(1,(i+1)/2,(nx-i)/2,(j+1)/2,(ny-j)/2);
+   const lift=q*edge,shade=Math.min(31,Math.round(31*Math.pow(lift,.78)));
+   const r=step*(.058+.205*Math.pow(lift,.82));
+   buckets[shade].push([x,y-step*.075*lift,r]);
+  }
+  for(let k=0;k<buckets.length;k++){
+   if(!buckets[k].length)continue;
+   g.fillStyle=palette[k];g.beginPath();
+   for(const [x,y,r] of buckets[k]){g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2);}
+   g.fill();
+  }
  }
  formaMaterializationFrameR291=requestAnimationFrame(frame);
 }
 function showAiPercent(){/* R291: no fabricated progress percentages. */}
-function resetAiProgress(){
- $('#aiProgress').dataset.stage='preparing';
+function resetAiProgress(aspect='auto'){
+ const overlay=$('#aiProgress'),parts=String(aspect).split(':').map(Number);
+ overlay.dataset.frameRatio=parts.length===2&&parts.every(v=>Number.isFinite(v)&&v>0)?String(parts[0]/parts[1]):'';
+ overlay.dataset.stage='preparing';
  renderCleanR293(true);
  startMaterializationR291();
 }
@@ -5563,14 +5584,14 @@ async function renderAi(series=null,precision=null,settings=null){
  if(aiRenderActive||btn.disabled||(!series&&!confirm('Создать фотореалистичный рендер именно этого 3D-ракурса через '+(model==='nano-banana-2.1'?'Фотографический':'Сбалансированный')+'? '+(settings?'Разрешение '+settings.resolution+' · формат '+settings.aspect+' · '+(precision?'точный':'стандартный')+'. ':'')+'Один запуск расходует платный запрос. Ориентир CoreInfra 4,44–24,68 ₽; точная стоимость после ответа. Геометрия и исходная 3D-модель не изменятся.')))return;
  aiRenderActive=true;btn.disabled=true;
  $('#aiResult').hidden=true;$('#aiProgress').hidden=false;
- resetAiProgress();
+ resetAiProgress(settings?.aspect||'auto');
  setAiProgress('preparing',series?'Кадр '+series.label:'Готовим фотореалистичный рендер текущего ракурса…');
  status('AI-рендер: подготовка исходной 3D-сцены и запрос в очередь…');
  try{
   setAiProgress('capturing',series?'Снимаем кадр '+series.label:'Снимаем 3D-кадр в повышенном качестве с солнечными тенями…');
   if(precision&&!camera.isPerspectiveCamera)throw Error('Для точного рендера выберите 3D или Прогулку.');
   const captured=captureFramedR277(precision,settings||{});let image=captured.image;
-  const sourceCheck=new Image();sourceCheck.src=image;await sourceCheck.decode();const requestedRatio=captured.cameraMeta.cameraAspect;if(Math.abs(sourceCheck.naturalWidth/sourceCheck.naturalHeight/requestedRatio-1)>.015)throw Error('Исходный кадр не соответствует выбранному формату. Платный запрос НЕ отправлен.');
+  const sourceCheck=new Image();sourceCheck.src=image;await sourceCheck.decode();const requestedRatio=captured.cameraMeta.cameraAspect;$('#aiProgress').dataset.frameRatio=String(requestedRatio);if(Math.abs(sourceCheck.naturalWidth/sourceCheck.naturalHeight/requestedRatio-1)>.015)throw Error('Исходный кадр не соответствует выбранному формату. Платный запрос НЕ отправлен.');
   const inputQuality=await inspectRenderDataURL(image,{season:doc.atmosphere.season});
   if(inputQuality.whiteFraction>.91||inputQuality.transparentFraction>.60)
    throw Error('Исходный 3D-кадр захвачен не полностью: '+inputQuality.reason+
