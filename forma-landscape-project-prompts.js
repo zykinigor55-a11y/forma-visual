@@ -539,6 +539,7 @@ export function photoSceneLockR286(input){
  photoConiferWetR289(input),
  photoSurfaceDetailR295(input),
  photoPathMaterialLockR296(input),
+ 'R297 EXTERIOR LIGHT PLACEMENT LOCK: Do not add any exterior lights that are not visible in the source. A roof-edge garland on sloping A-frame fascia stays exclusively on the same visible sloping edges, preserving the original bulb count, spacing, cable and visible cropping. No horizontal garland across the facade, glazing, balcony band, terrace, doors or windows unless it is explicitly visible there in Image 1. Never duplicate, relocate or extend a garland onto another architectural surface. When no bulbs are visible in a region, that region must remain free of bulbs and cables. Interior illumination does not authorize extra decorative fixtures.',
  'GRASS PHOTOGRAPHY: preserve the selected lawn class, physical height range and coverage. Rebuild natural blade taper, varying narrow blade widths, fine overlapping and twisting leaves, irregular small tufts, subtle variation in density, believable basal thatch and soft soil contact, physically correct wet leaf highlights and muted green tonal variation. No repeated triangular strips or uniform synthetic blades. In close foreground show real fine leaf texture, not oversized needles, repeating procedural patterns, exaggerated brown weeds or carpet noise. Avoid crunchy sharpening, saturation boosts and artificial clarity. Match depth of field and weather. Do not change the selected type or height.'
  ].filter(Boolean).join('\n\n');
 }
@@ -588,7 +589,7 @@ export function photoSurfaceDetailR295(input){
 }
 
 const PATH_SURFACE_R296=Object.freeze({
- 'concrete-pavers':'Large-format concrete slabs: separate slab faces, real fine aggregate and pores, slight chamfers and recessed narrow joints. Preserve the visible module dimensions and bond; never substitute small cobbles.',
+ 'concrete-pavers':'Large-format concrete slabs in a regular square grid, actual editor module 600 x 600 mm, joints approximately 8 mm wide, shallow chamfer around each unit, light neutral grey concrete with fine pores and subdued tonal variation. Preserve source grid position and perspective; never substitute small cobbles, random polygons or oversized irregular stones.',
  'granite-setts':'Hand-split granite setts: individual chunky stone blocks, uneven split faces, mineral grains, worn or chipped edges, deep narrow joints and minute contact shadows.',
  'clinker-herringbone':'Fired clay clinker bricks in the original herringbone bond: individual rectangular brick units, fine ceramic pores, subtle edge wear, recessed joints and restrained warm tone variations.',
  'slate-pavers':'Natural cleft slate slabs: subtle layered cleavage, irregular fine ridges, readable slab edges and recessed joints; preserve dark mineral character and existing slab pattern.',
