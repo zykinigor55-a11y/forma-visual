@@ -434,3 +434,9 @@ export function photoAtmosphereLockR279(input){
  'ARTIFICIAL LIGHT: interior selected brightness '+fmt(interior.brightness)+'%, temperature '+(interior.temperature||'as visible')+', window glow '+fmt(interior.windowGlow)+'%. Match source on/off states, fixture placement, relative brightness and warm/cool hue. Do not switch on absent lights or brighten the entire interior. Existing garlands and outdoor lights remain consistent with the reference. Do not treat relative renderer values as physical lux or Kelvin. Maintain natural photographic color and restrained saturation.'
  ].join('\n\n');
 }
+
+export function photoTreeLockR280(input){
+ const plants=(input?.objects||[]).filter(o=>['trees','shrubs'].includes(byId(o.catalogId)?.group));
+ const fmt=v=>Number.isFinite(Number(v))?Number(v).toFixed(2):'as shown';
+ return 'PLANT INSTANCE LOCK: Preserve each visible tree and shrub as the same individual in the same location, species, age, height and crown envelope. Preserve trunk curvature, major branch forks, foreground branch placement, source occlusions and visible gaps. Reconstruct only fine foliage, twigs and microstructure with real photographic biology. Do not introduce, remove, relocate or swap any plant. Do not expose a facade hidden by existing branches. Instance schedule: '+plants.map(o=>{const c=byId(o.catalogId);return (c.latin||c.name)+' at '+fmt(o.x)+','+fmt(o.y)+' m; height '+fmt(o.height)+' m; crown '+fmt(o.diameter)+' m';}).join('; ')+'. The actual reference image controls visibility, not the list.';
+}
