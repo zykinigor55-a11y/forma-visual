@@ -128,4 +128,8 @@ export function createNaturalThujaR327(T,o,{season='summer',mobile=false}={}){
  }
  g.userData={nativeThujaR327:true,species:'thuja',physicalHeight:h,crownDiameter:d,age:s.age,sprayCount:sprays.length,season,formaThujaSnowCapsR336:snowCaps};return g;
 }
-export function thujaInspectorR327(o){const p=thujaSettingsR327(o);return '<div class="roof-garland-editor"><strong>ТУЯ СМАРАГД</strong>'+[['age','Возраст, лет',3,60,1],['density','Густота хвои, %',35,125,5],['irregularity','Естественная форма, %',0,100,5]].map(([k,l,min,max,step])=>'<label>'+l+' <output>'+p[k]+'</output><input type="range" data-thuja="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+p[k]+'"></label>').join('')+'</div>';}
+// R340: approved catalog model R339; the three growth presets match the test scene.
+export function thujaInspectorR327(o){
+ const p=thujaSettingsR327(o);
+ return '<div class="roof-garland-editor"><strong>ТУЯ СМАРАГД</strong><div style="display:flex;gap:5px;flex-wrap:wrap">'+[[5,'Молодая'],[15,'Взрослая'],[45,'Старая']].map(([age,label])=>'<button type="button" data-thuja-age="'+age+'" aria-pressed="'+(p.age===age)+'" style="flex:1;'+(p.age===age?'border-color:#c9ae85;background:#514839':'')+'">'+label+'</button>').join('')+'</div></div>';
+}
