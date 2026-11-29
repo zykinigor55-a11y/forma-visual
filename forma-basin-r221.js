@@ -1,3 +1,4 @@
+import {shoreMaterialR299,waterOpticsR299} from './forma-water-material-r299.js';
 // R221: non-destructive closed lake and straight coastal sea, metric terrain modifiers.
 import {buildingProtection} from './forma-river-r219.js';
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
@@ -53,6 +54,7 @@ export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundE
  const mat=new T.MeshPhysicalMaterial({color:sea?'#487780':'#567e82',roughness:.16,metalness:.02,transparent:true,opacity:sea?.91:.84,depthWrite:false,clearcoat:.8,side:T.DoubleSide,bumpMap:texture,bumpScale:.04,envMapIntensity:1});
  const clock={value:0},origin=pos(p.a.x,p.a.y),normal=new T.Vector2(-p.dy*p.sign,p.dx*p.sign);
  if(sea){mat.onBeforeCompile=shader=>{shader.uniforms.coastTime=clock;shader.uniforms.coastOrigin={value:new T.Vector2(origin.x,origin.z)};shader.uniforms.coastNormal={value:normal};shader.uniforms.coastFoam={value:r.foam/100};shader.uniforms.coastSpeed={value:r.speed/100};shader.uniforms.coastWidth={value:r.beachWidth};shader.uniforms.coastWaves={value:r.waves/100};shader.vertexShader='varying vec2 coastXZ;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncoastXZ=position.xz;');shader.fragmentShader='varying vec2 coastXZ; uniform float coastTime,coastFoam,coastSpeed,coastWidth,coastWaves; uniform vec2 coastOrigin,coastNormal;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat cd=max(0.,dot(coastXZ-coastOrigin,coastNormal)); float phase=cd*2.1+coastTime*coastSpeed*2.8+sin(dot(coastXZ,vec2(.31,.27)))*.45; float bands=smoothstep(.80,.99,sin(phase)); float coastMask=exp(-cd/max(.8,coastWidth*.75)); float foam=bands*coastMask*coastFoam*coastWaves; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.83),foam*.82);');};mat.customProgramCacheKey=()=> 'forma-sea-foam-r221';}
+ waterOpticsR299(mat,{kind:r.kind,strength:r.waves,depth:r.depth});
  const water=new T.Mesh(poly(points),mat);water.position.y=r.level;water.userData.formaWater=true;water.userData.basinWave={clock,waves:r.waves,speed:r.speed,sea};water.renderOrder=2;g.add(water);
  // A separate near-parcel mesh is used for fog sampling, not the ocean horizon.
  if(sea){water.userData.fogFootprint=seaPolygon(p,width,height,Math.max(width,height)*1.05).map(v=>({x:v.x-width/2,z:v.y-height/2}));}
@@ -72,7 +74,7 @@ export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundE
    if(sea){const a=shore.at(-1);samples.push({x:a.x,y:a.y,nx:p.dy*p.sign,ny:-p.dx*p.sign});}else if(samples.length)samples.push({...samples[0]});
    const cols=Math.max(2,Math.min(14,Math.ceil(shoreWidth/.7)));
    for(let i=0;i<samples.length;i++){const a=samples[i];for(let j=0;j<=cols;j++){const d=.04+shoreWidth*j/cols,q=pos(a.x+a.nx*d,a.y+a.ny*d);verts.push(q.x,terrainAt(q.x,q.z)+.026,q.z);uv.push(q.x*.8,q.z*.8);if(i&&j){const b=i*(cols+1)+j;indices.push(b-cols-2,b-1,b-cols-1,b-cols-1,b-1,b);}}}
-   if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const beach=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.94,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;g.add(beach);}
+   if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const beach=new T.Mesh(geo,shoreMaterialR299(T,r.bank));beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;g.add(beach);}
   }
  }
  return {group:g,water};
