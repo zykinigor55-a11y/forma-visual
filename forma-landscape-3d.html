@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R292</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R293</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -887,13 +887,20 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 #walkMoveDockR164{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:38;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #748278;border-radius:12px;background:#212925f5;color:#edf0eb;box-shadow:0 8px 28px #0006;font-size:12px;max-width:calc(100% - 32px)}
 #walkMoveDockR164[hidden]{display:none!important}#walkMoveDockR164 .walk-axis{display:grid;grid-template-columns:auto 76px;align-items:center;gap:5px}#walkMoveDockR164 input{width:76px;min-width:0;padding:6px 4px;font:12px system-ui;text-align:center;background:#171e1b;color:#f1f4ef;border:1px solid #697b70;border-radius:5px}#walkMoveDockR164 [data-axis]{cursor:ew-resize;touch-action:none;user-select:none;min-width:38px}#walkMoveDockR164 [data-pad]{cursor:move;touch-action:none;user-select:none;min-width:66px;min-height:38px}#walkMoveDockR164 button{white-space:nowrap}#walkMoveDockR164 .walk-move-label{display:grid;gap:3px;max-width:140px}#walkMoveDockR164 small{color:#b6c2b9;font-size:10px}#walkMoveDockR164 [data-axis=x]{color:#f2aaa1}#walkMoveDockR164 [data-axis=y]{color:#9ed5ac}body[data-presentation=true] #walkMoveDockR164{display:none!important}@media(max-width:850px){#walkMoveDockR164{display:none!important}}
 
-/* R291 — texture-free architectural materialization, independent of WebGL */
-html body #shell #aiProgress{position:fixed;inset:0;z-index:1000;padding:0;overflow:hidden;display:block;background:radial-gradient(ellipse at 50% 57%,#30302e 0%,#18191b 55%,#101113 90%)!important;background-image:radial-gradient(ellipse at 50% 57%,#30302e 0%,#18191b 55%,#101113 90%)!important;backdrop-filter:none;color:#e5d5ba!important}
+/* R293 — live render theatre: preserve the existing WebGL viewport. */
+body.forma-render-clean-r293 #shell>header{visibility:hidden!important;pointer-events:none!important}
+body.forma-render-clean-r293 #shell>main>:not(#viewport):not(#aiProgress){visibility:hidden!important;pointer-events:none!important}
+body.forma-render-clean-r293> :not(#shell):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
+body.forma-render-clean-r293 #shell{background:#101113!important}
+body.forma-render-clean-r293 #viewport{pointer-events:none!important}
+html body #shell #aiProgress{position:fixed;inset:0;z-index:1000;padding:0;overflow:hidden;display:block;background:transparent!important;background-image:none!important;backdrop-filter:none!important;color:#e5d5ba!important;touch-action:none;overscroll-behavior:none}
 html body #shell #aiProgress[hidden]{display:none!important}
-#formaMaterializationR291{display:block;width:100%;height:100%;pointer-events:none}
+#aiProgress:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 51%,transparent 36%,#08090b22 75%,#08090b55 100%)}
+#formaMaterializationR291{position:absolute;display:block;pointer-events:none}
 #aiProgressHide{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;border:1px solid #d9c7a733;border-radius:14px;background:#161719a6;color:#d5c5a9;cursor:pointer;z-index:2}
 #aiProgressHide:hover,#aiProgressHide:focus-visible{border-color:#e6c998;outline:none}
 #aiProgressDetail{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#aiProgress[data-stage="failed"]{background:#111315a8!important}
 #aiProgress[data-stage="failed"] #formaMaterializationR291{opacity:.18}
 #aiProgress[data-stage="failed"] #aiProgressDetail{width:min(86vw,560px);height:auto;min-height:0;left:50%;top:50%;transform:translate(-50%,-50%);clip-path:none;white-space:normal;overflow-wrap:anywhere;padding:24px;border-radius:16px;border:1px solid #c18b784a;background:#202124;color:#f0e1d6;font-size:15px;line-height:1.55;box-shadow:0 18px 60px #0008}
 </style>
@@ -5273,43 +5280,57 @@ let aiRenderActive=false;
 
 let aiProgressTicker=null;
 let formaMaterializationFrameR291=0,formaMaterializationStartR291=0;
+const renderHiddenObjectsR293=new Map();
+function renderCleanR293(active){
+ const body=document.body;
+ if(active){
+  if(body.classList.contains('forma-render-clean-r293'))return;
+  heldWalkKeys.clear();walkDrag=null;
+  if(document.pointerLockElement===canvas)document.exitPointerLock?.();
+  body.classList.add('forma-render-clean-r293');
+  scene?.traverse(n=>{if(n.visible&&(n===groundGizmoR171||n===brushCursor||n.userData?.editorOnly||n.userData?.selectionRing||n.userData?.selectionProxy||n.name==='forma-parcel-outline'||/selection|preview.*cursor|brush|gizmo|underlay/i.test(n.name||''))){renderHiddenObjectsR293.set(n,true);n.visible=false;}});
+ }else{
+  if(!body.classList.contains('forma-render-clean-r293'))return;
+  body.classList.remove('forma-render-clean-r293');
+  for(const [n,v] of renderHiddenObjectsR293)n.visible=v;
+  renderHiddenObjectsR293.clear();
+ }
+ renderGate.invalidate();
+}
 function stopMaterializationR291(){if(formaMaterializationFrameR291){cancelAnimationFrame(formaMaterializationFrameR291);formaMaterializationFrameR291=0;}}
 function startMaterializationR291(){
  stopMaterializationR291();
  const overlay=$('#aiProgress'),c=$('#formaMaterializationR291'),g=c?.getContext('2d');if(!g||overlay.hidden)return;
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- formaMaterializationStartR291=performance.now();
- const v=[[-1,.04,-.8],[1,.04,-.8],[1,.04,.8],[-1,.04,.8],[-1,1.42,-.8],[1,1.42,-.8],[1,1.42,.8],[-1,1.42,.8],[0,2.45,-.8],[0,2.45,.8]];
- const faces=[[[0,1,5,4],'#8e8980'],[[1,2,6,5],'#4b4c4e'],[[2,3,7,6],'#9e988c'],[[3,0,4,7],'#626360'],[[4,5,8],'#817a70'],[[6,7,9],'#a29b90'],[[4,8,9,7],'#515153'],[[5,8,9,6],'#343638']];
+ formaMaterializationStartR291=performance.now();let last=0;
  function frame(now){
   formaMaterializationFrameR291=0;if(overlay.hidden||overlay.dataset.stage==='failed'||!aiRenderActive)return;
-  const w=c.clientWidth,h=c.clientHeight,d=Math.min(window.devicePixelRatio||1,1.5);
-  if(!w||!h){formaMaterializationFrameR291=requestAnimationFrame(frame);return;}
+  if(!reduce)formaMaterializationFrameR291=requestAnimationFrame(frame);
+  if(!reduce&&now-last<42)return;last=now;
+  const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,d=Math.min(window.devicePixelRatio||1,1.25);
+  if(!w||!h)return;
+  c.style.left=rect.left+'px';c.style.top=rect.top+'px';c.style.width=w+'px';c.style.height=h+'px';
   if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
   g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
-  const t=reduce?3:(now-formaMaterializationStartR291)/1000,a=.65+Math.sin(t*.19)*.30,s=Math.min(w/4.95,h/5.1,145),base=h*.65,sy=1.24+1.33*Math.sin(t*.65-1.57),sx=1.22*Math.sin(t*.48);
-  function p(v){const [x,y,z]=v,X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return [w/2+X*s,base-y*s+Z*s*.34,Z]}
-  function poly(v){g.beginPath();v.forEach((v,i)=>{const q=p(v);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath()}
-  function line(a,b,col,wd=.6){const A=p(a),B=p(b);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.strokeStyle=col;g.lineWidth=wd;g.stroke()}
-  const glow=g.createRadialGradient(w/2,base,2,w/2,base,s*2.3);glow.addColorStop(0,'#c4a66e28');glow.addColorStop(1,'#c4a66e00');g.fillStyle=glow;g.fillRect(0,0,w,h);
-  for(let i=-7;i<=7;i++){line([i*.35,0,-2.45],[i*.35,0,2.45],'#b49d741c');line([-2.45,0,i*.35],[2.45,0,i*.35],'#b49d741c')}
-  poly([[-1.46,0,-1.1],[1.46,0,-1.1],[1.46,0,1.1],[-1.46,0,1.1]]);g.fillStyle='#353537';g.fill();g.strokeStyle='#ab957066';g.stroke();
-  const fs=faces.slice().sort((A,B)=>A[0].reduce((n,i)=>n+p(v[i])[2],0)/A[0].length-B[0].reduce((n,i)=>n+p(v[i])[2],0)/B[0].length);
-  for(const [f,color] of fs){poly(f.map(i=>v[i]));g.fillStyle=color;g.globalAlpha=.25+.13*Math.sin(t*.65);g.fill();g.globalAlpha=1;g.strokeStyle='#d8c5a29c';g.lineWidth=.85;g.stroke();}
-  for(let x of [-.6,0,.6]){line([x,.04,.805],[x,1.42,.805],'#ccb59088');line([x,1.42,.805],[x,2.45-Math.abs(x)*1.03,.805],'#ccb59066')}
-  line([-1,.72,.805],[1,.72,.805],'#ccb59077');
-  function plane(q,alpha){poly(q);g.fillStyle='rgba(220,190,137,'+(alpha*.065)+')';g.fill();g.shadowColor='#efd2a2';g.shadowBlur=12;g.strokeStyle='rgba(235,205,154,'+alpha+')';g.lineWidth=.9;g.stroke();g.shadowBlur=0;}
-  plane([[-1.27,sy,-1.02],[1.27,sy,-1.02],[1.27,sy,1.02],[-1.27,sy,1.02]],.78);
-  plane([[sx,.02,-1.02],[sx,.02,1.02],[sx,2.64,1.02],[sx,2.64,-1.02]],.48);
-  g.shadowColor='#f0cea1';g.shadowBlur=12;line([sx,sy,-1.02],[sx,sy,1.02],'#f4d8b2bb',1.1);g.shadowBlur=0;
-  for(let i=0;i<96;i++){const u=(t*(.025+(i%7)*.004)+i*.173)%1,x=Math.sin(i*9.71+t*.11)*2.2,z=Math.cos(i*4.37+t*.09)*1.6,y=u*3.1;const q=p([x,y,z]);g.globalAlpha=Math.sin(u*Math.PI)*(.12+(i%5)*.073);g.fillStyle=i%4===0?'#fff2d5':'#d2b88c';g.beginPath();g.arc(q[0],q[1],.45+(i%6)*.19,0,Math.PI*2);g.fill();}
-  g.globalAlpha=1;if(!reduce)formaMaterializationFrameR291=requestAnimationFrame(frame);
+  if(reduce)return;
+  const t=(now-formaMaterializationStartR291)/1000;
+  const sy=(.5+.5*Math.sin(t*.46-1.57))*h,sx=(.5+.5*Math.sin(t*.33))*w;
+  function scan(pos,vertical){
+   const span=vertical?w:h,other=vertical?h:w,band=Math.max(14,span*.04);
+   const grad=vertical?g.createLinearGradient(pos-band,0,pos+band,0):g.createLinearGradient(0,pos-band,0,pos+band);
+   grad.addColorStop(0,'rgba(231,205,159,0)');grad.addColorStop(.48,'rgba(231,205,159,.035)');grad.addColorStop(.5,'rgba(242,215,170,.24)');grad.addColorStop(.52,'rgba(231,205,159,.035)');grad.addColorStop(1,'rgba(231,205,159,0)');
+   g.fillStyle=grad;if(vertical)g.fillRect(pos-band,0,band*2,other);else g.fillRect(0,pos-band,other,band*2);
+  }
+  scan(sy,false);scan(sx,true);
+  for(let i=0;i<72;i++){const u=(t*(.012+(i%7)*.002)+i*.173)%1,x=(.5+.46*Math.sin(i*9.71+t*.065))*w,y=(1-u)*h;g.globalAlpha=Math.sin(u*Math.PI)*(.04+(i%5)*.035);g.fillStyle=i%4===0?'#fff2d5':'#d2b88c';g.beginPath();g.arc(x,y,.45+(i%6)*.15,0,Math.PI*2);g.fill();}
+  g.globalAlpha=1;
  }
  formaMaterializationFrameR291=requestAnimationFrame(frame);
 }
 function showAiPercent(){/* R291: no fabricated progress percentages. */}
 function resetAiProgress(){
  $('#aiProgress').dataset.stage='preparing';
+ renderCleanR293(true);
  startMaterializationR291();
 }
 function setAiProgress(stage,message){
@@ -5317,7 +5338,7 @@ function setAiProgress(stage,message){
  $('#aiProgressDetail').textContent=message;
  if(stage==='failed'||stage==='completed')stopMaterializationR291();
 }
-new MutationObserver(()=>{if($('#aiProgress').hidden)stopMaterializationR291();}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if($('#aiProgress').hidden){stopMaterializationR291();renderCleanR293(false);}}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('forma:render-job-status',event=>{
  if(!aiRenderActive)return;
  const state=event.detail||{};
@@ -6329,6 +6350,7 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
  $('#cancelContour').onclick=()=>{if(pondGestureR139)cancelPondGestureR139();pointMode=[];refreshDraft();status('Черновой контур отменён.');};
  $('#exportJSON').onclick=()=>{const data=JSON.stringify({schema:'FORMA-landscape-3d-v1',project:doc,extra,terrain:{grid:GRID,values:heightmap}},null,2),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='FORMA-landscape-3d.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  window.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('forma-render-clean-r293')){if(e.key==='Escape')$('#aiProgress').hidden=true;e.preventDefault();return;}
   // Never move the camera or remove objects while editing text/numeric inputs.
   if(/input|select|textarea/i.test(e.target?.tagName||'')||e.target?.isContentEditable)return;
   const key=e.key.toLowerCase();
@@ -6447,11 +6469,12 @@ function animate(now=0){
  const interval=Math.max(preferred,Math.min(sculpting?160:phone?180:500,lastRenderCost*(sculpting?1.4:phone?1.55:2.2)));
  if(now-lastRenderMs<interval)return;
  lastRenderMs=now;
- motionTickR156(now);
+ const renderCameraFrozenR293=document.body.classList.contains('forma-render-clean-r293');
+ if(!renderCameraFrozenR293)motionTickR156(now);
  const frameSeconds=lastWalkFrame?Math.min(.1,(now-lastWalkFrame)/1000):0;
  lastWalkFrame=now;
  let walked=false;
- if(state.view==='walk'&&camera?.isPerspectiveCamera&&!(motionR156.active&&motionR156.mode==='path')){
+ if(!renderCameraFrozenR293&&state.view==='walk'&&camera?.isPerspectiveCamera&&!(motionR156.active&&motionR156.mode==='path')){
   const step=walkStep({
    x:camera.position.x,z:camera.position.z,yaw:walkYaw,keys:heldWalkKeys,
    dt:frameSeconds,sprint:heldWalkKeys.has('shift'),
@@ -6468,7 +6491,7 @@ function animate(now=0){
   }
  }
  // Orbit controls own 2D/3D; walk mode is a separate ground-locked camera.
- const cameraMoved=walked||walkLookDirty||Boolean(controls?.enabled&&controls.update());if(cameraMoved)syncGroundGizmoR171();walkLookDirty=false;if(cameraMoved)lastCameraMotionR106=now;if(sakuraWebGLDemoR222&&sakuraQualityR222==='auto')applySakuraQualityR222(now,cameraMoved||now-lastCameraMotionR106<750);else if(adaptiveSceneEnabledR256()){applyAdaptiveSceneQualityR256(now,cameraMoved||now-lastCameraMotionR106<750);const q=sceneAdaptiveR256;const ready=q.phase==='detail'&&postFXEnabledR236&&now>postFXCooldownR236&&!state.down&&!state.painting;if(ready&&!q.postReady)renderGate.invalidate();q.postReady=ready;}
+ const cameraMoved=!renderCameraFrozenR293&&(walked||walkLookDirty||Boolean(controls?.enabled&&controls.update()));if(cameraMoved)syncGroundGizmoR171();walkLookDirty=false;if(cameraMoved)lastCameraMotionR106=now;if(sakuraWebGLDemoR222&&sakuraQualityR222==='auto')applySakuraQualityR222(now,cameraMoved||now-lastCameraMotionR106<750);else if(adaptiveSceneEnabledR256()){applyAdaptiveSceneQualityR256(now,cameraMoved||now-lastCameraMotionR106<750);const q=sceneAdaptiveR256;const ready=q.phase==='detail'&&postFXEnabledR236&&now>postFXCooldownR236&&!state.down&&!state.painting;if(ready&&!q.postReady)renderGate.invalidate();q.postReady=ready;}
  if(!document.hidden&&!winterWindOffR246()&&now-lastTurfDetailAt>(phone?1400:350)&&(!phone||!turfDetail||now-lastCameraMotionR106>280||state.view==='walk'&&now-lastTurfDetailAt>2400)){lastTurfDetailAt=now;try{updateTurfDetail()}catch(error){invalidateTurfDetail();console.warn("Close turf detail unavailable",error)}}
  // Atmosphere never forces expensive continuous drawing on slow GPUs.
  // On stronger hardware both waves and clouds keep their gentle motion.
