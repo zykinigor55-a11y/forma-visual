@@ -32,3 +32,21 @@ export function waterOpticsR299(mat,{kind='river',strength=35,depth=2}={}){
  };
  mat.customProgramCacheKey=()=>key+'|water-optics-r299';return mat;
 }
+
+export function shoreStonesR301(T,g,kind,points,terrainAt,accept){
+ if(!['gravel','rock'].includes(kind)||!points.length)return;
+ const rock=kind==='rock',limit=Math.min(points.length,rock?750:1800);
+ const geo=new T.IcosahedronGeometry(1,rock?0:1),mat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.78,flatShading:rock});
+ const mesh=new T.InstancedMesh(geo,mat,limit),dummy=new T.Object3D(),color=new T.Color();
+ let seed=301;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ let n=0;
+ for(let i=0;i<points.length&&n<limit;i++){
+ const p=points[i];if(!accept(p.x,p.z))continue;
+ const size=rock?.11+rand()*.23:.025+rand()*.065;
+ dummy.position.set(p.x,terrainAt(p.x,p.z)+.023+size*.18,p.z);
+ dummy.scale.set(size*(.8+rand()*.65),size*(.4+rand()*.35),size*(.65+rand()*.55));
+ dummy.rotation.set(rand()*.35,rand()*6.283,rand()*.35);dummy.updateMatrix();
+ mesh.setMatrixAt(n,dummy.matrix);color.set(['#817c72','#a39b8d','#787e7c','#b3ab9e','#696963'][Math.floor(rand()*5)]);mesh.setColorAt(n,color);n++;
+ }
+ mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.receiveShadow=true;mesh.name='forma-shore-stones-r301';g.add(mesh);
+}
