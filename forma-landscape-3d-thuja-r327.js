@@ -26,7 +26,7 @@ export function createNaturalThujaR327(T,o,{season='summer',mobile=false}={}){
   tri(p,l,ridge,tone);tri(l,q,ridge,tone);tri(q,r,ridge,tone);tri(r,p,ridge,tone);
  }
  function sprig(a,b,width){
-  const dir=b.clone().sub(a).normalize(),length=a.distanceTo(b),side=V(dir.z,0,-dir.x).normalize(),n=Math.max(5,Math.floor(length/.065));
+  const dir=b.clone().sub(a).normalize(),length=a.distanceTo(b),side=V(dir.z,0,-dir.x).normalize(),n=Math.max(mobile?3:5,Math.floor(length/(mobile?.105:.065)));
   for(let j=0;j<n;j++){
    const t=(j+.16)/n,p=a.clone().lerp(b,t),k=(1-.40*t);
    for(const sign of [-1,1]){
@@ -39,12 +39,12 @@ export function createNaturalThujaR327(T,o,{season='summer',mobile=false}={}){
   }
  }
  sprig(V(),V(0,0,1),.033);
- for(let j=0;j<6;j++){
-  const z=.14+j*.125,len=.39*(1-j*.105);
+ for(let j=0;j<(mobile?4:6);j++){
+  const z=.14+j*(mobile?.19:.125),len=.39*(1-j*(mobile?.15:.105));
   for(const side of [-1,1]){
    const a=V(0,0,z),b=V(side*len,.025*Math.sin(j*2),z+len*.72);
    sprig(a,b,.030);
-   for(let k=1;k<=2;k++){
+   for(let k=1;k<=(mobile?1:2);k++){
     const root=a.clone().lerp(b,k*.31),end=root.clone().add(V(side*len*.28,.012*Math.cos(k+j),len*.26));sprig(root,end,.025);
    }
   }
@@ -54,13 +54,13 @@ export function createNaturalThujaR327(T,o,{season='summer',mobile=false}={}){
  const trunkR=Math.min(.13,d*.067);
  tube(V(0,-.012,0),V(0,h*.985,0),trunkR,trunkR*.085);
  const irr=s.irregularity/100;
- const tiers=Math.round((mobile?24:32)*Math.sqrt(h/3.3)),branchCount=Math.max(18,tiers*5);
+ const tiers=Math.round((mobile?22:30)*Math.sqrt(h/3.3)),branchCount=Math.max(18,tiers*5);
  const silhouette=t=>Math.pow(Math.max(.012,1-t),.72)*Math.min(1,.47+t*4.8);
  for(let i=0;i<branchCount;i++){
   const t=.035+.92*(i+.5)/branchCount,az=i*2.399963+(rand()-.5)*.26,radial=V(Math.cos(az),0,Math.sin(az)),lateral=V(-Math.sin(az),0,Math.cos(az));
   const l=d*.5*silhouette(t)*(.89+rand()*.15+irr*.13*Math.sin(az*3+t*17)),base=V(0,t*h,0),tip=base.clone().addScaledVector(radial,l*.88).add(V(0,l*(.22+.22*rand()),0)),mid=base.clone().lerp(tip,.46).add(V(0,-l*.07,0));
   tube(base,mid,trunkR*(1-t)*.30,trunkR*(1-t)*.13);tube(mid,tip,trunkR*(1-t)*.13,.0015);
-  const count=Math.round((mobile?10:15)*s.density/100);
+  const count=Math.round((mobile?8:12)*s.density/100);
   for(let j=0;j<count;j++){
    const q=.20+.78*(j+.5)/count,sign=j%2?1:-1,root=base.clone().lerp(tip,q).addScaledVector(lateral,sign*l*(.10+.28*rand())*Math.sin(q*Math.PI));
    const sprayLen=Math.max(.045,Math.min(h*.14,l*(.36+.33*rand()))),aim=radial.clone().multiplyScalar(.62+.28*rand()).addScaledVector(lateral,sign*(.25+.50*rand())).add(V(0,.38+.65*rand(),0)).normalize();
