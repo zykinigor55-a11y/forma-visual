@@ -1,0 +1,134 @@
+/* ДОМ.РЕНДЕР — photographic scene presets v54.
+   Quiet editorial presentation; no changes to the paid AI generation flow. */
+.scene-variants-panel{
+  background:linear-gradient(150deg,#FDFEFB 0%,#F0F5EE 100%);
+  border:1px solid #CFDBD0;
+  box-shadow:0 8px 26px #1A342114;
+  padding:19px;
+}
+.scene-variants-heading{margin-bottom:17px}
+.scene-variants-eyebrow{
+  color:#527B5D;font-size:9px;letter-spacing:.16em;font-weight:800;
+}
+.scene-variants-heading h3{
+  color:#243E2D;font-size:20px;line-height:1.19;
+  letter-spacing:-.043em;font-weight:740;margin:6px 0 7px;
+  font-family:inherit;
+}
+.scene-variants-heading p{color:#526658;font-size:11px;line-height:1.6}
+.scene-variants-grid{gap:10px}
+.scene-variants-grid>button{
+  position:relative;min-width:0;min-height:147px;
+  padding:13px 12px;gap:0;border-radius:11px;
+  background:#FFFFFF;
+  border:1px solid #D2DBD1!important;
+  box-shadow:0 3px 11px #172D1D0B!important;
+  text-align:left;align-items:stretch;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.scene-variants-grid>button:before{
+  position:absolute;right:11px;top:12px;display:none;
+  font-size:10px;font-weight:730;letter-spacing:.08em;color:#8EA293;
+  content:attr(data-scene-number);
+}
+.scene-variants-grid>button:hover{
+  border-color:#8AA694!important;background:#FBFDF9;
+  box-shadow:0 6px 17px #18331F18!important;
+  transform:translateY(-1px);
+}
+.scene-variants-grid>button:focus-visible{
+  outline:2px solid #315E40!important;outline-offset:3px;
+}
+.scene-variants-grid>button:disabled{
+  opacity:.62;cursor:progress;transform:none;
+}
+.scene-variants-grid>button:active:not(:disabled){transform:scale(.988)}
+.scene-variant-ico{
+  display:grid;place-items:center;
+  width:47px;height:47px;flex:0 0 47px;
+  margin-bottom:10px;
+  border-radius:10px;
+  color:#3E614B!important;
+  background:#F3F7F2!important;
+  border:1px solid #DCE6DC;
+  overflow:hidden;
+  position:relative;
+  font-size:0!important;
+}
+.scene-variant-ico svg{
+  display:block;width:37px;height:37px;stroke:currentColor;fill:none;
+  stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
+}
+/* Style symbol definitions too: <use> may isolate referenced paths from
+   styles targeting descendants of the visible <svg> element. */
+.scene-variant-ico .scene-light,.scene-variant-symbols .scene-light{stroke:#B38B52;fill:#D5B886}
+.scene-variant-ico .scene-warm,.scene-variant-symbols .scene-warm{stroke:#AA805B}
+.scene-variant-ico .scene-snow,.scene-variant-symbols .scene-snow{stroke:#7193A7}
+.scene-variant-ico .scene-sky,.scene-variant-symbols .scene-sky{stroke:#5F86A6}
+.scene-variants-grid .scene-variant-copy{
+  display:flex;flex-direction:column;align-items:flex-start;
+  gap:5px;margin-top:auto;min-width:0;
+}
+.scene-variants-grid .scene-variant-copy strong{
+  font-size:12px!important;font-weight:690;letter-spacing:-.012em;
+  color:#263C2B;line-height:1.34;overflow-wrap:break-word;
+}
+.scene-variants-grid .scene-variant-copy small{
+  font-size:10px!important;color:#637569;
+  line-height:1.4;overflow-wrap:break-word;
+}
+
+
+
+
+
+
+
+.scene-variants-grid>button[data-scene-variant="evening"] .scene-variant-ico,
+.scene-variants-grid>button[data-scene-variant$="_evening"] .scene-variant-ico{
+  color:#506D83!important;background:#F1F5F7!important;border-color:#DAE4E9
+}
+.scene-variants-grid>button[data-scene-variant^="winter_"]:not([data-scene-variant$="_evening"]) .scene-variant-ico{
+  color:#527A8C!important;background:#F1F6F7!important;border-color:#D9E5E9
+}
+.scene-variants-grid>button[aria-pressed="true"]{
+  border-color:#658870!important;
+  background:#F7FBF5;
+  box-shadow:0 0 0 1px #85A58C,0 6px 19px #1F4B2921!important
+}
+.scene-variants-grid>button[aria-pressed="true"]:after{
+  position:absolute;right:11px;bottom:12px;
+  content:"✓";font-size:11px;font-weight:750;
+  color:#2A7040;border:1px solid #B7D7BD;border-radius:100px;
+  width:21px;height:21px;display:grid;place-items:center;
+  background:#E1F1E2;
+}
+.scene-variants-grid>button[aria-pressed="true"] .scene-variant-copy{padding-right:22px}
+.scene-variants-note{color:#526759;font-size:10px;line-height:1.55}
+.scene-variants-status{font-size:11px}
+@media(max-width:900px){
+  .scene-variants-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .scene-variants-panel{margin:12px 0;padding:16px 12px;border-radius:15px}
+  .scene-variants-heading{margin-bottom:14px}
+  .scene-variants-heading h3{font-size:19px;line-height:1.22}
+  .scene-variants-heading p{font-size:12px}
+  .scene-variants-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+   .scene-variants-grid>button{min-height:147px;padding:11px 10px;border-radius:11px}
+  .scene-variant-ico{width:46px;height:46px;flex-basis:46px;margin-bottom:10px}
+  .scene-variants-grid .scene-variant-copy strong{font-size:12px!important}
+  .scene-variants-grid .scene-variant-copy small{font-size:10px!important}
+  .scene-variants-grid>button:before{top:12px;right:10px}
+  .scene-variants-grid>button[aria-pressed="true"]:after{bottom:11px;right:9px}
+  .scene-variants-note{font-size:11px}
+}
+@media(max-width:380px){
+  .scene-variants-grid{gap:7px}
+  .scene-variants-grid>button{min-height:144px;padding:10px 9px}
+  .scene-variant-ico{width:43px;height:43px;flex-basis:43px;margin-bottom:9px}
+  .scene-variant-ico svg{width:34px;height:34px}
+  .scene-variants-grid .scene-variant-copy strong{font-size:11px!important}
+  .scene-variants-grid .scene-variant-copy small{font-size:9.5px!important}
+}
+@media(prefers-reduced-motion:reduce){.scene-variants-grid>button{transition:none}}

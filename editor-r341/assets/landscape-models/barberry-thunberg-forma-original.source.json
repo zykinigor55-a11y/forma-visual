@@ -1,0 +1,21 @@
+{
+  "species": "barberry",
+  "botanicalName": "Berberis thunbergii 'Atropurpurea'",
+  "authors": "FORMA VISUAL original procedural model, no third-party geometry or textures",
+  "license": "project-owned original asset",
+  "generator": "tools/generate_barberry_thunbergii.py",
+  "modelPath": "assets/landscape-models/barberry-thunberg-forma-original.glb",
+  "dimensionsTargetMetres": {
+    "height": 1.15,
+    "diameter": 1.4
+  },
+  "predictedTriangles": 160180,
+  "predictedMaterialCount": 10,
+  "status": "built and SHA-256 verified original GLB",
+  "notes": "FORMA v3: original 3D broad-domed Berberis thunbergii, 115 woody stems with short-shoot clusters of 3-4 obovate leaves, 8 hand-authored embedded PBR albedo/opacity textures (6 burgundy foliage, 2 subtle woody bark), textured thorns and fruit, and a softer natural lower canopy. Original source retained, no third-party model. Summer GLB with native fallback for other seasons; avoid claiming photogrammetry.",
+  "sizeBytes": 6538924,
+  "sha256": "87bc4582c63fe57e9fe5277841b84c9dedea2f911dc481bd402cf209fdc2def7",
+  "meshCount": 10,
+  "materialCount": 10,
+  "predictedTextureCount": 8
+}

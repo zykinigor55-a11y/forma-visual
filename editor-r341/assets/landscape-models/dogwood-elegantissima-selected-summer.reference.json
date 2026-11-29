@@ -1,0 +1,34 @@
+{
+  "species": "dogwood",
+  "botanicalName": "Cornus alba 'Elegantissima'",
+  "uiName": "Дёрен белый Элегантиссима",
+  "desiredAppearance": "summer broad natural red-twig dogwood shrub with richly variegated creamy-white and green leaf foliage, branch architecture faithful to Cornus alba, realistic PBR materials",
+  "userSelection": "option 1: 3D Warehouse '3D Landscape Plant- Cornus alba Elegantissima Variegated Red twig Dogwood Bush'",
+  "status": "Original FORMA v9 GLB saved in the editor source and tested; Render deployment not yet confirmed",
+  "licenseStatus": "DO NOT download, convert, host or redistribute the 3D Warehouse model in FORMA public 3D plant library without written approval from rights holders and Trimble as required by their terms",
+  "referencePage": "https://3dwarehouse.sketchup.com/model/1fce4b98-ee8e-431a-b894-56d5c62d0dc3/3D-Landscape-Plant-Cornus-alba-Elegantissima-Variegated-Red-twig-Dogwood-Bush",
+  "creatorProfile": "https://3dwarehouse.sketchup.com/by/skapeup",
+  "sourceDescription": "The author identifies the freely viewable warehouse model as heavily polygon reduced; a higher-resolution commercial version is linked by the author.",
+  "higherQualityAuthorPage": "https://winningwithsketchup.gumroad.com/l/cykMfU",
+  "termsSource": "https://help.sketchup.com/en/3d-warehouse/3d-warehouse-terms-use-faq",
+  "intendedSeason": "summer",
+  "winterReference": {
+    "status": "downloaded CC0 low-poly model (reference only)",
+    "file": "assets/landscape-models/dogwood-red-stemmed-3dassets-cc0.glb",
+    "source": "https://3dassets.dev/assets/temperate-forest-ecology-dogwood-thicket-71bc6fb3"
+  },
+  "integrationDecision": "Use project-owned original FORMA dogwood GLB. The paid 3DDD model and its geometry/textures are NOT included; visual reference only.",
+  "confirmedOn": "2026-11-20",
+  "customImplementation": {
+    "modelPath": "assets/landscape-models/dogwood-elegantissima-forma-original.glb",
+    "generator": "tools/generate_dogwood_elegantissima.py",
+    "variants": [
+      "DOGWOOD_NATURAL",
+      "DOGWOOD_SPHERE",
+      "DOGWOOD_BOX"
+    ],
+    "status": "v9 generated, verified and committed",
+    "sha256": "7eca9000e3473b36303bc8d18b720bdf3ec05323c33a6a54abe48225b15a13a8",
+    "license": "original FORMA-generated 3D content"
+  }
+}

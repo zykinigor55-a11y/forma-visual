@@ -1,0 +1,84 @@
+{
+  "source": "original DOM.RENDER Three.js geometry, not AI imagery",
+  "count": 11,
+  "models": [
+    {
+      "id": "bollard",
+      "file": "assets/landscape-screenshots/luminaire-v3-bollard-real-render.png",
+      "size": 103051,
+      "partCount": 51,
+      "version": "user-uploaded-7-photos-v4"
+    },
+    {
+      "id": "ground",
+      "file": "assets/landscape-screenshots/luminaire-v3-ground-real-render.png",
+      "size": 155994,
+      "partCount": 23,
+      "version": "real-photo-reference-v3"
+    },
+    {
+      "id": "spot",
+      "file": "assets/landscape-screenshots/luminaire-v3-spot-real-render.png",
+      "size": 36840,
+      "partCount": 6,
+      "version": "user-uploaded-7-photos-v4"
+    },
+    {
+      "id": "low-post",
+      "file": "assets/landscape-screenshots/luminaire-v3-low-post-real-render.png",
+      "size": 66875,
+      "partCount": 14,
+      "version": "user-uploaded-7-photos-v4"
+    },
+    {
+      "id": "deck-light",
+      "file": "assets/landscape-screenshots/luminaire-v3-deck-light-real-render.png",
+      "size": 114158,
+      "partCount": 14,
+      "version": "real-photo-reference-v3"
+    },
+    {
+      "id": "linear",
+      "file": "assets/landscape-screenshots/luminaire-v3-linear-real-render.png",
+      "size": 23937,
+      "partCount": 31,
+      "version": "real-photo-reference-v3"
+    },
+    {
+      "id": "mushroom",
+      "file": "assets/landscape-screenshots/luminaire-v3-mushroom-real-render.png",
+      "size": 111278,
+      "partCount": 6,
+      "version": "real-photo-reference-v3"
+    },
+    {
+      "id": "square-bollard",
+      "file": "assets/landscape-screenshots/luminaire-v3-square-bollard-real-render.png",
+      "size": 49388,
+      "partCount": 28,
+      "version": "user-uploaded-7-photos-v4"
+    },
+    {
+      "id": "garden-lantern",
+      "file": "assets/landscape-screenshots/luminaire-v3-garden-lantern-real-render.png",
+      "size": 99188,
+      "partCount": 21,
+      "version": "user-uploaded-7-photos-v4"
+    },
+    {
+      "id": "spike-spot",
+      "file": "assets/landscape-screenshots/luminaire-v3-spike-spot-real-render.png",
+      "size": 48589,
+      "partCount": 8,
+      "version": "user-uploaded-7-photos-v4"
+    },
+    {
+      "id": "globe",
+      "file": "assets/landscape-screenshots/luminaire-v3-globe-real-render.png",
+      "size": 71824,
+      "partCount": 4,
+      "version": "user-uploaded-7-photos-v4"
+    }
+  ],
+  "timestamp": "2026-11-21T21:35:10.621Z"
+}

@@ -1,0 +1,58 @@
+{
+  "species": "Thuja occidentalis 'Danica'",
+  "version": "v4-sculpted-danica-fan-sprays-tonal-2026-11-20",
+  "sha256": "dddcf23ad26608d9ee6a917d1d40378a9223e6683203b2cefc1ce266fc9822ce",
+  "sizeBytes": 9089948,
+  "triangles": 213694,
+  "meshCount": 27,
+  "materialCount": 9,
+  "textures": 7,
+  "forms": {
+    "THUJA_DANICA_NATURAL": {
+      "sizeMeters": {
+        "width": 1.04,
+        "depth": 1.0,
+        "height": 0.87
+      },
+      "sprays": {
+        "outer": 5500,
+        "inner": 3500,
+        "deep": 2200,
+        "base": 1900,
+        "accents": 1700
+      },
+      "triangles": 74244
+    },
+    "THUJA_DANICA_COMPACT": {
+      "sizeMeters": {
+        "width": 0.8,
+        "depth": 0.78,
+        "height": 0.68
+      },
+      "sprays": {
+        "outer": 3750,
+        "inner": 2450,
+        "deep": 1500,
+        "base": 1150,
+        "accents": 1100
+      },
+      "triangles": 50104
+    },
+    "THUJA_DANICA_MATURE": {
+      "sizeMeters": {
+        "width": 1.32,
+        "depth": 1.25,
+        "height": 1.02
+      },
+      "sprays": {
+        "outer": 6500,
+        "inner": 4250,
+        "deep": 2600,
+        "base": 2250,
+        "accents": 2250
+      },
+      "triangles": 89346
+    }
+  },
+  "license": "Original FORMA procedural geometry and leaf-spray texture atlas, no 3rd-party meshes"
+}

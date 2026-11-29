@@ -1,0 +1,42 @@
+{
+  "species": "Lavandula angustifolia",
+  "version": "3.0 FORMA optimized PBR geometry: same size and count of real leaves and floral stems, fewer polygons, no unused UVs",
+  "modelPath": "assets/landscape-models/lavender-angustifolia-forma-original.glb",
+  "sourceCode": "tools/generate_lavender_angustifolia.py",
+  "season": "summer flowering",
+  "license": "Original FORMA-authored mesh and procedural geometry; no copied external assets",
+  "sha256": "d8ad111821ddaae2508a4ef40e0386ab83b0529b2ba4ca8fe67af2bf3bd301d1",
+  "sizeBytes": 11173924,
+  "triangles": 444419,
+  "meshCount": 39,
+  "materialCount": 13,
+  "forms": {
+    "LAVENDER_NATURAL": {
+      "width": 0.88,
+      "height": 0.63,
+      "depth": 0.87,
+      "flowerStems": 197,
+      "foliageStems": 420,
+      "foliageTufts": 1480,
+      "triangles": 150653
+    },
+    "LAVENDER_COMPACT": {
+      "width": 0.7,
+      "height": 0.47,
+      "depth": 0.69,
+      "flowerStems": 122,
+      "foliageStems": 294,
+      "foliageTufts": 1010,
+      "triangles": 98928
+    },
+    "LAVENDER_MATURE": {
+      "width": 1.12,
+      "height": 0.77,
+      "depth": 1.09,
+      "flowerStems": 254,
+      "foliageStems": 540,
+      "foliageTufts": 1870,
+      "triangles": 194838
+    }
+  }
+}

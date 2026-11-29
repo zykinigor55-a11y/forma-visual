@@ -1,0 +1,135 @@
+
+/* ФОРМА / НОДЫ · акцент только на состоянии исполнения. */
+.fa-flow-head-actions .fa-flow-run-main{background:#d9c5a7;color:#1d302d;border-color:#baa686;padding:0 15px;font-weight:750}
+.fa-flow-head-actions .fa-flow-run-main:hover{background:#f1ddbc;color:#20332e}
+.fa-flow-head-actions .fa-flow-stop-main{background:#352d2c;border-color:#775f55;color:#f0ddd5}
+.fa-flow-head-actions .fa-flow-stop-main:hover:not(:disabled){background:#5f3734}
+.fa-flow-head-actions button:disabled{opacity:.4;cursor:not-allowed}
+.fa-node-bottom{gap:1px}
+.fa-node-bottom button{font-size:9px!important;padding:6px 3px!important;white-space:nowrap}
+.fa-node-bottom button[data-run-node]{color:#e1c9a3;font-weight:750}
+.fa-node-bottom button[data-run-node]:hover{background:#43564e}
+.fa-run-state{position:absolute;right:11px;top:-10px;z-index:3;padding:4px 8px;border-radius:5px;font:700 9px Inter,Arial,sans-serif;letter-spacing:.08em;background:#486c58;color:#f7fff5;box-shadow:0 3px 10px #0005}
+.fa-run-state[data-state=running]{background:#c7a87e;color:#24352c}
+.fa-run-state[data-state=error]{background:#985b52;color:#fff}
+.fa-run-state[data-state=cancelled]{background:#586566;color:#e5ebea}
+.fa-node.fa-node-running{border-color:#d9bf96;box-shadow:0 0 0 1px #c3a47d44,0 8px 27px #0006}
+.fa-node.fa-node-done{border-color:#648b77}
+.fa-node.fa-node-failed{border-color:#a56b62}
+.fa-flow-note .fa-flow-node-settings{border-top:1px solid #475750;margin-top:17px;padding-top:15px}
+.fa-flow-node-settings>b{display:block;margin-bottom:8px;color:#cdbb9c;font-size:9px;letter-spacing:.12em}
+.fa-flow-node-settings h4{font-size:13px;font-weight:630;margin:2px 0 12px;color:#e6ebe6}
+.fa-flow-node-settings .fa-flow-node-fields{display:flex;flex-direction:column;gap:9px}
+.fa-flow-node-settings label{display:flex;flex-direction:column;gap:6px;color:#9db2a9;font-size:10px;line-height:1.4}
+.fa-flow-node-settings select,.fa-flow-node-settings textarea{width:100%;min-height:34px;background:#263638;color:#eff0e9;border:1px solid #5a6d65;border-radius:6px;font:500 11px Inter,Arial,sans-serif;padding:7px 8px;box-sizing:border-box;resize:vertical}
+.fa-flow-node-settings select:focus-visible,.fa-flow-node-settings textarea:focus-visible{outline:2px solid #c5ae87;outline-offset:2px}
+.fa-flow-node-settings p,.fa-flow-node-settings small{display:block;color:#8ea29a;font-size:9px;line-height:1.6;margin:8px 0}
+@media(max-width:720px){
+ .fa-flow-head-actions .fa-flow-run-main{width:33px!important;padding:0;font-size:0}
+ .fa-flow-head-actions .fa-flow-run-main:before{content:"▶";font-size:14px}
+ .fa-flow-head-actions .fa-flow-stop-main{width:33px!important;padding:0;font-size:0}
+ .fa-flow-head-actions .fa-flow-stop-main:before{content:"■";font-size:13px}
+ .fa-flow-sidebar{overflow-y:auto!important}
+ #faFlowPalette{max-height:89px}
+ .fa-flow-note{display:block!important;margin:12px 3px 0;padding:10px 2px 0}
+ .fa-flow-note>b,.fa-flow-note>p,.fa-flow-note>small{display:none}
+ .fa-flow-node-settings{margin-top:0!important;padding-top:0!important;border:0!important}
+ .fa-flow-node-settings>small{display:none!important}
+}
+
+/* VizMaker-like connected workspace: editor, canvas, and persistent inspector. */
+.fa-flow-main{grid-template-columns:214px minmax(0,1fr) 276px}
+.fa-flow-inspector{background:#192628;border-left:1px solid #3d504e;padding:0 15px 20px;min-width:0;min-height:0;overflow-y:auto;scrollbar-color:#425954 transparent}
+.fa-inspector-header{position:sticky;top:0;z-index:1;background:#192628;padding:19px 1px 13px;border-bottom:1px solid #3b4c48;margin-bottom:17px}
+.fa-inspector-header small{font:650 9px Inter,Arial,sans-serif;letter-spacing:.13em;color:#c2a87d}
+.fa-inspector-header h3{margin:8px 0 7px;font:650 16px Inter,Arial,sans-serif;color:#f5f5ee}
+.fa-inspector-header p{font:400 10px/1.5 Inter,Arial,sans-serif;color:#8ca49c;margin:0}
+.fa-flow-inspector .fa-flow-node-settings{margin:0;border:0;padding:0}
+.fa-flow-inspector .fa-flow-node-settings>small{margin-top:20px}
+.fa-flow-inspector .fa-flow-node-settings h4{display:none}
+.fa-flow-node-settings label.fa-flow-check{display:flex;flex-direction:row;gap:9px;align-items:flex-start;background:#283938;border:1px solid #405953;padding:10px 9px;border-radius:7px;color:#d7ded7}
+.fa-flow-check input{accent-color:#d1b58e;width:14px;height:14px;flex:none;margin:1px 0}
+.fa-flow-check input:disabled{opacity:.4}
+.fa-inspector-result{margin-top:18px;padding-top:14px;border-top:1px solid #475951;display:flex;flex-direction:column;gap:9px}
+.fa-inspector-result>b{font-size:11px;color:#e3cfb0}
+.fa-inspector-result img{display:block;width:100%;max-height:190px;object-fit:contain;background:#101b1b;border-radius:7px;border:1px solid #455b54}
+.fa-inspector-result button,.fa-inspector-upload{cursor:pointer;font:650 10px Inter,Arial,sans-serif;padding:10px;border:1px solid #6c806f;background:#31453f;color:#efece3;border-radius:7px}
+.fa-inspector-result button:hover,.fa-inspector-upload:hover{background:#405c50}
+.fa-flow-head-actions #faFlowCompare{background:transparent;color:#d6c3a2;border-color:#6c6d5a}
+.fa-flow-head-actions #faFlowCompare:hover{background:#3c4541}
+.fa-compare-backdrop{position:fixed;inset:0;z-index:3400;display:grid;place-items:center;padding:20px;background:#07100fe8;backdrop-filter:blur(13px)}
+.fa-compare-window{width:min(1420px,100%);height:min(850px,94dvh);background:#172426;border:1px solid #687a6e;border-radius:13px;display:flex;flex-direction:column;overflow:hidden;color:#f4f4ee;box-shadow:0 34px 110px #000b}
+.fa-compare-window header{padding:19px 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #425551}
+.fa-compare-window header small{font:650 9px Inter,Arial,sans-serif;letter-spacing:.12em;color:#c6ab85}
+.fa-compare-window header h2{margin:6px 0 0;font:650 19px Inter,Arial,sans-serif}
+.fa-compare-window header button{font-size:29px;border:0;color:#fff;background:transparent;cursor:pointer}
+.fa-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0;flex:1;padding:15px}
+.fa-compare-slot{min-width:0;min-height:0;display:flex;flex-direction:column;background:#0e1a1b;border:1px solid #334644;border-radius:9px;overflow:hidden}
+.fa-compare-slot-title{min-height:53px;padding:9px 12px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.fa-compare-slot-title b{color:#c9b28e;letter-spacing:.08em;font-size:10px}
+.fa-compare-slot-title select{max-width:65%;border:1px solid #53665c;background:#283936;border-radius:5px;padding:7px;color:#f5f3ec}
+.fa-compare-slot img{width:100%;height:100%;min-height:0;object-fit:contain}
+.fa-compare-empty{display:grid;place-items:center;min-height:100px;flex:1;color:#9aafa6;font-size:12px;padding:18px}
+.fa-compare-window footer{border-top:1px solid #354d46;color:#93aaa0;font:400 10px Inter,Arial,sans-serif;padding:12px 20px}
+@media(max-width:1120px){.fa-flow-main{grid-template-columns:175px minmax(0,1fr) 235px}.fa-flow-inspector{padding:0 10px 15px}.fa-flow-sidebar{padding:14px 6px}}
+@media(max-width:720px){
+ .fa-flow-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:93px minmax(170px,1fr) minmax(146px,32dvh)}
+ .fa-flow-sidebar{grid-row:1;overflow-x:auto!important;overflow-y:hidden!important}
+ .fa-flow-sidebar .fa-flow-note{display:none!important}
+ .fa-flow-center{grid-row:2}
+ .fa-flow-inspector{grid-row:3;border-left:0;border-top:1px solid #58706a;padding:0 12px 14px;overflow-y:auto;max-height:32dvh}
+ .fa-inspector-header{padding:8px 0;margin:0 0 8px}
+ .fa-inspector-header h3{display:inline;margin:0 0 0 10px;font-size:12px}
+ .fa-inspector-header p{display:none}
+ .fa-flow-node-settings .fa-flow-node-fields{gap:7px}
+ .fa-flow-node-settings .fa-flow-node-fields p{margin:2px 0}
+ .fa-flow-inspector .fa-flow-node-settings h4{display:none}
+ .fa-flow-head-actions #faFlowCompare{width:30px!important;padding:0;font-size:0}
+ .fa-flow-head-actions #faFlowCompare:before{content:"A/B";font-size:10px}
+ .fa-compare-backdrop{padding:0}
+ .fa-compare-window{height:100dvh;width:100vw;border-radius:0}
+ .fa-compare-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr;min-height:0;padding:8px;gap:8px}
+ .fa-compare-slot-title{min-height:36px;padding:4px 8px}
+ .fa-compare-slot-title select{font-size:10px}
+ .fa-compare-window header{padding:11px 16px}
+ .fa-compare-window header h2{font-size:14px}
+}
+
+/* Snapshots, node history and true MP4 review. */
+.fa-inspector-history{display:flex;flex-direction:column;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid #425750}
+.fa-inspector-history>b{font:650 10px Inter,Arial,sans-serif;letter-spacing:.1em;color:#d5bc95;margin-bottom:3px}
+.fa-inspector-history button{width:100%;text-align:left;background:#263a36;border:1px solid #456056;border-radius:7px;color:#d8e4dc;padding:9px 10px;font:500 10px Inter,Arial,sans-serif;cursor:pointer}
+.fa-inspector-history button:hover{border-color:#c7ad85;background:#344a41}
+.fa-inspector-result video{max-width:100%;width:100%;max-height:190px;border:1px solid #455b54;border-radius:7px;background:#071010;display:block}
+.fa-node-picture.has-video{padding:0;overflow:hidden}
+.fa-node-picture.has-video:before{display:none}
+.fa-node-picture.has-video video{width:100%;height:91px;object-fit:cover;position:relative;z-index:2;background:#111;display:block}
+.fa-flow-viewport .fa-node-picture video{touch-action:auto}
+.fa-flow-viewport .fa-inspector-history{user-select:text}
+
+/* FORMA / СЦЕНАРИИ — presentational visibility only; the DAG and execution remain intact */
+#faFlowBackdrop .fa-flow-wires-toggle{
+ min-height:40px;min-width:124px;padding:9px 12px;
+ border:1px solid #7d725e;border-radius:9px;
+ color:#e9d9bf;background:linear-gradient(145deg,#373936,#282c2a);
+ font:600 11px/1.3 inherit;letter-spacing:.01em;cursor:pointer;
+ white-space:nowrap;transition:background .2s,border-color .2s;
+}
+#faFlowBackdrop .fa-flow-wires-toggle[aria-pressed="false"]{
+ border-color:#616662;background:#252829;color:#b7beb5;
+}
+#faFlowBackdrop .fa-flow-wires-toggle[aria-pressed="true"]{
+ border-color:#c7a879;box-shadow:inset 0 0 0 1px #c7a87935;
+}
+#faFlowBackdrop .fa-flow-wires-toggle:focus-visible{
+ outline:2px solid #e3bf87;outline-offset:3px;
+}
+@media(max-width:760px){
+ #faFlowBackdrop .fa-flow-controls #faFlowShowLinks{
+  min-width:0;min-height:40px;padding:8px 10px;font-size:10px;
+  flex:0 0 auto;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #faFlowBackdrop .fa-flow-wires-toggle{transition:none}
+}

@@ -1,0 +1,184 @@
+/* FORMA · ARCHITECTURAL BLACK / opening v8
+   One repeatable cinematic sequence: deep black -> preparation indicator ->
+   approved FA logo -> FORMA wordmark -> reveal finished studio.
+   No 4K textures, gradients that imitate a wall, plant shadows, or fake percentages. */
+#forma-intro.forma-intro{
+ position:fixed;inset:0;z-index:99999;isolation:isolate;
+ width:100%;height:100vh;height:100dvh;
+ background:#000000!important;color:#f5f0e9;
+ overflow:hidden;opacity:1;visibility:visible;
+ transition:opacity .82s cubic-bezier(.22,1,.36,1),visibility .82s;
+}
+html.forma-intro-pending{overflow:hidden!important}
+html.forma-intro-pending #forma-intro{display:block}
+#forma-intro[hidden]{display:none!important}
+#forma-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#forma-intro .forma-intro-content{
+ position:absolute;inset:0;display:grid;place-items:center;
+ padding:clamp(18px,5vw,50px);
+ text-align:center;transform:none!important;
+ background:#000000;
+}
+#forma-intro .forma-intro-center{
+ display:flex;align-items:center;justify-content:center;
+ position:relative;flex-direction:column;
+ width:100%;max-width:480px;min-height:320px;
+}
+/* Stage 1: a precisely weighted, non-numeric architectural load indicator */
+#forma-intro .forma-intro-loader{
+ position:absolute;top:50%;left:50%;width:min(320px,85vw);
+ transform:translate(-50%,-50%);
+ display:flex;align-items:center;flex-direction:column;gap:18px;
+ opacity:1;visibility:visible;
+ transition:opacity .4s ease,visibility .4s;
+}
+#forma-intro.is-loader-complete .forma-intro-loader{
+ opacity:0;visibility:hidden
+}
+#forma-intro .forma-intro-loader-overline{
+ font:600 9px/1.4 Manrope,Inter,Arial,sans-serif;
+ letter-spacing:.25em;color:#938a81;
+}
+#forma-intro .forma-intro-measure{
+ display:flex;align-items:center;gap:10px;width:min(236px,72vw);
+ height:26px;min-width:0
+}
+#forma-intro .forma-intro-measure-tick{
+ width:1px;height:12px;background:#62574f;flex:none
+}
+#forma-intro .forma-intro-measure-track{
+ position:relative;flex:1;height:2px;overflow:hidden;
+ background:#302c2a
+}
+#forma-intro .forma-intro-measure-track::after{
+ content:"";display:block;position:absolute;inset:0 auto 0 0;
+ width:28%;background:linear-gradient(90deg,transparent,#b69b7d 25%,#f4e0c3 70%,transparent);
+ animation:forma-intro-scan 1.7s cubic-bezier(.48,.1,.52,.9) infinite;
+ transform:translateX(-130%)
+}
+#forma-intro .forma-intro-loader-bottom{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ font:500 10px/1.5 Manrope,Inter,Arial,sans-serif;
+ letter-spacing:.12em;color:#b6aaa0
+}
+#forma-intro .forma-intro-loader-dot{
+ display:block;width:5px;height:5px;border-radius:50%;
+ background:#D4B690;box-shadow:0 0 10px #D4B69033;
+ animation:forma-intro-dot 1.7s ease-in-out infinite
+}
+@keyframes forma-intro-scan{
+ 0%{transform:translateX(-130%)} 55%,100%{transform:translateX(450%)}
+}
+@keyframes forma-intro-dot{
+ 50%{opacity:.36} 100%{opacity:1}
+}
+/* Stage 2: the original FA symbol, never visible at initial paint */
+#forma-intro .forma-intro-lockup{
+ position:relative;display:flex;flex-direction:column;align-items:center;
+ opacity:1!important;filter:none!important;transform:none!important;
+ transition:none!important;pointer-events:none
+}
+#forma-intro .forma-intro-mark{
+ width:clamp(110px,11vw,161px);height:auto;max-width:36vw;
+ display:block;object-fit:contain;
+ opacity:0!important;visibility:hidden!important;
+ filter:none!important;transform:translateY(9px);
+ transition:opacity 1.15s cubic-bezier(.22,1,.36,1),
+            transform 1.25s cubic-bezier(.22,1,.36,1),
+            visibility 0s linear 1.15s
+}
+#forma-intro.is-logo-visible .forma-intro-mark{
+ opacity:1!important;visibility:visible!important;transform:translateY(0);
+ transition:opacity 1.15s cubic-bezier(.22,1,.36,1),
+            transform 1.25s cubic-bezier(.22,1,.36,1),
+            visibility 0s linear 0s
+}
+#forma-intro .forma-intro-name{
+ margin:25px 0 0;padding-left:.24em;
+ display:block;font:350 clamp(35px,5vw,67px)/1.2 Manrope,Inter,Arial,sans-serif;
+ letter-spacing:.24em;color:#FAFAFA;text-shadow:none!important;
+ opacity:0!important;visibility:hidden!important;transform:translateY(7px);
+ transition:opacity .95s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1),
+            visibility 0s linear .95s
+}
+#forma-intro.is-name-visible .forma-intro-name{
+ opacity:1!important;visibility:visible!important;transform:translateY(0);
+ transition:opacity .95s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1),
+            visibility 0s linear 0s
+}
+#forma-intro .forma-intro-descriptor{
+ margin:13px 0 0;padding-left:.12em;
+ font:550 clamp(8px,1vw,11px)/1.6 Manrope,Inter,Arial,sans-serif;
+ letter-spacing:clamp(.1em,.23vw,.25em);color:#F2F2F2;
+ white-space:nowrap;opacity:0!important;visibility:hidden!important;
+ transform:translateY(5px);
+ transition:opacity .85s ease,transform 1s ease,visibility 0s linear .85s
+}
+#forma-intro.is-descriptor-visible .forma-intro-descriptor{
+ opacity:1!important;visibility:visible!important;transform:translateY(0);
+ transition:opacity .85s ease,transform 1s ease,visibility 0s linear 0s
+}
+/* The title stays visible until the workspace is genuinely ready. */
+#forma-intro .forma-intro-wait{
+ position:absolute;top:calc(50% + clamp(150px,22vh,236px));left:50%;
+ transform:translateX(-50%);width:min(320px,85vw);
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ font:500 10px/1.5 Manrope,Inter,Arial,sans-serif;
+ color:#a89a89;letter-spacing:.04em;
+ opacity:0;transition:opacity .5s ease
+}
+#forma-intro.is-holding .forma-intro-wait{opacity:1}
+#forma-intro .forma-intro-recover{
+ position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));
+ transform:translateX(-50%);min-height:40px;padding:10px 18px;
+ white-space:nowrap;background:#292423;border:1px solid #6e5b4c;
+ border-radius:9px;color:#e9d5bd;font:600 12px/1.2 Manrope,Inter,Arial,sans-serif;
+ cursor:pointer
+}
+#forma-intro .forma-intro-recover[hidden]{display:none!important}
+#forma-intro .forma-intro-recover:focus-visible{
+ outline:2px solid #d7b58c;outline-offset:3px
+}
+@media(max-width:760px){
+ #forma-intro .forma-intro-center{min-height:275px}
+ #forma-intro .forma-intro-mark{width:clamp(110px,34vw,150px);max-width:42vw}
+ #forma-intro .forma-intro-name{margin-top:21px;font-size:clamp(36px,9.6vw,49px);letter-spacing:.23em}
+ #forma-intro .forma-intro-descriptor{font-size:clamp(8px,2.15vw,10px);letter-spacing:.08em}
+ #forma-intro .forma-intro-loader{gap:15px}
+ #forma-intro .forma-intro-wait{top:calc(50% + clamp(138px,22vh,190px))}
+}
+@media(max-width:365px){
+ #forma-intro .forma-intro-descriptor{font-size:7.4px;letter-spacing:.05em}
+ #forma-intro .forma-intro-name{font-size:35px}
+}
+@media(prefers-reduced-motion:reduce){
+ /* Retain the same ordered stages and gentle opacity fades, avoid sweeping movement. */
+ #forma-intro .forma-intro-measure-track::after,
+ #forma-intro .forma-intro-loader-dot{animation:none!important}
+ #forma-intro .forma-intro-measure-track::after{
+  width:45%;transform:none!important;background:#b9a181
+ }
+ #forma-intro .forma-intro-mark,
+ #forma-intro .forma-intro-name,
+ #forma-intro .forma-intro-descriptor{transform:none!important}
+}
+
+
+/* FORM / NOIR REVEAL: animated draft geometry on absolute black */
+#forma-intro .forma-intro-loader{gap:15px}
+#forma-intro .forma-intro-measure{height:138px;width:138px;display:block;position:relative;overflow:visible}
+#forma-intro .forma-intro-geometry{display:block;width:138px;height:138px;overflow:visible;filter:drop-shadow(0 0 8px #ecd4a021)}
+#forma-intro .forma-intro-geometry-ring{fill:none;stroke:#b5a088;stroke-width:.7;stroke-dasharray:85 240;transform-origin:66px 66px;animation:forma-noir-geometry-rotate 5.8s linear infinite;opacity:.65}
+#forma-intro .forma-intro-geometry-ring-inner{fill:none;stroke:#61564c;stroke-width:.8;stroke-dasharray:7 8;opacity:.7}
+#forma-intro .forma-intro-geometry-axis{fill:none;stroke:#544940;stroke-width:.6;opacity:.45}
+#forma-intro .forma-intro-geometry-draw{stroke:#dcc4a4;stroke-width:1.4;stroke-linecap:square;fill:none;stroke-dasharray:245;stroke-dashoffset:245;animation:forma-noir-geometry-trace 2.3s cubic-bezier(.28,.72,.3,1) both}
+#forma-intro .forma-intro-geometry-center{fill:#d8b48a;opacity:.76;animation:forma-intro-dot 1.7s ease-in-out infinite}
+#forma-intro.is-loader-complete .forma-intro-geometry{animation:forma-noir-geometry-fade .4s ease forwards}
+@keyframes forma-noir-geometry-trace{to{stroke-dashoffset:0}}
+@keyframes forma-noir-geometry-rotate{to{transform:rotate(360deg)}}
+@keyframes forma-noir-geometry-fade{to{opacity:0;transform:scale(.94)}}
+#forma-intro .forma-intro-sound{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));padding:10px 13px;background:#080808;border:1px solid #42403e;border-radius:8px;color:#a9a39a;font:500 11px/1.3 Manrope,Inter,Arial,sans-serif;letter-spacing:.035em;cursor:pointer;z-index:2;transition:border-color .2s,color .2s}
+#forma-intro .forma-intro-sound:hover,#forma-intro .forma-intro-sound[aria-pressed=true]{border-color:#a78d6a;color:#e7d3b8}
+#forma-intro .forma-intro-sound:focus-visible{outline:2px solid #d8b795;outline-offset:2px}
+@media(max-width:760px){#forma-intro .forma-intro-measure,#forma-intro .forma-intro-geometry{height:122px;width:122px}#forma-intro .forma-intro-sound{bottom:max(14px,env(safe-area-inset-bottom));right:14px}}
+@media(prefers-reduced-motion:reduce){#forma-intro .forma-intro-geometry-draw{stroke-dashoffset:0;animation:none}#forma-intro .forma-intro-geometry-ring,#forma-intro .forma-intro-geometry-center{animation:none}}
