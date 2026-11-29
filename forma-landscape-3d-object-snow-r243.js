@@ -34,34 +34,68 @@ function branchShellR245(T,group,kind,mobile,budget){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));geo.computeBoundingSphere();
  const mat=material(T);mat.color.set('#e5ebef');mat.roughness=1;const mesh=new T.Mesh(geo,mat);mesh.name='forma-continuous-branch-snow-r245';mesh.userData.formaWeatherPreview=true;mesh.raycast=()=>{};mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return {kind,mesh,ends,boughSnow:!!fir?.length};
 }
-// R336: snow volumes conform to supported outer thuja shoots, independent of foliage alpha.
-function thujaSnowR336(T,group,kind,mobile,budget){
- const caps=group.userData.formaThujaSnowCapsR336;if(!caps?.length)return null;
- const sorted=[...caps].sort((a,b)=>a.rank-b.rank).slice(0,Math.min(caps.length,Math.max(24,Math.min(mobile?180:320,budget))));
- const positions=[],ends=[];const sides=mobile?10:14,rings=5;
- for(let k=0;k<sorted.length;k++){
-  const q=sorted[k],rows=[],cs=Math.cos(q.az),sn=Math.sin(q.az);
-  for(let i=0;i<=rings;i++){const theta=i/rings*Math.PI*.5,rad=Math.sin(theta),rise=Math.cos(theta),row=[];
-   for(let j=0;j<sides;j++){const a=j/sides*Math.PI*2,noise=1+.12*Math.sin(a*3+k*2.1)+.07*Math.cos(a*5+k);
-    const x=Math.cos(a)*q.depth*rad*noise,z=Math.sin(a)*q.width*rad*noise;
-    row.push([q.x+cs*x-sn*z,q.y+q.thick*(rise-.25)+.12*x,q.z+sn*x+cs*z]);}
-   rows.push(row);
-  }
-  const tri=(a,b,c)=>positions.push(...a,...b,...c);
-  for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const n=(j+1)%sides;tri(rows[i][j],rows[i+1][n],rows[i+1][j]);tri(rows[i][j],rows[i][n],rows[i+1][n]);}
-  const base=[q.x,q.y-q.thick*.34,q.z];for(let j=0;j<sides;j++)tri(rows[rings][j],rows[rings][(j+1)%sides],base);
-  ends.push(positions.length/3);
+// R338: settled snow follows real curved, alpha-cut thuja foliage, never free-standing domes.
+function thujaSnowR338(T,group,kind,mobile,budget){
+ const foliage=group.children.filter(n=>n.isInstancedMesh&&/^thuja-scale-foliage-/.test(n.name)&&n.material?.map?.image);
+ if(!foliage.length)return [];
+ const source=foliage[0].material.map.image,w=source.width,h=source.height;
+ if(!w||!h)return [];
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+ // Close only small gaps in the actual spray silhouette; retain branchlet outlines.
+ const step=Math.max(2,Math.round(w/256));
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+  if(x*x+y*y>5)continue;
+  cx.drawImage(source,x*step,y*step);
  }
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
- // Merge coincident points for smooth snow normals without an additional dependency.
- const normals=new Map(),p=geo.attributes.position;geo.computeVertexNormals();const n=geo.attributes.normal;
- for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*100000)).join(',');let v=normals.get(key);if(!v)normals.set(key,v=new T.Vector3());v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i);}
- for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*100000)).join(',');const v=normals.get(key).normalize();n.setXYZ(i,v.x,v.y,v.z);}n.needsUpdate=true;
- geo.computeBoundingSphere();const mat=material(T);mat.color.set('#edf0f2');const mesh=new T.Mesh(geo,mat);mesh.name='forma-thuja-volume-snow-r336';mesh.userData.formaWeatherPreview=true;mesh.raycast=()=>{};mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
- return {kind,mesh,ends,boughSnow:true,thujaSnow:true};
+ cx.globalCompositeOperation='source-in';cx.fillStyle='#f5f7f8';cx.fillRect(0,0,w,h);
+ // Snow is retained by the upper and middle parts of a fan, leaving its lower stem green.
+ const mask=document.createElement('canvas');mask.width=w;mask.height=h;const mc=mask.getContext('2d');
+ for(let k=0;k<4;k++){
+  const x=(k%2)*w/2,y=Math.floor(k/2)*h/2,tile=h/2;
+  const fade=mc.createLinearGradient(0,y,0,y+tile);
+  fade.addColorStop(0,'rgba(255,255,255,1)');fade.addColorStop(.64,'rgba(255,255,255,1)');
+  fade.addColorStop(.84,'rgba(255,255,255,.36)');fade.addColorStop(.94,'rgba(255,255,255,0)');fade.addColorStop(1,'rgba(255,255,255,0)');
+  mc.fillStyle=fade;mc.fillRect(x+2,y+2,w/2-4,tile-4);
+ }
+ cx.globalCompositeOperation='destination-in';cx.drawImage(mask,0,0);cx.globalCompositeOperation='source-over';
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+ const mat=new T.MeshStandardMaterial({color:'#f0f3f5',map:tex,alphaTest:.38,side:T.DoubleSide,roughness:.97,metalness:0});
+ const H=group.userData.physicalHeight||3.3,D=group.userData.crownDiameter||1.25,age=group.userData.age||15;
+ const m=new T.Matrix4(),p=new T.Vector3(),n=new T.Vector3(),entries=[],all=[];
+ const exponent=age<10?.91:age>30?.72:.80;
+ for(let k=0;k<foliage.length;k++){const node=foliage[k];for(let i=0;i<node.count;i++){
+  node.getMatrixAt(i,m);p.set(0,0,.64).applyMatrix4(m);
+  const t=clamp(p.y/H),R=D*.5*Math.min(1,.88+t*4.8)*Math.pow(Math.max(.001,(1-t)/.94),exponent);
+  const r=Math.hypot(p.x,p.z),outer=r/Math.max(.012,R);
+  if(outer<.50&&t<.94)continue;
+  const az=Math.atan2(p.z,p.x);
+  // Correlated coverage: snow gathers in irregular groups rather than isolated white pixels.
+  const patch=.5+.23*Math.sin(az*5.0+t*18+Math.sin(t*10))+.17*Math.cos(az*9-t*31)+.08*Math.sin(az*3+t*45);
+  n.setFromMatrixColumn(m,1).normalize();
+  const top=Math.abs(n.y),score=.52*patch+.22*rnd(i,k+336)+.16*(1-top)+.10*(1-clamp(outer));
+  all.push({k,i,score:t>.965?score*.3:score});
+ }}
+ all.sort((a,b)=>a.score-b.score);
+ const limit=Math.min(all.length,Math.max(240,Math.min(mobile?2400:4300,Math.round(budget*3.2))),Math.ceil(all.length*.80));
+ const selected=all.slice(0,limit);
+ for(let k=0;k<foliage.length;k++){
+  const list=selected.filter(q=>q.k===k),node=foliage[k];if(!list.length)continue;
+  // Two coincident curved layers shifted upward by millimetres create a settled thickness
+  // without generating unrelated crown geometry or covering the woody trunk.
+  for(let layer=0;layer<2;layer++){
+   const mesh=new T.InstancedMesh(node.geometry.clone(),mat,list.length);
+   list.forEach((q,i)=>{node.getMatrixAt(q.i,m);mesh.setMatrixAt(i,m);});
+   mesh.instanceMatrix.needsUpdate=true;mesh.name='forma-thuja-settled-snow-r338-'+k+'-'+layer;
+   mesh.userData.formaWeatherPreview=true;mesh.raycast=()=>{};mesh.receiveShadow=true;mesh.castShadow=layer===1;
+   mesh.frustumCulled=false;group.add(mesh);
+   entries.push({kind,mesh,capacity:list.length,thujaSettled:true,offsetY:layer===0?.004:.014});
+  }
+ }
+ if(!entries.length){tex.dispose();mat.dispose();}
+ return entries;
 }
 function plantSnow(T,group,kind,mobile,budget){
- if(group.userData.nativeThujaR327){const snow=thujaSnowR336(T,group,kind,mobile,budget);return snow?[snow]:[];}
+ if(group.userData.nativeThujaR327)return thujaSnowR338(T,group,kind,mobile,budget);
  if(kind==='trees'&&group.userData?.formaSnowPreview?.branchSnow)return [];
  const native=branchShellR245(T,group,kind,mobile,budget),nativeFir=!!group.userData.formaFirBoughsR245?.length;if(native)return [native];
  // Fallback for other native or imported plants: a conforming layer on real
@@ -146,7 +180,7 @@ function updateObjectSnowPreview(group,atmosphere){
   if(entry.coat){entry.coat.value=value;continue;}
   entry.mesh.visible=value>0;
   if(entry.ends){const count=Math.round(entry.ends.length*(entry.boughSnow?Math.pow(value,.36):value));entry.mesh.geometry.setDrawRange(0,count?entry.ends[count-1]:0);continue;}
-  if(entry.capacity){entry.mesh.count=Math.round(entry.capacity*value);continue;}
+  if(entry.capacity){entry.mesh.count=Math.round(entry.capacity*(entry.thujaSettled?Math.pow(value,.72):value));if(entry.thujaSettled)entry.mesh.position.y=entry.offsetY*(.55+.75*Math.min(1,e.snowDepth/32));continue;}
   entry.u.value=value;const key=[value,e.snowDepth,e.snowRelief,e.snowDrifts].join('|');if(entry.last===key)continue;entry.last=key;
   const p=entry.mesh.geometry.attributes.position,depth=Math.min(.24,e.snowDepth/100)*(entry.kind==='roof'?.62:.42);
   for(let i=0;i<p.count;i++){const x=entry.base[i*3],y=entry.base[i*3+1],z=entry.base[i*3+2],retention=entry.kind==='roof'?clamp((entry.slopes[i]-.22)/.78,.14,1):1;
