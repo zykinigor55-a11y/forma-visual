@@ -1,4 +1,4 @@
-import {shoreMaterialR299,waterOpticsR299} from './forma-water-material-r299.js';
+import {shoreMaterialR299,waterOpticsR299,shoreStonesR301} from './forma-water-material-r299.js?v=R301';
 // R221: non-destructive closed lake and straight coastal sea, metric terrain modifiers.
 import {buildingProtection} from './forma-river-r219.js';
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
@@ -74,7 +74,7 @@ export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundE
    if(sea){const a=shore.at(-1);samples.push({x:a.x,y:a.y,nx:p.dy*p.sign,ny:-p.dx*p.sign});}else if(samples.length)samples.push({...samples[0]});
    const cols=Math.max(2,Math.min(14,Math.ceil(shoreWidth/.7)));
    for(let i=0;i<samples.length;i++){const a=samples[i];for(let j=0;j<=cols;j++){const d=.04+shoreWidth*j/cols,q=pos(a.x+a.nx*d,a.y+a.ny*d);verts.push(q.x,terrainAt(q.x,q.z)+.026,q.z);uv.push(q.x*.8,q.z*.8);if(i&&j){const b=i*(cols+1)+j;indices.push(b-cols-2,b-1,b-cols-1,b-cols-1,b-1,b);}}}
-   if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const beach=new T.Mesh(geo,shoreMaterialR299(T,r.bank));beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;g.add(beach);}
+   if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const beach=new T.Mesh(geo,shoreMaterialR299(T,r.bank));beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;g.add(beach);if(['gravel','rock'].includes(r.bank)){const candidates=[];const step=Math.max(.23,Math.sqrt(samples.length*.8*shoreWidth/1800));for(let i=0;i<samples.length;i++){const v=samples[i];for(let d=step*.5;d<shoreWidth-.1;d+=step){const jitter=.22*Math.sin(i*31.7+d*17.9),q=pos(v.x+v.nx*d+v.ny*jitter,v.y+v.ny*d-v.nx*jitter);candidates.push({x:q.x,z:q.z});}}shoreStonesR301(T,g,r.bank,candidates,terrainAt,(x,z)=>Math.abs(x)<width/2&&Math.abs(z)<height/2&&p.signed(x+width/2,z+height/2)<-.1&&p.signed(x+width/2,z+height/2)>-shoreWidth);}}
   }
  }
  return {group:g,water};
