@@ -774,10 +774,10 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
   <button id="save" class="primary">Сохранить 3D</button><button id="quickImportR346" type="button" title="Загрузить GLB или FBX">＋ Импорт 3D</button><button id="quickPdfR346" type="button" title="Размерный генплан с ведомостями">Генплан PDF</button><button id="graphicsR105" type="button" title="Качество 3D-графики">Графика</button><button id="pathTraceR72Button" type="button" title="Выбрать способ рендера">Рендер</button><button id="motionOpenR156" type="button" title="Запишите движение камеры и подготовьте референсы для Seedance" style="background:#314e42;border-color:#7da48e;color:#e8f4ed">▶ MOTION · Анимация</button>
-  <details id="moreR75" class="forma-more-r75"><summary aria-label="Дополнительные разделы">⋯</summary><nav><a href="../index.html">← Студии FORMA</a><a href="forma-preview.html">FORMA VISUAL · AI</a><button id="moreImportR346" type="button">＋ Импорт 3D</button><button id="morePdfR346" type="button">Генплан PDF</button><a href="forma-landscape-3d.html?scene=willow-r51&v=51" title="Отдельная тестовая сцена ивы">Ива</a>
+  <details id="moreR75" class="forma-more-r75"><summary aria-label="Дополнительные разделы">⋯</summary><nav><button id="moreImportR346" type="button">＋ Импорт 3D</button><button id="morePdfR346" type="button">Генплан PDF</button><a href="forma-landscape-3d.html?scene=willow-r51&v=51" title="Отдельная тестовая сцена ивы">Ива</a>
 <a href="forma-landscape-3d.html?scene=birch-r56&v=56" title="Отдельная тестовая сцена берёзы">Берёза</a>
 <a href="forma-landscape-3d.html?scene=oak-r139&v=139" title="Отдельная тестовая сцена дуба">Дуб</a><a href="forma-landscape-3d.html?scene=lawn-r92&v=92">Газон</a>
-<a href="forma-preview.html?tool=landscape-project">← К плану</a></nav></details>
+<button type="button" onclick="document.querySelector('[data-view=&quot;2d&quot;]')?.click();this.closest('details').open=false;">Генплан · вид сверху</button></nav></details>
  </div>
 </header>
 <main>
