@@ -522,12 +522,28 @@ export function photoCameraLockR285(input){
  ].join('\n\n');
 }
 
+// R302: individual authored plants are objects, not procedural lawn detail.
+export function photoVegetationInstanceLockR302(input){
+ const anchors=Array.isArray(input?.photoAnchors)?input.photoAnchors:[];
+ const plants=anchors.filter(o=>['tree','shrub','plant','ornamental-grass'].includes(o.kind));
+ const fmt=v=>v!=null&&Number.isFinite(Number(v))?Number(v).toFixed(1):'unknown';
+ const isTuft=o=>o.kind==='ornamental-grass'||/ornamental-grass|pennisetum|miscanthus|sedge|grass-tuft/i.test(o.catalogId||o.label||'');
+ const row=o=>clean(o.id)+' '+clean(o.label||o.catalogId||o.kind)+(isTuft(o)?' [INDIVIDUAL ORNAMENTAL GRASS CLUMP]':'')+'; centre ('+fmt(o.x)+','+fmt(o.y)+')%; envelope ['+[o.left,o.top,o.right,o.bottom].map(fmt).join(',')+']%; height '+fmt(o.heightCm)+' cm; width '+fmt(o.diameterCm)+' cm';
+ return [
+  'R302 STRICT VEGETATION INSTANCE LOCK — HIGHEST COMPOSITION PRIORITY. IMAGE 1 is the immutable inventory and placement authority. One visible authored plant in the source equals exactly one corresponding plant in the photograph. Never invent, delete, duplicate, merge, split, substitute, move, enlarge or hide a tree, shrub, fern, hosta, ornamental grass clump or other discrete planting. Preserve each rooted base, visible footprint, height, silhouette envelope, gaps, screen position and overlap. Keep empty spaces empty, including both edges of the frame, shore, paths and areas between plants. Do not beautify by filling gaps or adding foreground/background specimens.',
+  'ORDINARY LAWN ONLY: randomize fine individual blades, tips, thatch and micro-density inside the existing lawn footprint at the selected blade height. This freedom never applies to separately placed ornamental grasses, upright tufts, sedges, miscanthus, pennisetum or other discrete plants. A planted tuft must remain a separate upright specimen in its original position, not be absorbed into lawn or replaced by a shrub. No new conspicuous tufts in empty lawn, gravel, sand or on banks.',
+  plants.length?'CAMERA-INTERSECTING AUTHORED PLANT ANCHORS: '+plants.length+' separate instances, including '+plants.filter(isTuft).length+' ornamental grass anchors. These are approximate projection envelopes, not proof of visibility; use only source-visible portions, including partially cropped plants, and never reveal an occluded or off-camera plant. Left/top/right/bottom percentages are relative to the exact reference frame. '+plants.map(row).join(' | '):'No plant anchors available: use only the discrete plants visibly present in Image 1; do not infer extra specimens from a species description or project schedule.',
+  'PHOTOGRAPHIC DETAIL ONLY: regenerate fine leaves, blades, twigs, bark, material response and lighting within each locked plant footprint. Before returning the image, reconcile each visible source plant individually and remove any newly invented specimen; restore any missing source specimen. The landscaping design is not an editable creative variable.'
+ ].join('\n\n');
+}
+
 export function photoSceneLockR286(input){
  const a=Array.isArray(input?.photoAnchors)?input.photoAnchors:[];
  const fmt=n=>n!=null&&Number.isFinite(Number(n))?Number(n).toFixed(1):'unknown';
  const row=o=>clean(o.id)+' '+clean(o.kind)+' '+clean(o.label||'')+'; frame centre '+fmt(o.x)+'%, '+fmt(o.y)+'%; projected box [left '+fmt(o.left)+'%, top '+fmt(o.top)+'%, right '+fmt(o.right)+'%, bottom '+fmt(o.bottom)+'%]; physical height '+fmt(o.heightCm)+' cm'+(o.diameterCm!=null?', diameter '+fmt(o.diameterCm)+' cm':'')+(o.kelvin!=null?', selected '+fmt(o.kelvin)+' K, brightness '+fmt(o.brightnessPercent)+'%':'');
  const fixtures=a.filter(o=>o.kind==='garden-light'||o.kind==='wall-light');
  return [
+ photoVegetationInstanceLockR302(input),
  'R286 FINAL SCREEN-SPACE COMPOSITION LOCK: IMAGE 1 is the exact final camera projection. Coordinates below are percentages from the top-left of this same output frame. Keep the projected scale, centres, edges, foreground-to-background size ratios, overlap and screen placement of every visible object including plants, animals, people, house and fixtures. No artistic recentering, retreat, enlargement, change of focal length or alternate hero composition. Boxes are projection guides, not lines to draw. Respect source occlusion and partial cropping; do not reveal hidden objects.',
  input?.groundClose?'GROUND MACRO PRIORITY: any nearby grass, foliage, paving or puddle actually present is an intentional foreground subject. Keep their image positions and apparent sizes; do not shrink or move them to make room for the house. No automatic whole-house framing. Preserve the ground-level viewpoint and source focus intent.':'',
  'PROJECTED ANCHORS (approximate 3D envelopes, NOT exact visible silhouettes; Image 1 always overrides them): '+(a.length?a.map(row).join(' | '):'Use the exact reference projection.'),
@@ -541,7 +557,7 @@ export function photoSceneLockR286(input){
  photoPathMaterialLockR296(input),
  photoWaterLockR299(input),
  'R297 EXTERIOR LIGHT PLACEMENT LOCK: Do not add any exterior lights that are not visible in the source. A roof-edge garland on sloping A-frame fascia stays exclusively on the same visible sloping edges, preserving the original bulb count, spacing, cable and visible cropping. No horizontal garland across the facade, glazing, balcony band, terrace, doors or windows unless it is explicitly visible there in Image 1. Never duplicate, relocate or extend a garland onto another architectural surface. When no bulbs are visible in a region, that region must remain free of bulbs and cables. Interior illumination does not authorize extra decorative fixtures.',
- 'GRASS PHOTOGRAPHY: preserve the selected lawn class, physical height range and coverage. Rebuild natural blade taper, varying narrow blade widths, fine overlapping and twisting leaves, irregular small tufts, subtle variation in density, believable basal thatch and soft soil contact, physically correct wet leaf highlights and muted green tonal variation. No repeated triangular strips or uniform synthetic blades. In close foreground show real fine leaf texture, not oversized needles, repeating procedural patterns, exaggerated brown weeds or carpet noise. Avoid crunchy sharpening, saturation boosts and artificial clarity. Match depth of field and weather. Do not change the selected type or height.'
+ 'GRASS PHOTOGRAPHY: preserve the selected lawn class, physical height range and coverage. Rebuild natural blade taper, varying narrow blade widths, fine overlapping and twisting leaves, subtle blade-scale irregularity within the existing lawn only (never new discrete tufts), subtle variation in density, believable basal thatch and soft soil contact, physically correct wet leaf highlights and muted green tonal variation. No repeated triangular strips or uniform synthetic blades. In close foreground show real fine leaf texture, not oversized needles, repeating procedural patterns, exaggerated brown weeds or carpet noise. Avoid crunchy sharpening, saturation boosts and artificial clarity. Match depth of field and weather. Do not change the selected type or height.'
  ].filter(Boolean).join('\n\n');
 }
 
