@@ -538,6 +538,7 @@ export function photoSceneLockR286(input){
  photoWetGrassR287(input),
  photoConiferWetR289(input),
  photoSurfaceDetailR295(input),
+ photoPathMaterialLockR296(input),
  'GRASS PHOTOGRAPHY: preserve the selected lawn class, physical height range and coverage. Rebuild natural blade taper, varying narrow blade widths, fine overlapping and twisting leaves, irregular small tufts, subtle variation in density, believable basal thatch and soft soil contact, physically correct wet leaf highlights and muted green tonal variation. No repeated triangular strips or uniform synthetic blades. In close foreground show real fine leaf texture, not oversized needles, repeating procedural patterns, exaggerated brown weeds or carpet noise. Avoid crunchy sharpening, saturation boosts and artificial clarity. Match depth of field and weather. Do not change the selected type or height.'
  ].filter(Boolean).join('\n\n');
 }
@@ -584,4 +585,46 @@ export function photoSurfaceDetailR295(input){
  birch?'BIRCH CLOSE-UP: authentic Betula pendula bark, not printed white-and-black zebra bands. Natural off-white and cool cream-grey patches, irregular fine lenticels, small layered peeling papery flakes, fine shallow relief with subtle local shadows, occasional dark irregular scars and age-appropriate basal fissures. Thin branches transition to brown and reddish brown bark; not every branch is white. Small naturally varied triangular-rhombic double-serrated leaves, delicate branching veins and slender petioles, subtle curvature and fine transmitted light. Preserve the visible branch paths, projected sizes, existing foliage coverage and crop. Never move the camera to reveal the tree. '+(wet?'On exposed foliage show small clear clinging droplets, localized wet highlights and softly moisture-darkened bark, not polished plastic.':''):'',
  wet?'CONTINUOUS RAIN-WET PAVING: ALL exposed paving visible in the source has moisture-darkened stone, darker wet joints, irregular thin transparent films and localized physically believable reflected sky and existing lights, even beyond the puddles. Preserve every paver pattern, joint, texture, color family, path boundary and actual puddle position/footprint. A puddle is a slightly deeper continuous water film on the same surface, not an isolated painted patch or raised disc. Blend its shallow edge into the surrounding already-wet stone, retain texture in shallow areas, and use Fresnel reflections of the real scene. '+(a.weather==='rain'?'Small delicate rain-impact ripples in existing standing water.':'No falling rain.')+' No uniform mirror pavement, plastic lacquer or invented water zones. Respect authored wetness and puddle settings.':''
  ].filter(Boolean).join('\n\n');
+}
+
+const PATH_SURFACE_R296=Object.freeze({
+ 'concrete-pavers':'Large-format concrete slabs: separate slab faces, real fine aggregate and pores, slight chamfers and recessed narrow joints. Preserve the visible module dimensions and bond; never substitute small cobbles.',
+ 'granite-setts':'Hand-split granite setts: individual chunky stone blocks, uneven split faces, mineral grains, worn or chipped edges, deep narrow joints and minute contact shadows.',
+ 'clinker-herringbone':'Fired clay clinker bricks in the original herringbone bond: individual rectangular brick units, fine ceramic pores, subtle edge wear, recessed joints and restrained warm tone variations.',
+ 'slate-pavers':'Natural cleft slate slabs: subtle layered cleavage, irregular fine ridges, readable slab edges and recessed joints; preserve dark mineral character and existing slab pattern.',
+ 'radial-setts':'Radially laid stone setts: retain existing curved rows and fan joints; each small block has its own uneven mineral face, edge relief and contact shadows.',
+ 'grass-grid':'Permeable grass grid: physical concrete cell ribs and recessed openings, readable cell walls and existing grass only inside planted cells.',
+ 'marble-chips':'Angular pale marble chips, individual crystalline pieces with small contact gaps and irregular facets.',
+ 'granite-chips':'Crushed angular granite chips, salt-and-pepper mineral grain, independently readable facets and packing gaps.',
+ 'river-pebble':'Rounded river pebbles, separately readable smooth convex surfaces and gaps, not cobblestone bond.',
+ 'slate-chips':'Loose flat slate flakes with layered broken edges and overlapping angular pieces.',
+ 'pine-bark':'Loose layered bark mulch, fibrous fragments and broken curled edges, not stone.',
+ 'sand-fine':'Compacted fine natural sand, small granular irregularities and subtle depressions; no artificial stone joints.',
+ 'gravel-natural':'Natural gravel with individually readable rounded and subangular stones of varied sizes, real granular packing and small gaps.',
+ 'crushed-stone':'Crushed angular stone aggregate, fractured facets, irregular size distribution and contact shadows.',
+ 'sandy-gravel':'Sand and gravel mixture with distinct small stones embedded in fine compacted sand; no invented paving joints.'
+});
+export function photoPathMaterialLockR296(input){
+ const objects=Array.isArray(input?.objects)?input.objects:[];
+ const routes=[];
+ const fmt=v=>Number.isFinite(Number(v))?Number(v).toFixed(2):'unknown';
+ for(const o of objects){
+  const cat=byId(o.catalogId);
+  if(!cat||!['pavers','fills'].includes(cat.group))continue;
+  if(cat.group==='pavers'){
+   const points=Array.isArray(o.points)?o.points:[];
+   for(let i=0;i<points.length-1;i++){
+    const cfg=o.segments?.[i]||{},id=byId(cfg.catalogId)?.group==='pavers'?cfg.catalogId:o.catalogId;
+    routes.push('Path '+clean(o.id)+' segment '+(i+1)+': '+id+' ('+clean(byId(id)?.name)+'), width '+fmt(cfg.width??o.width)+' m, from ('+fmt(points[i].x)+','+fmt(points[i].y)+') to ('+fmt(points[i+1].x)+','+fmt(points[i+1].y)+') m. '+(PATH_SURFACE_R296[id]||PHOTO_MATERIAL_DETAILS[id]||'Match selected material.'));
+   }
+  }else routes.push('Fill '+clean(o.id)+': '+cat.id+' ('+clean(cat.name)+'), '+(PATH_SURFACE_R296[cat.id]||PHOTO_MATERIAL_DETAILS[cat.id]||'Match selected material.')+' Preserve its existing visible boundary.');
+ }
+ const a=input?.atmosphere||{},e=a.effects||{};
+ const wet=['rain','after-rain'].includes(a.weather)&&Number(e.surfaceWetness??65)>0;
+ return [
+ 'R296 PHYSICAL PATH MATERIAL LOCK: treat each visible path or fill as the actual selected construction material, not a generic blurry texture. Preserve the exact source projection, widths, borders, module size, laying pattern, bends, transitions and visible occlusions. Material descriptions never authorize recentering or revealing off-camera surfaces.',
+ routes.length?'PER-SEGMENT MATERIAL SCHEDULE (metres, project coordinates; use only portions already visible in Image 1): '+routes.join(' | '):'Match the exact existing visible surface type in Image 1; never invent a path.',
+ 'RELIEF AND OPTICS: reconstruct real-looking shallow geometric relief, edge bevels, recessed joints, pores, fractured mineral facets and contact shadows appropriate to each actual material. Do not impose joints on loose aggregate or sand. Fine surface detail must be resolvable where optical focus permits, with natural perspective and distance falloff; never smear or replace it with painted noise, artificial sharpening or a repeated flat pattern.',
+ wet?'RAIN-WET MATERIAL: continuous uneven thin water films across exposed paths, darker porous faces and seams, local reflections and retained underlying relief. Existing puddles are shallow accumulations with soft transitions and physically plausible reflection; no full-surface mirror or plastic gloss. '+(a.weather==='rain'?'Subtle impact ripples only in existing standing water.':'No falling rain.'):'Preserve the source moisture condition without adding water.'
+ ].join('\n\n');
 }
