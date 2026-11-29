@@ -1,4 +1,4 @@
-import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304} from './forma-water-material-r299.js?v=R304';
+import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304,shorePaintMeshR305} from './forma-water-material-r299.js?v=R305';
 // Procedural river modifier. Source heightmap is never mutated.
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -18,7 +18,7 @@ export function prepareRiver(o){
  const r=normalizeRiver(o),p=o.points||[],segments=[];let length=0;
  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<.001)continue;segments.push({a,b,dx,dy,l,start:length});length+=l;}
  const widthAt=t=>{const keys=[{t:0,width:r.width},...r.widthKeys,{t:1,width:r.width}].sort((a,b)=>a.t-b.t);let v=r.width;for(let i=1;i<keys.length;i++)if(t<=keys[i].t){const a=keys[i-1],b=keys[i];v=a.width+(b.width-a.width)*((t-a.t)/Math.max(.0001,b.t-a.t));break;}return Math.max(.5,v*(1+r.variation/100*.22*(Math.sin(t*17.3)+.45*Math.sin(t*39.1))));};
- const maxWidth=Math.max(r.width,...r.widthKeys.map(k=>k.width))*1.32,reach=maxWidth/2+r.influence+2;
+ const maxWidth=Math.max(r.width,...r.widthKeys.map(k=>k.width))*1.32,reach=maxWidth/2+Math.max(r.influence,r.shoreWidth)+2;
  // Spatial hash: query only nearby centerline segments.
  const cell=Math.max(2,Math.min(12,reach/2)),bins=new Map();
  for(const s of segments){for(let x=Math.floor((Math.min(s.a.x,s.b.x)-reach)/cell);x<=Math.floor((Math.max(s.a.x,s.b.x)+reach)/cell);x++)for(let y=Math.floor((Math.min(s.a.y,s.b.y)-reach)/cell);y<=Math.floor((Math.max(s.a.y,s.b.y)+reach)/cell);y++){const key=x+','+y;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(s);}}
@@ -45,7 +45,7 @@ export function riverRows(p,step=.5){
 export function riverConflict(p,buildings){
  for(const v of riverRows(p,.3))for(const k of [-1,-.5,0,.5,1])if(buildingProtection(v.x-v.ty*v.half*k,v.y+v.tx*v.half*k,buildings)<.01)return true;return false;
 }
-export function riverMesh(T,p,{pos,terrainAt,texture}){
+export function riverMesh(T,p,{pos,terrainAt,texture,width=Infinity,height=Infinity,buildings=[]}){
  const g=new T.Group(),r=p.r,rows=riverRows(p,.45);
  if(rows.length<2)return {group:g,water:null};
  const strip=(range,material,water=false)=>{const vs=[],uv=[],ix=[];for(let i=0;i<rows.length;i++){const v=rows[i],offsets=range(v);for(let j=0;j<2;j++){const k=offsets[j],a=pos(v.x-v.ty*k,v.y+v.tx*k);vs.push(a.x,water?r.level+.018:terrainAt(a.x,a.z)+.018,a.z);uv.push(water?v.t*p.length/4:a.x*.8,water?j:a.z*.8);}if(i){const a=(i-1)*2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}}
@@ -53,8 +53,8 @@ export function riverMesh(T,p,{pos,terrainAt,texture}){
  const mat=new T.MeshPhysicalMaterial({color:'#527c83',roughness:.19,metalness:.02,transparent:true,opacity:.86,depthWrite:false,clearcoat:.8,side:T.DoubleSide,bumpMap:texture,bumpScale:.019,envMapIntensity:1});
  waterOpticsR299(mat,{kind:'river',strength:r.flow,depth:r.depth});
  const water=strip(v=>[-v.half,v.half],mat,true);water.userData.formaWater=true;water.userData.riverFlow=r.flow;water.userData.riverReverse=r.reverse;water.renderOrder=2;
- for(const sign of [-1,1]){const cols=8;for(let j=0;j<cols;j++){const mat=shoreMaterialR299(T,shoreBaseR304(r.bank));mat.color.setScalar(1-Math.exp(-j/cols*5)*r.wetness/100*.32);strip(v=>[sign*(v.half+.04+r.shoreWidth*j/cols),sign*(v.half+.04+r.shoreWidth*(j+1)/cols)],mat);}}
- if(r.stoneDensity>0||r.shoreGrass>0){const candidates=[],band=r.shoreWidth;for(let i=0;i<rows.length;i++){const v=rows[i];for(const sign of [-1,1])for(let d=.18;d<band;d+=Math.max(.16,r.stoneSize*.57)){const k=sign*(v.half+d),q=pos(v.x-v.ty*k+v.tx*.12*Math.sin(i*17+d*9),v.y+v.tx*k+v.ty*.12*Math.sin(i*17+d*9));candidates.push({x:q.x,z:q.z,t:d/band});}}shoreScatterR304(T,g,r,candidates,terrainAt,()=>true);}
+ for(const sign of [-1,1]){const cols=8;for(let j=0;j<cols;j++){const mat=shoreMaterialR299(T,shoreBaseR304(r.bank));mat.color.setScalar(1-Math.exp(-j/cols*5)*r.wetness/100*.32);const beach=strip(v=>[sign*(v.half+.04+r.shoreWidth*j/cols),sign*(v.half+.04+r.shoreWidth*(j+1)/cols)],mat);beach.receiveShadow=true;shorePaintMeshR305(T,beach,r,pos);}}
+ if(r.stoneDensity>0||r.shoreGrass>0||r.shorePaint.length){const candidates=[],band=r.shoreWidth;for(let i=0;i<rows.length;i++){const v=rows[i];for(const sign of [-1,1])for(let d=.18;d<band;d+=Math.max(.16,r.stoneSize*.57)){const k=sign*(v.half+d),q=pos(v.x-v.ty*k+v.tx*.12*Math.sin(i*17+d*9),v.y+v.tx*k+v.ty*.12*Math.sin(i*17+d*9));candidates.push({x:q.x,z:q.z,t:d/band});}}shoreScatterR304(T,g,r,candidates,terrainAt,(x,z)=>{const origin=pos(0,0),px=x-origin.x,py=z-origin.z,n=p.nearest(px,py);return px>=0&&py>=0&&px<=width&&py<=height&&n&&n.distance>n.half&&n.distance<n.half+r.shoreWidth&&buildingProtection(px,py,buildings)>.95;},pos);}
  return {group:g,water};
 }
 export function riverPrompt(rivers,video=false){

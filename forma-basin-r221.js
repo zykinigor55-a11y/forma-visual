@@ -1,6 +1,6 @@
-import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304} from './forma-water-material-r299.js?v=R304';
+import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304,shorePaintMeshR305} from './forma-water-material-r299.js?v=R305';
 // R221: non-destructive closed lake and straight coastal sea, metric terrain modifiers.
-import {buildingProtection} from './forma-river-r219.js';
+import {buildingProtection} from './forma-river-r219.js?v=R305';
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export function normalizeBasin(o={}){
@@ -47,7 +47,7 @@ export function seaPolygon(p,w,h,extent){
  const x=w/2,y=h/2,b=extent/2;const corners=[{x:x-b,y:y-b},{x:x+b,y:y-b},{x:x+b,y:y+b},{x:x-b,y:y+b}],out=[];
  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],da=p.signed(a.x,a.y),db=p.signed(b.x,b.y);if(da>=0)out.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}}return out;
 }
-export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundExtent=Math.max(width,height)}){
+export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundExtent=Math.max(width,height),buildings=[]}){
  const g=new T.Group(),r=p.r,sea=r.kind==='sea',points=sea?seaPolygon(p,width,height,extent):p.p;
  const poly=(pts)=>{const shape=new T.Shape();pts.forEach((v,i)=>{const q=pos(v.x,v.y);if(i)shape.lineTo(q.x,-q.z);else shape.moveTo(q.x,-q.z);});shape.closePath();const geo=new T.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv,vert=geo.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,vert.getX(i)/4,vert.getZ(i)/4);uv.needsUpdate=true;return geo;};
  if(points.length<3)return {group:g,water:null};
@@ -82,7 +82,7 @@ export function basinMesh(T,p,{pos,width,height,extent,texture,terrainAt,groundE
    if(sea){const a=shore.at(-1);samples.push({x:a.x,y:a.y,nx:p.dy*p.sign,ny:-p.dx*p.sign});}else if(samples.length)samples.push({...samples[0]});
    const cols=Math.max(2,Math.min(14,Math.ceil(shoreWidth/.7)));
    for(let i=0;i<samples.length;i++){const a=samples[i];for(let j=0;j<=cols;j++){const d=.04+shoreWidth*j/cols,q=pos(a.x+a.nx*d,a.y+a.ny*d);verts.push(q.x,terrainAt(q.x,q.z)+.026,q.z);uv.push(q.x*.8,q.z*.8);if(i&&j){const b=i*(cols+1)+j;indices.push(b-cols-2,b-1,b-cols-1,b-cols-1,b-1,b);}}}
-   if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();shoreTintR304(T,geo,r,cols+1);const beachMat=shoreMaterialR299(T,shoreBaseR304(r.bank));beachMat.vertexColors=true;const beach=new T.Mesh(geo,beachMat);beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;g.add(beach);if(r.stoneDensity>0||r.shoreGrass>0){const candidates=[];const step=Math.max(.14,r.stoneSize*.57,Math.sqrt(samples.length*.8*shoreWidth/2400));for(let i=0;i<samples.length;i++){const v=samples[i];for(let d=step*.5;d<shoreWidth-.1;d+=step){const jitter=.22*Math.sin(i*31.7+d*17.9),q=pos(v.x+v.nx*d+v.ny*jitter,v.y+v.ny*d-v.nx*jitter);candidates.push({x:q.x,z:q.z,t:d/shoreWidth});}}shoreScatterR304(T,g,r,candidates,terrainAt,(x,z)=>Math.abs(x)<width/2&&Math.abs(z)<height/2&&p.signed(x+width/2,z+height/2)<-.1&&p.signed(x+width/2,z+height/2)>-shoreWidth);}}
+   if(indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();shoreTintR304(T,geo,r,cols+1);const beachMat=shoreMaterialR299(T,shoreBaseR304(r.bank));beachMat.vertexColors=true;const beach=new T.Mesh(geo,beachMat);beach.userData.formaWeatherableSurface=true;beach.receiveShadow=true;shorePaintMeshR305(T,beach,r,pos);g.add(beach);if(r.stoneDensity>0||r.shoreGrass>0||r.shorePaint.length){const candidates=[];const step=Math.max(.14,r.stoneSize*.57,Math.sqrt(samples.length*.8*shoreWidth/2400));for(let i=0;i<samples.length;i++){const v=samples[i];for(let d=step*.5;d<shoreWidth-.1;d+=step){const jitter=.22*Math.sin(i*31.7+d*17.9),q=pos(v.x+v.nx*d+v.ny*jitter,v.y+v.ny*d-v.nx*jitter);candidates.push({x:q.x,z:q.z,t:d/shoreWidth});}}shoreScatterR304(T,g,r,candidates,terrainAt,(x,z)=>Math.abs(x)<width/2&&Math.abs(z)<height/2&&p.signed(x+width/2,z+height/2)<-.1&&p.signed(x+width/2,z+height/2)>-shoreWidth&&buildingProtection(x+width/2,z+height/2,buildings)>.95,pos);}}
   }
  }
  return {group:g,water};
