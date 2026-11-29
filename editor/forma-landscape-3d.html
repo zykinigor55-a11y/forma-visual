@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R352</title>
+<title>FORMA LANDSCAPE · R353</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -743,6 +743,16 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 #formaPlanStatusR347{color:#b9c2b6;font-size:11px;line-height:1.45}
 @media(max-width:760px){#formaPlanR347 .fp-layout{grid-template-columns:1fr;padding:12px;gap:12px}#formaPlanR347 .fp-head{padding:14px}#formaPlanR347 .fp-sheet{min-height:0;padding:8px}#formaPlanR347 .fp-sheet img{max-height:40dvh}#formaPlanR347 .fp-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#formaPlanR347 .fp-tabs button{font-size:10px;padding:9px 4px;text-align:center}}
 </style>
+<style id="forma-mobile-growth-layout-r353">
+/* Floating test-scene growth controls belong exclusively to the scene workspace. */
+body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
+@media(max-width:850px){
+ body:is([data-mobile-panel=details],[data-mobile-panel=tools]) #forma-lineup-panel-r74{display:none!important;pointer-events:none!important}
+ body[data-mobile-panel=details] #right{overflow-y:auto!important;overscroll-behavior-y:contain;touch-action:pan-y}
+ #right .forma-growth-card-r346{position:relative;min-width:0;flex:1 1 0}
+ #right .forma-botanical-v9 .forma-growth-image-r346{max-height:62px}
+}
+</style>
 </head>
 <body>
 <div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Загрузка студии FORMA" aria-hidden="true" hidden>
@@ -769,7 +779,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R352">FORMA<small>LANDSCAPE STUDIO · R352</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R351</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R353">FORMA<small>LANDSCAPE STUDIO · R353</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R351</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1279,7 +1289,7 @@ window.addEventListener('forma-house-pbr-ready',()=>{
 });
 const canvas=$('#viewport'),state={tool:'select',item:'pine',view:'3d',placing:null,selected:null,drag:false,draggingMoved:false,mobileMoveMode:false,mobileObjectCollapsed:true,mobileSnap:true,mobileNudgeStep:.1,down:null,building:null};
 const treeTestScene=new URLSearchParams(location.search).get('scene');
-const nanaTestMode=['nana-r341','nana-r342','nana-r343','nana-r344','nana-r345','nana-r346','nana-r348','nana-r349','nana-r352'].includes(treeTestScene);
+const nanaTestMode=['nana-r341','nana-r342','nana-r343','nana-r344','nana-r345','nana-r346','nana-r348','nana-r349','nana-r352','nana-r353'].includes(treeTestScene);
 const birchTestMode=['birch-test','birch-r52','birch-r53','birch-r54','birch-r55','birch-r56'].includes(treeTestScene);
 const oakTestMode=['oak-test','oak-r59','oak-r60','oak-r61','oak-r62','oak-r63','oak-r64','oak-r65','oak-r66','oak-r67','oak-r68','oak-r69','oak-r70','oak-r71','oak-r72','oak-r73','oak-r74','oak-r75','oak-r76','oak-r132','oak-r133','oak-r134','oak-r135','oak-r136','oak-r137','oak-r138','oak-r139'].includes(treeTestScene);
 const lawnTestMode=['lawn-r77','lawn-r78','lawn-r79','lawn-r80','lawn-r81','lawn-r82','lawn-r83','lawn-r84','lawn-r85','lawn-r86','lawn-r87','lawn-r88','lawn-r89','lawn-r90','lawn-r91','lawn-r92','lawn-test'].includes(treeTestScene);let lawnTypeR77='universal',lawnFlowersR88=75,lawnWheatHeightR88=76,lawnHeightR90=100,lawnDensityR90=100,lawnPressedR90=45,lawnPanelR90=null,lawnPanelSyncR90=null;
