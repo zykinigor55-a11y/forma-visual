@@ -1,10 +1,10 @@
-import {shoreMaterialR299,waterOpticsR299,shoreStonesR301} from './forma-water-material-r299.js?v=R301';
+import {shoreMaterialR299,waterOpticsR299,shoreStonesR301,SHORE_TYPES_R304,shoreSettingsR304,shoreBaseR304,shoreScatterR304,shoreTintR304,shoreDescriptionR304} from './forma-water-material-r299.js?v=R304';
 // Procedural river modifier. Source heightmap is never mutated.
 const clamp=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export function normalizeRiver(o={}){
- const p=o.river||o;
- return {width:clamp(p.width,.5,50,8),depth:clamp(p.depth,.1,5,1.5),left:clamp(p.left,0,6,1.2),right:clamp(p.right,0,6,1.2),slope:clamp(p.slope,0,100,45),influence:clamp(p.influence,1,50,12),variation:clamp(p.variation,0,100,15),flow:clamp(p.flow,0,100,35),reverse:!!p.reverse,mode:['local','natural','high'].includes(p.mode)?p.mode:'natural',bank:['grass','sand','gravel','rock','soil'].includes(p.bank)?p.bank:'grass',level:clamp(p.level,-12,8,-1),widthKeys:Array.isArray(p.widthKeys)?p.widthKeys.slice(0,64).map(k=>({t:clamp(k.t,0,1,0),width:clamp(k.width,.5,50,8)})).sort((a,b)=>a.t-b.t):[]};
+ const p=o.river||o,bank=SHORE_TYPES_R304.includes(p.bank)?p.bank:'grass';
+ return {width:clamp(p.width,.5,50,8),depth:clamp(p.depth,.1,5,1.5),left:clamp(p.left,0,6,1.2),right:clamp(p.right,0,6,1.2),slope:clamp(p.slope,0,100,45),influence:clamp(p.influence,1,50,12),variation:clamp(p.variation,0,100,15),flow:clamp(p.flow,0,100,35),reverse:!!p.reverse,mode:['local','natural','high'].includes(p.mode)?p.mode:'natural',bank,...shoreSettingsR304(p,bank),level:clamp(p.level,-12,8,-1),widthKeys:Array.isArray(p.widthKeys)?p.widthKeys.slice(0,64).map(k=>({t:clamp(k.t,0,1,0),width:clamp(k.width,.5,50,8)})).sort((a,b)=>a.t-b.t):[]};
 }
 export function riverPath(points){
  let p=(Array.isArray(points)?points:[]).filter(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)).filter((v,i,a)=>!i||Math.hypot(v.x-a[i-1].x,v.y-a[i-1].y)>.08);
@@ -33,7 +33,7 @@ export function riverTerrain(base,x,y,rivers,buildings){
  let result=base,bestWeight=0;
  for(const p of rivers){const n=p.nearest(x,y);if(!n)continue;const r=p.r,dist=n.distance,half=n.half,bank=(n.left?r.left:r.right)*(r.mode==='high'?1.35:1);
  const shoulder=Math.max(.35,Math.min(r.influence*.65,bank*(1.9-r.slope/65)+.4)),outer=r.mode==='local'?Math.min(r.influence,shoulder+1.5):r.influence;
- let target,weight;if(dist<=half){const q=dist/Math.max(.25,half);target=r.level-r.depth*(1-Math.pow(q,3));weight=1;}else{const d=dist-half;if(d>=outer)continue;target=r.level+bank*smooth(d/shoulder);weight=1-smooth(d/outer);}
+ let target,weight;if(dist<=half){const q=dist/Math.max(.25,half);target=r.level-r.depth*(1-Math.pow(q,3));weight=1;}else{const d=dist-half;if(d>=outer)continue;target=r.level+bank*smooth(d/shoulder)+Math.sin(x*1.8+y*.63)*Math.sin(y*1.4-x*.39)*Math.sin(Math.PI*Math.min(1,d/outer))*r.erosion/100*.22;weight=1-smooth(d/outer);}
  if(weight>bestWeight){result=base+(target-base)*weight*protection;bestWeight=weight;}
  }return result;
 }
@@ -53,11 +53,11 @@ export function riverMesh(T,p,{pos,terrainAt,texture}){
  const mat=new T.MeshPhysicalMaterial({color:'#527c83',roughness:.19,metalness:.02,transparent:true,opacity:.86,depthWrite:false,clearcoat:.8,side:T.DoubleSide,bumpMap:texture,bumpScale:.019,envMapIntensity:1});
  waterOpticsR299(mat,{kind:'river',strength:r.flow,depth:r.depth});
  const water=strip(v=>[-v.half,v.half],mat,true);water.userData.formaWater=true;water.userData.riverFlow=r.flow;water.userData.riverReverse=r.reverse;water.renderOrder=2;
- if(r.bank!=='grass'){const color={sand:'#b0a184',gravel:'#8a8980',rock:'#777a77',soil:'#77624b'}[r.bank];for(const sign of [-1,1])strip(v=>[sign*(v.half+.06),sign*(v.half+Math.min(2,r.influence*.23))],shoreMaterialR299(T,r.bank));}
- if(['gravel','rock'].includes(r.bank)){const candidates=[],band=Math.min(2,r.influence*.23);for(let i=0;i<rows.length;i++){const v=rows[i];for(const sign of [-1,1])for(let d=.18;d<band;d+=.24){const k=sign*(v.half+d),q=pos(v.x-v.ty*k+v.tx*.12*Math.sin(i*17+d*9),v.y+v.tx*k+v.ty*.12*Math.sin(i*17+d*9));candidates.push({x:q.x,z:q.z});}}shoreStonesR301(T,g,r.bank,candidates,terrainAt,()=>true);}
+ for(const sign of [-1,1]){const cols=8;for(let j=0;j<cols;j++){const mat=shoreMaterialR299(T,shoreBaseR304(r.bank));mat.color.setScalar(1-Math.exp(-j/cols*5)*r.wetness/100*.32);strip(v=>[sign*(v.half+.04+r.shoreWidth*j/cols),sign*(v.half+.04+r.shoreWidth*(j+1)/cols)],mat);}}
+ if(r.stoneDensity>0||r.shoreGrass>0){const candidates=[],band=r.shoreWidth;for(let i=0;i<rows.length;i++){const v=rows[i];for(const sign of [-1,1])for(let d=.18;d<band;d+=Math.max(.16,r.stoneSize*.57)){const k=sign*(v.half+d),q=pos(v.x-v.ty*k+v.tx*.12*Math.sin(i*17+d*9),v.y+v.tx*k+v.ty*.12*Math.sin(i*17+d*9));candidates.push({x:q.x,z:q.z,t:d/band});}}shoreScatterR304(T,g,r,candidates,terrainAt,()=>true);}
  return {group:g,water};
 }
 export function riverPrompt(rivers,video=false){
  if(!Array.isArray(rivers)||!rivers.length)return '';
- return 'EXISTING PROCEDURAL RIVERS: preserve exact source centerline, width, terrain contours, bank elevations and building platform. '+rivers.slice(0,15).map(o=>{const r=normalizeRiver(o);return 'River width '+r.width+' m; width variations '+r.variation+'%; local width stations '+JSON.stringify(r.widthKeys)+'; depth '+r.depth+' m; left/right bank heights '+r.left+'/'+r.right+' m; bank material '+r.bank+'; level '+r.level+' m; flow '+r.flow+'%, '+(r.reverse?'reverse':'along drawn line')+'; centerline '+JSON.stringify((o.points||[]).filter((_,i,a)=>i%Math.max(1,Math.ceil(a.length/20))===0||i===a.length-1).map(v=>[+v.x.toFixed(2),+v.y.toFixed(2)]));}).join('; ')+'. '+(video?'Visible coherent downstream surface motion along bends, natural ripple advection, stable banks, fog follows existing river; no changes to geometry.':'Photographically natural water depth, reflections and existing shoreline; never add bridges, move house or invent water.');
+ return 'EXISTING PROCEDURAL RIVERS: preserve exact source centerline, width, terrain contours, bank elevations and building platform. '+rivers.slice(0,15).map(o=>{const r=normalizeRiver(o);return 'River width '+r.width+' m; width variations '+r.variation+'%; local width stations '+JSON.stringify(r.widthKeys)+'; depth '+r.depth+' m; left/right bank heights '+r.left+'/'+r.right+' m; bank material '+r.bank+'; '+shoreDescriptionR304(r)+' Level '+r.level+' m; flow '+r.flow+'%, '+(r.reverse?'reverse':'along drawn line')+'; centerline '+JSON.stringify((o.points||[]).filter((_,i,a)=>i%Math.max(1,Math.ceil(a.length/20))===0||i===a.length-1).map(v=>[+v.x.toFixed(2),+v.y.toFixed(2)]));}).join('; ')+'. '+(video?'Visible coherent downstream surface motion along bends, natural ripple advection, stable banks, fog follows existing river; no changes to geometry.':'Photographically natural water depth, reflections and existing shoreline; never add bridges, move house or invent water.');
 }

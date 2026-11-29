@@ -5,7 +5,7 @@ export function shoreMaterialR299(T,kind){
  if(!store.has(kind)){
  const N=512,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c;},a=make(),b=make(),x=a.getContext('2d'),y=b.getContext('2d');
  let seed=299;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const colors={gravel:['#8c8980','#b1a99a','#777b78','#aaa9a1','#77746b'],rock:['#777b79','#93948e','#626866','#a3a49c'],sand:['#b5a68e','#c4b59a','#9e9079'],soil:['#796553','#917c64','#665649']},pal=colors[kind]||colors.gravel;
+ const colors={gravel:['#8c8980','#b1a99a','#777b78','#aaa9a1','#77746b'],rock:['#777b79','#93948e','#626866','#a3a49c'],sand:['#b5a68e','#c4b59a','#9e9079'],soil:['#796553','#917c64','#665649'],grass:['#5f6944','#7b8051','#4e593a']},pal=colors[kind]||colors.gravel;
  x.fillStyle=pal[0];x.fillRect(0,0,N,N);y.fillStyle='#666666';y.fillRect(0,0,N,N);
  const coarse=kind==='gravel'||kind==='rock';
  for(let i=0;i<(coarse?4400:18000);i++){
@@ -50,3 +50,30 @@ export function shoreStonesR301(T,g,kind,points,terrainAt,accept){
  }
  mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.receiveShadow=true;mesh.name='forma-shore-stones-r301';g.add(mesh);
 }
+
+const clamp304=(v,a,b,d)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.max(a,Math.min(b,Number(v)));
+export const SHORE_TYPES_R304=['grass','sand','gravel','rock','soil','cliff','mixed','sand-rock','sand-gravel','rock-grass'];
+export function shoreSettingsR304(p,bank='sand'){
+ const rocky=['gravel','rock','cliff','mixed','sand-rock','sand-gravel','rock-grass'].includes(bank);
+ return {stoneDensity:clamp304(p.stoneDensity,0,100,rocky?65:0),stoneSize:clamp304(p.stoneSize,.03,2,bank==='gravel'||bank==='sand-gravel'?.12:bank==='cliff'?.85:.42),stoneVariation:clamp304(p.stoneVariation,0,100,65),stoneType:['rounded','angular','boulder','mixed'].includes(p.stoneType)?p.stoneType:bank==='gravel'||bank==='sand-gravel'?'rounded':'mixed',wetness:clamp304(p.wetness,0,100,65),shoreGrass:clamp304(p.shoreGrass,0,100,bank==='grass'?75:bank==='rock-grass'?45:bank==='mixed'?18:0),grassHeight:clamp304(p.grassHeight,.04,1,.25),erosion:clamp304(p.erosion,0,100,18),shoreSlope:clamp304(p.shoreSlope,0,100,45),surfWidth:clamp304(p.surfWidth,.5,20,5),surfTrace:clamp304(p.surfTrace,0,100,65),shoreWidth:clamp304(p.shoreWidth,.5,20,2)};
+}
+export function shoreBaseR304(bank){return ({cliff:'rock',mixed:'gravel','sand-rock':'sand','sand-gravel':'sand','rock-grass':'rock'})[bank]||bank;}
+export function shoreDescriptionR304(r){return ' Shore surface '+r.bank+'; stone coverage '+r.stoneDensity+'% (0 = no automatic stones), median stone diameter '+r.stoneSize+' m, size variability '+r.stoneVariation+'%, shape '+r.stoneType+'; wet edge intensity '+r.wetness+'%; shore grass coverage '+r.shoreGrass+'%, grass height '+r.grassHeight+' m; erosion '+r.erosion+'%; slope '+r.shoreSlope+'%; surf band '+r.surfWidth+' m; residual wet/foam trace '+r.surfTrace+'%. Match visible distribution in the 3D reference; no invented boulders or plants.';}
+export function shoreScatterR304(T,g,r,points,terrainAt,accept){
+ if(!points.length||(!r.stoneDensity&&!r.shoreGrass))return;
+ let seed=304;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const dummy=new T.Object3D(),color=new T.Color(),stoneCount=Math.min(points.length,1800),grassCount=Math.min(points.length*3,2200);
+ const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,r.stoneType==='rounded'?1:0),new T.MeshStandardMaterial({color:'#ffffff',roughness:.83,flatShading:r.stoneType!=='rounded'}),stoneCount);
+ const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.026,0,0,.026,0,0,.012,.7,.05,0,1,.12,-.012,.7,.05],3));blade.setIndex([0,1,2,0,2,4,4,2,3]);blade.computeVertexNormals();
+ const grasses=new T.InstancedMesh(blade,new T.MeshStandardMaterial({color:'#ffffff',roughness:.96,side:T.DoubleSide}),grassCount);
+ let n=0,m=0;const stride=Math.max(1,Math.ceil(points.length/3500));
+ for(let i=0;i<points.length;i+=stride){const p=points[i];const pick=rand(),veg=rand(),sizeNoise=rand(),turn=rand(),ratio=rand(),shade=rand();if(!accept(p.x,p.z))continue;
+ const edge=Math.max(0,Math.min(1,p.t??.5)),wet=(1-edge)*r.wetness/100;
+ if(n<stoneCount&&pick<r.stoneDensity/100){
+ const size=Math.max(.012,r.stoneSize*.5*Math.exp((sizeNoise-.5)*2.4*r.stoneVariation/100)),round=r.stoneType==='rounded'||(r.stoneType==='mixed'&&ratio<.4),boulder=r.stoneType==='boulder';
+ dummy.position.set(p.x,terrainAt(p.x,p.z)+size*.25+.025,p.z);dummy.rotation.set((ratio-.5)*.6,turn*Math.PI*2,(shade-.5)*.55);dummy.scale.set(size*(.85+ratio*.45),size*(boulder?.85:round?.65:.48),size*(.65+shade*.6));dummy.updateMatrix();stones.setMatrixAt(n,dummy.matrix);color.set(['#817c72','#a39b8d','#787e7c','#b3ab9e','#696963'][Math.floor(shade*5)]).multiplyScalar(1-wet*.32);stones.setColorAt(n++,color);}
+ if(m<grassCount&&edge>.24&&veg<r.shoreGrass/100*edge){for(let k=0;k<3&&m<grassCount;k++){const h=r.grassHeight*(.7+ratio*.7);dummy.position.set(p.x+(k-1)*.06,terrainAt(p.x,p.z)+.025,p.z+(k%2)*.08);dummy.rotation.set(0,turn*6.28+k*2.1,0);dummy.scale.set(.6+h,h,.8);dummy.updateMatrix();grasses.setMatrixAt(m,dummy.matrix);color.set(['#7c8155','#65724a','#8d8e60','#535e3e'][Math.floor(shade*4)]);grasses.setColorAt(m++,color);}}
+ }
+ for(const [mesh,count,name] of [[stones,n,'forma-shore-stones-r304'],[grasses,m,'forma-shore-grass-r304']]){mesh.count=count;if(count){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.receiveShadow=true;mesh.name=name;g.add(mesh);}else{mesh.geometry.dispose();mesh.material.dispose();}}
+}
+export function shoreTintR304(T,geo,r,columns){const colors=[];for(let i=0;i<geo.attributes.position.count;i++){const t=(i%columns)/Math.max(1,columns-1),wet=Math.exp(-t*5)*r.wetness/100*r.surfTrace/100;colors.push(1-wet*.36,1-wet*.34,1-wet*.30);}geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));}
