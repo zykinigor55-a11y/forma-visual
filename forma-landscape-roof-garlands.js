@@ -139,12 +139,15 @@ export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='
 }
 export function roofGarlandPhotoContract(building){
  const g=normalizeRoofGarland(building?.garland);
- if(!g.enabled)return 'ROOF GARLAND: None. Do not add fairy lights or hanging strings to the roof.';
- return 'ARCHITECTURAL ROOF GARLAND: Existing roof trim/underside only. '+(
-  g.placement==='front'?'Front gable / front eave only. ':'Existing gable and roof eaves all around. ')+
-  (g.type==='retro'?'Period-style exposed filament bulbs with dark sockets and cords. ':
-   g.type==='icicle'?'Hanging icicle-light rain: short variable vertical strands under the existing fascia. ':
-   'Delicate micro LED fairy lights with fine cables. ')+
-  'Color temperature '+g.temperature+'; authored brightness '+g.brightness+
-  '%. Preserve the exact original roof structure, silhouette, measurements and windows. No additional or detached light fixtures.';
+ if(!g.enabled)return 'ROOF GARLAND: None on this building. Do not add fairy lights or hanging strings to this roof.';
+ const placement=g.placement==='front'?'Front gable / front eave ONLY; on an A-frame follow BOTH existing sloped front fascia edges exactly.':'Follow the existing front and rear gables and side eaves around the perimeter exactly, only where visible.';
+ const type=g.type==='retro'?
+ 'RETRO FESTOON STRING LIGHTS, NOT micro LEDs: Individual clear glass, slightly vertically elongated globe / vintage Edison filament bulbs, each approximately 11.6 cm in diameter and 14.5 cm tall, with visible dark cylindrical sockets about 5.6 cm wide and 6.5 cm high. Each bulb hangs vertically under the black/dark weatherproof cable, centre about 15 cm below the cable; nominal spacing 63 cm along the fascia. Preserve the visible count, spacing and attachment positions of the actual source bulbs. Render real clear glass envelope, a distinct luminous filament inside, socket, cable, subtle glass reflections and tiny local halo. At distance retain visibly separate bulb silhouettes as far as resolution permits, not featureless glowing dots. Do not replace with tiny fairy lights, a continuous LED strip, embedded spotlights, bare light points or giant lanterns.':
+ g.type==='icicle'?
+ 'ICICLE / LIGHT RAIN: Dark main cable with separate short hanging vertical strands at nominal 32 cm spacing; variable strand lengths approximately 19–64 cm, each carrying 2–4 individual small LED points about 2.8 cm in diameter. Keep the exact source strand layout and count, no uniform curtain, no large retro bulbs or continuous luminous strip.':
+ 'MICRO LED STRING: Single dark fine cable following fascia, small distinct LED bulbs about 4.6 cm in diameter at nominal 24 cm spacing; centre about 5.5 cm below cable. Keep source count and spacing; no large Edison bulbs, icicle curtains or continuous luminous tape.';
+ const color=g.temperature==='warm'?(g.type==='retro'?'Warm amber incandescent-style appearance, approximately 2200–2400 K.':'Warm white appearance, not cool blue.'):'Cool white appearance, not amber; retain the selected cool hue.';
+ return 'R284 ROOF GARLAND FIXTURE IDENTITY — HARD LOCK: '+placement+' '+type+' '+color+
+ ' Authored relative brightness '+g.brightness+'%. '+(g.brightness===0?'Bulbs are off; retain glass, sockets and cable with no glow. ':'Match the visible source on/off state and exposure; prevent clipping and excessive bloom from obscuring bulb shape. ')+
+ ' Preserve actual roof structure, silhouette, windows and all fixture locations. No additional or detached light fixtures. Physical dimensions and spacing describe the existing model, not permission to resize or add fixtures. This fixture-specific identity takes priority over any generic lighting or glow instruction.';
 }
