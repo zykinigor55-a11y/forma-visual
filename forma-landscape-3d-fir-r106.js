@@ -153,13 +153,14 @@ function coneGeometry(T){
 function firShootGeometry(T,variant,mobile,detail=0,age=45){
  const lite=mobile&&detail===2;
  const r=rng('fir-real-spray-r106-'+variant),p=[],c=[],ix=[],acrossOffsets=[];const compact=age===10;
- const shades=['#345638','#466b40','#537649','#294a32','#759058'].map(x=>new T.Color(x));
+ // R290: young Abies has two-ranked, flattened, densely overlapping needle sprays.
+ const shades=(compact?['#304b36','#3c5a3d','#496849','#2c4935','#637e51']:['#345638','#466b40','#537649','#294a32','#759058']).map(x=>new T.Color(x));
  const V=(x,y,z)=>new T.Vector3(x,y,z);
  let count=0;
  function vert(v,col,k=1,offset=null){p.push(v.x,v.y,v.z);c.push(col.r*k,col.g*k,col.b*k);acrossOffsets.push(offset?.x??0,offset?.y??0,offset?.z??0);}
  function needle(root,dir,side,length,width,col){
   const mid=root.clone().addScaledVector(dir,length*.48),tip=root.clone().addScaledVector(dir,length),normal=dir.clone().cross(side).normalize(),i=p.length/3;
-  tip.addScaledVector(normal,length*.09);
+  tip.addScaledVector(normal,length*(compact?.035:.09));
   vert(root,col,.86);vert(mid.clone().addScaledVector(side,width),col,.97,side.clone().multiplyScalar(width));vert(mid.clone().addScaledVector(normal,width*.30),col,1.04);vert(mid.clone().addScaledVector(side,-width),col,.94,side.clone().multiplyScalar(-width));vert(tip,col,1.03);
   if(detail===2)ix.push(i,i+1,i+3,i+1,i+4,i+3);
   else if(mobile||detail>0)ix.push(i,i+1,i+4,i,i+4,i+3);
@@ -167,29 +168,30 @@ function firShootGeometry(T,variant,mobile,detail=0,age=45){
   count++;
  }
  function twig(a,b,n,seed){
-  const axis=b.clone().sub(a).normalize(),lateral=V(Math.abs(axis.x)>.90?0:1,Math.abs(axis.x)>.90?1:0,0).cross(axis).normalize(),other=axis.clone().cross(lateral).normalize();
+  const axis=b.clone().sub(a).normalize(),lateral=compact?V(0,0,1).cross(axis).normalize():V(Math.abs(axis.x)>.90?0:1,Math.abs(axis.x)>.90?1:0,0).cross(axis).normalize(),other=axis.clone().cross(lateral).normalize();
   const wood=new T.Color('#586441'),first=p.length/3;
   if(detail!==2){for(const [point,radius] of [[a,.00115],[b,.00020]])for(let k=0;k<4;k++){const q=k*Math.PI*.5;vert(point.clone().addScaledVector(lateral,Math.cos(q)*radius).addScaledVector(other,Math.sin(q)*radius),wood);}
   for(let k=0;k<4;k++){const j=(k+1)%4;ix.push(first+k,first+j,first+4+k,first+j,first+4+j,first+4+k);}}
   for(let j=0;j<n;j++){
    const t=(j+.5)/n,base=a.clone().lerp(b,t);
    for(const sign of [-1,1]){
-    const phase=seed+(j%3-1)*.22+r()*.28;
+    const phase=compact?(.08+(j%3-1)*.09+r()*.12):seed+(j%3-1)*.22+r()*.28;
     const side=lateral.clone().multiplyScalar(Math.cos(phase)*sign).addScaledVector(other,Math.sin(phase)*sign);
-    const dir=axis.clone().multiplyScalar(.32+r()*.30).addScaledVector(side,.70+r()*.23).addScaledVector(other,.12+r()*.21).normalize();
-    const across=axis.clone().cross(dir).normalize();
-    needle(base,dir,across,.014+r()*.008,(.00095+r()*.00028)*(detail===2?(lite?(compact?3.1:5.1):compact?2.15:4.2):detail===1?(compact?1.15:1.85):1),shades[Math.floor(r()*shades.length)]);
-    if(detail===0||(detail===1&&j%2===0)){const upper=dir.clone().addScaledVector(other,.65).normalize(),ac=axis.clone().cross(upper).normalize();needle(base.clone().addScaledVector(axis,.001),upper,ac,.012+r()*.008,.00085+r()*.00025,shades[(j+variant)%shades.length]);}
+    const dir=axis.clone().multiplyScalar(compact?.18+r()*.25:.32+r()*.30).addScaledVector(side,.70+r()*.23).addScaledVector(other,compact?.04+r()*.10:.12+r()*.21).normalize();
+    const across=compact?other.clone().cross(dir).normalize():axis.clone().cross(dir).normalize();
+    const length=(compact?.019:.014)+r()*(compact?.007:.008),halfWidth=(compact?.00082:.00095)+r()*.00028;
+    needle(base,dir,across,length,halfWidth*(detail===2?(lite?(compact?1.65:5.1):compact?1.4:4.2):detail===1?(compact?1.08:1.85):1),shades[Math.floor(r()*shades.length)]);
+    if(detail===0||(detail===1&&j%2===0)){const upper=dir.clone().addScaledVector(other,compact?.29:.65).normalize(),ac=compact?other.clone().cross(upper).normalize():axis.clone().cross(upper).normalize();needle(base.clone().addScaledVector(axis,.001),upper,ac,(compact?.017:.012)+r()*.008,.00085+r()*.00025,shades[(j+variant)%shades.length]);}
    }
   }
  }
  const base=V(0,-.092,0),tip=V(.006,.092,.008);
- twig(base,tip,detail===2?(lite?6:11):detail===1?(mobile?10:22):mobile?17:34,variant*.8);
- const lateralCount=lite?4:mobile?6:detail===2?8:9;
+ twig(base,tip,compact?(detail===2?(lite?12:17):detail===1?(mobile?20:28):mobile?26:40):detail===2?(lite?6:11):detail===1?(mobile?10:22):mobile?17:34,variant*.8);
+ const lateralCount=compact?(lite?5:mobile?7:9):lite?4:mobile?6:detail===2?8:9;
  for(let j=0;j<lateralCount;j++){
   const t=.08+j*.88/lateralCount,root=base.clone().lerp(tip,t),a=(j%2?Math.PI:0)+j*.28+variant*.75,len=(.060+r()*.035)*(1-t*.38);
-  const end=root.clone().add(V(Math.cos(a)*len,.020+r()*.028,Math.sin(a)*len));
-  twig(root,end,detail===2?(lite?3:5):detail===1?(mobile?5:10):mobile?7:15,a);
+  const end=compact?root.clone().add(V((j%2?-1:1)*len,.020+r()*.018,(r()-.5)*.012)):root.clone().add(V(Math.cos(a)*len,.020+r()*.028,Math.sin(a)*len));
+  twig(root,end,compact?(detail===2?(lite?6:8):detail===1?(mobile?9:13):mobile?12:18):detail===2?(lite?3:5):detail===1?(mobile?5:10):mobile?7:15,a);
  }
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(c,3));geo.setAttribute('firAcross',new T.Float32BufferAttribute(acrossOffsets,3));geo.setIndex(ix);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.needleCount=count;return geo;
 }
@@ -202,7 +204,8 @@ function addVolumetricTwigs(T,group,sites,age){
  const baseCap=mobile?(age===10?5200:age===100?32000:24000):(age===10?7500:age===100?45000:34000);
  const cap=mobile?(quality==='eco'?(age===10?1800:age===100?6400:4800):(age===10?3000:age===100?10500:8000)):Math.floor(baseCap*(quality==='ultra'?1.22:1));
  const n=Math.min(cap,sites.length),stride=sites.length/Math.max(1,n),r=rng('fir-real-instances-r106'),o=new T.Object3D(),up=new T.Vector3(0,1,0),tint=new T.Color();
- const cell=mobile?(age===10?3.2:age===100?6.8:5.4):age===10?1.6:age===100?3.4:2.7,bins=new Map();
+ const cell=age===10?(mobile?1.25:1.0):mobile?(age===100?6.8:5.4):age===100?3.4:2.7,bins=new Map();
+ const firNormal=new T.Vector3(),firSide=new T.Vector3(),firBasis=new T.Matrix4();
  for(let j=0;j<n;j++){const a=sites[Math.min(sites.length-1,Math.floor((j+.5)*stride))],x=Math.floor(a.p.x/cell),y=Math.floor(a.p.y/cell),z=Math.floor(a.p.z/cell),key=x+':'+y+':'+z;let bin=bins.get(key);if(!bin){bin={center:new T.Vector3((x+.5)*cell,(y+.5)*cell,(z+.5)*cell),sites:[]};bins.set(key,bin);}bin.sites.push({...a,scale:(mobile?(age===10?1.05:1.23):.94)+r()*.15,color:a.young?['#f1f6df','#d8e8c1'][j%2]:['#e2edda','#f0f3e7','#cbdcc7'][Math.floor(r()*3)]});}
  const baseMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.69,metalness:0,envMapIntensity:.38});firLight(T,baseMat);
  const prior=baseMat.onBeforeCompile;
@@ -225,11 +228,11 @@ function addVolumetricTwigs(T,group,sites,age){
    for(let k=0;k<variants;k++){
     const geo=geos[level][k],num=Math.max(0,Math.ceil((bin.sites.length-k)/variants));if(!num)continue;
     const mesh=new T.InstancedMesh(geo,cloneFirMaterial(baseMat),num);
-    for(let j=0;j<num;j++){const a=bin.sites[j*variants+k];o.position.copy(a.p).sub(bin.center);o.quaternion.setFromUnitVectors(up,a.dir);o.rotateY(a.roll);o.scale.setScalar(a.scale);o.updateMatrix();mesh.setMatrixAt(j,o.matrix);mesh.setColorAt(j,tint.set(a.color));}
+    for(let j=0;j<num;j++){const a=bin.sites[j*variants+k];o.position.copy(a.p).sub(bin.center);if(age===10){firNormal.copy(up).addScaledVector(a.dir,-up.dot(a.dir));if(firNormal.lengthSq()<.01)firNormal.set(0,0,1).addScaledVector(a.dir,-a.dir.z);firNormal.normalize();firSide.crossVectors(a.dir,firNormal).normalize();firBasis.makeBasis(firSide,a.dir,firNormal);o.quaternion.setFromRotationMatrix(firBasis);o.rotateY(Math.sin(a.roll)*.34);}else{o.quaternion.setFromUnitVectors(up,a.dir);o.rotateY(a.roll);}o.scale.setScalar(a.scale);o.updateMatrix();mesh.setMatrixAt(j,o.matrix);mesh.setColorAt(j,tint.set(a.color));}
     mesh.name='fir-real-needle-leaves-'+level+'-'+k;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=false;mesh.receiveShadow=false;layer.add(mesh);
     if(level===0){total+=num*geo.userData.needleCount;nearTriangles+=num*geo.index.count/3;}if(level===2)farTriangles+=num*geo.index.count/3;
    }
-   lod.addLevel(layer,level===0?0:level===1?(mobile?1.3:5.5):(mobile?3.6:15.0),.12);layer.visible=level===2;
+   lod.addLevel(layer,level===0?0:level===1?(age===10?(mobile?2.1:6.5):(mobile?1.3:5.5)):(age===10?(mobile?5.0:16):(mobile?3.6:15.0)),.12);layer.visible=level===2;
   }
   group.add(lod);
  }
@@ -313,7 +316,7 @@ export function createDetailedFir(T,instance){
  // by a wildly different factor when a sparse geometry sample misses the tips.
  g.updateMatrixWorld(true);const box=new T.Box3().setFromObject(g),size=box.getSize(new T.Vector3()),actual=Math.max(size.x,size.z);if(actual>0)g.scale.set(d/actual,1,d/actual);
  g.traverse(n=>{if(n.isMesh)n.userData.bundledSharedGeometry=true;});
- g.userData.species='ph-fir-sapling';g.userData.physicalHeight=h;g.userData.crownDiameter=d;g.userData.firNativeR25=true;g.userData.firNativeR26=true;g.userData.firHybridR28=true;g.userData.firAge=stage.age;g.userData.firR93=true;g.userData.firR94=true;g.userData.firR96=true;g.userData.firR98=true;g.userData.firR99=true;g.userData.firR100=true;g.userData.firR101=true;g.userData.firR102=true;g.userData.firR103=true;g.userData.firR104=true;g.userData.firR105=true;g.userData.firR106=true;g.userData.foliageCards=0;g.userData.needleCount=detailedNeedles;g.userData.realNeedleInstances=detailedNeedles;g.userData.firAdaptiveLOD=true;g.userData.continuousTrunk=true;g.name='FORMA fir · '+stage.age;
+ g.userData.species='ph-fir-sapling';g.userData.physicalHeight=h;g.userData.crownDiameter=d;g.userData.firNativeR25=true;g.userData.firNativeR26=true;g.userData.firHybridR28=true;g.userData.firAge=stage.age;g.userData.firR93=true;g.userData.firR94=true;g.userData.firR96=true;g.userData.firR98=true;g.userData.firR99=true;g.userData.firR100=true;g.userData.firR101=true;g.userData.firR102=true;g.userData.firR103=true;g.userData.firR104=true;g.userData.firR105=true;g.userData.firR106=true;g.userData.firR290=true;g.userData.foliageCards=0;g.userData.needleCount=detailedNeedles;g.userData.realNeedleInstances=detailedNeedles;g.userData.firAdaptiveLOD=true;g.userData.continuousTrunk=true;g.name='FORMA fir · '+stage.age;
  if(firCache.size<2){const template=g.clone(true);template.traverse(n=>{if(n.isMesh)n.material=cloneFirMaterial(n.material)});firCache.set(key,template);}else g.traverse(n=>{if(n.isMesh)n.userData.bundledSharedGeometry=false;});
  return g;
 }
