@@ -732,7 +732,7 @@ html.forma-intro-pending,html.forma-intro-pending body{background:#000!important
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R297</span>
+ <div id="formaBrandThemeR254"><div class="brand">FORMA<small>АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R298</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1242,7 +1242,8 @@ const winterDemoR243=sakuraTestMode&&new URLSearchParams(location.search).get('w
 const treeLineupMode=fenceTestMode||sakuraTestMode||rowanTestMode||lawnTestMode||firTestMode||oakTestMode||birchTestMode||['trees-r45','trees-r46','willow-r48','willow-r49','willow-r50','willow-r51'].includes(treeTestScene);
 const lawnIntegratedR90=!treeLineupMode||firTestMode||rowanTestMode,lawnEnabledR90=lawnTestMode||lawnIntegratedR90||sakuraWebGLDemoR222;
 let sakuraLawnR230=['sakura-webgl-r231','sakura-webgl-r232','sakura-webgl-r233','sakura-webgl-r234','sakura-webgl-r235','sakura-webgl-r236','sakura-webgl-r237','sakura-webgl-r238','sakura-webgl-r239','sakura-webgl-r240','sakura-webgl-r241','sakura-webgl-r242','sakura-webgl-r243','sakura-webgl-r244','sakura-webgl-r245','sakura-webgl-r246','sakura-webgl-r247','sakura-webgl-r248','sakura-webgl-r249','sakura-webgl-r250','sakura-webgl-r251','sakura-webgl-r252'].includes(treeTestScene);const treeLightEnabledR230=new URLSearchParams(location.search).get('treeLight')!=='off';const treeLightControlsR230={depth:1,contrast:1,rim:1};
-const pid=fenceTestMode?'forma-fence-isolated-r207':sakuraTestMode?'forma-sakura-isolated-r191':rowanTestMode?'forma-rowan-isolated-r111':firTestMode?'forma-fir-isolated-r93':lawnTestMode?'forma-lawn-isolated-r77':oakTestMode?'forma-oak-isolated-test-v1':birchTestMode?'forma-birch-isolated-test-v1':treeLineupMode?'forma-willow-test-r50':(()=>{try{return JSON.parse(localStorage.getItem('domrender_mvp_projects_v1')||'{}').activeId||'landscape'}catch{return 'landscape'}})();
+const coastalDemoR298=treeTestScene==='alpha-sea-r298';
+const pid=coastalDemoR298?'forma-alpha-coastal-r298':fenceTestMode?'forma-fence-isolated-r207':sakuraTestMode?'forma-sakura-isolated-r191':rowanTestMode?'forma-rowan-isolated-r111':firTestMode?'forma-fir-isolated-r93':lawnTestMode?'forma-lawn-isolated-r77':oakTestMode?'forma-oak-isolated-test-v1':birchTestMode?'forma-birch-isolated-test-v1':treeLineupMode?'forma-willow-test-r50':(()=>{try{return JSON.parse(localStorage.getItem('domrender_mvp_projects_v1')||'{}').activeId||'landscape'}catch{return 'landscape'}})();
 const KEY='forma-landscape-masterplan-v1-'+pid,EXTRA='forma-landscape-3d-extra-v1-'+pid,TERRAIN='forma-landscape-3d-terrain-v1-'+pid,UNDERLAY='forma-landscape-3d-underlay-v1-'+pid,FLORA='forma-landscape-3d-flora-v1-'+pid,SOLAR='forma-landscape-3d-sun-v1-'+pid,ATMO='forma-landscape-3d-atmosphere-v1-'+pid;
 let doc,extra=[],heightmap=[],undo=[],redo=[],scene,renderer,camera,controls,terrainMesh,plotOutline,root,raycaster,mouse,brushCursor,underlayTexture=null;
 let pickables=[],pointMode=[],walkYaw=0,walkPitch=0,lastHouseTargetKey='',brushStroke=null,terrainStrokeLast=null,brushRefreshFrame=0,shadowedGardenLights=0,atmosphereSky=null;
@@ -1973,6 +1974,15 @@ function initialize(){
  try{doc=normalizeProject(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{doc=freshProject()}
  try{extra=JSON.parse(localStorage.getItem(EXTRA)||'[]');if(!Array.isArray(extra))extra=[]}catch{extra=[]}
  if(treeLineupMode){doc=makeTreeLineup();extra=fenceTestMode?[{id:'fence-demo',type:'fence',perimeter:true,points:perimeterPoints(doc.site),x:0,y:0,rotation:0,fence:normalizeFence({sideStyles:{0:'profile',1:'brick-mixed',2:'louver',3:'wood-slat'},sideFinishes:{0:{color:'graphite'},1:{color:'brown',brick:'beige',infill:'picket'},2:{color:'graphite'},3:{wood:'larch',color:'graphite'}},openings:[{side:2,kind:'gate',offset:4,width:4,direction:'right'},{side:2,kind:'wicket',offset:1.5,width:1}]})}]:[];if(firTestMode)$('#terrainBuildTag').textContent='R107';if(birchTestMode)$('#terrainBuildTag').textContent='R56';if(lawnTestMode)$('#terrainBuildTag').textContent='R107';}
+ if(coastalDemoR298&&!localStorage.getItem(KEY)){
+  const d=freshProject();d.title='FORMA · ALFA COAST';d.site={width:46,height:50,orientation:0,boundary:null};
+  d.house={...d.house,x:23,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:0,garland:{enabled:false}};
+  d.atmosphere={...d.atmosphere,time:'evening',season:'summer',weather:'sunny',interior:{lightsEnabled:true,autoWeather:false,visibility:'partial',brightness:52,temperature:'warm',windowGlow:32}};
+  d.lawn={profile:'meadow',height:62,density:76,pressed:55,flowers:0,wheatHeight:50};
+  const plant=(id,catalogId,x,y,height,diameter,rotation=0)=>({id,catalogId,x,y,height,diameter,rotation});
+  d.objects=[plant('coast-pine-a','pine',33,19,8,5.3,24),plant('coast-pine-b','pine',37,26,6.2,4.1,85),plant('coast-juniper-a','juniper',15,28,.55,2.2),plant('coast-juniper-b','juniper',30,31,.48,1.9,40),plant('coast-grass-a','ornamental-grass',17,32,.85,1.1),plant('coast-grass-b','ornamental-grass',29,34,.75,1.0),plant('coast-rock-a','granite-boulder',12,25,1.1,2.1),plant('coast-rock-b','granite-boulder',31,32,.7,1.4),{id:'coast-walk',catalogId:'concrete-pavers',width:1.8,points:[{x:23,y:29},{x:23,y:35},{x:18,y:37}],cornerRounds:[0,0,0]},{id:'coast-gravel',catalogId:'gravel-natural',points:[{x:17,y:29},{x:21.8,y:29},{x:21.8,y:34},{x:17,y:34}]}];
+  doc=normalizeProject(d);extra=[{id:'coastal-sea',type:'sea',x:9,y:0,rotation:0,points:[{x:9,y:0},{x:9,y:50}],basin:normalizeBasin({type:'sea',side:'right',level:-1.2,depth:5,bankHeight:1.2,beachWidth:6,influence:10,bank:'sand',waves:42,speed:31,foam:38})}];
+ }
  readLawnSettingsR90();
  try{plantSpeciesStored=new Set((JSON.parse(localStorage.getItem(FLORA)||'[]')||[]).filter(x=>VEGETATION_SPECIES[x]))}catch{plantSpeciesStored=new Set()}
  try{heightmap=JSON.parse(localStorage.getItem(TERRAIN)||'[]');if(!Array.isArray(heightmap))heightmap=[]}catch{heightmap=[]}
@@ -2048,7 +2058,13 @@ function initialize(){
  // building visible, even if the URL has no explicit ?house=alpha.
  const openAlphaScene=!treeLineupMode&&(deepLinkAlpha||
   (window.innerWidth<=850&&doc.house.archStyle==='alpha'&&!doc.house.modelKey));
- if(openAlphaScene){
+ if(coastalDemoR298){
+  const portrait=canvas.clientWidth/Math.max(1,canvas.clientHeight)<.85;
+  camera.fov=portrait?62:50;camera.updateProjectionMatrix();
+  controls.target.set(-2.4,2.3,-1.0);camera.position.set(portrait?7.2:10.0,portrait?4.8:5.1,portrait?22:19.5);camera.lookAt(controls.target);controls.update();syncCameraHeight();renderGate.invalidate();
+  if(window.innerWidth<=850)activateMobilePanel('scene');
+  save();status('ALFA COAST · готовый прибрежный проект. Ракурс настроен, можно запускать рендер.');
+ }else if(openAlphaScene){
   focusHouseCamera('overview');
   if(window.innerWidth<=850)activateMobilePanel('scene');
   status('Дом АЛЬФА открыт целиком. Композиция и координаты сохранены.');
