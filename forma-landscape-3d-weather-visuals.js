@@ -80,6 +80,7 @@ function addSnowGround(T,root,terrainMesh,effects,paths,options={}){
  }
  positions.needsUpdate=true;geom.computeVertexNormals();geom.computeBoundingBox();geom.computeBoundingSphere();
  const mat=new T.MeshStandardMaterial({map,bumpMap:micro,bumpScale:.008+.028*relief,roughness:1,metalness:0,color:'#ffffff',envMapIntensity:.32,alphaTest:.5,transparent:false,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:T.DoubleSide});
+ const seaPlanes=(options.seaSnowPlanes||[]).slice(0,8);if(seaPlanes.length){mat.onBeforeCompile=sh=>{sh.uniforms.snowCoast310={value:seaPlanes.map(p=>new T.Vector4(p.nx,p.nz,p.offset,p.margin))};sh.vertexShader='varying vec2 snowXZ310;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsnowXZ310=position.xz;');sh.fragmentShader='varying vec2 snowXZ310; uniform vec4 snowCoast310['+seaPlanes.length+'];\n'+sh.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nfor(int i=0;i<'+seaPlanes.length+';i++){vec4 p=snowCoast310[i];if(dot(snowXZ310,p.xy)+p.z>=-p.w)discard;}');};mat.customProgramCacheKey=()=> 'snow-coast-clip-r310-'+seaPlanes.length;}
  // Reuse plot-aligned contact AO; no extra fullscreen pass or texture allocation.
  const contact=terrainMesh.material?.aoMap;if(contact){mat.aoMap=contact;mat.aoMapIntensity=.72;}
  const mesh=new T.Mesh(geom,mat);mesh.name='forma-settled-ground-snow-r242';mesh.receiveShadow=true;mesh.castShadow=false;mesh.raycast=()=>{};

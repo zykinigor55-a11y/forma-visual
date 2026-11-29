@@ -1,5 +1,5 @@
-import {basinPrompt} from './forma-basin-r221.js?v=R309';
-import {riverPrompt} from './forma-river-r219.js?v=R309';
+import {basinPrompt} from './forma-basin-r221.js?v=R310';
+import {riverPrompt} from './forma-river-r219.js?v=R310';
 import {liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R306';
 import {byId} from './forma-landscape-project-core.js';
 import {professionalPlanPrompt} from './forma-landscape-professional-sheet.js';
@@ -676,4 +676,10 @@ export function photoRoofLandscapeLockR309(input){
  if(winter)out.push('WINTER ROOF: authored snow coverage '+roof+'%. '+(roof===0?'No roof snow.':'Reconstruct natural coherent irregular snow sheets with tapered elongated gravity-directed slide marks parallel to the actual slope, exposed original metal seams, soft thaw transitions around existing skylights, no circular isolated black cutouts or fake holes. On flat roofs use broader natural accumulation. Do not copy procedural snow artefacts. The roof remains completely intact. No invented snow guards.'));
  if((input?.rivers||[]).length)out.push('RIVER BANK PHOTOGRAPHIC MATERIAL: the source defines stone footprint, density and size distribution, not the primitive mesh shape. Recreate real water-worn rounded irregular pebbles, mixed small and medium gravel and only existing large stones, partially embedded in sediment with natural contact shadows, wet darker stones near water, matte dry higher stones, no faceted plastic or repeated geometric shapes. Preserve all existing plant cluster locations; freely reconstruct botanical form. No additional pines.');
  return out.join('\n');
+}
+
+export function openWinterSeaLockR310(input){
+ if((input?.atmosphere?.season||input?.liveAtmosphere?.season)!=='winter')return '';
+ const seas=(input?.basins||[]).filter(o=>o.type==='sea'||o.basin?.kind==='sea');if(!seas.length)return '';
+ return 'ABSOLUTE WATER MATERIAL AND FOOTPRINT LOCK: the existing sea is OPEN LIQUID WATER in winter. It is NOT a frozen lake, snow-covered field, white sheet or flat ice road. Preserve its complete visible footprint as dark reflective liquid water. The same wave shapes, waterline and marine scale as the original sea remain; authored wave strength and foam govern the result: '+seas.map(o=>{const r=o.basin||o;return 'sea '+o.id+', waves '+r.waves+'%, foam '+r.foam+'%, speed '+r.speed+'%';}).join('; ')+'. Bright white is allowed ONLY as transient wet breaking foam on liquid wave crests and at the waterline, never solid snow or ice. No surface ice plates, no snow on water, no frozen bands across waves. Keep visibly dark moving water between foam ribbons. Snow is restricted to terrestrial ground, above the active wash zone. Shore icing is a minor local rock/land material detail, not a water material. Do not change camera, shoreline, house, trees or background. If any other weather or season instruction conflicts, this water rule wins.';
 }
