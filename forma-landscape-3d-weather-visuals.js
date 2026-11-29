@@ -144,7 +144,7 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  uniform sampler2D reflection;uniform vec3 skyTint;uniform float ready,clock,rain;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  void main(){
- float edge=1.-smoothstep(.78,1.,length(vPuddleUv*2.-1.));if(edge<.01)discard;
+ float edge=1.-smoothstep(.62,1.,length(vPuddleUv*2.-1.));if(edge<.01)discard;
  vec3 V=normalize(cameraPosition-vPuddleWorld);
  float fres=.035+.965*pow(1.-clamp(V.y,0.,1.),4.);
  vec2 p=vPuddleWorld.xz*3.;vec2 cell=floor(p);vec2 q=fract(p)-vec2(.2+.6*hash(cell),.2+.6*hash(cell+19.));
@@ -158,14 +158,14 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  vec3 bottom=vec3(.019,.023,.020);
  vec3 color=mix(bottom,reflected,clamp(.20+fres*.75,.0,.94));
  color+=vec3(.006)*abs(ring);
- gl_FragColor=vec4(color,edge*.94);
+ gl_FragColor=vec4(color,edge*.90);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
  mat.userData.formaPlanarR273=true;
  const make=(x,z,rx,rz,angle,base,grass)=>{
-  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+.018;
-  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(-.018,base(x+dx,z+dz)-height+.012),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
+  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+(grass?.018:.004);
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.018:-.004,base(x+dx,z+dz)-height+(grass?.012:.002)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
   const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
   if(grass)zones.push({x,z,rx,rz});
@@ -226,10 +226,10 @@ export function applyWetMaterialResponse(root,atmosphere){
   if(!m.userData)m.userData={};
   if(m.userData.formaDryRoughness===undefined)m.userData.formaDryRoughness=m.roughness;
   // No fake mirror-like roof: even at 100%, retain material roughness.
-  const roofMetal=metal.has(m),path=paving.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:path?.80:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.15,1);
+  const roofMetal=metal.has(m),path=paving.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:path?.59:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.15,1);
   if(m.userData.formaDryEnvR270===undefined)m.userData.formaDryEnvR270=m.envMapIntensity??1;
-  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:path?1.15:.38));
-  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.53:.12));}
+  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:path?1.65:.38));
+  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.39:.12));}
   if(path){
    // Spatially varying thin water film on the existing paving mesh, not a new overlay.
    if(!m.userData.formaWetFilmR271){
@@ -237,8 +237,8 @@ export function applyWetMaterialResponse(root,atmosphere){
     m.userData.formaWetFilmR271=wet;
     m.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);shader.uniforms.formaWetFilm=wet;
      shader.vertexShader='varying vec3 formaWetWorld;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nformaWetWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
-     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.25*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.15*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3);roughnessFactor=mix(roughnessFactor,mix(.09,.29,wetPattern),formaWetFilm);');
-    };m.customProgramCacheKey=()=>key+'|wet-film-r271';
+     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.21*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.16*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3)+.08*sin(formaWetWorld.x*19.7+formaWetWorld.z*13.1);roughnessFactor=mix(roughnessFactor,mix(.18,.46,clamp(wetPattern,0.,1.)),formaWetFilm);');
+    };m.customProgramCacheKey=()=>key+'|wet-film-r295';
    }
    m.userData.formaWetFilmR271.value=strength;
   }
