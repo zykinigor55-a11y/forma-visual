@@ -137,7 +137,7 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],hous
  }
  for(const q of extras){if(q.engineering){if(engineering&&q.anchor){const x=X(q.anchor.x),y=Y(q.anchor.y);c.save();c.strokeStyle='#547986';c.fillStyle='#e9f0f1';c.lineWidth=.85;const z=5.5;if(q.shape==='square'){c.fillRect(x-z,y-z,z*2,z*2);c.strokeRect(x-z,y-z,z*2,z*2);}else{c.beginPath();c.arc(x,y,z,0,Math.PI*2);c.fill();c.stroke();}c.textAlign='center';text(c,q.code||'И',x,y+2,6,'#355e6d',true);c.restore();mark(q.anchor.x,q.anchor.y,q.number);}continue;}if(!q.polygon&&!q.points&&q.anchor&&Number.isFinite(q.anchor.x)&&Number.isFinite(q.anchor.y)){const x=X(q.anchor.x),y=Y(q.anchor.y);c.fillStyle='#807d71';c.fillRect(x-1.4,y-1.4,2.8,2.8);if(!planting)mark(q.anchor.x,q.anchor.y,q.number);}}
  for(const [i,b] of [d.house,...d.buildings].entries()){
-  const p=corners(b),projection=houseProjections[i];if(projection){c.save();c.translate(X(b.x),Y(b.y));c.rotate((b.rotation||0)*Math.PI/180);if(presentation){c.shadowColor='#59625326';c.shadowBlur=2;c.shadowOffsetX=2;c.shadowOffsetY=3;}c.drawImage(projection,-b.width*scale/2,-b.height*scale/2,b.width*scale,b.height*scale);c.restore();}else{if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');}if(!projection&&!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1));
+  const p=corners(b),projection=houseProjections[i];if(projection){c.save();c.translate(X(b.x),Y(b.y));c.rotate((b.rotation||0)*Math.PI/180);if(presentation){c.shadowColor='#59625326';c.shadowBlur=2;c.shadowOffsetX=2;c.shadowOffsetY=3;}c.drawImage(projection,-b.width*scale/2,-b.height*scale/2,b.width*scale,b.height*scale);c.restore();}else{if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');}if(!projection&&!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1)+(b.modelKey&&!projection?'*':''));
  }
  c.restore();c.beginPath();trace(boundary);c.strokeStyle='#303d35';c.lineWidth=1.2;c.stroke();
  const areaSign=Math.sign(boundary.reduce((v,p,i)=>{const q=boundary[(i+1)%boundary.length];return v+p.x*q.y-q.x*p.y},0))||1;
@@ -159,7 +159,7 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],hous
  const legend=[['trees','Деревья'],['shrubs','Кустарники'],['pavers','Мощение'],['fills','Отсыпка'],['lawns','Газон'],['ponds','Вода'],['lights','Свет'],['boulders','Камень']];
  for(let i=0;i<legend.length;i++){const [k,l]=legend[i],x=38+i%4*132,y=691+Math.floor(i/4)*18;c.fillStyle=palette[k][0];c.fillRect(x,y-8,11,10);c.strokeStyle=palette[k][1];c.strokeRect(x,y-8,11,10);text(c,l,x+16,y,9);}
  text(c,'Площадь '+fmt(summary.siteArea)+' м² · периметр '+fmt(summary.sitePerimeter)+' м',38,732,9,ink,true);
- text(c,(engineering?'Инженерные точки · проектное положение, не рабочая схема коммуникаций.':presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; X — 3D-объекты; номера — каталог. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
+ text(c,(engineering?'Инженерные точки · проектное положение, не рабочая схема коммуникаций.':presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; B* — условный контур; X — 3D-объекты. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
 }
 
 const chunks=(arr,n=19)=>arr.length?Array.from({length:Math.ceil(arr.length/n)},(_,i)=>arr.slice(i*n,(i+1)*n)):[];
@@ -203,7 +203,7 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
    const next=boundary[(i+1)%boundary.length];
    return [(i+1)+' → '+((i+1)%boundary.length+1),fmt(point.x)+' / '+fmt(point.y),fmt(next.x)+' / '+fmt(next.y),fmt(segmentLength(point,next))];
   }));
- sections('Строения','Габариты, положение и ориентация в координатах проекта',
+ sections('Строения','Габариты и координаты. Для импортированных моделей габарит кровли не равен пятну застройки.',
   [['Строение',145],['X / Y, м',136],['Ширина × глубина, м',151],['Поворот',80]],
   [d.house,...d.buildings].map((b,i)=>['B'+(i+1)+' · '+(buildings[b.type]||'Постройка'),fmt(b.x)+' / '+fmt(b.y),fmt(b.width)+' × '+fmt(b.height),fmt(b.rotation)+'°']));
  for(const [group,title] of Object.entries(groups)){
