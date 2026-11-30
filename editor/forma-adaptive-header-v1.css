@@ -13,3 +13,5 @@
 @media(max-width:850px){#shell>header{gap:5px!important;padding:5px 8px!important;min-height:48px!important}#shell>header .name{flex:1 1 80px;max-width:none!important}#shell>header .header-right{flex:1 0 100%;width:100%;justify-content:space-between;gap:4px!important}#shell>header :is(#undo,#redo,#p47LibraryToggle,#p47InspectorToggle){display:none!important}#shell>header .header-right :is(button,a){min-height:38px!important;font-size:11px!important;padding:6px!important}#shell>header #housePartsOpenR389{font-size:11px!important;padding:6px 8px!important}}
 
 @media(max-width:1599px){#shell #moreR75>nav :is(#moreImportR346,#morePdfR346){display:none!important}}
+
+#shell>header #moreR75>nav :is(#undo,#redo){display:flex!important}
