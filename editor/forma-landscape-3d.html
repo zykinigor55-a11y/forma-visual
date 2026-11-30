@@ -1173,6 +1173,24 @@ html body #shell #aiProgress[hidden]{display:none!important}
 </main>
 </div>
 <script defer src="./forma-render-queue-client.js"></script>
+<style id="forma-plant-catalog-layout">
+#library .plant-catalog [data-plant-page]:not([hidden]){display:grid;gap:10px}
+.plant-catalog h3{margin:4px 0 2px;font-size:17px;line-height:1.35}
+.plant-catalog button[data-plant-group],.plant-catalog button[data-plant-back],.plant-catalog .plant-place{min-height:46px;text-align:left;padding:10px 12px;white-space:normal}
+.plant-catalog button[data-plant-group] span{float:right}
+.plant-catalog .plant-place{text-align:center}
+.plant-catalog .plant-species-list{display:grid;gap:7px}
+#library .plant-catalog .plant-species-list .choice:not([hidden]){width:100%;min-height:52px;margin:0}
+.plant-catalog .plant-species-list .asset-add{font-size:0}
+.plant-catalog .plant-species-list .asset-add::after{content:'›';font-size:19px}
+.plant-catalog .plant-detail-preview:not(.plant-growth-large)>img{display:block;width:100%;height:180px;object-fit:contain;border-radius:10px;background:#222a25}
+#shell .plant-growth-large{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(130px,70%);gap:8px!important;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:3px 3px 8px;min-width:0;max-width:100%;justify-content:start}
+#shell .plant-growth-large>.forma-growth-card-r346{scroll-snap-align:start;white-space:normal!important;font-size:13px!important}
+#shell .plant-growth-large .forma-growth-image-r346{height:clamp(124px,36vw,200px)!important;max-height:none;aspect-ratio:auto}
+#shell .plant-growth-large .forma-growth-dims-v9{font-size:11px}
+.plant-catalog details>summary{min-height:44px;padding:10px 4px;cursor:pointer}
+html[data-forma-theme=light] .plant-catalog .plant-detail-preview:not(.plant-growth-large)>img{background:#f3efe6}
+</style>
 <script type="module">
 import * as THREE from 'three';
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=all-plant-growth-cards';
@@ -1369,13 +1387,6 @@ function treeAssetInfo(o){
  const file=real?(source?'Импортированная пользователем GLB':bundled?.userData?.formaAssetPath||'Путь не зарегистрирован'):'—';
  return {species,name:catalog(species)?.name||species,status,file,meshes,triangles,foliageMeshes};
 }
-function appendTreeAssetInfo(el,o){
- const info=treeAssetInfo(o),card=document.createElement('section');card.className='roof-garland-editor';card.style.cssText='margin:0 0 8px;padding:8px;overflow-wrap:anywhere;font-size:12px';
- const title=document.createElement('strong');title.textContent='МОДЕЛЬ · '+info.name;card.append(title);
- const body=document.createElement('div');body.textContent=info.species+' · '+info.status+' · '+info.triangles.toLocaleString('ru-RU')+' треуг.';card.append(body);
- const file=document.createElement('small');file.textContent=info.file;card.append(file);
- el.prepend(card);
-}
 // Report actual rendered meshes for both historical storage paths.
 window.FORMA_FIR_DIAGNOSTICS=()=>pickables.filter(g=>{const ref=selectable(g.userData.key);return ref?.obj&&(ref.obj.catalogId==='ph-fir-sapling'||ref.type==='extra'&&isLegacyFirExtra(ref.obj.type))}).map(g=>{let triangles=0;g.traverse(n=>{if(n.isMesh&&!n.userData.selectionProxy)triangles+=Math.floor((n.geometry.index?.count??n.geometry.attributes.position?.count??0)/3)*(n.isInstancedMesh?n.count:1)});return {key:g.userData.key,model:g.userData.firR106?'FORMA mobile fir R106':g.userData.firR105?'FORMA adaptive fir R105':g.userData.firR104?'FORMA fir R104':g.userData.firR103?'FORMA coverage fir R103':g.userData.firR102?'FORMA adaptive fir R102':g.userData.firR101?'FORMA textured cone fir R101':g.userData.firR100?'FORMA dense needle fir R100':g.userData.firR99?'FORMA all geometry fir R99':g.userData.firR98?'FORMA volumetric fir R98':g.userData.firR97?'FORMA dense fir R97':g.userData.firR96?'FORMA continuous fir R96':g.userData.firHybridR28?'FORMA hybrid fir R28':g.userData.firNativeR26?'FORMA detailed fir R26':g.userData.realGlb?'GLB':'unknown',triangles,height:g.userData.physicalHeight,diameter:g.userData.crownDiameter};});
 function treeModelDiagnostics(){
@@ -1557,7 +1568,7 @@ function selectPineById(id){
  if(state.tool!=='select')chooseTool('select');
  state.selected='object:'+pine.id;state.drag=false;state.draggingMoved=false;
  renderProps();revealSelectedInspector();
- status((catalog(pine.catalogId)?.name||'Дерево')+' · открыты параметры и данные модели.');
+ status((catalog(pine.catalogId)?.name||'Дерево')+' · открыты параметры.');
  return true;
 }
 function selectNextPine(){
@@ -1792,9 +1803,16 @@ function applyGrowthCardsR346(buttons,id,original={},presets){
   variant=[variant,density,fruit,fruitColor,fruitSize,blossom,weatherEffectsVisible(atmosphere).snow,snowTrees,snowDepth].join('/');
  }
  decorateGrowthCardsR346(THREE,list,stages,id,atmosphere.season,(stage)=>{
-  if(presets&&!model&&!bundledModelFailures.has(id))return null;
-  return growthPreviewR346(id,stage,source,atmosphere,model);
+   return growthPreviewR346(id,stage,source,atmosphere,model);
  },variant);
+ return stages;
+}
+function coniferCatalogStages(id){
+ if(id==='pine'){
+  const pine=normalizePineGrowth();
+  return PINE_GROWTH_CARD_PRESETS.map(({age,height})=>({age,...pineDimensions(height,age,pine.pineType),pine:{...pine,age}}));
+ }
+ if(id==='spruce')return SPRUCE_STAGES.map(({id:type,age,height})=>({age,...spruceDimensions(height,type),spruce:{type,age}}));
 }
 function mountConiferGrowthCards(el,object){
  const id=object.catalogId,isPine=id==='pine';
@@ -2934,6 +2952,7 @@ function loadCuratedAdultTree(species){
   console.warn('Adult tree GLB unavailable; using native model:',species,error?.message||error);
   status('GLB '+entry.name+' не загрузилась. Временный вид, если доступен; повторите загрузку в настройках 3D-моделей.');
   if(root&&renderer&&doc)rebuild();
+  refreshPlantAssetStatus();
  }).finally(()=>{ktx2.dispose();bundledModelLoading.delete(species);updateModelHealth()});
 }
 function loadCreatureModel(id){
@@ -3409,7 +3428,105 @@ function syncMobileTerrainDock(){
 let pondModeR139='lasso',pondGestureR139=null,plantCategoryR143='trees';
 function desktopPondR139(){return window.innerWidth>850&&state.tool==='water'&&catalog(state.placing)?.group==='ponds';}
 function syncPondToolsR139(){const panel=$('#pondToolsR139');if(!panel)return;panel.hidden=!desktopPondR139();if(panel.hidden)return;panel.querySelectorAll('[data-pond-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.pondMode===pondModeR139);b.setAttribute('aria-pressed',String(b.dataset.pondMode===pondModeR139));});$('#pondWidthRowR139').hidden=pondModeR139!=='brush';$('#pondModeHintR139').textContent=pondModeR139==='lasso'?'Зажмите ЛКМ и обведите берег. Отпустите кнопку — контур замкнётся.':pondModeR139==='brush'?'Зажмите ЛКМ и рисуйте водную область. Отпустите для создания.':'Щёлкайте точки берега. Enter, двойной клик или «Завершить» замыкают контур.';const draft=$('#draftActions');if(draft)draft.hidden=pondModeR139!=='polygon';}
+function openPlantCatalog(library){
+ const items=[...library.querySelectorAll('button[data-item]')];
+ const search=library.querySelector('#catalogSearch');
+ const advanced=document.createElement('details');
+ advanced.innerHTML='<summary>Настройки кисти и модели</summary>';
+ const brush=library.querySelector('.brush-panel');
+ brush.querySelector('#useLandscapeBrush').checked=false;
+ advanced.append(brush,library.querySelector('.real-flora-upload'));
+ library.innerHTML='<section class="plant-catalog"><div data-plant-page="home"><h3>Озеленение</h3><button type="button" data-plant-group="trees">Деревья <span>›</span></button><button type="button" data-plant-group="shrubs">Кустарники и почвопокровные <span>›</span></button></div><div data-plant-page="list" hidden><button type="button" data-plant-back>← Озеленение</button><h3></h3><div class="plant-species-list"></div></div><div data-plant-page="detail" hidden><button type="button" data-plant-back></button><h3></h3><div class="plant-detail-preview"></div><button type="button" class="primary plant-place">Посадить на участке</button></div></section>';
+ const home=library.querySelector('[data-plant-page=home]');
+ const list=library.querySelector('[data-plant-page=list]');
+ const detail=library.querySelector('[data-plant-page=detail]');
+ const grid=list.querySelector('.plant-species-list');
+ const preview=detail.querySelector('.plant-detail-preview');
+ list.insertBefore(search,grid);grid.append(...items);detail.append(advanced);
+ let group='',entry=null,stages=[],cards=[],selectedStage=-1;
+ function show(page){
+  for(const panel of [home,list,detail])panel.hidden=panel!==page;
+  $('#left').scrollTop=0;
+ }
+ function clearPlacement(){
+  state.placing=null;plantPlacementStage=null;pointMode=[];refreshDraft();syncMobilePlacementHint();
+ }
+ function filter(){
+  const query=search.value.toLocaleLowerCase('ru').trim();
+  for(const item of items)item.hidden=catalog(item.dataset.item)?.group!==group||!item.textContent.toLocaleLowerCase('ru').includes(query);
+ }
+ search.oninput=filter;
+ for(const button of home.querySelectorAll('[data-plant-group]'))button.onclick=()=>{
+  clearPlacement();group=button.dataset.plantGroup;
+  const title=group==='trees'?'Деревья':'Кустарники и почвопокровные';
+  list.querySelector('h3').textContent=title;
+  detail.querySelector('[data-plant-back]').textContent='← '+title;
+  search.value='';filter();show(list);
+ };
+ list.querySelector('[data-plant-back]').onclick=()=>{clearPlacement();show(home);};
+ detail.querySelector('[data-plant-back]').onclick=()=>{clearPlacement();show(list);};
+ const arm=()=>{
+  state.placing=entry.id;plantPlacementStage=stages[selectedStage]||null;
+  refreshPlantAssetStatus();syncMobilePlacementHint();
+ };
+ detail.querySelector('.plant-place').onclick=()=>{
+  arm();
+  if(window.innerWidth<=850)activateMobilePanel('scene');
+  status('Выбрано: '+entry.name+'. Нажмите на участок.');
+ };
+ advanced.ontoggle=()=>{if(advanced.open&&entry&&!detail.hidden)refreshPlantAssetStatus(entry.id);};
+ advanced.querySelector('#vegetationGlb').onchange=e=>importPlantGlb(e.target.files?.[0],entry.id);
+ advanced.querySelector('#removePlantGlb').onclick=()=>removePlantGlb(entry.id);
+ library.refreshPlantCards=()=>{
+  if(detail.hidden||!cards.length)return;
+  stages=applyGrowthCardsR346(cards,entry.id,{},coniferCatalogStages(entry.id))||[];
+  if(state.placing===entry.id)plantPlacementStage=stages[selectedStage]||null;
+ };
+ for(const item of items)item.onclick=()=>{
+  clearPlacement();entry=catalog(item.dataset.item);
+  if(!entry)return;
+  stages=[];cards=[];selectedStage=-1;advanced.open=false;
+  detail.querySelector('h3').textContent=entry.name;
+  preview.replaceChildren();
+  const conifer=coniferCatalogStages(entry.id);
+  const supported=Object.hasOwn(NATIVE_GROWTH_CARD_PROFILES,entry.id)||entry.group==='shrubs'||conifer;
+  preview.classList.toggle('plant-growth-large',Boolean(supported));
+  const ages={oak:[15,60,150],'thuja-smaragd':[5,15,45],'ph-fir-sapling':[10,45,100],apple:[5,18,50]}[entry.id]||[10,35,75];
+  if(supported){
+   cards=ages.map((age,index)=>{
+    const button=document.createElement('button');button.type='button';button.dataset.testAge=String(age);
+    button.setAttribute('aria-pressed','false');
+    button.onclick=()=>{
+     selectedStage=index;
+     cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===index)));
+     if(state.placing===entry.id)plantPlacementStage=stages[index]||null;
+    };
+    return button;
+   });
+   preview.append(...cards);
+  }else{
+   const img=item.querySelector('img')?.cloneNode();
+   if(img){img.loading='eager';img.onerror=()=>{img.onerror=null;img.src=fallbackIconURL(entry);};preview.append(img);}
+  }
+  show(detail);
+  library.refreshPlantCards();
+  preview.scrollLeft=0;
+  if(entry.id==='pine')loadMatureScotsPine();
+  else if(entry.id==='spruce'||entry.group==='shrubs'&&entry.id!=='spirea'&&SHRUB_3D_MODELS[entry.id])loadCuratedAdultTree(entry.id);
+ };
+}
+let plantPlacementStage=null;
+function plantGrowthFields(entry){
+ const stage=plantPlacementStage;
+ if(!stage)return {};
+ const fields={height:stage.height,diameter:stage.diameter};
+ const key={pine:'pine',spruce:'spruce',apple:'apple',sakura:'sakura',rowan:'rowan',birch:'birch',oak:'oak','ph-fir-sapling':'fir','thuja-smaragd':'thuja',willow:'willow',maple:'maple'}[entry.id];
+ if(key)fields[key]=stage[key]||{age:stage.age};
+ return fields;
+}
 function chooseTool(t){
+ plantPlacementStage=null;
+ $('#library').refreshPlantCards=null;
  riverReplaceR219=null;if(riverGestureR219){riverGestureR219=null;if(controls)controls.enabled=state.view!=='walk';}
  wallLightPlaceR214=null;
  if(pondGestureR139)cancelPondGestureR139();
@@ -3486,7 +3603,7 @@ function chooseTool(t){
  if(t==='light'){const tabs=wallLightTabsR214();$('#library').prepend(tabs);refreshGardenLightCatalogPreviews();}
  if(t==='plant'){
   $('#vegetationGlb').onchange=e=>importPlantGlb(e.target.files?.[0]);
-  $('#removePlantGlb').onclick=removePlantGlb;
+  $('#removePlantGlb').onclick=()=>removePlantGlb();
   refreshPlantAssetStatus();
  }
  if(t==='surface'||t==='plant'){
@@ -3517,7 +3634,8 @@ function chooseTool(t){
   panel.querySelectorAll('[data-pond-mode]').forEach(b=>b.onclick=()=>{if(pondGestureR139)cancelPondGestureR139();pondModeR139=b.dataset.pondMode;pointMode=[];refreshDraft();syncPondToolsR139();status($('#pondModeHintR139').textContent);});
   $('#pondWidthR139').oninput=e=>$('#pondWidthValueR139').textContent=e.target.value+' м';$('#pondTopR139').onclick=()=>{if(state.view!=='2d')setView('2d');};syncPondToolsR139();
  }
- if(desktopSurface||desktopPlant)filterCatalog();
+ if(desktopSurface)filterCatalog();
+ if(t==='plant')openPlantCatalog($('#library'));
  if(t==='select')status('Выбирайте объекты щелчком, перетаскивайте мышью, редактируйте размеры справа.');
 }
 function syncSurfacePaintMode(){
@@ -3625,9 +3743,10 @@ async function parseImportedGlb(bytes){
   return await new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
  }finally{ktx2.dispose()}
 }
-function refreshPlantAssetStatus(){
+function refreshPlantAssetStatus(species=state.placing){
+ $('#library')?.refreshPlantCards?.();
  const el=$('#floraModelStatus');if(!el)return;
- const species=state.placing,name=catalog(species)?.name;
+ const name=catalog(species)?.name;
  if(!VEGETATION_SPECIES[species]){
   el.textContent='Сначала выберите конкретный вид растения.';return;
  }
@@ -3637,8 +3756,8 @@ function refreshPlantAssetStatus(){
  if(source){source.hidden=!reference;source.innerHTML=reference?
   '<a href="'+reference.sourcePage+'" target="_blank" rel="noopener noreferrer">Источник CC0: '+reference.name+'</a><small>Скачайте GLB, затем загрузите его выше — собственный файл имеет приоритет.</small>':'';}
 }
-async function importPlantGlb(file){
- const input=$('#vegetationGlb'),species=state.placing;
+async function importPlantGlb(file,species=state.placing){
+ const input=$('#vegetationGlb');
  if(!file)return;
  if(!VEGETATION_SPECIES[species]){status('Сначала выберите вид дерева или кустарника из каталога.');input.value='';return}
  if(!file.name.toLowerCase().endsWith('.glb')||file.size>35*1024*1024){
@@ -3662,8 +3781,7 @@ async function importPlantGlb(file){
  }catch(e){status('Ошибка GLB-растения: '+(e?.message||e))}
  finally{input.disabled=false;input.value=''}
 }
-function removePlantGlb(){
- const species=state.placing;
+function removePlantGlb(species=state.placing){
  if(!VEGETATION_SPECIES[species])return status('Сначала выберите вид растения.');
  importedPlantModels.delete(species);plantSpeciesStored.delete(species);
  localStorage.setItem(FLORA,JSON.stringify([...plantSpeciesStored]));
@@ -4227,7 +4345,7 @@ function renderProps(){
  (isLight?'<div class="light-physical-inspector"><strong>СВЕТ · РЕАЛЬНЫЙ 3D-КОРПУС</strong><label for="lampBrightness">Яркость <output id="lampBrightnessValue">'+Math.round(lightBrightness*100)+'%</output></label><input type="range" min="0" max="200" step="5" id="lampBrightness" value="'+Math.round(lightBrightness*100)+'"><label for="lampKelvin">Цветовая температура</label><select id="lampKelvin">'+[[2200,'2200 K · янтарный'],[2700,'2700 K · тёплый'],[3000,'3000 K · нейтрально-тёплый'],[4000,'4000 K · нейтральный']].map(([k,n])=>'<option value="'+k+'"'+(lightKelvin===k?' selected':'')+'>'+n+'</option>').join('')+'</select><small>Реальный источник внутри модели. Ночью свет влияет на растения и поверхности. Положение лампы не меняется.</small></div>':'')+(isLight&&o.catalogId==='globe'?'<div class="light-physical-inspector"><label for="lampGlobeSize">Диаметр светильника-шара</label><select id="lampGlobeSize">'+[[1,'40 см · стандартный'],[2,'25 см · малый'],[3,'60 см · большой'],[4,'80 см · XL']].map(([v,name])=>'<option value="'+v+'"'+(globeVariant===v?' selected':'')+'>'+name+'</option>').join('')+'</select><small>4 размера по вашему референсу. Сохраняем координаты каждого шара.</small></div>':'')+(isPine?('<div class="pine-real-status" role="status">'+pineAssetStatus+
   (bundledModelFailures.has('pine')?'<button type="button" id="pineRetryModel">Повторить загрузку GLB</button>':'')+'</div>'+
   '<small>Сохранены родные материалы ветвей и хвои.</small>'):'')+'<div class="object-actions"><button id="rotateLeft" type="button" title="Повернуть Q">↶ Повернуть −15°</button><button id="rotateRight" type="button" title="Повернуть E">↷ Повернуть +15°</button></div><button class="action primary" id="applyProps">Применить</button><button class="action" id="duplicateObject" title="Быстрая копия · D">Дублировать объект</button><button class="action" id="deleteObject" title="Удалить выделенный · Delete">Удалить объект · Delete</button><p class="hint">Delete или Backspace — удалить, Q/E — поворот 15°, Shift+Q/E — 5°, D — копия. Ctrl+Z — вернуть удалённое. Координаты сохраняются в метрах.</p>';
- if(ref.type==='object'&&catalog(o.catalogId)?.group==='trees')appendTreeAssetInfo(el,o);
+
   if(ref.type==='extra'&&isLegacyFirExtra(o.type)){const card=document.createElement('div');card.className='roof-garland-editor';card.textContent='Модель: FORMA · гибридная пихта R28';el.prepend(card);}
  if(ref.type==='house'||ref.type==='building'){
   if(ref.type==='house'){
@@ -4313,6 +4431,9 @@ function renderProps(){
  });
  if(isShrub||isTreeEditor){const ageButtons=el.querySelectorAll('[data-willow-age],[data-maple-age],[data-oak-age],[data-sakura-age],[data-thuja-age],[data-rowan-age],[data-birch-age],[data-shrub-size]');applyGrowthCardsR346(ageButtons,o.catalogId,o);}
  if(isPine||isSpruce)mountConiferGrowthCards(el,o);
+ if(ref.type==='object'&&['trees','shrubs'].includes(catalog(o.catalogId)?.group)){
+  for(const card of el.querySelectorAll('.forma-growth-card-r346'))card.parentElement.classList.add('plant-growth-large');
+ }
  if(isPine)mountPineGrowth(el,o,{onCommit:value=>commitSelectedPineGrowth(o,value)});
  if(isSpruce)mountSpruceGrowth(el,o,{onCommit:value=>commitSelectedSpruceGrowth(o,value)});
  if(isMaple)mountMapleGrowth(el,o,value=>commitSelectedMapleGrowth(o,value));
@@ -5544,7 +5665,7 @@ function place(world){
  }
  else if(tool==='plant'||tool==='landscape'||tool==='light'){
   const good=catalog(state.placing);if(!good){status('Объект недоступен в каталоге');return}
-  doc.objects.push({id:id(),catalogId:state.placing,type:good.group,x:point.x,y:point.y,diameter:good.diameter||1.6,height:good.group==='trees'?(TREE_HEIGHT_M[state.placing]||12):good.group==='shrubs'?(SHRUB_HEIGHT_M[state.placing]||.95):good.group==='lights'?(gardenLightingSpec[state.placing]?.height||good.height||.9):.95,variant:tool==='plant'?Number($('#plantVariant')?.value||1):1,rotation:0})
+  doc.objects.push({id:id(),catalogId:state.placing,type:good.group,x:point.x,y:point.y,diameter:good.diameter||1.6,height:good.group==='trees'?(TREE_HEIGHT_M[state.placing]||12):good.group==='shrubs'?(SHRUB_HEIGHT_M[state.placing]||.95):good.group==='lights'?(gardenLightingSpec[state.placing]?.height||good.height||.9):.95,variant:tool==='plant'?Number($('#plantVariant')?.value||1):1,rotation:0,...(tool==='plant'?plantGrowthFields(good):{})})
  }else extra.push({id:id(),type:state.placing,x:point.x,y:point.y,rotation:0});
  save();rebuild();
 }
@@ -6230,7 +6351,7 @@ function beginBrush(world){
  }else{
   const diameter=Number(entry.diameter)||1.6;
   doc.objects.push({id:id(),catalogId:state.placing,type:entry.group,x:first.x,y:first.y,
-   diameter,height:entry.group==='trees'?(TREE_HEIGHT_M[state.placing]||12):(SHRUB_HEIGHT_M[state.placing]||.95),variant:Number($('#plantVariant')?.value||1),rotation:0});
+   diameter,height:entry.group==='trees'?(TREE_HEIGHT_M[state.placing]||12):(SHRUB_HEIGHT_M[state.placing]||.95),variant:Number($('#plantVariant')?.value||1),rotation:0,...plantGrowthFields(entry)});
  }
  state.painting=true;controls.enabled=state.view!=='walk';canvas.setPointerCapture?.(state.activePointer);
  if(state.tool==='plant')rebuild();
@@ -6279,7 +6400,7 @@ function advanceBrush(world){
    if(doc.objects.length>=500)break;
    if(!inParcel(p,doc.site))continue;
    doc.objects.push({id:id(),catalogId:state.placing,type:stroke.entry.group,x:p.x,y:p.y,
-    diameter:stroke.entry.diameter||1.6,height:stroke.entry.group==='trees'?(TREE_HEIGHT_M[state.placing]||12):(SHRUB_HEIGHT_M[state.placing]||.95),variant:Number($('#plantVariant')?.value||1),rotation:0});
+    diameter:stroke.entry.diameter||1.6,height:stroke.entry.group==='trees'?(TREE_HEIGHT_M[state.placing]||12):(SHRUB_HEIGHT_M[state.placing]||.95),variant:Number($('#plantVariant')?.value||1),rotation:0,...plantGrowthFields(stroke.entry)});
    stroke.lastPlant=p;placed++;
   }
   if(placed)scheduleBrushRebuild();
