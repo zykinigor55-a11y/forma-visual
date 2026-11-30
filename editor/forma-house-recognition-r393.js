@@ -59,10 +59,20 @@ export function prepareRecognizedRoof(T,host,data){
  const result=recognizeHouse(T,host);
  if(host.userData.archStyle!=='custom-glb'||result.limited)return result;
  const protectedIds=new Set([...(Object.keys(data?.finishes||{})),...(data?.parts||[]).map(p=>p.importWall?.meshId).filter(x=>x!=null)]);
- for(const r of result.nodes){const n=r.n,g=n.geometry,id=n.userData.extMeshId;if(!r.roofTris.size||result.roofMeshes.includes(n)||protectedIds.has(id)||Array.isArray(n.material)||n.isSkinnedMesh||n.isInstancedMesh||Object.keys(g.morphAttributes||{}).length||id==null)continue;
- const roof=[],rest=[],idx=g.index;for(let i=0;i<r.triCount;i++){const dest=r.roofTris.has(i)?roof:rest;for(let j=0;j<3;j++)dest.push(idx?idx.getX(i*3+j):i*3+j);}
- if(!roof.length||!rest.length)continue;const roofGeo=g.clone(),wallGeo=g.clone();roofGeo.clearGroups();wallGeo.clearGroups();roofGeo.setIndex(roof);wallGeo.setIndex(rest);roofGeo.setDrawRange(0,Infinity);wallGeo.setDrawRange(0,Infinity);
- const child=new T.Mesh(roofGeo,n.material.clone());child.name='FORMA recognized roof';child.userData={architecturePart:'roof-layer',extMeshId:'roof:'+id,recognizedRoof:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;n.geometry=wallGeo;n.add(child);g.dispose();result.roofMeshes.push(child);
+ for(const r of result.nodes){const n=r.n,g=n.geometry,id=n.userData.extMeshId;if(!r.roofTris.size||protectedIds.has(id)||Array.isArray(n.material)||n.isSkinnedMesh||n.isInstancedMesh||Object.keys(g.morphAttributes||{}).length||id==null)continue;
+ const planes=result.patches.map(p=>({p,tris:p.tris.filter(t=>t.record===r).map(t=>t.index)})).filter(p=>p.tris.length).sort((a,b)=>a.tris[0]-b.tris[0]);
+ if(planes.length===1&&result.roofMeshes.includes(n))continue;
+ const rest=[],idx=g.index,indices=tris=>tris.flatMap(i=>[0,1,2].map(j=>idx?idx.getX(i*3+j):i*3+j));
+ for(let i=0;i<r.triCount;i++)if(!r.roofTris.has(i))rest.push(i);
+ if(!planes.length)continue;
+ const originalPlane=rest.length?null:planes.shift();
+ const originalIndices=indices(originalPlane?originalPlane.tris:rest);
+ if(!originalIndices.length)continue;
+ const subset=tri=>{const geo=g.clone();geo.clearGroups();geo.setIndex(tri);geo.setDrawRange(0,Infinity);return geo;};
+ const children=planes.map(({tris})=>{const child=new T.Mesh(subset(indices(tris)),n.material.clone());child.name='FORMA recognized roof';child.userData={architecturePart:'roof-layer',extMeshId:'roof:'+id+':'+tris[0],recognizedRoof:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;return child;});
+ n.geometry=subset(originalIndices);g.dispose();result.roofMeshes=result.roofMeshes.filter(x=>x!==n);
+ if(originalPlane){n.userData.recognizedRoof=true;result.roofMeshes.push(n);}
+ for(const child of children){n.add(child);result.roofMeshes.push(child);}
  }
  return result;
 }
@@ -70,6 +80,7 @@ export function recognizedCategory(T,host,mesh,point,normal,base){
  if(mesh.userData.exteriorPart)return base;
  const a=recognizeHouse(T,host);if((a.roofMeshes.includes(mesh)||mesh.userData.recognizedRoof)&&normal.y>.18)return 'roof';
  if(base==='window'||base==='base'||base==='soffit')return base;
+ const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];if(Math.abs(normal.y)<.2&&mats.some(m=>m&&(m.transmission>.25||m.transparent&&m.opacity<.55)))return 'window';
  if(normal.y>.18){for(const p of a.patches){if(Math.abs(p.normal.dot(point)-p.normal.dot(p.tris[0].center))>.055)continue;for(const t of p.tris){if(t.record.n!==mesh)continue;if(Math.abs(atXZ(t,point.x,point.z)-point.y)<.055)return 'roof';}}}
  if(Math.abs(normal.y)<.18&&base==='unknown')return 'facade';
  return base;
