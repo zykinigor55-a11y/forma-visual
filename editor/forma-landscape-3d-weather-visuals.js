@@ -145,7 +145,7 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  uniform sampler2D reflection;uniform vec3 skyTint;uniform float ready,clock,rain;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  void main(){
- float edge=1.-smoothstep(.62,1.,length(vPuddleUv*2.-1.));if(edge<.01)discard;
+ float edge=1.-smoothstep(.76,1.,length(vPuddleUv*2.-1.));if(edge<.01)discard;
  vec3 V=normalize(cameraPosition-vPuddleWorld);
  float fres=.035+.965*pow(1.-clamp(V.y,0.,1.),4.);
  vec2 p=vPuddleWorld.xz*3.;vec2 cell=floor(p);vec2 q=fract(p)-vec2(.2+.6*hash(cell),.2+.6*hash(cell+19.));
@@ -157,7 +157,7 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  vec3 reflected=skyTint*.65;
  if(valid>.5)reflected=texture2D(reflection,clamp(uv,.002,.998)).rgb;
  vec3 bottom=vec3(.019,.023,.020);
- vec3 color=mix(bottom,reflected,clamp(.20+fres*.75,.0,.94));
+ vec3 color=mix(bottom,reflected,clamp(.31+fres*.65,.0,.96));
  color+=vec3(.006)*abs(ring);
  gl_FragColor=vec4(color,edge*.90);
  #include <tonemapping_fragment>
@@ -165,19 +165,19 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  }`});
  mat.userData.formaPlanarR273=true;
  const make=(x,z,rx,rz,angle,base,grass)=>{
-  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+(grass?.018:.004);
-  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.018:-.004,base(x+dx,z+dz)-height+(grass?.012:.002)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
+  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+(grass?.018:.008);
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.018:-.004,base(x+dx,z+dz)-height+(grass?.012:.005)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
-  const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
+  const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.userData.formaPathPuddleR368=!grass;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
   if(grass)zones.push({x,z,rx,rz});
  };
  // Pavers: position elongated irregular pools entirely inside measured ribbons.
- let made=0;const pathCenters=[];const maxPath=Math.max(3,Math.round(5+amount*19));
+ let made=0;const pathCenters=[];const maxPath=Math.max(3,Math.round(5+amount*25));
  const candidates=paths.flatMap(rows=>rows.length===2?[{row:{x:(rows[0].x+rows[1].x)/2,z:(rows[0].z+rows[1].z)/2,w:Math.min(rows[0].w,rows[1].w)},next:rows[1]}]:rows.slice(1,-1).map((row,i)=>({row,next:rows[i+2]})));
  if(candidates.length)for(let k=0;k<maxPath;k++){
   const i=Math.floor((k+.45)*candidates.length/maxPath);const item=candidates[Math.min(candidates.length-1,i)];if(!item)continue;
-  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.70,.33+amount*.25);
-  if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.12))continue;
+  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.72,.34+amount*.32);
+  if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.06))continue;
   if(Math.abs(groundAt(row.x+Math.cos(a)*len,row.z+Math.sin(a)*len)-groundAt(row.x-Math.cos(a)*len,row.z-Math.sin(a)*len))>.09)continue;
   make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+(options.pathSurfaceOffset??.075),false);pathCenters.push({x:row.x,z:row.z,len});made++;
  }
@@ -227,10 +227,10 @@ export function applyWetMaterialResponse(root,atmosphere){
   if(!m.userData)m.userData={};
   if(m.userData.formaDryRoughness===undefined)m.userData.formaDryRoughness=m.roughness;
   // No fake mirror-like roof: even at 100%, retain material roughness.
-  const roofMetal=metal.has(m),path=paving.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:path?.59:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.15,1);
+  const roofMetal=metal.has(m),path=paving.has(m);m.roughness=clamp(m.userData.formaDryRoughness*(1-strength*(roofMetal?.20:path?.72:.66)),roofMetal?Math.min(m.userData.formaDryRoughness,.30):.15,1);
   if(m.userData.formaDryEnvR270===undefined)m.userData.formaDryEnvR270=m.envMapIntensity??1;
-  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:path?1.65:.38));
-  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.39:.12));}
+  m.envMapIntensity=m.userData.formaDryEnvR270*(1+strength*(roofMetal?.10:path?2.05:.38));
+  if(m.color){if(!m.userData.formaDryColorR269)m.userData.formaDryColorR269=m.color.clone();m.color.copy(m.userData.formaDryColorR269).multiplyScalar(1-strength*(path?.30:.12));}
   if(path){
    // Spatially varying thin water film on the existing paving mesh, not a new overlay.
    if(!m.userData.formaWetFilmR271){
@@ -238,7 +238,7 @@ export function applyWetMaterialResponse(root,atmosphere){
     m.userData.formaWetFilmR271=wet;
     m.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);shader.uniforms.formaWetFilm=wet;
      shader.vertexShader='varying vec3 formaWetWorld;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nformaWetWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
-     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.21*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.16*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3)+.08*sin(formaWetWorld.x*19.7+formaWetWorld.z*13.1);roughnessFactor=mix(roughnessFactor,mix(.18,.46,clamp(wetPattern,0.,1.)),formaWetFilm);');
+     shader.fragmentShader='varying vec3 formaWetWorld; uniform float formaWetFilm;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat wetPattern=.5+.21*sin(formaWetWorld.x*2.1+sin(formaWetWorld.z*3.2))+.16*cos(formaWetWorld.z*4.1+formaWetWorld.x*1.3)+.08*sin(formaWetWorld.x*19.7+formaWetWorld.z*13.1);roughnessFactor=mix(roughnessFactor,mix(.095,.34,clamp(wetPattern,0.,1.)),formaWetFilm);');
     };m.customProgramCacheKey=()=>key+'|wet-film-r295';
    }
    m.userData.formaWetFilmR271.value=strength;
@@ -251,8 +251,8 @@ export function applyWetLawnR271(root,atmosphere){
  const seen=new Set();root.traverse(n=>{if(!n.isMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){
   if(!m?.isMeshStandardMaterial||seen.has(m))continue;seen.add(m);m.userData=m.userData||{};
   const u=m.userData,base=u.formaDryGrassR271||(u.formaDryGrassR271={color:m.color.clone(),rough:m.roughness,env:m.envMapIntensity??1,coat:m.clearcoat,coatRough:m.clearcoatRoughness});
-  m.color.copy(base.color).multiplyScalar(1-wet*.22);m.roughness=base.rough*(1-wet*.46);m.envMapIntensity=base.env*(1+wet*1.2);
-  if(m.isMeshPhysicalMaterial){m.clearcoat=Math.max(base.coat||0,wet*.23);m.clearcoatRoughness=wet>0?.32:base.coatRough;}
+  m.color.copy(base.color).multiplyScalar(1-wet*.15);m.roughness=Math.max(.22,base.rough*(1-wet*.56));m.envMapIntensity=base.env*(1+wet*1.65);
+  if(m.isMeshPhysicalMaterial){m.clearcoat=Math.max(base.coat||0,wet*.32);m.clearcoatRoughness=wet>0?.24:base.coatRough;}
  }});
 }
 
@@ -291,7 +291,7 @@ export function updatePuddleReflectionR273(T,renderer,scene,root,camera,{mobile=
  const now=performance.now(),mats=new Set(puddles.map(n=>n.material)),uniforms=[...mats].map(m=>m.uniforms);
  for(const u of uniforms){u.clock.value=now*.001;u.rain.value=raining?1:0;if(scene.fog?.color)u.skyTint.value.copy(scene.fog.color);}
  let p=planarR273.get(renderer);
- const size=low?160:mobile?256:512,aspect=Math.max(.3,Math.min(3,camera.aspect));
+ const size=force&&!low?512:low?160:mobile?256:512,aspect=Math.max(.3,Math.min(3,camera.aspect));
  const width=Math.max(64,Math.round(size*Math.min(1,aspect))),height=Math.max(64,Math.round(size/Math.max(1,aspect)));
  if(!p||p.width!==width||p.height!==height){
   releasePuddleReflectionR273(renderer);
@@ -304,7 +304,7 @@ export function updatePuddleReflectionR273(T,renderer,scene,root,camera,{mobile=
  const key=camera.matrixWorld.elements.map(v=>v.toFixed(3)).join(',')+'|'+camera.projectionMatrix.elements.map(v=>v.toFixed(4)).join(',');
  const interval=Math.max(low?800:mobile?280:120,p.cost*(mobile?5:3));
  if(!force&&p.valid&&((now-p.last<interval)||(key===p.key&&p.revision===revision&&now-p.last<(raining?1400:4500))))return;
- const heights=puddles.map(n=>n.position.y).sort((a,b)=>a-b),level=heights[Math.floor(heights.length/2)];
+ const pathPools=puddles.filter(n=>n.userData.formaPathPuddleR368);const candidates=pathPools.length?pathPools:puddles;const nearest=[...candidates].sort((a,b)=>a.position.distanceToSquared(camera.position)-b.position.distanceToSquared(camera.position)).slice(0,5);const heights=nearest.map(n=>n.position.y).sort((a,b)=>a-b),level=heights[Math.floor(heights.length/2)];
  const c=p.cam,eye=camera.getWorldPosition(new T.Vector3()),direction=camera.getWorldDirection(new T.Vector3());
  if(eye.y<level+.06){for(const u of uniforms)u.ready.value=0;return;}
  const normal=new T.Vector3(0,1,0),rotation=new T.Matrix4().extractRotation(camera.matrixWorld),up=new T.Vector3(0,1,0).applyMatrix4(rotation).reflect(normal);
