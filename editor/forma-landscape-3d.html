@@ -843,7 +843,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 </script>
 <style>
 .extGridR391{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 0}.extCardR391{min-width:0;min-height:106px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 5px!important;white-space:normal!important;border-radius:12px!important;text-align:center;font-size:12px;line-height:1.25}.extCardR391 svg{width:58px!important;height:58px!important;flex:none!important;filter:drop-shadow(0 5px 4px #0003)}.extModelThumbR392{width:100%;height:88px;object-fit:contain;display:block;pointer-events:none}.extCardR391:has(.extModelThumbR392){min-height:132px}.extCardR391.active{border-color:#c9ab7c!important;box-shadow:inset 0 0 18px #c9ab7c20}.extBackR391,.extActionR391{width:100%;margin:5px 0;min-height:42px}.extTitleR391{font-size:17px;display:block;padding:4px 0 8px}.extFieldR391{display:block!important;margin:12px 0!important}.extFieldR391 select,.extFieldR391 input:not([type=color]){display:block;width:100%;margin-top:5px;box-sizing:border-box}.extFieldR391 input[type=color]{display:block;width:100%;height:38px;margin-top:5px}.extNoteR391{font-size:12px;line-height:1.55;opacity:.78}body[data-ext-editing=true] #desktopInspectorNav{display:none!important}body[data-ext-editing=true] #objectInspectorDock>h3{display:none!important}body[data-ext-editing=true] #mobileObjectMove{display:none!important}body[data-ext-editing=true] #properties [hidden]{display:none!important}
-</style></head>
+</style><style>#extPlacementDockR392{position:fixed;z-index:1800;bottom:86px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;max-width:calc(100vw - 30px);width:max-content;box-sizing:border-box;padding:10px 12px;border:1px solid #b69d775e;border-radius:15px;background:#242628;color:#f0e9dc;box-shadow:0 12px 40px #0005;font-size:12px;flex-wrap:wrap}#extPlacementDockR392[hidden]{display:none!important}#extPlacementDockR392 button{min-height:40px;padding:8px 12px;border-radius:9px}#extPlacementDockR392 button.primary{background:#c7ad84;color:#211f1c}#extPlacementDockR392 button:disabled{opacity:.38}#extPlacementDockR392 span{padding:4px 6px}@media(max-width:850px){#extPlacementDockR392{bottom:112px;max-width:calc(100vw - 20px)}#extPlacementDockR392 span{width:100%;text-align:center}}</style></head>
 <body>
 <div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Запуск архитектурной лаборатории FORMA" aria-hidden="true" hidden>
 <div id="fs26stage"><div id="fs26title">ВХОД В ЛАБОРАТОРИЮ</div><div id="fs26track"><div id="fs26rail"><div id="fs26beam"></div></div>
@@ -3681,7 +3681,7 @@ function plantGrowthFields(entry){
  return fields;
 }
 function chooseTool(t){
- exteriorModeR373=false;extSelectionR373=null;extPendingR373=null;delete document.body.dataset.extEditing;clearExtGuideR391();scene?.traverse(n=>{if(n.userData.selectionRing)n.visible=true;});
+ exteriorModeR373=false;extSelectionR373=null;extPendingR373=null;delete document.body.dataset.extEditing;clearExtGuideR391();extPlacementDockR392();scene?.traverse(n=>{if(n.userData.selectionRing)n.visible=true;});
  pondEditR372=null;pondNodeR372=-1;delete document.body.dataset.pondContext;
  plantPlacementStage=null;
  $('#library').refreshPlantCards=null;
@@ -4700,22 +4700,43 @@ function extAutoPoseR391(hit,p){
  else{a.y+=.025;b.y+=.025;}
  return extLinePoseR391(a,b);
 }
-function extShowGuideR391(hit,pose){
- clearExtGuideR391();if(!pose)return;const a=hit.host.localToWorld(pose.a.clone()),b=hit.host.localToWorld(pose.b.clone());const g=new THREE.BufferGeometry().setFromPoints([a,b]);extGuideR391=new THREE.Line(g,new THREE.LineBasicMaterial({color:'#efc992',depthTest:false,transparent:true,opacity:.95}));extGuideR391.renderOrder=80;extGuideR391.userData.editorOnly=true;extGuideR391.raycast=()=>{};scene.add(extGuideR391);renderGate.invalidate();
+function extPreviewR392(hit,p){
+ clearExtGuideR391();if(!p?.position)return;
+ try{const model=createExtPartR392(THREE,p);model.position.fromArray(p.position);if(p.quaternion)model.quaternion.fromArray(p.quaternion);
+  const wrapper=new THREE.Group();wrapper.matrixAutoUpdate=false;hit.host.updateMatrixWorld(true);wrapper.matrix.copy(hit.host.matrixWorld);wrapper.add(model);wrapper.userData.editorOnly=true;
+  model.traverse(n=>{if(!n.isMesh)return;n.raycast=()=>{};n.castShadow=false;n.receiveShadow=false;n.renderOrder=81;for(const m of (Array.isArray(n.material)?n.material:[n.material]))if(m){m.transparent=true;m.opacity=.55;m.depthWrite=false;if(m.color)m.color.lerp(new THREE.Color('#d9b988'),.38);}});
+  scene.add(wrapper);extGuideR391=wrapper;renderGate.invalidate();
+ }catch(e){console.warn('FORMA placement preview',e);}
+}
+function extPlacementDockR392(){
+ let dock=document.getElementById('extPlacementDockR392');if(!dock){dock=document.createElement('div');dock.id='extPlacementDockR392';dock.setAttribute('role','toolbar');document.body.append(dock);}
+ const pending=extPendingR373;dock.hidden=!pending;if(!pending)return;dock.replaceChildren();
+ const hint=document.createElement('span');hint.textContent=pending.candidate?'Проверьте положение детали':pending.first?'Укажите конец линии':'Выберите место на доме';dock.append(hint);
+ const button=(label,fn,primary=false,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;if(primary)b.className='primary';b.onclick=fn;dock.append(b);};
+ button('Отмена',()=>{extPendingR373=null;clearExtGuideR391();extPlacementDockR392();status('Монтаж отменён.');renderGate.invalidate();});
+ button('Установить',()=>extCommitPlacementR392(false),true,!pending.candidate);
+ button('Установить ещё',()=>extCommitPlacementR392(true),false,!pending.candidate||!!pending.p.replacePartR374);
+}
+function extCandidateR392(hit,pending,hover=false){
+ const p={...pending.p,window:pending.p.window?{...pending.p.window}:undefined},point=hit.point.clone(),ref=selectable(hit.key);
+ if(['vent','chimney'].includes(p.kind)){if(hit.category!=='roof'||hit.normal.y<.25)return 'Выберите поверхность ската.';p.position=point.toArray();p.surfaceNormal=hit.normal.toArray();p.quaternion=[0,0,0,1];}
+ else if(p.kind==='window'){const result=prepareMeasuredWindowR374(hit,p,ref);if(typeof result==='string')return result;if(result.oldPart){if(p.replacePartR374&&p.replacePartR374!==result.oldPart)return 'В выбранном месте уже есть другое окно.';p.replacePartR374=result.oldPart;}}
+ else{let pose=pending.auto&&!pending.first?extAutoPoseR391(hit,p):null;if(!pose&&pending.first)pose=extLinePoseR391(pending.first,point);if(!pose)return pending.first?'Слишком короткая линия.':'first';p.position=pose.position;p.quaternion=pose.quaternion;p.length=pose.length;}
+ return p;
+}
+function extCommitPlacementR392(repeat){
+ const pending=extPendingR373,c=pending?.candidate;if(!c)return;const ref=selectable(pending.key);if(!ref?.obj)return;
+ const p={...c};clearExtGuideR391();push();const data=extDataR373(ref.obj);if(p.replacePartR374){data.parts=data.parts.filter(v=>v.id!==p.replacePartR374);delete p.replacePartR374;}data.parts.push(p);state.selected=pending.key;extPendingR373=null;save();rebuild();extSelectionR373={key:state.selected,partId:p.id};status('Элемент установлен.');
+ if(repeat){const draft={...pending.p,id:'ext-'+Date.now().toString(36)};delete draft.replacePartR374;extPendingR373={key:pending.key,first:null,auto:pending.auto,p:draft};extSelectionR373=null;status('Выберите место следующего элемента.');}else{state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();}
+ extPlacementDockR392();renderGate.invalidate();
 }
 let extHoverAtR391=0;
-function extHoverR391(e){if(!exteriorModeR373||!extPendingR373?.auto||e.buttons||e.pointerType==='touch'||performance.now()-extHoverAtR391<90)return;extHoverAtR391=performance.now();const p=extPendingR373.p;if(['window','vent','chimney'].includes(p.kind))return;const hit=extHitR373(e);if(!hit||hit.key!==extPendingR373.key){clearExtGuideR391();renderGate.invalidate();return;}extShowGuideR391(hit,extAutoPoseR391(hit,p));}
+function extHoverR391(e){const pending=extPendingR373;if(!exteriorModeR373||!pending||pending.candidate||e.buttons||e.pointerType==='touch'||performance.now()-extHoverAtR391<130)return;extHoverAtR391=performance.now();const hit=extHitR373(e);if(!hit||hit.key!==pending.key){clearExtGuideR391();renderGate.invalidate();return;}const p=extCandidateR392(hit,pending,true);if(typeof p==='string'){clearExtGuideR391();renderGate.invalidate();return;}extPreviewR392(hit,p);}
 function extClickR373(e){
  if(!exteriorModeR373||state.view==='2d'||document.body.dataset.presentation==='true'||!extDownR373||extDownR373[2]!==e.pointerId||Math.hypot(e.clientX-extDownR373[0],e.clientY-extDownR373[1])>(e.pointerType==='touch'?12:8))return;
- extDownR373=null;
- const hit=extHitR373(e);if(!hit)return;const ref=selectable(hit.key);if(!ref?.obj)return;const pending=extPendingR373;
- if(pending){if(pending.key!==hit.key){status('Выберите поверхность того же дома.');return;}const p=pending.p,point=hit.point.clone(),q=new THREE.Quaternion();
- if(['vent','chimney'].includes(p.kind)){if(hit.category!=='roof'||hit.normal.y<.25){status('Выберите поверхность ската.');return;}p.position=point.toArray();p.surfaceNormal=hit.normal.toArray();p.quaternion=q.toArray();}
- else if(p.kind==='window'){const prepared=prepareMeasuredWindowR374(hit,p,ref);if(typeof prepared==='string'){status(prepared);return;}if(prepared.oldPart)p.replacePartR374=prepared.oldPart;}
- else{let pose=pending.auto&&!pending.first?extAutoPoseR391(hit,p):null;if(!pose){if(!pending.first){pending.first=point;status('Автопривязка недоступна здесь. Укажите конец линии.');return;}pose=extLinePoseR391(pending.first,point);if(!pose){status('Слишком короткая линия.');return;}}p.position=pose.position;p.quaternion=pose.quaternion;p.length=pose.length;}
- clearExtGuideR391();push();const data=extDataR373(ref.obj);if(p.replacePartR374){data.parts=data.parts.filter(v=>v.id!==p.replacePartR374);delete p.replacePartR374;}data.parts.push(p);extPendingR373=null;save();rebuild();extSelectionR373={key:hit.key,partId:p.id};status('Элемент установлен.');
- }else extSelectionR373=hit;
- state.selected=hit.key;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();renderGate.invalidate();
+ extDownR373=null;const hit=extHitR373(e);if(!hit)return;const ref=selectable(hit.key);if(!ref?.obj)return;const pending=extPendingR373;
+ if(pending){if(pending.key!==hit.key){status('Выберите поверхность того же дома.');return;}const p=extCandidateR392(hit,pending);if(p==='first'){pending.first=hit.point.clone();pending.candidate=null;clearExtGuideR391();extPlacementDockR392();status('Укажите конец линии.');return;}if(typeof p==='string'){status(p);return;}pending.candidate=p;extPreviewR392(hit,p);extPlacementDockR392();status('Проверьте положение и подтвердите установку.');return;}
+ extSelectionR373=hit;state.selected=hit.key;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();renderGate.invalidate();
 }
 function extPassportR373(){const rows=[];for(const g of pickables){const key=g.userData.key;if(!['house','building'].includes(selectable(key)?.type))continue;const data=selectable(key)?.obj?.exterior;if(!data)continue;const finishes=[];g.traverse(n=>{if(n.userData.exteriorFinish)finishes.push({surface:n.name||n.userData.extMeshId,...n.userData.exteriorFinish});});rows.push({building:key,finishes,parts:data.parts||[]});}return rows;}
 
@@ -7371,7 +7392,7 @@ const up=e=>{
  }
  state.down=null;
 };
-installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointerdown',e=>{extDownR373=exteriorModeR373&&(e.pointerType!=='mouse'||e.button===0)&&touchPointers.size<=1?[e.clientX,e.clientY,e.pointerId]:null;});canvas.addEventListener('pointerup',extClickR373);canvas.addEventListener('pointermove',extHoverR391);canvas.addEventListener('pointerleave',()=>{clearExtGuideR391();renderGate.invalidate();});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&extPendingR373){extPendingR373=null;clearExtGuideR391();status('Установка отменена.');renderGate.invalidate();}});
+installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointerdown',e=>{extDownR373=exteriorModeR373&&(e.pointerType!=='mouse'||e.button===0)&&touchPointers.size<=1?[e.clientX,e.clientY,e.pointerId]:null;});canvas.addEventListener('pointerup',extClickR373);canvas.addEventListener('pointermove',extHoverR391);canvas.addEventListener('pointerleave',()=>{if(!extPendingR373?.candidate)clearExtGuideR391();renderGate.invalidate();});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&extPendingR373){extPendingR373=null;clearExtGuideR391();extPlacementDockR392();status('Установка отменена.');renderGate.invalidate();}});
  canvas.addEventListener('dblclick',e=>{if(desktopPondR139()&&pondModeR139==='polygon'&&pointMode.length>=3){e.preventDefault();finishContour();}});
  canvas.addEventListener('lostpointercapture',e=>{if(directTreeGestureR171?.id===e.pointerId){endDirectTreeR171(e);touchPointers.delete(e.pointerId);}if(state.view==='walk'&&e.pointerType==='mouse'&&walkDrag?.id===e.pointerId){walkDrag=null;state.down=null;}});
  canvas.addEventListener('pointercancel',e=>{if(endDirectTreeR171(e)){touchPointers.delete(e.pointerId);return;}if(state.view==='walk'&&walkDrag?.id===e.pointerId)walkDrag=null;if(pondGestureR139?.id===e.pointerId)cancelPondGestureR139();touchPointers.delete(e.pointerId);tapCancelled=true;if(e.pointerId!==state.activePointer)return;stopTerrainHold();state.down=null;if(state.painting){if(brushStroke)finishBrush();else{state.painting=false;commitTerrainStroke()}}terrainStrokeLast=null;if(state.drag&&state.draggingMoved)save();state.drag=false;state.draggingMoved=false;state.painting=false;state.dragAnchor=null;state.dragPoints=null;state.dragOriginal=null;state.r74ScreenDrag=false;state.mobileMoveMode=false;window.FORMA_FINISH_TREE_MOVE_R74?.();controls.touches.ONE=state.tool==='terrain'?null:THREE.TOUCH.ROTATE;controls.enabled=state.view!=='walk';syncSelectedObjectDock(selectable(state.selected),$('#selectedObjectName')?.textContent||'Объект')});
