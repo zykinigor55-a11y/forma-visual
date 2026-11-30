@@ -1,0 +1,6 @@
+/* FORMA P43: pure metric geometry. */
+export function corners(b){const a=(Number(b.rotation)||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>({x:b.x+x*b.width*c-y*b.height*s,y:b.y+x*b.width*s+y*b.height*c}));}
+export function nearestOnSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return{x:a.x+t*dx,y:a.y+t*dy};}
+export function magneticPoint(p,vertices,edges,tol){let best=null,d=tol;for(const v of vertices){const q=Math.hypot(p.x-v.x,p.y-v.y);if(q<d){best={...v,kind:'vertex'};d=q}}if(best)return best;for(const [a,b] of edges){const v=nearestOnSegment(p,a,b),q=Math.hypot(p.x-v.x,p.y-v.y);if(q<d){best={...v,kind:'edge'};d=q}}return best;}
+export function gestureView(anchor,mid,rect,w,h,scale){const vw=w/scale,vh=h/scale,px=Math.min(rect.width/vw,rect.height/vh);return {x:anchor.x-(mid.x-rect.left-rect.width/2)/px,y:anchor.y-(mid.y-rect.top-rect.height/2)/px};}
+export function rectangularChains(b,w,h){const ps=corners(b),l=Math.min(...ps.map(p=>p.x)),r=Math.max(...ps.map(p=>p.x)),t=Math.min(...ps.map(p=>p.y)),bt=Math.max(...ps.map(p=>p.y));if(l<0||t<0||r>w||bt>h)return [];return [[{x:0,y:t},{x:l,y:t},{x:r,y:t},{x:w,y:t}],[{x:r,y:0},{x:r,y:t},{x:r,y:bt},{x:r,y:h}]];}

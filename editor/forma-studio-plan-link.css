@@ -207,3 +207,7 @@ body.forma-render-clean-r293 #formaEngineeringOverlayP38{display:none!important}
 #faLandscapeMasterplan #lpMobileSheetBar button{min-height:40px!important}
 #faLandscapeMasterplan .lp-assets button{touch-action:manipulation}
 }
+
+/* P43 precision controls. */
+#faLandscapeMasterplan [data-auto-chains-p43][aria-pressed=true]{background:#d0b58b!important;color:#25241f!important;border-color:#d0b58b!important}
+@media(max-width:760px){#faLandscapeMasterplan #lpCommandsP40{column-gap:4px;row-gap:4px}#faLandscapeMasterplan #lpCommandsP40>button{flex:1;white-space:nowrap;padding:4px 5px!important}}
