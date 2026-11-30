@@ -1,7 +1,7 @@
 /* Preserve source transforms and material groups; isolate disconnected imported
  * shells only on explicit opt-in. Source geometry is never mutated. */
 export function connectedTriangleGroups(vertices,indices,tolerance=.00002){
- const parents=[],vertexKeys=new Map(),owners=new Map(),roots=[];
+ const parents=[],vertexKeys=new Map(),owners=new Map();
  const root=i=>{while(parents[i]!==i){parents[i]=parents[parents[i]];i=parents[i];}return i;};
  const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parents[Math.max(a,b)]=Math.min(a,b);};
  const count=indices.length/3;if(count>90000)return null;
@@ -22,8 +22,8 @@ export function isolateImportedShells(T,host){
   const subset=tris=>{const geo=g.clone(),ix=tris.flatMap(i=>indices.slice(i*3,i*3+3));geo.setIndex(ix);geo.clearGroups();geo.setDrawRange(0,Infinity);
    if(multi){let last=-1,start=0;for(let j=0;j<tris.length;j++){const m=materialAt(tris[j]);if(m!==last){if(last>=0)geo.addGroup(start,j*3-start,last);start=j*3;last=m;}}if(last>=0)geo.addGroup(start,tris.length*3-start,last);}
    const compact=geo.toNonIndexed();geo.dispose();compact.computeBoundingBox();compact.computeBoundingSphere();return compact;};
-  const material=n.material,children=groups.slice(1).map(tris=>{const child=new T.Mesh(subset(tris),multi?material.map(m=>m.clone()):material.clone());child.name=(n.name||'Mesh')+' · shell '+tris[0];child.userData={...n.userData,formaIsolatedShell:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;return child;});
-  n.geometry=subset(groups[0]);g.dispose();for(const c of children)n.add(c);split++;added+=children.length;
+  const material=n.material,partMaterial=(geo,clone)=>{if(!multi)return clone?material.clone():material;const used=[...new Set(geo.groups.map(q=>q.materialIndex))];if(used.length===1){geo.clearGroups();return clone?material[used[0]].clone():material[used[0]];}for(const q of geo.groups)q.materialIndex=used.indexOf(q.materialIndex);return used.map(i=>clone?material[i].clone():material[i]);},children=groups.slice(1).map(tris=>{const geo=subset(tris);const child=new T.Mesh(geo,partMaterial(geo,true));child.name=(n.name||'Mesh')+' · shell '+tris[0];child.userData={...n.userData,formaIsolatedShell:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;return child;});
+  n.geometry=subset(groups[0]);n.material=partMaterial(n.geometry,false);g.dispose();for(const c of children)n.add(c);split++;added+=children.length;
  }
  return {split,added,skipped};
 }
