@@ -1,3 +1,4 @@
+import {addTimberOpeningWall} from './forma-timber-opening-seats-v1.js?v=1';
 import {createPart as makeExteriorWindowP374} from './forma-exterior-r375.js?v=R397';
 import {reflowOpening,openingOverlap} from './forma-openings-r395.js?v=R395';
 /* FORMA architectural houses: metrically correct footprints, distinct facade
@@ -209,7 +210,7 @@ function addWindowFinishing(facade,T,o,style){
  const p=windowTrimProfile(style),w=o.width,h=o.height,x=o.x;
  const bottom=o.bottom,cy=bottom+h*.5,scandi=style==='scandi';
  const wood=['scandi','timber','logcabin','chalet','tiny','bungalow'].includes(style);
- const outer=mat(T,p.material,wood?.78:.55,scandi?0:wood?.03:.35);
+ const outer=mat(T,style==='logcabin'?'#303537':p.material,wood?.78:.55,scandi?0:wood?.03:.35);
  const reveal=mat(T,scandi?'#50585A':['barn','modern','hightech','panoramic'].includes(style)?
   '#343E42':wood?'#A89C87':'#C2C0B8',.87,scandi?0:.03);
  const seal=mat(T,'#192023',.94,.025);
@@ -231,7 +232,7 @@ function addWindowFinishing(facade,T,o,style){
  }
  // External architraves live outside the glass aperture and physically
  // touch the facade. They are narrower on minimal aluminum buildings.
- const cw=p.width,cz=scandi?.152:.095+p.depth*.46;
+ const cw=p.width,cz=scandi?.152:style==='logcabin'?.100+p.depth*.5:.095+p.depth*.46;
  for(const side of [-1,1]){
   box(facade,T,cw,h+cw*.62,p.depth,
    x+side*(w*.5+cw*.5+.013),cy+cw*.10,cz,outer)
@@ -314,7 +315,7 @@ function addWindowFinishing(facade,T,o,style){
  * The wall envelope below consists only of closed wall segments *outside*
  * measured door and window apertures. Door/window meshes occupy the void.
  */
-function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,night,interiorConfig,exterior}){
+function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,night,interiorConfig,exterior,timberType='lafet'}){
  const plan=facadeOpeningSchedule({width:w,depth:d,height:h,style,type});
  for(const [face,openings] of Object.entries(plan))openings.forEach((o,i)=>{o.originalSlot=face+':'+i;});
  g.userData.openingConflicts=[];
@@ -334,9 +335,16 @@ function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,ni
   facade.position.set(px,0,pz);facade.rotation.y=angle;g.add(facade);
   const openings=plan[name];
   const patches=wallPatches(span,.48,h-.09,openings.map(o=>o.custom?{...o,width:o.width+.08,bottom:o.bottom-.04,height:o.height+.08}:o));
-  // Each measured facade segment remains a genuine 190mm thick wall.
+  // Timber seats are part of the actual crown geometry, regenerated on every facade rebuild.
+  const timberWall=style==='logcabin';
+  const isRect=o=>{if(!o.custom)return true;const c=o.custom.facadeOpening?.contour;if(!Array.isArray(c)||c.length!==4)return false;return c.every((v,i)=>{const q=c[(i+1)%4];return Math.abs(v[0]-q[0])<1e-5||Math.abs(v[1]-q[1])<1e-5})&&c.every(v=>Math.abs(Math.abs(v[0])-o.width/2)<.005&&(Math.abs(v[1])<.005||Math.abs(v[1]-o.height)<.005));};
+  if(timberWall){
+   const seats=openings.map(o=>isRect(o)?{...o,cut:true}:{...o,width:o.width+.08,bottom:o.bottom-.04,height:o.height+.08,cut:false});
+   addTimberOpeningWall(T,facade,{span,bottom:.48,top:h-.09,openings:seats,type:timberType,facade:name},material);
+  }
+  // Non-timber styles retain their existing measured shell.
   const shellThickness=.19;
-  for(const patch of patches){
+  if(!timberWall)for(const patch of patches){
    const segment=add(facade,T,
     measuredFacadePatchGeometry(T,patch,span,material.userData?.tileMetres||1.8),
     material,patch.x,patch.y,0);
@@ -353,9 +361,9 @@ function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,ni
   for(const opening of openings){
    if(opening.custom){const p=opening.custom,f=p.facadeOpening,contour=f.contour,ww=opening.width,hh=opening.height,pad=.04;
     // Real closed wall geometry: four-sided infill with an exact polygonal aperture.
-    const outer=new T.Shape();outer.moveTo(-ww/2-pad,-pad);outer.lineTo(ww/2+pad,-pad);outer.lineTo(ww/2+pad,hh+pad);outer.lineTo(-ww/2-pad,hh+pad);outer.closePath();const hole=new T.Path();[...contour].reverse().forEach((v,i)=>i?hole.lineTo(v[0],v[1]):hole.moveTo(v[0],v[1]));hole.closePath();outer.holes.push(hole);
-    const geom=new T.ExtrudeGeometry(outer,{depth:.19,bevelEnabled:false,curveSegments:1});geom.translate(0,0,-.095);const infill=new T.Mesh(geom,material);infill.position.set(opening.x,opening.bottom,0);infill.castShadow=infill.receiveShadow=true;infill.userData.architecturePart='solid-wall';infill.userData.facade=name;facade.add(infill);
-    const window=makeExteriorWindowP374(T,p);window.position.set(opening.x,opening.bottom,.025);window.userData.architecturePart=p.kind;window.userData.architectureOpening={facade:name,width:ww,height:hh,bottom:opening.bottom,x:opening.x,originalSlot:opening.originalSlot,kind:p.kind,contour};facade.add(window);continue;
+    if(!timberWall||!isRect(opening)){const outer=new T.Shape();outer.moveTo(-ww/2-pad,-pad);outer.lineTo(ww/2+pad,-pad);outer.lineTo(ww/2+pad,hh+pad);outer.lineTo(-ww/2-pad,hh+pad);outer.closePath();const hole=new T.Path();[...contour].reverse().forEach((v,i)=>i?hole.lineTo(v[0],v[1]):hole.moveTo(v[0],v[1]));hole.closePath();outer.holes.push(hole);
+    const geom=new T.ExtrudeGeometry(outer,{depth:.19,bevelEnabled:false,curveSegments:1});geom.translate(0,0,-.095);const infill=new T.Mesh(geom,material);infill.position.set(opening.x,opening.bottom,0);infill.castShadow=infill.receiveShadow=true;infill.userData.architecturePart='solid-wall';infill.userData.facade=name;facade.add(infill);}
+    const window=makeExteriorWindowP374(T,p);window.position.set(opening.x,opening.bottom,.025);window.userData.architecturePart=p.kind;window.userData.architectureOpening={facade:name,width:ww,height:hh,bottom:opening.bottom,x:opening.x,originalSlot:opening.originalSlot,kind:p.kind,contour};facade.add(window);if(timberWall&&isRect(opening)&&opening.kind==='window')addWindowFinishing(facade,T,opening,style);continue;
    }
    let part;
    if(opening.kind==='garage'){
@@ -788,7 +796,7 @@ export function createArchitecturalBuilding(THREE,building,{night=false,interior
     // Dark weather-resistive rainscreen membrane appears between REAL
     // vertical board joints; it must not reveal old beige wall texture.
     material:style==='scandi'?new THREE.MeshStandardMaterial({
-     color:'#424A4C',roughness:.96,metalness:0}):wallMaterial,night,interiorConfig:interior,exterior:b.exterior});
+     color:'#424A4C',roughness:.96,metalness:0}):wallMaterial,night,interiorConfig:interior,exterior:b.exterior,timberType:['lafet','log','round'].includes(b.timberType)?b.timberType:'lafet'});
   g.userData.facadeSchedule=facadePlan;
   const darkTrim=mat(THREE,'#262B2D',.52,.34);
   // Thin projecting base and eave band cast physically grounded shadows.
@@ -804,27 +812,8 @@ export function createArchitecturalBuilding(THREE,building,{night=false,interior
     for(const z of [-d/2-.12,d/2+.12])
      box(g,THREE,.29,.22,.39,w/2-.08,yy,z,timber);
    }
-   // Existing doors/windows remain real apertures: only wood runs on solids.
-   for(const [face,span,px,pz,angle] of [
-    ['front',w,0,d/2,0],['rear',w,0,-d/2,Math.PI],
-    ['left',d,-w/2,0,-Math.PI/2],['right',d,w/2,0,Math.PI/2]
-   ]){
-    const openings=facadePlan[face],trim=new THREE.Group();
-    trim.position.set(px,0,pz);trim.rotation.y=angle;trim.name='lafet-courses-'+face;g.add(trim);
-    // Exactly 290 mm crown pitch. Seams break at real apertures, not across glazing.
-    for(let yy=.72;yy<bodyHeight-.16;yy+=.29){
-     const occupied=openings.filter(o=>yy>o.bottom-.045&&yy<o.bottom+o.height+.045)
-      .map(o=>[o.x-o.width/2-.045,o.x+o.width/2+.045]).sort((a,b)=>a[0]-b[0]);
-     let at=-span/2+.13;
-     for(const [lo,hi] of [...occupied,[span/2-.13,span/2-.13]]){
-      if(lo>at+.12){
-       box(trim,THREE,lo-at,.018,.035,(at+lo)/2,yy,.127,seam);
-       box(trim,THREE,lo-at,.022,.014,(at+lo)/2,yy+.041,.118,timber);
-      }
-      at=Math.max(at,hi);
-     }
-    }
-   }  }
+   // Crown seams and seats now belong to the measured timber mesh; no overlay strips.
+  }
   if(['barn','scandi','modern','classic','modular','panoramic','duplex','tiny'].includes(style))
    for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])
     box(g,THREE,.059,bodyHeight-.45,.059,x,bodyHeight/2+.22,z,darkTrim);
