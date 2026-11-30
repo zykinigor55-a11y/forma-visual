@@ -11,15 +11,17 @@ function approvedLafet({span,bottom,top,openings=[],sectionWidth=.25,courseHeigh
  const phase=arguments[0].phase||0;const source=APPROVED_LAFET,sy=courseHeight/.333,sx=sectionWidth/.25,minY=Math.min(...source.map(q=>q[1])),profile=source.map(([z,y])=>[z*sx,(y-minY)*sy]),maxY=Math.max(...profile.map(q=>q[1])),lo=-span/2,hi=span/2;
  const holes=[...openings,...notches].map(o=>({l:Math.max(lo,o.x-o.width/2),r:Math.min(hi,o.x+o.width/2),b:o.bottom,t:o.bottom+o.height,cut:o.cut!==false})).filter(o=>o.r>o.l&&o.t>bottom&&o.b<top),pos=[],uv=[],color=[];let courses=0,cutFaces=0;
  const uniq=a=>[...new Set(a.map(x=>Math.round(x*1e8)/1e8))].sort((a,b)=>a-b),half=sectionWidth/2,land=.120,transition=.035,flat=Math.max(.015,half-.025);
+ const horizontalSeats=openings.flatMap(o=>{let b=o.casingWidth??.14,l=o.x-o.width/2-b-.015,r=o.x+o.width/2+b+.015;return [{l,r,b:o.bottom+o.height,t:o.bottom+o.height+b+.015},...(o.kind==='door'?[]:[{l,r,b:o.bottom-b-.015,t:o.bottom}])];});
+ const horizontalLimit=(x,y)=>{let w=half;for(let o of horizontalSeats){let a=Math.max(0,Math.min(1,(x-o.l+transition)/transition,(o.r+transition-x)/transition,(y-o.b+transition)/transition,(o.t+transition-y)/transition));w=Math.min(w,half-a*(half-flat));}return w;};
  function limit(x,active){let w=half;for(let o of [...active,...cornerSeats]){if(!o.cut)continue;let d=x<=o.l+E?o.l-x:x>=o.r-E?x-o.r:Infinity;if(d<=land+transition+E)w=Math.min(w,flat+(half-flat)*Math.max(0,Math.min(1,(d-land)/transition)))}return w}
  function tri(a,b,c,shade=1,end=false){let u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);if(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])<1e-10)return;for(let p of [a,b,c]){pos.push(...p);uv.push(end?p[2]/.42:(p[0]+span/2)/1.8,p[1]/.42);color.push(shade,shade*.995,shade*.98)}if(shade<.95)cutFaces++}
  const quad=(a,b,c,d,s=1,end=false)=>{tri(a,b,c,s,end);tri(a,c,d,s,end)};
- for(let base=bottom-phase;base<top-E;base+=courseHeight){courses++;let start=Math.max(bottom,base),end=Math.min(base+maxY,top);if(end<=start+E)continue;let ys=uniq([start,end,...profile.map(q=>base+q[1]).filter(y=>y>start+E&&y<end-E),...holes.flatMap(o=>[o.b,o.t]).filter(y=>y>start+E&&y<end-E)]);
+ for(let base=bottom-phase;base<top-E;base+=courseHeight){courses++;let start=Math.max(bottom,base),end=Math.min(base+maxY,top);if(end<=start+E)continue;let ys=uniq([start,end,...profile.map(q=>base+q[1]).filter(y=>y>start+E&&y<end-E),...holes.flatMap(o=>[o.b,o.t]).filter(y=>y>start+E&&y<end-E),...horizontalSeats.flatMap(o=>[o.b-transition,o.b,o.t,o.t+transition]).filter(y=>y>start+E&&y<end-E)]);
  for(let j=0;j<ys.length-1;j++){let y0=ys[j],y1=ys[j+1],mid=(y0+y1)/2,local=mid-base,active=holes.filter(o=>mid>o.b&&mid<o.t),intervals=[];let at=lo;for(let h of active.slice().sort((a,b)=>a.l-b.l)){if(h.l>at+E)intervals.push([at,h.l]);at=Math.max(at,h.r)}if(at<hi-E)intervals.push([at,hi]);
  let edges=[];for(let i=0;i<profile.length;i++){let a=profile[i],b=profile[(i+1)%profile.length];if((a[1]<=local&&b[1]>local)||(b[1]<=local&&a[1]>local)){let value=y=>a[0]+(b[0]-a[0])*(y-base-a[1])/(b[1]-a[1]);edges.push({z:value(mid),value})}}edges.sort((a,b)=>a.z-b.z);
- for(let [l,r] of intervals){let xs=uniq([l,r,...[...active.filter(o=>o.cut),...cornerSeats].flatMap(o=>[o.l-land-transition,o.l-land,o.r+land,o.r+land+transition]).filter(x=>x>l+E&&x<r-E)]);
+ for(let [l,r] of intervals){let xs=uniq([l,r,...[...active.filter(o=>o.cut),...cornerSeats].flatMap(o=>[o.l-land-transition,o.l-land,o.r+land,o.r+land+transition]).filter(x=>x>l+E&&x<r-E),...horizontalSeats.filter(o=>mid>=o.b-transition&&mid<=o.t+transition).flatMap(o=>[o.l-transition,o.l,o.r,o.r+transition]).filter(x=>x>l+E&&x<r-E)]);
  for(let k=0;k<edges.length-1;k+=2){let L=edges[k].value,R=edges[k+1].value;
- for(let i=0;i<xs.length-1;i++){let a=xs[i],b=xs[i+1],limA=limit(a,active),limB=limit(b,active),bound=(x,y,edge,lim)=>[x,y,Math.max(-lim,Math.min(lim,edge(y)))],A=bound(a,y0,R,limA),B=bound(b,y0,R,limB),C=bound(b,y1,R,limB),D=bound(a,y1,R,limA),F=bound(a,y0,L,limA),G=bound(b,y0,L,limB),H=bound(b,y1,L,limB),I=bound(a,y1,L,limA),shade=limit((a+b)/2,active)<half-.0001?.78:1;
+ for(let i=0;i<xs.length-1;i++){let a=xs[i],b=xs[i+1],limA=limit(a,active),limB=limit(b,active),bound=(x,y,edge,lim)=>{lim=Math.min(lim,horizontalLimit(x,y));return [x,y,Math.max(-lim,Math.min(lim,edge(y)))]},A=bound(a,y0,R,limA),B=bound(b,y0,R,limB),C=bound(b,y1,R,limB),D=bound(a,y1,R,limA),F=bound(a,y0,L,limA),G=bound(b,y0,L,limB),H=bound(b,y1,L,limB),I=bound(a,y1,L,limA),shade=Math.min(limit((a+b)/2,active),horizontalLimit((a+b)/2,mid))<half-.0001?.78:1;
  quad(A,B,C,D,shade);quad(G,F,I,H,shade);quad(F,G,B,A);quad(D,C,H,I);if(i===0)quad(F,A,D,I,.92,true);if(i===xs.length-2)quad(B,G,H,C,.92,true);
  }
  }
@@ -99,7 +101,7 @@ for(let o of openings){
  }
  if(o.kind==='door'){
  part('wood_casing_graphite',x,y,0,fw-2*frameSize,fh-2*frameSize,.06,'door-leaf',true);part('steel',x+fw*.32,y,.065,.025,.17,.025,'door-handle',true);
- }else if(libraryWindow){for(let p of libraryWindow){let vs=p.vs.map(v=>{let q=add(m,add(mul(u,x+v[0]),mul(n,v[2])));return [q[0],y-fh/2+v[1],q[1]]});parts.push({...p,id:o.id,vs});}
+ }else if(libraryWindow){for(let p of libraryWindow){let orientation=1;try{let contour=wallsToContour(doc.walls);if(contour.some((q,i)=>dist(q,w.a)<.015&&dist(contour[(i+1)%contour.length],w.b)<.015))orientation=-1;}catch(e){}let vs=p.vs.map(v=>{let q=add(m,add(mul(u,x+orientation*v[0]),mul(n,orientation*v[2])));return [q[0],y-fh/2+v[1],q[1]]});parts.push({...p,id:o.id,vs});}
  }else{
  let lightWidth=fw-2*frameSize,lightHeight=fh-2*frameSize;part('glass',x,y,.015,lightWidth,lightHeight,.024,'window-glazing');
  if(fw>1.1){part('steel',x,y,.025,.056,lightHeight,.07,'window-mullion',true);part('seal',x+.037,y,.059,.012,lightHeight,.008,'window-seal',true)}
@@ -110,7 +112,7 @@ for(let o of openings){
  part('steel',x+(fw>1.1?.065:fw*.3),y,.065,.018,.14,.025,'window-handle',true);
  }
  if(o.casing!==false)for(let face of [-1,1]){
- let casingSeat=approved&&w.type==='lafet'?width*.40+.004:width/2+.008,z=face*(casingSeat+casingThick/2),inner=b/2-.025,boardH=casingWidth,lower=o.kind==='door'?o.bottom:o.bottom-boardH+.025,upper=o.bottom+h+boardH-.025,jointGap=.003;
+ let casingSeat=w.type==='lafet'?(approved?width*.40:Math.max(.015,width/2-.025))+.004:width/2+.008,z=face*(casingSeat+casingThick/2),inner=b/2-.025,boardH=casingWidth,lower=o.kind==='door'?o.bottom:o.bottom-boardH+.025,upper=o.bottom+h+boardH-.025,jointGap=.003;
  // Same butt-jointed board construction as the approved round-log casing.
  for(let side of [-1,1])part(casingGroup,x+side*(inner+casingWidth/2), (lower+upper)/2,z,casingWidth,upper-lower,casingThick,'window-casing',true);
  part(casingGroup,x,upper-boardH/2,z,Math.max(.05,2*inner-2*jointGap),boardH,casingThick,'window-casing');
