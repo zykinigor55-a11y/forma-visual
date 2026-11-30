@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R376 · Studio</title>
+<title>FORMA LANDSCAPE · R377 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -826,7 +826,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R376">FORMA<small>LANDSCAPE STUDIO · R376</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R373</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R377">FORMA<small>LANDSCAPE STUDIO · R377</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R373</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1753,7 +1753,7 @@ function setupLawnPreviewR77(){
  const heightRow=range('Высота травы',50,180,()=>lawnHeightR90,'%',n=>{lawnHeightR90=n;},regen);
  range('Плотность',45,160,()=>lawnDensityR90,'%',n=>{lawnDensityR90=n;},regen);
  const pressedRow=range('Примятость',0,100,()=>lawnPressedR90,'%',n=>{lawnPressedR90=n;},regen);
- const flowerRow=range('Количество цветов',0,100,()=>lawnFlowersR88,'%',n=>{lawnFlowersR88=n;setCloverFlowerAmount(turfDetail,n);renderGate.invalidate();},commitLawnR90);
+ const flowerRow=range('Количество цветов',0,100,()=>lawnFlowersR88,'%',n=>{lawnFlowersR88=n;for(const layer of lawnLayersR377(turfDetail))setCloverFlowerAmount(layer,n);renderGate.invalidate();},commitLawnR90);
  const wheatRow=range('Высота колосьев',35,140,()=>lawnWheatHeightR88,' см',n=>{lawnWheatHeightR88=n;},regen);
  const views=document.createElement('div');views.style.cssText='display:flex;gap:6px;justify-content:center';
  function view(close=false){if(state.view!=='3d')setView('3d');controls.target.set(0,0,0);camera.position.set(close?.65:3.7,close?.38:3.5,close?1.25:5.4);camera.lookAt(controls.target);controls.update();updateSun();invalidateTurfDetail();updateTurfDetail();renderGate.invalidate();renderPhotoFrame();}
@@ -2610,7 +2610,7 @@ function flushTerrainPreview(){
  terrainUpdateFrame=0;
  if(!terrainDirty||!terrainMesh?.geometry?.userData?.terrain)return;
  const dirty=terrainDirty;terrainDirty=null;updateGroundRegion(terrainMesh.geometry,dirty);
- if(lawnEnabledR90&&turfDetail){const pad=Math.max(.25,Math.max(doc.site.width,doc.site.height)/GRID*2);reanchorDenseLawn(THREE,turfDetail,lawnSurfaceAtR90,{x0:dirty.x0-pad,x1:dirty.x1+pad,z0:dirty.z0-pad,z1:dirty.z1+pad});}
+ if(lawnEnabledR90&&turfDetail){const pad=Math.max(.25,Math.max(doc.site.width,doc.site.height)/GRID*2);for(const layer of lawnLayersR377(turfDetail))reanchorDenseLawn(THREE,layer,lawnSurfaceAtR90,{x0:dirty.x0-pad,x1:dirty.x1+pad,z0:dirty.z0-pad,z1:dirty.z1+pad});}
  if(renderer?.shadowMap&&(!state.painting||performance.now()-lastTerrainShadow>300)){renderer.shadowMap.needsUpdate=true;lastTerrainShadow=performance.now();}
  if(terrainBrushPreview)drawLocalTerrainBrush(terrainBrushPreview.x,terrainBrushPreview.z);
  renderGate.invalidate();
@@ -2637,6 +2637,7 @@ function commitTerrainStroke(){
 // R21: near-camera ornamental turf detail is visual only. Stable world-space
 // seed, one lightweight mesh, no new project objects or saved coordinates.
 let turfDetail=null,turfCell='',turfMask=null;
+function lawnLayersR377(g){return g?.userData.lawnLayersR377?g.children:g?[g]:[];}
 function disposeTurfDetail(){if(!turfDetail)return;root?.remove(turfDetail);if(turfDetail.userData?.dispose)turfDetail.userData.dispose();else{turfDetail.geometry?.dispose();turfDetail.material?.dispose();}turfDetail=null;}
 function invalidateTurfDetail(){
  temporalRevisionR238++;
@@ -2659,11 +2660,11 @@ function turfContains(p,x,z){
  for(let i=0,j=p.points.length-1;i<p.points.length;j=i++){
   const a=p.points[i],b=p.points[j];
   if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)hit=!hit;
- }return hit;
+ }return hit&&!(p.holes||[]).some(h=>turfContains(h,x,z));
 }
 function turfMasks(){
  const result=[];
- const add=(points,lawn=false)=>{const a=turfArea(points,lawn);if(a)result.push(a)};
+ const add=(points,lawn=false,profile=null,holes=[])=>{const a=turfArea(points,lawn);if(a){a.profile=profile;a.holes=holes.map(p=>turfArea(p)).filter(Boolean);result.push(a)}};
  for(const b of (treeLineupMode?[]:[doc.house,...doc.buildings])){
   if(!b)continue;
   const w=(Number(b.width)||8)/2+.24,h=(Number(b.height)||7)/2+.24,a=(Number(b.rotation)||0)*Math.PI/180;
@@ -2678,11 +2679,12 @@ function turfMasks(){
    try{for(const part of pavingSegments(o,Math.max(.45,lineLength(o.points)/2400))){
     const rows=part.rows||[];add([...rows.map(r=>r.left),...rows.slice().reverse().map(r=>r.right)]);
    }}catch{}
-  }else if(o.geometry==='strip'){try{add(strokeRibbon(smoothPaintPath(o.points),o.width||1.2),group==='lawns')}catch{}}
-  else add(o.points,group==='lawns');
+  }else if(o.geometry==='strip'){try{add(strokeRibbon(smoothPaintPath(o.points),o.width||1.2),group==='lawns',group==='lawns'?o.catalogId:null,o.holes||[])}catch{}}
+  else add(o.points,group==='lawns',group==='lawns'?o.catalogId:null,o.holes||[]);
  }
  return result;
 }
+function lawnProfileAtR377(x,z){const px=x+doc.site.width/2,pz=z+doc.site.height/2;const masks=turfMask||(turfMask=turfMasks());for(let i=masks.length-1;i>=0;i--){const m=masks[i];if(m.lawn&&LAWN_PROFILES[m.profile]&&turfContains(m,px,pz))return m.profile;}return lawnTypeR77;}
 function lawnAllowedR90(x,z){
  if(riverWaterAtR219(x,z)||bareShoreR301(x,z))return false;
  if(root?.userData?.formaPuddleZonesR272?.some(p=>((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2<1.05))return false;
@@ -2763,13 +2765,18 @@ function updateTurfDetail(){
  const focus=lawnEnabledR90?lawnFocusR104(camera,controls,doc.site,ground,state.view):specimen&&camera.position.y-ground>=8?pos(specimen.x,specimen.y):camera.position;
  if(sakuraWebGLDemoR222){const o=doc.objects.find(o=>o.catalogId==='sakura');if(o){const p=pos(o.x,o.y),dx=camera.position.x-p.x,dz=camera.position.z-p.z,d=Math.hypot(dx,dz)||1;focus.set(p.x+dx/d*1.8,0,p.z+dz/d*1.8);}}
  const source=LAWN_PROFILES[lawnTypeR77]||LAWN_PROFILES.universal;
- const profile=lawnEnabledR90?{...source,volumePreviewR231:sakuraWebGLDemoR222||standardVolume,standardVolumeR258:standardVolume,organicR261:standardVolume,viewGrassR262:standardVolume&&!source.crop,fullCarpetR263:standardVolume&&!source.crop,microGrassR264:standardVolume&&!source.crop,edgeWidthR261:standardVolume&&!source.crop?lawnEdgeWidthR261:0,integrated:lawnIntegratedR90,season:doc.atmosphere.season,height:source.crop?lawnWheatHeightR88/100:source.height*lawnHeightR90/100*(standardVolume?1.18:1),density:source.density*lawnDensityR90/100*(standardVolume?1.12:1),pressedAmount:standardVolume&&!source.stripes?lawnPressedR90*.65:lawnPressedR90,flowerAmount:lawnFlowersR88}:null;
+ const makeProfileR377=(source,id)=>({...source,volumePreviewR231:sakuraWebGLDemoR222||standardVolume,standardVolumeR258:standardVolume,organicR261:standardVolume,viewGrassR262:standardVolume&&!source.crop,fullCarpetR263:standardVolume&&!source.crop,microGrassR264:standardVolume&&!source.crop,edgeWidthR261:standardVolume&&!source.crop?lawnEdgeWidthR261:0,integrated:lawnIntegratedR90,season:doc.atmosphere.season,height:source.crop?lawnWheatHeightR88/100:source.height*lawnHeightR90/100*(standardVolume?1.18:1),density:source.density*lawnDensityR90/100*(standardVolume?1.12:1),pressedAmount:standardVolume&&!source.stripes?lawnPressedR90*.65:lawnPressedR90,flowerAmount:lawnFlowersR88});
+ const profile=lawnEnabledR90?makeProfileR377(source,lawnTypeR77):null;
  const cx=Math.floor(focus.x/3),cz=Math.floor(focus.z/3);
  const viewR142=grassViewR142(camera,state.view,focus);const dense=!!profile;const cellR106=mobile?(window.FORMA_GRAPHICS_R105==='eco'?2.2:1.8):(lawnIntegratedR90?1.2:.6);const key=(dense?Math.round(focus.x/cellR106)+':'+Math.round(focus.z/cellR106)+':'+autoReduced+':'+quality+':'+(sceneAdaptiveR256.phase==='basic'):cx+':'+cz)+':'+doc.atmosphere.season+':'+mobile+':'+(profile?lawnTypeR77:'default')+':'+viewR142.key;
  if(turfCell===key&&turfDetail){if(!turfDetail.visible){turfDetail.visible=true;renderGate.invalidate()}return;}
  disposeTurfDetail();
  turfCell=key;turfMask=turfMask||turfMasks();
- if(dense){const contactSide=squareTerrainSide(doc.site);turfDetail=createDenseLawn(THREE,{profile,focus,mobile,contactMap:groundContactTexture(contactSide),contactSide,low:quality==='eco'||gpuRecoveryR140||(!standardVolume&&autoReduced)||sceneAdaptiveR256.phase==='basic',terrainAt:lawnSurfaceAtR90,contains:(x,z)=>(sakuraWebGLDemoR222||viewR142.contains(x,z))&&lawnAllowedR90(x,z),bounds:{x0:-doc.site.width/2,x1:doc.site.width/2,z0:-doc.site.height/2,z1:doc.site.height/2},outerBounds:profile.edgeWidthR261?{x0:-Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),x1:Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),z0:-Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261),z1:Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261)}:null,edgeWeight:profile.edgeWidthR261?(x,z)=>viewR142.contains(x,z)?lawnEdgeWeightR261(x,z):0:null});root.add(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();return;}
+ if(dense){const contactSide=squareTerrainSide(doc.site);const create=(profile,id,bounds,low,base)=>createDenseLawn(THREE,{profile,focus,mobile,contactMap:groundContactTexture(contactSide),contactSide,low,terrainAt:lawnSurfaceAtR90,contains:(x,z)=>(sakuraWebGLDemoR222||viewR142.contains(x,z))&&lawnAllowedR90(x,z)&&lawnProfileAtR377(x,z)===id,bounds,outerBounds:base&&profile.edgeWidthR261?{x0:-Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),x1:Math.min(contactSide/2,doc.site.width/2+profile.edgeWidthR261),z0:-Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261),z1:Math.min(contactSide/2,doc.site.height/2+profile.edgeWidthR261)}:null,edgeWeight:base&&profile.edgeWidthR261?(x,z)=>viewR142.contains(x,z)?lawnEdgeWeightR261(x,z):0:null});
+ const ids=[...new Set([lawnTypeR77,...turfMask.filter(m=>m.lawn&&LAWN_PROFILES[m.profile]).map(m=>m.profile)])],allBounds={x0:-doc.site.width/2,x1:doc.site.width/2,z0:-doc.site.height/2,z1:doc.site.height/2},low=quality==='eco'||gpuRecoveryR140||(!standardVolume&&autoReduced)||sceneAdaptiveR256.phase==='basic';
+ if(ids.length===1)turfDetail=create(profile,lawnTypeR77,allBounds,low,true);
+ else{const group=new THREE.Group();group.name='forma-multi-lawn-r377';group.userData.lawnLayersR377=true;for(const id of ids){const base=id===lawnTypeR77,ms=turfMask.filter(m=>m.lawn&&m.profile===id);const bounds=base?allBounds:{x0:Math.min(...ms.map(m=>m.x0))-doc.site.width/2,x1:Math.max(...ms.map(m=>m.x1))-doc.site.width/2,z0:Math.min(...ms.map(m=>m.z0))-doc.site.height/2,z1:Math.max(...ms.map(m=>m.z1))-doc.site.height/2};const p=base?profile:makeProfileR377(LAWN_PROFILES[id],id);group.add(create(p,id,bounds,low||ids.length>3,base));}group.userData.bladeCount=group.children.reduce((n,g)=>n+(g.userData.bladeCount||0),0);group.userData.dispose=()=>group.children.forEach(g=>g.userData.dispose?.());turfDetail=group;}
+ root.add(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();return;}
  const positions=[],colors=[],radius=profile?(mobile?3.6:5.0):specimen?(mobile?9:13):(mobile?6.5:9),step=profile?(mobile?.073:.058)/Math.sqrt(profile.density):mobile?.115:.095;
  const mx=cx*3+1.5,mz=cz*3+1.5;
  const autumn=doc.atmosphere.season==='autumn';
@@ -3246,8 +3253,9 @@ function drawObject(o,entry,key){
  if(['trees','shrubs'].includes(group)){g.userData.formaPlantBoundsR142={height:Math.max(.5,Number(o.height)||3),diameter:Math.max(.5,Number(o.diameter)||3)};adaptivePlantGroupsR142.push(g);}
  if(g.userData?.botanicalLod)botanicalGroups.push(g);
 }
-function polygon(points,y,color,water=false,materialId='universal'){
+function polygon(points,y,color,water=false,materialId='universal',holes=[]){
  const shape=new THREE.Shape();points.forEach((pt,i)=>{const p=pos(pt.x,pt.y);i?shape.lineTo(p.x,-p.z):shape.moveTo(p.x,-p.z)});shape.closePath();
+ for(const ring of holes){if(ring.length<3)continue;const hole=new THREE.Path();ring.forEach((pt,i)=>{const p=pos(pt.x,pt.y);i?hole.lineTo(p.x,-p.z):hole.moveTo(p.x,-p.z)});hole.closePath();shape.holes.push(hole);}
  const geo=new THREE.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
  const verts=geo.attributes.position;
  // Stable metre-based UVs; every patch shares the same world origin.
@@ -3261,8 +3269,8 @@ function polygon(points,y,color,water=false,materialId='universal'){
   color:({'natural':'#48686a','formal-pond':'#486e80','bio-pond':'#4a6c61'})[materialId]||'#527780',roughness:.24,metalness:.04,transparent:true,opacity:.96,
   clearcoat:.75,clearcoatRoughness:.19,envMapIntensity:1.15,side:THREE.DoubleSide,
   bumpMap:waterRippleTexture,bumpScale:sceneAtmosphere.ripples*.00023
- }):surfaceMaterial(THREE,materialId,color);
- m.side=THREE.DoubleSide;const o=mesh(geo,m);o.castShadow=false;
+ }):surfaceMaterial(THREE,LAWN_PROFILES[materialId]?.photo||materialId,color);
+ if(LAWN_PROFILES[materialId]?.crop)m.color.multiply(new THREE.Color('#d6c093'));m.side=THREE.DoubleSide;const o=mesh(geo,m);o.castShadow=false;
  if(water){o.userData.formaWater=true;o.receiveShadow=false;waterSurfaces.push(o)}
  return o;
 }
@@ -3293,7 +3301,7 @@ function drawArea(o,entry,key){
   if(swept.length>=3)g.add(polygon(swept,entry.group==='fills'?.014:.008,entry.color||'#78965d',false,o.catalogId));
  }else if(isPath){
   for(const part of pavingSegments(o,Math.max(.45,lineLength(o.points)/2400))){const material=CATALOG.find(x=>x.id===part.catalogId)||entry;const surface=drawPavingRibbon(part,material,part.rows);if(surface)g.add(surface);}
- }else if(pts.length>=3)g.add(polygon(pts,entry.group==='fills'?.014:entry.group==='lawns'?.008:.055,entry.color||'#6d9874',entry.group==='ponds',o.catalogId));
+ }else if(pts.length>=3)g.add(polygon(pts,entry.group==='fills'?.014:entry.group==='lawns'?.008+Math.min(.006,doc.objects.indexOf(o)*.00006):.055,entry.color||'#6d9874',entry.group==='ponds',o.catalogId,entry.group==='lawns'?o.holes||[]:[]));
  if(lawnIntegratedR90&&entry.group==='lawns'&&o.autoFill){g.userData.formaAutoLawnR90=true;g.visible=state.view==='2d';}
  if(['pavers','fills','lawns'].includes(entry.group))
   g.traverse(n=>{if(n.isMesh)n.userData.formaWeatherableSurface=true});
@@ -7482,7 +7490,7 @@ function animate(now=0){
  for(const surface of waterSurfaces){const wave=surface.userData.basinWave;if(wave&&state.view!=='2d'&&!document.hidden){wave.clock.value=now*.001;const tex=surface.material.bumpMap;if(tex){tex.offset.set(now*.00001*wave.speed,now*.000004*wave.speed);surface.material.bumpScale=wave.waves*.001;}if(wave.speed>0&&wave.waves>0)renderGate.invalidate();}if(surface.userData.riverClock)surface.userData.riverClock.value=now*.001;if(surface.userData.riverFlow>0&&surface.material.bumpMap){surface.material.bumpMap.offset.x=(surface.userData.riverReverse?1:-1)*now*.000018*surface.userData.riverFlow;renderGate.invalidate();}}
  const windWeather=({sunny:1,overcast:1.05,'after-rain':1.18,rain:1.40,snow:.85,fog:.55})[doc.atmosphere.weather]||1;
  const windStrength=Math.min(1.35,Math.pow(effectiveWindR246()/100,.78)*windWeather);
- if(!winterStaticR246&&scene&&!document.hidden&&state.view!=='2d'&&now-(scene.userData.lastWindR74||0)>=Math.max(0,interval-2)){scene.userData.lastWindR74=now;const moving=windR74.tick(now,windStrength);const grassMoving=tickDenseLawn(turfDetail,now,windStrength);let raisedGrassMoving=false;for(const node of root.children)if(node.userData.raisedGrass)raisedGrassMoving=tickRaisedGrass(node,now,windStrength)||raisedGrassMoving;const waves=windRipple(THREE,waterSurfaces,waterRippleTexture,now,sceneAtmosphere.ripples,windStrength);if(((moving||grassMoving||raisedGrassMoving)&&windAmountR74>0)||waves&&sceneAtmosphere.ripples>0||scene.userData.previousWindR74!==windAmountR74){if(renderer?.shadowMap&&moving&&(!phone&&now-lastWindShadowR106>180||phone&&!economy&&now-lastWindShadowR106>1000)){renderer.shadowMap.needsUpdate=true;lastWindShadowR106=now;}renderGate.invalidate();}scene.userData.previousWindR74=windAmountR74;}
+ if(!winterStaticR246&&scene&&!document.hidden&&state.view!=='2d'&&now-(scene.userData.lastWindR74||0)>=Math.max(0,interval-2)){scene.userData.lastWindR74=now;const moving=windR74.tick(now,windStrength);const grassMoving=lawnLayersR377(turfDetail).map(layer=>tickDenseLawn(layer,now,windStrength)).some(Boolean);let raisedGrassMoving=false;for(const node of root.children)if(node.userData.raisedGrass)raisedGrassMoving=tickRaisedGrass(node,now,windStrength)||raisedGrassMoving;const waves=windRipple(THREE,waterSurfaces,waterRippleTexture,now,sceneAtmosphere.ripples,windStrength);if(((moving||grassMoving||raisedGrassMoving)&&windAmountR74>0)||waves&&sceneAtmosphere.ripples>0||scene.userData.previousWindR74!==windAmountR74){if(renderer?.shadowMap&&moving&&(!phone&&now-lastWindShadowR106>180||phone&&!economy&&now-lastWindShadowR106>1000)){renderer.shadowMap.needsUpdate=true;lastWindShadowR106=now;}renderGate.invalidate();}scene.userData.previousWindR74=windAmountR74;}
  const activeWalk=state.view==='walk'&&walked;
  if(winterStaticR246&&postFXEnabledR236&&!document.hidden&&state.view!=='2d'){const ready=!cameraMoved&&!state.down&&!state.painting&&now-lastCameraMotionR106>700&&now>postFXCooldownR236;if(ready&&!scene.userData.formaSettledLightingR250){scene.userData.formaSettledLightingR250=true;renderGate.invalidate();}else if(!ready)scene.userData.formaSettledLightingR250=false;}
  // Pixel-space selection, not a fixed world distance. Hysteresis avoids
