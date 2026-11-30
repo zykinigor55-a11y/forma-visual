@@ -71,7 +71,7 @@ export function prepareRecognizedRoof(T,host,data){
  const subset=tri=>{const geo=g.clone();geo.clearGroups();geo.setIndex(tri);geo.setDrawRange(0,Infinity);return geo;};
  const children=planes.map(({tris})=>{const child=new T.Mesh(subset(indices(tris)),n.material.clone());child.name='FORMA recognized roof';child.userData={architecturePart:'roof-layer',extMeshId:'roof:'+id+':'+tris[0],recognizedRoof:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;return child;});
  n.geometry=subset(originalIndices);g.dispose();result.roofMeshes=result.roofMeshes.filter(x=>x!==n);
- if(originalPlane){n.userData.recognizedRoof=true;result.roofMeshes.push(n);}
+ if(originalPlane){n.userData.recognizedRoof=true;n.userData.extMeshId='roof:'+id+':'+originalPlane.tris[0];result.roofMeshes.push(n);}
  for(const child of children){n.add(child);result.roofMeshes.push(child);}
  }
  return result;
