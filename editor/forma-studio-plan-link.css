@@ -81,3 +81,20 @@ html[data-forma-theme=light] #faLandscapeMasterplan .lp-canvas{background:#d8d5c
 #faLandscapeMasterplan[data-mobile-sheet="draw"] #lpMobileDrawMenu{display:block!important}
 #faLandscapeMasterplan:has(.lp-render-overlay:not([hidden]))>.lp-mobile-tools{display:none!important}
 }
+
+/* P36: precision and engineering tools, no renderer changes. */
+#faLandscapeMasterplan #lpEngineeringPanel{padding:8px 12px;background:var(--sp,#232527);border-bottom:1px solid var(--sl,#41413e);color:var(--st,#e7e2d9);flex:none;font:11px system-ui,sans-serif}
+#faLandscapeMasterplan #lpEngineeringPanel[hidden]{display:none!important}
+#faLandscapeMasterplan .lp-engineering-top,#faLandscapeMasterplan .lp-eng-route,#faLandscapeMasterplan .lp-eng-point,#faLandscapeMasterplan .lp-precision{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#faLandscapeMasterplan .lp-engineering-top{justify-content:space-between;margin-bottom:5px}
+#faLandscapeMasterplan #lpEngineeringPanel :is(button,select,input),#faLandscapeMasterplan .lp-precision select{min-height:36px;padding:5px 8px;color:var(--st,#e7e2d9);background:var(--sc,#2b2d2e);border:1px solid var(--sl,#41413e);border-radius:7px;font:inherit;max-width:100%}
+#faLandscapeMasterplan #lpUtilityFinish{background:#d0b58b!important;color:#24241f!important;font-weight:650}
+#faLandscapeMasterplan #lpUtilityDepth{width:95px}
+#faLandscapeMasterplan #lpEngineeringPanel[data-mode=measure] :is(.lp-eng-route,.lp-eng-point,.lp-eng-depth),#faLandscapeMasterplan #lpEngineeringPanel[data-mode=utility] .lp-eng-point,#faLandscapeMasterplan #lpEngineeringPanel[data-mode=engineering] .lp-eng-route{display:none}
+#faLandscapeMasterplan #lpEngineeringPanel small{display:block;margin-top:4px;color:var(--sm,#aaa9a1)}
+@media(max-width:760px){#faLandscapeMasterplan #lpEngineeringPanel{padding:6px;font-size:11px}#faLandscapeMasterplan #lpEngineeringPanel :is(select,input){font-size:16px;max-width:190px}#faLandscapeMasterplan #lpEngineeringPanel button{min-height:40px}}
+/* 3D atelier skin; keep all established controls and handlers. */
+body:has(#viewport) #left.panel,body:has(#viewport) #right.panel{border-radius:13px;border-color:#62615b;box-shadow:0 7px 22px #0003}
+body:has(#viewport) #tools button.active,body:has(#viewport) #mobileWorkspaceTabs button.active{border-color:#cfb48b!important;background:#d0b58b!important;color:#28261f!important}
+body:has(#viewport) #pathTraceR72Button{background:#d0b58b!important;color:#24241f!important;border-color:#d0b58b!important;font-weight:700}
+@media(min-width:851px){body:has(#viewport) #left{width:310px;display:grid;grid-template-columns:66px minmax(0,1fr);grid-template-rows:35px minmax(0,1fr) auto;overflow:hidden}body:has(#viewport) #left>.heading:first-child{grid-column:1;grid-row:1;padding:12px 3px;font-size:8px;text-align:center}body:has(#viewport) #left>.heading:not(:first-child){grid-column:2;grid-row:1;padding:12px 8px}body:has(#viewport) #left>hr{display:none}body:has(#viewport) #tools{grid-column:1;grid-row:2;display:flex!important;flex-direction:column;overflow:auto;min-height:0;padding:4px;gap:4px;border-right:1px solid #50514c}body:has(#viewport) #tools button{flex:none;min-height:50px!important;padding:3px!important;font-size:9px!important;line-height:1.15}body:has(#viewport) #tools button .glyph{width:27px!important;height:27px!important;margin:0 auto 2px!important}body:has(#viewport) #library{grid-column:2;grid-row:2;min-height:0;overflow:auto;padding:7px 8px}body:has(#viewport) #draftActions{grid-column:1/-1;grid-row:3}}
