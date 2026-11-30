@@ -55,7 +55,7 @@
   }
   const minY=Math.min(plain.lo[1],corner.lo[1],jamb.lo[1],end.lo[1])*sy,maxY=Math.max(plain.hi[1],corner.hi[1],jamb.hi[1],end.hi[1])*sy;
   // Every crown is clipped against the exact aperture edges, including partial crowns.
-  try{for(let y=base;y<top-eps;y+=pitch){courses++;let yc=y+(Number.isFinite(p.center)?p.center*sy:-plain.lo[1]*sy),yl=Math.max(base,yc+minY),yh=Math.min(top,yc+maxY);if(yh<=yl)continue;let cuts=[yl,yh];for(let o of openings)for(let edge of [o.bottom,o.bottom+o.height])if(edge>yl+eps&&edge<yh-eps)cuts.push(edge);cuts=[...new Set(cuts)].sort((a,b)=>a-b);
+  try{for(let y=base;y<top-eps;y+=pitch){courses++;let yc=y+(-plain.lo[1]*sy),yl=Math.max(base,yc+minY),yh=Math.min(top,yc+maxY);if(yh<=yl)continue;let cuts=[yl,yh];for(let o of openings)for(let edge of [o.bottom,o.bottom+o.height])if(edge>yl+eps&&edge<yh-eps)cuts.push(edge);cuts=[...new Set(cuts)].sort((a,b)=>a-b);
     for(let i=0;i<cuts.length-1;i++){let low=cuts[i],high=cuts[i+1],mid=(low+high)/2,holes=openings.filter(o=>mid>o.bottom&&mid<o.bottom+o.height).map(o=>({l:o.x-o.width/2,r:o.x+o.width/2})).sort((a,b)=>a.l-b.l);let at=lo,left=extA>eps?'corner':'end';for(let h of holes){if(h.l-at>eps&&!segment(at,h.l,left,'jamb',yc,low,high))return null;at=Math.max(at,h.r);left='jamb'}if(hi-at>eps&&!segment(at,hi,left,extB>eps?'corner':'end',yc,low,high))return null}
    }
   }catch(e){return null}
