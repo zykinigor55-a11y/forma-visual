@@ -1,4 +1,4 @@
-import {resolveExistingImportedOpening} from './forma-imported-opening-r396.js?v=R396';
+import {resolveExistingImportedOpening} from './forma-imported-opening-r396.js?v=R397';
 import {prepareRecognizedRoof,invalidateRecognition} from './forma-house-recognition-r393.js?v=R396';
 import {cutImportedWalls,resolveImportedWallParts} from './forma-imported-wall-r375.js?v=R396';
 import {buildWindow} from './forma-windows-v5.js?v=5';
