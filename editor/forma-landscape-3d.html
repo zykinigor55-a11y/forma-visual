@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R361</title>
+<title>FORMA LANDSCAPE · R362</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -1175,7 +1175,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script type="module">
 import * as THREE from 'three';
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=R362-thuja-cards';
-import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295} from './forma-landscape-project-prompts.js?v=R349';
+import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362} from './forma-landscape-project-prompts.js?v=R362';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
 let formaAccessTokenR274='';try{formaAccessTokenR274=localStorage.getItem(formaTokenKeyR300)||'';}catch{}
@@ -1274,7 +1274,7 @@ import {normalizeBasin,basinPoints,basinValid,prepareBasin,basinConflict,basinTe
 import {winterWaterSettingsR308,winterSnowFactorR308,winterWaterPromptR308,winterEffectiveWaterR308} from './forma-water-winter-r308.js?v=R310';
 import {normalizeRiver,riverPath,prepareRiver,riverTerrain,riverRows,riverConflict,riverMesh,riverPrompt} from './forma-river-r219.js?v=R311';
 import {normalizeLiveFog,liveAtmosphereSnapshot,liveAtmospherePrompt} from './forma-live-atmosphere-r216.js?v=R306';
-import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217,updatePuddleReflectionR273,releasePuddleReflectionR273} from './forma-landscape-3d-weather-visuals.js?v=R310';
+import {addWeatherSceneVisuals,applyWetMaterialResponse,applyWetLawnR271,tickPrecipitationR217,updatePuddleReflectionR273,releasePuddleReflectionR273} from './forma-landscape-3d-weather-visuals.js?v=R362';
 import {createLiveFogR217} from './forma-live-fog-r217.js?v=R268';
 import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?v=R268';
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
@@ -1920,6 +1920,7 @@ function openRenderMenuR75(reason=''){
  card.querySelector('[data-preview-frame]').disabled=unavailable;
  card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(false,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
  card.querySelector('[data-ai]').onclick=()=>{const settings=frameSettings();const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
+ const seasonsButton=document.createElement('button');seasonsButton.textContent='4 сезона · один ракурс';seasonsButton.style.minHeight='44px';seasonsButton.disabled=unavailable||aiRenderActive||!camera?.isPerspectiveCamera;card.querySelector('[data-ai]').after(seasonsButton);seasonsButton.onclick=()=>{const settings={...frameSettings(),fitHouse:false};const precise=mode.value==='precision';closeRenderMenuR75();renderFourSeasonsR362(settings,precise);};
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
 }
 function renderSafeGPU75(reason=''){
@@ -2548,7 +2549,7 @@ function lawnAllowedR90(x,z){
 function lawnSurfaceAtR90(x,z){
  if(!lawnIntegratedR90)return terrainAt(x,z);
  turfMask=turfMask||turfMasks();const px=x+doc.site.width/2,pz=z+doc.site.height/2;
- return terrainAt(x,z)+(turfMask.some(mask=>mask.lawn&&turfContains(mask,px,pz))?.053:0);
+ return terrainAt(x,z)+(turfMask.some(mask=>mask.lawn&&turfContains(mask,px,pz))?.009:0);
 }
 // Detail the visible foreground, even when the orbit target is high in a tree.
 // A padded camera sector, quantized to avoid churning GPU buffers on tiny rotations.
@@ -2728,7 +2729,7 @@ function rebuild(){
  }
  const winterPathsR244=[];if(weatherEffectsVisible(doc.atmosphere).snow||weatherEffectsVisible(doc.atmosphere).rain)for(const o of doc.objects){if(catalog(o.catalogId)?.group!=='pavers'||!o.points||o.points.length<2)continue;for(const part of pavingSegments(o,Math.max(.35,lineLength(o.points)/2400))){winterPathsR244.push(part.rows.map(r=>({x:(r.left.x+r.right.x)/2-doc.site.width/2,z:(r.left.y+r.right.y)/2-doc.site.height/2,w:Math.hypot(r.left.x-r.right.x,r.left.y-r.right.y)/2,lx:r.left.x-doc.site.width/2,lz:r.left.y-doc.site.height/2,rx:r.right.x-doc.site.width/2,rz:r.right.y-doc.site.height/2})));}}
  root.userData.formaPuddleZonesR272=[];
- const waterSnowCacheR308=new Map();const waterSnowMaskR308=(x,z)=>{if(!basinCacheR221.length&&!riverCacheR219.length)return 1;const ix=Math.round(x*3),iz=Math.round(z*3),key=ix+','+iz;if(waterSnowCacheR308.has(key))return waterSnowCacheR308.get(key);const px=ix/3+doc.site.width/2,py=iz/3+doc.site.height/2;let m=1;for(const p of basinCacheR221)m=Math.min(m,winterSnowFactorR308(p,p.r.kind,px,py));for(const p of riverCacheR219)m=Math.min(m,winterSnowFactorR308(p,'river',px,py));waterSnowCacheR308.set(key,m);return m;};addWeatherSceneVisuals(THREE,root,terrainMesh,doc,terrainAt,winterPathsR244,{lawnAllowed:lawnAllowedR90,lawnHeight:lawnSurfaceAtR90,waterSnowMask:waterSnowMaskR308,seaSnowPlanes:basinCacheR221.filter(p=>p.r.kind==='sea').map(p=>{const a=pos(p.a.x,p.a.y),nx=-p.dy*p.sign,nz=p.dx*p.sign;return {nx,nz,offset:-(a.x*nx+a.z*nz),margin:.35+p.r.waves*.018};})});
+ const waterSnowCacheR308=new Map();const waterSnowMaskR308=(x,z)=>{if(!basinCacheR221.length&&!riverCacheR219.length)return 1;const ix=Math.round(x*3),iz=Math.round(z*3),key=ix+','+iz;if(waterSnowCacheR308.has(key))return waterSnowCacheR308.get(key);const px=ix/3+doc.site.width/2,py=iz/3+doc.site.height/2;let m=1;for(const p of basinCacheR221)m=Math.min(m,winterSnowFactorR308(p,p.r.kind,px,py));for(const p of riverCacheR219)m=Math.min(m,winterSnowFactorR308(p,'river',px,py));waterSnowCacheR308.set(key,m);return m;};addWeatherSceneVisuals(THREE,root,terrainMesh,doc,terrainAt,winterPathsR244,{pathSurfaceOffset:.025,lawnAllowed:lawnAllowedR90,lawnHeight:lawnSurfaceAtR90,waterSnowMask:waterSnowMaskR308,seaSnowPlanes:basinCacheR221.filter(p=>p.r.kind==='sea').map(p=>{const a=pos(p.a.x,p.a.y),nx=-p.dy*p.sign,nz=p.dx*p.sign;return {nx,nz,offset:-(a.x*nx+a.z*nz),margin:.35+p.r.waves*.018};})});
  const pbrStats=calibrateScenePBR(THREE,root,{enabled:pbrR63Enabled,classify:n=>{
   const key=n.userData?.key;
   if(!key)return n.name==='forma-close-turf-detail'?'plants':'';
@@ -3123,7 +3124,7 @@ function drawPavingRibbon(o,entry,rows){
   const row=rows[i];
   for(let j=0;j<=cols;j++){
    const t=j/cols,x=row.left.x+(row.right.x-row.left.x)*t,z=row.left.y+(row.right.y-row.left.y)*t,p=pos(x,z);
-   positions.push(p.x,terrainAt(p.x,p.z)+.075,p.z);uvs.push(x/tile,z/tile);
+   positions.push(p.x,terrainAt(p.x,p.z)+.025,p.z);uvs.push(x/tile,z/tile);
    if(i<rows.length-1&&j<cols){const a=i*stride+j,b=a+stride;indices.push(a,b,a+1,a+1,b,b+1);}
   }
  }
@@ -3138,10 +3139,10 @@ function drawArea(o,entry,key){
  const isPath=entry.group==='pavers';
  if(isPaint&&pts.length>=2){
   const swept=strokeRibbon(pts,o.width||1.2);
-  if(swept.length>=3)g.add(polygon(swept,entry.group==='fills'?.078:.052,entry.color||'#78965d',false,o.catalogId));
+  if(swept.length>=3)g.add(polygon(swept,entry.group==='fills'?.014:.008,entry.color||'#78965d',false,o.catalogId));
  }else if(isPath){
   for(const part of pavingSegments(o,Math.max(.45,lineLength(o.points)/2400))){const material=CATALOG.find(x=>x.id===part.catalogId)||entry;const surface=drawPavingRibbon(part,material,part.rows);if(surface)g.add(surface);}
- }else if(pts.length>=3)g.add(polygon(pts,entry.group==='fills'?.078:entry.group==='lawns'?.052:.055,entry.color||'#6d9874',entry.group==='ponds',o.catalogId));
+ }else if(pts.length>=3)g.add(polygon(pts,entry.group==='fills'?.014:entry.group==='lawns'?.008:.055,entry.color||'#6d9874',entry.group==='ponds',o.catalogId));
  if(lawnIntegratedR90&&entry.group==='lawns'&&o.autoFill){g.userData.formaAutoLawnR90=true;g.visible=state.view==='2d';}
  if(['pavers','fills','lawns'].includes(entry.group))
   g.traverse(n=>{if(n.isMesh)n.userData.formaWeatherableSurface=true});
@@ -5884,6 +5885,31 @@ async function renderOutputImageR175(url,aspect='auto',file='png',guide=false){
  let cw=w,ch=h;if(aspect!=='auto'){const [a,b]=aspect.split(':').map(Number),r=a/b;if(w/h>r)cw=Math.max(1,Math.round(h*r));else ch=Math.max(1,Math.round(w/r));}
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d');if(!ctx)throw Error('Не удалось подготовить формат кадра');ctx.imageSmoothingEnabled=!guide;ctx.drawImage(img,Math.floor((w-cw)/2),Math.floor((h-ch)/2),cw,ch,0,0,cw,ch);return {url:c.toDataURL(file==='jpeg'?'image/jpeg':'image/png',.95),width:cw,height:ch,originalWidth:w,originalHeight:h};
 }
+async function renderFourSeasonsR362(settings,precision){
+ if(aiRenderActive||!camera?.isPerspectiveCamera)return;
+ if(!confirm('Создать четыре отдельных платных рендера: весна, лето, осень, зима. Камера, формат и проект фиксируются. Автоматические платные повторы отключены. Продолжить?'))return;
+ const original=doc.atmosphere.season,pose={position:camera.position.clone(),quaternion:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom,target:controls?.target?.clone(),size:renderer.getSize(new THREE.Vector2())};
+ const enabled=controls?.enabled;
+ const seasons=[['spring','Весна'],['summer','Лето'],['autumn','Осень'],['winter','Зима']];
+ const dialog=document.createElement('dialog');dialog.style.cssText='width:min(92vw,760px);max-height:88dvh;overflow:auto;background:#24282a;color:#edf0ef;border:1px solid #505b56;border-radius:14px;padding:18px';
+ const title=document.createElement('h3');title.textContent='4 сезона · фиксированный ракурс';const info=document.createElement('p');info.textContent='Подготовка…';const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px';const stop=document.createElement('button');stop.textContent='Остановить после текущего кадра';let cancelled=false;stop.onclick=()=>{cancelled=true;stop.disabled=true;info.textContent='Завершаем текущий запрос…';};dialog.addEventListener('cancel',e=>{e.preventDefault();if(!stop.disabled)stop.click();});
+ dialog.append(title,info,grid,stop);document.body.append(dialog);dialog.showModal();
+ const restorePose=()=>{camera.position.copy(pose.position);camera.quaternion.copy(pose.quaternion);camera.fov=pose.fov;camera.zoom=pose.zoom;if(pose.target&&controls?.target)controls.target.copy(pose.target);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);renderGate.invalidate();};
+ const changeSeason=value=>{doc.atmosphere.season=value;const old=cachedGroundTexture;cachedGroundTexture=null;rebuild();old?.dispose();syncWeatherIntensityControls();restorePose();};
+ try{
+  if(controls)controls.enabled=false;heldWalkKeys.clear();let done=0;
+  for(const [season,label] of seasons){
+   if(cancelled)break;
+   const size=renderer.getSize(new THREE.Vector2());if(settings.aspect==='auto'&&Math.abs(size.x/size.y-pose.size.x/pose.size.y)>.005){info.textContent='Формат экрана изменился. Серия остановлена.';break;}
+   info.textContent=(done+1)+'/4 · '+label;changeSeason(season);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));restorePose();
+   const result=await renderAi({model:'nano-banana-2.1',label:label},precision,settings);
+   if(!result?.url){info.textContent='Серия остановлена: '+label+' — API не вернул кадр. Повтор не отправлен.';break;}
+   const cell=document.createElement('div'),img=document.createElement('img'),link=document.createElement('a'),name=document.createElement('strong');name.textContent=label+(result.incomplete?' · проверить кадр':'');img.src=result.url;img.alt=label;img.style.cssText='width:100%;display:block;border-radius:8px;margin:6px 0';link.href=result.url;link.download='FORMA-'+season+(result.url.startsWith('data:image/jpeg')?'.jpg':'.png');link.textContent='Скачать';cell.append(name,img,link);grid.append(cell);done++;
+   info.textContent='Готово '+done+'/4'+(cancelled?' · остановлено':'');
+  }
+ }catch(e){info.textContent='Серия остановлена: '+(e?.message||e);}
+ finally{try{changeSeason(original);}catch(e){info.textContent+=' · Не удалось восстановить сезон: '+e.message;}if(controls)controls.enabled=enabled;stop.disabled=false;stop.textContent='Закрыть';stop.onclick=()=>{dialog.close();dialog.remove();};}
+}
 async function renderAi(series=null,precision=null,settings=null){
  const btn=$('#renderAi');
  const model=precision===true?'nano-banana-2.1':series?.model||$('#aiRenderModel').value;
@@ -5985,6 +6011,7 @@ async function renderAi(series=null,precision=null,settings=null){
    if(!formaAccessTokenR274)throw Error('Генерация отменена: пароль не введён.');
    const p=JSON.parse(payload);
    const winter309=sceneInfo.atmosphere?.season==='winter',effective309=winter309?{...sceneInfo,rivers:sceneInfo.rivers.map(o=>({...o,river:winterEffectiveWaterR308(normalizeRiver(o),'river','winter')})),basins:sceneInfo.basins.map(o=>({...o,basin:winterEffectiveWaterR308(normalizeBasin(o),o.type==='sea'?'sea':'lake','winter')}))}:sceneInfo;const seaLock310=openWinterSeaLockR310(sceneInfo);const priority306=seaLock310+'\n'+photoWeatherWaterPriorityR306(effective309)+'\n'+winterWaterPromptR308(sceneInfo)+'\n'+photoRoofLandscapeLockR309(sceneInfo);p.prompt=priority306+'\n\n'+(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo)+'\n\n'+photoTreeLockR280(sceneInfo)+'\n\n'+photoCameraLockR285(sceneInfo)+'\n\n'+photoSceneLockR286(sceneInfo)+'\n\n'+photoConiferWetR289(sceneInfo)+'\n\n'+photoSurfaceDetailR295(sceneInfo)+'\n\n'+photoPathMaterialLockR296(sceneInfo)+'\n\n'+photoWaterLockR299(effective309)+'\n\n'+riverPrompt(effective309.rivers,false)+'\n\n'+basinPrompt(effective309.basins,false)+'\n\n'+priority306+'\n'+seaLock310+'\n\nOUTPUT FRAME: '+(p.outputAspect&&p.outputAspect!=='auto'?p.outputAspect:'same as the supplied image')+'. Match source image aspect and orientation exactly. Never crop or rotate. Source pixels '+sourceCheck.naturalWidth+' × '+sourceCheck.naturalHeight+'.';
+   if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const contract=photoClosedWorldR362(sceneInfo);p.prompt=contract+'\n\n'+p.prompt+'\n\n'+contract;}
    response=await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401)clearFormaTokenR300();
   }else{
