@@ -3,7 +3,7 @@ const labels=['Молодое','Развитое','Зрелое'];
 const cache=new Map(),pending=new Map();let renderer=null,timer=null;
 const queue=[];let working=false;
 function schedule(fn){if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:1800});else setTimeout(fn,80);}
-const botanicalModelCards=new Set(['apple','sakura']);
+const botanicalModelCards=new Set(['apple','sakura','willow-nana']);
 function renderBotanical(T,result,stage){
  const {object}=result;
  const bounds=new T.Box3().setFromObject(object);
@@ -189,13 +189,6 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
    }else schedule(load);
    return;
   }
-  if(id==='willow-nana'){
-   button.classList.add('forma-botanical-v9');
-   img.src=new URL('./assets/botanical/nana-v9-'+(i+1)+'.webp',import.meta.url).href;
-   img.hidden=false;img.decoding='async';button.prepend(img);
-   const dim=document.createElement('span');dim.className='forma-growth-dims-v9';dim.textContent=['0,5 × 0,7 м','1,0 × 1,4 м','1,5 × 2,0 м'][i];button.append(dim);
-   return;
-  }
   if(botanicalModelCards.has(id)){
    button.classList.add('forma-botanical-v9');
    const dim=document.createElement('span');
@@ -212,8 +205,10 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
   function load(){
    if(!button.isConnected||button.dataset.formaGrowthCard!==key)return;
    request(T,key,factory,stage,id,url=>{
-    if(!url||!button.isConnected||button.dataset.formaGrowthCard!==key)return;
-    img.src=url;img.hidden=false;img.style.visibility='';
+    if(!button.isConnected||button.dataset.formaGrowthCard!==key)return;
+    const fallback=id==='willow-nana'?new URL('./assets/botanical/nana-v9-'+(i+1)+'.webp',import.meta.url).href:null;
+    if(!url&&!fallback)return;
+    img.src=url||fallback;img.hidden=false;img.style.visibility='';
     if(!img.parentNode)button.prepend(img);
    });
   }

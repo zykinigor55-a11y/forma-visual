@@ -1175,7 +1175,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=sakura-botanical-cards';
+import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=nana-botanical-cards';
 import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362} from './forma-landscape-project-prompts.js?v=R362';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
@@ -1731,12 +1731,17 @@ function setupSakuraQualityR222(){
  (panel.querySelector('[data-sakura-fold-body]')||panel).append(dock);dock.querySelector('[data-sakura-quality=auto]').style.background='#46564b';applySakuraQualityR222(performance.now(),false,true);
 }
 // R346: use the same model factories as the scene, not generic tree pictograms.
+const NANA_GROWTH_SIZES={young:{height:.5,diameter:.7},normal:{height:1,diameter:1.4},adult:{height:1.5,diameter:2}};
 function growthPreviewR346(id,stage,original,atmosphere){
  const i=stage.index, age=stage.age, opt={season:atmosphere.season,mobile:true};
  let obj={...original,id:'growth-thumbnail-'+id,catalogId:id,rotation:0,variant:original.variant||1},p;
  const build=(factory,profile,key)=>{p=profile(age);Object.assign(obj,{height:p.height,diameter:p.diameter,[key]:{...original[key],age:p.age??age}});return {object:factory(THREE,obj,opt),height:p.height,diameter:p.diameter};};
  switch(id){
-  case 'willow-nana':{const [height,diameter]=[[.5,.7],[1,1.4],[1.5,2]][i];Object.assign(obj,{height,diameter});return {object:createNanaR345(THREE,obj,opt),height,diameter};}
+  case 'willow-nana':{
+   const {height,diameter}=stage;
+   Object.assign(obj,{height,diameter});
+   return {object:createNanaR345(THREE,obj,opt),height,diameter};
+  }
   case 'thuja-smaragd':return build(createNaturalThujaR327,thujaStageR327,'thuja');
   case 'apple':{
    const preview=build((T,plant,options)=>createNaturalAppleR314(T,{
@@ -1766,7 +1771,7 @@ function applyGrowthCardsR346(buttons,id,original={}){
  const list=Array.from(buttons);if(list.length!==3)return;
  if(!GROWTH_CARD_SPECIES_R349.has(id)){list.forEach((b,i)=>b.textContent=['Молодое','Развитое','Зрелое'][i]);return;}
  const stages=list.map((b,index)=>({index,age:Number(b.getAttribute('data-test-age')||Array.from(b.attributes).find(a=>/^data-.*-age$/.test(a.name))?.value)||[10,35,75][index]}));
- if(id==='willow-nana')stages.forEach((s,i)=>s.age=[10,35,75][i]);
+ if(id==='willow-nana')stages.forEach((stage,i)=>Object.assign(stage,NANA_GROWTH_SIZES[['young','normal','adult'][i]],{age:[10,35,75][i]}));
  const atmosphere={...doc.atmosphere};
  if(id==='sakura')stages.forEach(stage=>Object.assign(stage,sakuraStage(stage.age)));
  const source=id==='apple'?{...original,apple:appleSettingsR314(original)}:original;
@@ -1818,7 +1823,7 @@ function setupLineupNavigation(){
   const [x,cy,z]=views[mode]||views.all;controls.target.set(p.x+x,y+cy,p.z);camera.position.set(p.x+x+z*.17,y+cy+z*.08,p.z+z);camera.lookAt(controls.target);controls.update();updateSun();renderGate.invalidate();renderPhotoFrame();
  }
  const syncAges=()=>{const o=doc.objects.find(o=>o.catalogId===(nanaTestMode?'willow-nana':thujaTestMode?'thuja-smaragd':appleTestMode?'apple':sakuraTestMode?'sakura':rowanTestMode?'rowan':firTestMode?'ph-fir-sapling':oakTestMode?'oak':birchTestMode?'birch':'willow'));panel.querySelectorAll('[data-test-age]').forEach(b=>{const on=Number(b.dataset.testAge)===(nanaTestMode?(o?.height<.75?10:o?.height>1.25?75:35):thujaTestMode?thujaSettingsR327(o).age:appleTestMode?appleSettingsR314(o).age:sakuraTestMode?sakuraStage(o?.sakura?.age).age:rowanTestMode?rowanStage(o?.rowan?.age||(o?.height<5?10:o?.height>9?75:35)).age:firTestMode?firStage(o?.fir?.age).age:oakTestMode?oakStage(o?.oak?.age).age:birchTestMode?birchStage(o?.birch?.age).age:normalizeWillowGrowth(o?.willow).age);b.setAttribute('aria-pressed',String(on));b.style.borderColor=on?'#c9ae85':'';b.style.background=on?'#514839':'';});};
- panel.querySelectorAll('[data-test-age]').forEach(b=>b.onclick=()=>{const o=doc.objects.find(o=>o.catalogId===(nanaTestMode?'willow-nana':thujaTestMode?'thuja-smaragd':appleTestMode?'apple':sakuraTestMode?'sakura':rowanTestMode?'rowan':firTestMode?'ph-fir-sapling':oakTestMode?'oak':birchTestMode?'birch':'willow'));if(o){if(nanaTestMode){const n=Number(b.dataset.testAge),p=n===10?[.5,.7]:n===75?[1.5,2]:[1,1.4];push();o.height=p[0];o.diameter=p[1];save();rebuild();renderProps();}else if(thujaTestMode){const p=thujaStageR327(Number(b.dataset.testAge));push();o.thuja={...thujaSettingsR327(o),age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(appleTestMode){const p=appleStageR314(Number(b.dataset.testAge));push();o.apple={...appleSettingsR314(o),age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(sakuraTestMode){const p=sakuraStage(Number(b.dataset.testAge));push();o.sakura={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(rowanTestMode){const p=rowanStage(Number(b.dataset.testAge));push();o.rowan={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(firTestMode){const p=firStage(Number(b.dataset.testAge));push();o.fir={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(oakTestMode){const p=oakStage(Number(b.dataset.testAge));push();o.oak={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(birchTestMode){const p=birchStage(Number(b.dataset.testAge));push();o.birch={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else commitSelectedWillowGrowth(o,{age:Number(b.dataset.testAge)});syncAges();view('all');if(sakuraWebGLDemoR222)applySakuraQualityR222(performance.now(),false,true);}});syncAges();
+ panel.querySelectorAll('[data-test-age]').forEach(b=>b.onclick=()=>{const o=doc.objects.find(o=>o.catalogId===(nanaTestMode?'willow-nana':thujaTestMode?'thuja-smaragd':appleTestMode?'apple':sakuraTestMode?'sakura':rowanTestMode?'rowan':firTestMode?'ph-fir-sapling':oakTestMode?'oak':birchTestMode?'birch':'willow'));if(o){if(nanaTestMode){const n=Number(b.dataset.testAge);push();Object.assign(o,NANA_GROWTH_SIZES[n===10?'young':n===75?'adult':'normal']);save();rebuild();renderProps();}else if(thujaTestMode){const p=thujaStageR327(Number(b.dataset.testAge));push();o.thuja={...thujaSettingsR327(o),age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(appleTestMode){const p=appleStageR314(Number(b.dataset.testAge));push();o.apple={...appleSettingsR314(o),age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(sakuraTestMode){const p=sakuraStage(Number(b.dataset.testAge));push();o.sakura={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(rowanTestMode){const p=rowanStage(Number(b.dataset.testAge));push();o.rowan={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(firTestMode){const p=firStage(Number(b.dataset.testAge));push();o.fir={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(oakTestMode){const p=oakStage(Number(b.dataset.testAge));push();o.oak={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else if(birchTestMode){const p=birchStage(Number(b.dataset.testAge));push();o.birch={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();}else commitSelectedWillowGrowth(o,{age:Number(b.dataset.testAge)});syncAges();view('all');if(sakuraWebGLDemoR222)applySakuraQualityR222(performance.now(),false,true);}});syncAges();
  for(const id of ['mobileHouseSelect','sceneCameraCycle','focusHouse']){const b=$('#'+id);if(b)b.style.setProperty('display','none','important');}
  view('all');setupSakuraQualityR222();
 }
@@ -4327,7 +4332,7 @@ function renderProps(){
    status('Вариант куста '+choice+' сохранён.');
   });
   el.querySelectorAll('[data-shrub-size]').forEach(button=>button.onclick=()=>{
-   const dims=o.catalogId==='willow-nana'?({young:{height:.5,diameter:.7},normal:{height:1,diameter:1.4},adult:{height:1.5,diameter:2}}[button.dataset.shrubSize]):shrubSizePreset(SHRUB_HEIGHT_M[o.catalogId]||.85,catalog(o.catalogId)?.diameter||1.2,button.dataset.shrubSize);
+   const dims=o.catalogId==='willow-nana'?NANA_GROWTH_SIZES[button.dataset.shrubSize]:shrubSizePreset(SHRUB_HEIGHT_M[o.catalogId]||.85,catalog(o.catalogId)?.diameter||1.2,button.dataset.shrubSize);
    if(!dims)return;
    if(Math.abs(o.height-dims.height)<.001&&Math.abs(o.diameter-dims.diameter)<.001)return;
    push();Object.assign(o,dims);save();rebuild();renderProps();revealSelectedInspector();
