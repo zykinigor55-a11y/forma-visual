@@ -1,0 +1,75 @@
+/* Geometry-first recognition. All calculations are in house-local metres.
+ * No source asset is modified; only the editable clone may be separated. */
+const cache=new WeakMap();
+const roofTag=/roof-layer|roof-panel|roof-slope|roof-plane|roof.surface|roof.main|roof.cover$|alpha-standing-seam-roof-with-openings/i;
+const excluded=/soffit|underlay|underside|fascia|flashing|verge|apron|rooflight|skylight|window|glass|glazing|gutter|downpipe|snow|ridge|valley|profile|rib|seam-rib|trim|chimney|vent|terrace|deck|balcony|foundation|plinth|floor|vegetation|tree|furniture|перекрыт|окн|стекл/i;
+const label=n=>((n.userData.architecturePart||'')+' '+(n.name||'')+' '+(Array.isArray(n.material)?n.material.map(m=>m?.name||'').join(' '):n.material?.name||'')).trim();
+const opaque=n=>!(Array.isArray(n.material)?n.material:[n.material]).some(m=>!m||m.transmission>.1||m.transparent&&m.opacity<.85||m.colorWrite===false);
+const xyz=p=>[p.x,p.y,p.z];
+const key=p=>xyz(p).map(x=>Math.round(x*500)).join(',');
+function edgeKey(a,b){const x=key(a),y=key(b);return x<y?x+'|'+y:y+'|'+x;}
+function trianglePoint(T,pos,idx,i,m){return new T.Vector3().fromBufferAttribute(pos,idx?idx.getX(i):i).applyMatrix4(m);}
+function atXZ(t,x,z){const [a,b,c]=t.p,den=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Math.abs(den)<1e-10)return -Infinity;const u=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/den,v=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/den;return u>=-1e-5&&v>=-1e-5&&u+v<=1.00001?a.y*u+b.y*v+c.y*(1-u-v):-Infinity;}
+function boundaries(T,patch){
+ const edges=new Map();for(const t of patch.tris)for(let i=0;i<3;i++){const a=t.p[i],b=t.p[(i+1)%3],k=edgeKey(a,b),old=edges.get(k);if(old)old.count++;else edges.set(k,{a:a.clone(),b:b.clone(),center:t.center.clone(),normal:patch.normal.clone(),count:1,patch});}
+ const es=[...edges.values()].filter(e=>e.count===1&&e.a.distanceTo(e.b)>.025);
+ // Join collinear consecutive segments of triangulated roof perimeters.
+ const adj=new Map();for(const e of es)for(const p of [e.a,e.b]){const k=key(p);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(e);}
+ const used=new Set(),out=[];for(const e of es){if(used.has(e))continue;used.add(e);let a=e.a.clone(),b=e.b.clone();for(const side of [0,1]){for(let j=0;j<1000;j++){const endpoint=side?b:a,other=side?a:b,dir=endpoint.clone().sub(other).normalize(),next=(adj.get(key(endpoint))||[]).filter(n=>!used.has(n)).find(n=>{const far=key(n.a)===key(endpoint)?n.b:n.a;return far.clone().sub(endpoint).normalize().dot(dir)>.999;});if(!next)break;used.add(next);const far=key(next.a)===key(endpoint)?next.b:next.a;if(side)b=far.clone();else a=far.clone();}}
+ if(a.distanceTo(b)<.15)continue;const dir=b.clone().sub(a);dir.y=0;if(dir.lengthSq()<.01)continue;dir.normalize();const mid=a.clone().lerp(b,.5),inside=e.center.clone().sub(mid);inside.y=0;inside.addScaledVector(dir,-inside.dot(dir));if(inside.lengthSq()<1e-8)continue;inside.normalize();const rise=-(e.normal.x*inside.x+e.normal.z*inside.z)/Math.max(.12,e.normal.y);out.push({...e,a,b,inside,rise,flat:Math.abs(a.y-b.y)<.07,kind:'boundary'});
+ }return out;
+}
+function joinEdges(T,edges){
+ const used=new Set(),result=[];const lim=Math.min(edges.length,1800);
+ for(let i=0;i<lim;i++){const e=edges[i];if(used.has(e))continue;let best=null,bestScore=Infinity;const dir=e.b.clone().sub(e.a);dir.y=0;const len=dir.length();if(len<.15)continue;dir.normalize();
+ for(let j=i+1;j<lim;j++){const f=edges[j];if(used.has(f)||e.patch===f.patch||e.normal.dot(f.normal)>.997||e.inside.dot(f.inside)>-.45)continue;
+ const fd=f.b.clone().sub(f.a);fd.y=0;const fl=fd.length();if(fl<.15||Math.abs(fd.normalize().dot(dir))<.992)continue;
+ const offset=q=>{const d=q.clone().sub(e.a);d.y=0;d.addScaledVector(dir,-d.dot(dir));return d.length();};const tol=e.patch.explicit&&f.patch.explicit?.23:.055;if(Math.max(offset(f.a),offset(f.b))>tol)continue;
+ const proj=q=>q.clone().sub(e.a).dot(dir),lo=Math.max(0,Math.min(proj(f.a),proj(f.b))),hi=Math.min(len,Math.max(proj(f.a),proj(f.b)));if(hi-lo<.65*Math.min(len,fl)||hi-lo<.15)continue;
+ const sample=(edge,t)=>{const x=proj(edge.a),y=proj(edge.b);return edge.a.clone().lerp(edge.b,Math.max(0,Math.min(1,(t-x)/(y-x))));};
+ const ea=sample(e,lo),eb=sample(e,hi),fa=sample(f,lo),fb=sample(f,hi),gap=Math.max(Math.abs(ea.y-fa.y),Math.abs(eb.y-fb.y));if(gap>(e.patch.explicit&&f.patch.explicit?.30:.08))continue;
+ const kind=e.rise<-.06&&f.rise<-.06?'ridge':e.rise>.06&&f.rise>.06?'valley':null;if(!kind)continue;const score=gap+offset(f.a)+offset(f.b);if(score<bestScore){bestScore=score;best={f,a:ea.lerp(fa,.5),b:eb.lerp(fb,.5),kind};}}
+ if(best){used.add(e);used.add(best.f);result.push({...e,a:best.a,b:best.b,kind:best.kind,low:false,high:best.kind==='ridge',sloped:Math.abs(best.a.y-best.b.y)>.07,confidence:'high'});}
+ }
+ for(const e of edges){if(used.has(e))continue;const kind=e.flat&&e.rise>.06?'eave':Math.abs(e.rise)<.06&&!e.flat?'verge':e.flat&&Math.abs(e.rise)<.06?'flat-edge':e.flat&&e.rise<-.06?'unpaired-top':'verge';result.push({...e,kind,low:kind==='eave',high:false,sloped:!e.flat,confidence:kind==='unpaired-top'?'low':'medium'});}return result;
+}
+export function recognizeHouse(T,host){
+ if(cache.has(host))return cache.get(host);
+ host.updateMatrixWorld(true);const inv=new T.Matrix4().copy(host.matrixWorld).invert(),nodes=[],all=[],patchMap=new Map(),bounds=new T.Box3(),imported=host.userData.archStyle==='custom-glb';let total=0,limited=false;
+ host.traverse(n=>{if(!n.isMesh||!n.geometry?.attributes?.position||n.userData.editorOnly||n.userData.exteriorPart||n.userData.selectionProxy||n.isInstancedMesh||n.isSkinnedMesh||!opaque(n))return;const tag=label(n),explicit=roofTag.test(tag)&&!excluded.test(tag.replace('alpha-standing-seam-roof-with-openings','roof-layer'));if(!explicit&&excluded.test(tag))return;if(!imported&&!explicit&&/wall|facade|cladding|door|window|interior|beam|post/i.test(tag))return;const pos=n.geometry.attributes.position,ix=n.geometry.index,count=ix?ix.count:pos.count;if(total+count/3>85000){limited=true;return;}total+=count/3;const m=inv.clone().multiply(n.matrixWorld),record={n,explicit,triCount:count/3,roofTris:new Set()};nodes.push(record);
+ for(let i=0;i+2<count;i+=3){const p=[trianglePoint(T,pos,ix,i,m),trianglePoint(T,pos,ix,i+1,m),trianglePoint(T,pos,ix,i+2,m)];for(const q of p)bounds.expandByPoint(q);const normal=p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])),area=normal.length()/2;if(area<1e-7)continue;normal.normalize();if(Math.abs(normal.y)<.18)continue;if(normal.y<0)normal.negate();const center=p[0].clone().add(p[1]).add(p[2]).multiplyScalar(1/3),t={p,normal,area,center,index:i/3,record};all.push(t);
+ const k=[Math.round(normal.x*45),Math.round(normal.y*45),Math.round(normal.z*45),Math.round(normal.dot(center)*35),explicit?'E':'G'].join(',');let patch=patchMap.get(k);if(!patch){patch={normal:normal.clone(),tris:[],area:0,explicit,highest:-Infinity};patchMap.set(k,patch);}patch.tris.push(t);patch.area+=area;patch.highest=Math.max(patch.highest,...p.map(q=>q.y));}
+ });
+ const size=bounds.getSize(new T.Vector3()),height=Math.max(.1,size.y),footprint=Math.max(1,size.x*size.z),cell=Math.max(.3,Math.max(size.x,size.z)/38),grid=new Map();
+ // Index projected triangles for sky-exposure testing, including ceilings and undersides.
+ const bucket=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);for(const t of all){const xs=t.p.map(q=>q.x),zs=t.p.map(q=>q.z),x0=Math.floor(Math.min(...xs)/cell),x1=Math.floor(Math.max(...xs)/cell),z0=Math.floor(Math.min(...zs)/cell),z1=Math.floor(Math.max(...zs)/cell);for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(t);}}
+ const patches=[];for(const p of patchMap.values()){if(!p.explicit&&(p.area<Math.max(.65,footprint*.018)||p.highest<bounds.min.y+height*(p.normal.y>.97?.73:.43)))continue;
+ const samples=p.tris.length<=12?p.tris:p.tris.filter((_,i)=>i%Math.ceil(p.tris.length/12)===0);let visible=0;for(const t of samples){const c=t.center,above=(grid.get(bucket(c.x,c.z))||[]).some(q=>q!==t&&atXZ(q,c.x,c.z)>c.y+(p.explicit?.035:.055));if(!above)visible++;}
+ if(!p.explicit&&visible<Math.ceil(samples.length*.65))continue;if(p.explicit&&visible===0)continue;
+ // Only upper exposed triangles; use original winding to exclude the underside.
+ p.tris=p.tris.filter(t=>{if(t.record.explicit)return true;const c=t.center;return !(grid.get(bucket(c.x,c.z))||[]).some(q=>q!==t&&atXZ(q,c.x,c.z)>c.y+.055);});
+ if(!p.tris.length)continue;patches.push(p);for(const t of p.tris)t.record.roofTris.add(t.index);
+ }
+ const edges=joinEdges(T,patches.flatMap(p=>boundaries(T,p)));const result={patches,edges,nodes,limited,bounds,roofMeshes:[],facades:0};
+ for(const r of nodes){if(r.explicit&&r.roofTris.size)result.roofMeshes.push(r.n);else if(r.roofTris.size===r.triCount&&r.triCount>0&&!Array.isArray(r.n.material))result.roofMeshes.push(r.n);}
+ cache.set(host,result);return result;
+}
+export function prepareRecognizedRoof(T,host,data){
+ const result=recognizeHouse(T,host);
+ if(host.userData.archStyle!=='custom-glb')return result;
+ const protectedIds=new Set([...(Object.keys(data?.finishes||{})),...(data?.parts||[]).map(p=>p.importWall?.meshId).filter(x=>x!=null)]);
+ for(const r of result.nodes){const n=r.n,g=n.geometry,id=n.userData.extMeshId;if(!r.roofTris.size||result.roofMeshes.includes(n)||protectedIds.has(id)||Array.isArray(n.material)||n.isSkinnedMesh||n.isInstancedMesh||Object.keys(g.morphAttributes||{}).length||id==null)continue;
+ const roof=[],rest=[],idx=g.index;for(let i=0;i<r.triCount;i++){const dest=r.roofTris.has(i)?roof:rest;for(let j=0;j<3;j++)dest.push(idx?idx.getX(i*3+j):i*3+j);}
+ if(!roof.length||!rest.length)continue;const roofGeo=g.clone(),wallGeo=g.clone();roofGeo.clearGroups();wallGeo.clearGroups();roofGeo.setIndex(roof);wallGeo.setIndex(rest);roofGeo.setDrawRange(0,Infinity);wallGeo.setDrawRange(0,Infinity);
+ const child=new T.Mesh(roofGeo,n.material.clone());child.name='FORMA recognized roof';child.userData={architecturePart:'roof-layer',extMeshId:'roof:'+id,recognizedRoof:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;n.geometry=wallGeo;n.add(child);g.dispose();result.roofMeshes.push(child);
+ }
+ return result;
+}
+export function recognizedCategory(T,host,mesh,point,normal,base){
+ if(mesh.userData.exteriorPart)return base;
+ const a=recognizeHouse(T,host);if(a.roofMeshes.includes(mesh)||mesh.userData.recognizedRoof)return 'roof';
+ if(base==='window'||base==='base'||base==='soffit')return base;
+ if(normal.y>.18){for(const p of a.patches){if(Math.abs(p.normal.dot(point)-p.normal.dot(p.tris[0].center))>.055)continue;for(const t of p.tris){if(t.record.n!==mesh)continue;if(Math.abs(atXZ(t,point.x,point.z)-point.y)<.055)return 'roof';}}}
+ if(Math.abs(normal.y)<.18&&base==='unknown')return 'facade';
+ return base;
+}
