@@ -36,3 +36,15 @@ function framing(mesh,walls,base=3,pitch=.3){let courses=[],gables=[],beams=[];f
 function shell(mesh,t=.2){let lines=['# FORMA roof surface with vertical thickness; visual, not structural'];let n=0;function face(p){for(let a of p)lines.push('v '+a.map(x=>x.toFixed(6)).join(' '));lines.push('f '+p.map((_,i)=>n+i+1).join(' '));n+=p.length}const v=(p,z)=>[p[0],z,p[1]];for(let f of mesh.faces){let p=f.poly.map(a=>v(a,C.val(f.p,...a))).reverse();for(let i=1;i<p.length-1;i++){let tr=[p[0],p[i],p[i+1]];face(tr);face(tr.map(a=>[a[0],a[1]-t,a[2]]).reverse())}}for(let e of mesh.edges.filter(e=>e.type==='eave')){let a=C.val(e.p,...e.a),b=C.val(e.p,...e.b);face([v(e.a,a),v(e.b,b),v(e.b,b-t),v(e.a,a-t)])}return lines.join('\n')}
 return {simple,segments,height,framing,shell}
 })();
+
+window.FormaRoofStructure=(()=>{
+const X=window.FormaRoofExtras;
+function parts(mesh,posts,beams,thick=.2){let columns=[],members=[],warnings=[];for(let p of posts){let h=X.height(mesh,p.p);if(h===null||h-thick<=p.base){warnings.push('Столб вне кровли или выше неё');continue}columns.push({...p,top:h-thick})}for(let b of beams){let ss=X.segments(mesh,b.a,b.b),len=Math.hypot(b.a[0]-b.b[0],b.a[1]-b.b[1]),covered=ss.reduce((s,x)=>s+Math.hypot(x.a[0]-x.b[0],x.a[1]-x.b[1]),0);if(Math.abs(covered-len)>1e-5)warnings.push('Часть балки вне кровли');for(let s of ss)members.push({...b,...s,ha:s.ha-thick,hb:s.hb-thick})}return {columns,members,warnings}}
+function obj(mesh,walls,base,crown,posts,beams,thick){let lines=['# FORMA visual timber framing; not engineered; metres Y up'],n=0;function solid(v,f){for(let p of v)lines.push('v '+p.map(x=>x.toFixed(6)).join(' '));for(let q of f)lines.push('f '+q.map(i=>i+n+1).join(' '));n+=v.length}
+function prism(a,b,ba,bb,ta,tb,width){let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<1e-7)return;let u=-dy/l*width/2,v=dx/l*width/2;solid([[a[0]+u,ba,a[1]+v],[a[0]-u,ba,a[1]-v],[b[0]-u,bb,b[1]-v],[b[0]+u,bb,b[1]+v],[a[0]+u,ta,a[1]+v],[a[0]-u,ta,a[1]-v],[b[0]-u,tb,b[1]-v],[b[0]+u,tb,b[1]+v]],[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]])}
+function column(p){let v=[],f=[],k=p.round?32:4,rad=p.width/(p.round?2:Math.SQRT2);for(let y of [p.base,p.top])for(let i=0;i<k;i++){let t=i*2*Math.PI/k+(p.round?0:Math.PI/4);v.push([p.p[0]+rad*Math.cos(t),y,p.p[1]+rad*Math.sin(t)])}f.push(Array.from({length:k},(_,i)=>i),Array.from({length:k},(_,i)=>2*k-1-i));for(let i=0;i<k;i++){let j=(i+1)%k;f.push([i,i+k,j+k,j])}solid(v,f)}
+let fr=X.framing(mesh,walls,base,crown);lines.push('g gable_course_placeholders');for(let c of fr.courses){let dx=c.b[0]-c.a[0],dy=c.b[1]-c.a[1],l=Math.hypot(dx,dy);if(l<1e-7)continue;let limit=(p,h)=>Math.max(c.bottom, h-thick);let a=limit(c.a,c.ha),b=limit(c.b,c.hb);if(Math.max(a,b)-c.bottom<1e-6)continue;prism(c.a,c.b,c.bottom,c.bottom,a,b,.24)}
+let st=parts(mesh,posts,beams,thick);lines.push('g posts');st.columns.forEach(column);lines.push('g beams');for(let b of st.members)prism(b.a,b.b,b.ha-b.depth,b.hb-b.depth,b.ha,b.hb,b.width);
+return lines.join('\n')}
+return {parts,obj}
+})();
