@@ -200,8 +200,10 @@ export function normalizeProject(raw){
   r.buildings.push({id:/^[a-z0-9-]{1,48}$/i.test(b.id||'')?b.id:'b-'+Math.random().toString(36).slice(2,10),x:finite(b.x,0,width,width*.7),y:finite(b.y,0,height,height*.7),width:finite(b.width,2,60,6),height:finite(b.height,2,60,4),rotation:finite(b.rotation,-360,360,0),type:['bath','garage','carport','greenhouse','gazebo','outbuilding','house'].includes(b.type)?b.type:'bath',roof:['gable','hip','flat'].includes(b.roof)?b.roof:'gable',archStyle:housePresetIds.includes(b.archStyle)?b.archStyle:'scandi',modelKey:/^[a-z0-9-]{1,48}$/i.test(b.modelKey||'')?b.modelKey:null,roofRise:finite(b.roofRise,.4,8,1.2),roofColor:/^#[a-f0-9]{6}$/i.test(b.roofColor||'')?b.roofColor:'#454543',photo:safePhoto(b.photo),garland:normalizeRoofGarland(b.garland)});
  }
  r.utilityRoutes=normalizeUtilityRoutes(obj.utilityRoutes,width,height);
+ r.planDimensions=normalizePlanDimensions(obj.planDimensions,width,height);
  return r;
 }
+export function normalizePlanDimensions(raw,w,h){return (Array.isArray(raw)?raw:[]).slice(0,200).filter(o=>o&&Array.isArray(o.points)&&o.points.length===2).map((o,i)=>({id:/^[a-z0-9-]{1,48}$/i.test(o.id||'')?o.id:'dim-'+i,points:o.points.map(p=>({x:finite(p?.x,0,w,0),y:finite(p?.y,0,h,0),...(typeof p?.anchor==='string'&&/^(house|building:[a-z0-9-]{1,48}|object:[a-z0-9-]{1,48})$/i.test(p.anchor)?{anchor:p.anchor}:{})})),offset:finite(o.offset,-20,20,.6)}));}
 export function normalizeUtilityRoutes(raw,w,h){const types=['water','sewer','drain','storm','electric','irrigation','gas'];return (Array.isArray(raw)?raw:[]).slice(0,120).filter(o=>o&&types.includes(o.type)&&Array.isArray(o.points)&&o.points.length>=2).map((o,i)=>({id:/^[a-z0-9-]{1,48}$/i.test(o.id||'')?o.id:'utility-'+i,type:o.type,depth:o.depth==null||o.depth===''?null:finite(o.depth,0,50,0),points:o.points.slice(0,110).map(p=>({x:finite(p?.x,0,w,0),y:finite(p?.y,0,h,0)}))}));}
 // Each value is a local tangent trim in metres; end vertices are never rounded.
 export function normalizeCornerRounds(raw,count){

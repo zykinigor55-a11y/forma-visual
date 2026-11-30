@@ -98,3 +98,16 @@ body:has(#viewport) #left.panel,body:has(#viewport) #right.panel{border-radius:1
 body:has(#viewport) #tools button.active,body:has(#viewport) #mobileWorkspaceTabs button.active{border-color:#cfb48b!important;background:#d0b58b!important;color:#28261f!important}
 body:has(#viewport) #pathTraceR72Button{background:#d0b58b!important;color:#24241f!important;border-color:#d0b58b!important;font-weight:700}
 @media(min-width:851px){body:has(#viewport) #left{width:310px;display:grid;grid-template-columns:66px minmax(0,1fr);grid-template-rows:35px minmax(0,1fr) auto;overflow:hidden}body:has(#viewport) #left>.heading:first-child{grid-column:1;grid-row:1;padding:12px 3px;font-size:8px;text-align:center}body:has(#viewport) #left>.heading:not(:first-child){grid-column:2;grid-row:1;padding:12px 8px}body:has(#viewport) #left>hr{display:none}body:has(#viewport) #tools{grid-column:1;grid-row:2;display:flex!important;flex-direction:column;overflow:auto;min-height:0;padding:4px;gap:4px;border-right:1px solid #50514c}body:has(#viewport) #tools button{flex:none;min-height:50px!important;padding:3px!important;font-size:9px!important;line-height:1.15}body:has(#viewport) #tools button .glyph{width:27px!important;height:27px!important;margin:0 auto 2px!important}body:has(#viewport) #library{grid-column:2;grid-row:2;min-height:0;overflow:auto;padding:7px 8px}body:has(#viewport) #draftActions{grid-column:1/-1;grid-row:3}}
+
+/* P37 — persistent dimensions and editable utility coordinates. */
+#faLandscapeMasterplan .lp-dimension-tools{display:none;gap:6px;flex-wrap:wrap;align-items:center}
+#faLandscapeMasterplan #lpEngineeringPanel[data-mode=measure] .lp-dimension-tools{display:flex}
+#faLandscapeMasterplan #lpRouteEditor{padding:7px 0 0;max-height:180px;overflow:auto;overscroll-behavior:contain}
+#faLandscapeMasterplan #lpRouteEditor[hidden]{display:none!important}
+#faLandscapeMasterplan .lp-route-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#faLandscapeMasterplan .lp-route-meta input{width:80px}
+#faLandscapeMasterplan .lp-route-vertices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px;margin:6px 0}
+#faLandscapeMasterplan .lp-route-vertices>div{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 32px;gap:3px;align-items:center}
+#faLandscapeMasterplan .lp-route-vertices input{width:100%;min-width:0}
+#faLandscapeMasterplan #lpDimensionSave,#faLandscapeMasterplan #lpRouteExtend{background:#d0b58b;color:#24241f;font-weight:650}
+@media(max-width:760px){#faLandscapeMasterplan #lpRouteEditor{max-height:25dvh}#faLandscapeMasterplan .lp-route-vertices{grid-template-columns:1fr}}
