@@ -31,11 +31,11 @@ export function prepareExistingImportedOpening(T,host,part,hit,selectedId){
  if(!o&&hit?.mesh){const candidates=options.filter(x=>x.mesh===hit.mesh||sourceTagged(hit.mesh,host)&&x.center.distanceTo(hit.point)<Math.max(x.width,x.height)*.72);candidates.sort((a,b)=>a.center.distanceTo(hit.point)-b.center.distanceTo(hit.point));o=candidates[0];}
  if(!o)return {error:'Не найден подтверждённый контур проёма. Выберите его в списке распознанных отверстий.'};
  const m=measure(T,host,o,part);if(m.error)return m;if(!selectedId&&hit?.mesh&&!m.sourceIds.includes(String(hit.mesh.userData.extMeshId)))return {error:'Выбранная сетка не принадлежит изолированному заполнению проёма.'};
- return {position:m.position,quaternion:m.quaternion,window:{...part.window,width:m.width,height:m.height,shape:classifyContour(m.contour),contour:m.contour},importExisting:{center:m.center,normal:m.normal,width:m.width,height:m.height,sourceIds:m.sourceIds,openingKind:m.openingKind}};
+ return {position:m.position,quaternion:m.quaternion,window:{...part.window,width:m.width,height:m.height,shape:classifyContour(m.contour),contour:m.contour},importExisting:{center:m.center,normal:m.normal,width:m.width,height:m.height,sourceIds:m.sourceIds,openingKind:m.openingKind,scale:host.userData.importFit?.scale||1}};
 }
 export function resolveExistingImportedOpening(T,host,part){
- const a=part.importExisting;if(!a)return null;const center=new T.Vector3().fromArray(a.center),normal=new T.Vector3().fromArray(a.normal);
- const options=importedOpeningOptions(T,host).filter(o=>o.center.distanceTo(center)<.055&&o.normal.dot(normal)>.97&&Math.abs(o.width-a.width)<.025&&Math.abs(o.height-a.height)<.025);if(options.length!==1)return null;
+ const a=part.importExisting;if(!a)return null;const ratio=a.scale?(host.userData.importFit?.scale||1)/a.scale:1;if(!Number.isFinite(ratio)||ratio<=0)return null;const center=new T.Vector3().fromArray(a.center).multiplyScalar(ratio),normal=new T.Vector3().fromArray(a.normal);
+ const options=importedOpeningOptions(T,host).filter(o=>o.center.distanceTo(center)<.055&&o.normal.dot(normal)>.97&&Math.abs(o.width-a.width*ratio)<.025&&Math.abs(o.height-a.height*ratio)<.025);if(options.length!==1)return null;
  const m=measure(T,host,options[0],part);if(m.error||!sameIds(m.sourceIds,a.sourceIds))return null;
- return {...part,position:m.position,quaternion:m.quaternion,window:{...part.window,width:m.width,height:m.height,contour:m.contour},sourceIds:m.sourceIds};
+ return {...part,position:m.position,quaternion:m.quaternion,window:{...part.window,width:m.width,height:m.height,shape:classifyContour(m.contour),contour:m.contour},sourceIds:m.sourceIds};
 }
