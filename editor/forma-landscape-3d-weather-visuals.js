@@ -156,7 +156,7 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  float valid=ready*step(.001,vReflection.w)*step(.002,uv.x)*step(.002,uv.y)*step(uv.x,.998)*step(uv.y,.998);
  vec3 reflected=skyTint*.65;
  if(valid>.5)reflected=texture2D(reflection,clamp(uv,.002,.998)).rgb;
- vec3 bottom=vec3(.019,.023,.020);
+ vec3 bottom=vec3(.025,.029,.024);
  vec3 color=mix(bottom,reflected,clamp(.31+fres*.65,.0,.96));
  color+=vec3(.006)*abs(ring);
  gl_FragColor=vec4(color,edge*.90);
@@ -165,26 +165,26 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  }`});
  mat.userData.formaPlanarR273=true;
  const make=(x,z,rx,rz,angle,base,grass)=>{
-  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+(grass?.018:.008);
-  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.018:-.004,base(x+dx,z+dz)-height+(grass?.012:.005)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
+  const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+(grass?.010:.005);
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.010:-.004,base(x+dx,z+dz)-height+(grass?.006:.002)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
   const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.userData.formaPathPuddleR368=!grass;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
-  if(grass)zones.push({x,z,rx,rz});
+  if(grass)zones.push({x,z,rx:rx*.68,rz:rz*.68}); // leave living blades at shallow pool margins
  };
  // Pavers: position elongated irregular pools entirely inside measured ribbons.
- let made=0;const pathCenters=[];const maxPath=Math.max(3,Math.round(5+amount*25));
+ let made=0;const pathCenters=[];const maxPath=Math.max(2,Math.round(4+amount*20));
  const candidates=paths.flatMap(rows=>rows.length===2?[{row:{x:(rows[0].x+rows[1].x)/2,z:(rows[0].z+rows[1].z)/2,w:Math.min(rows[0].w,rows[1].w)},next:rows[1]}]:rows.slice(1,-1).map((row,i)=>({row,next:rows[i+2]})));
  if(candidates.length)for(let k=0;k<maxPath;k++){
   const i=Math.floor((k+.45)*candidates.length/maxPath);const item=candidates[Math.min(candidates.length-1,i)];if(!item)continue;
-  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.72,.34+amount*.32);
-  if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.06))continue;
+  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.63,.28+amount*.24);
+  if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.12))continue;
   if(Math.abs(groundAt(row.x+Math.cos(a)*len,row.z+Math.sin(a)*len)-groundAt(row.x-Math.cos(a)*len,row.z-Math.sin(a)*len))>.09)continue;
   make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+(options.pathSurfaceOffset??.075),false);pathCenters.push({x:row.x,z:row.z,len});made++;
  }
  // Lawn: reject houses, other paving and water; reserve a gap in the grass.
  const maxGrass=Math.max(3,Math.round(5+amount*13)),allowed=options.lawnAllowed||(()=>true),base=options.lawnHeight||groundAt;
  for(let k=0,tries=0;k<maxGrass&&tries<maxGrass*35;tries++){
-  const x=(rnd()-.5)*w*.82,z=(rnd()-.5)*h*.82,rx=.60+rnd()*(.75+amount*.85),rz=.40+rnd()*(.7+amount*.35);
+  const x=(rnd()-.5)*w*.82,z=(rnd()-.5)*h*.82,rx=.30+rnd()*(.35+amount*.38),rz=.20+rnd()*(.30+amount*.22);
   if(zones.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(rx,rz)+Math.max(p.rx,p.rz)+.35))continue;
   if(![0,1,2,3,4,5,6,7].every(i=>allowed(x+Math.cos(i*Math.PI/4)*rx*1.15,z+Math.sin(i*Math.PI/4)*rz*1.15)))continue;
   if(!allowed(x,z)||Math.abs(base(x-rx,z)-base(x+rx,z))>.09||Math.abs(base(x,z-rz)-base(x,z+rz))>.09)continue;
