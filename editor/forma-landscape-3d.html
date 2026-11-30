@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R364 · Studio</title>
+<title>FORMA LANDSCAPE · R365 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p38">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -2000,7 +2000,6 @@ function openRenderMenuR75(reason=''){
  card.querySelector('[data-preview-frame]').disabled=unavailable;
  card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(false,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
  card.querySelector('[data-ai]').onclick=()=>{const settings=frameSettings();const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
- const seasonsButton=document.createElement('button');seasonsButton.textContent='4 сезона · один ракурс';seasonsButton.style.minHeight='44px';seasonsButton.disabled=unavailable||aiRenderActive||!camera?.isPerspectiveCamera;card.querySelector('[data-ai]').after(seasonsButton);seasonsButton.onclick=()=>{const settings={...frameSettings(),fitHouse:false};const precise=mode.value==='precision';closeRenderMenuR75();renderFourSeasonsR362(settings,precise);};
  const recovery=document.createElement('button');recovery.textContent='История / восстановить рендер';recovery.disabled=aiRenderActive;card.querySelector('[data-ai]').after(recovery);recovery.onclick=()=>{closeRenderMenuR75();openDurableHistoryR364();};
  if(useDurableQueueR364){const note=document.createElement('small');note.textContent='R364 · серверная очередь (тестовый режим). При недоступности очереди платный запрос не отправляется.';card.append(note);}
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
