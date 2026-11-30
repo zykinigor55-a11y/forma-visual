@@ -128,7 +128,7 @@ function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))retur
 html[data-forma-theme=light] button.forma-growth-card-r346{background:#eeeae4!important;border-color:#cfc8bd!important;color:#343437!important}
 html[data-forma-theme=light] .forma-growth-card-r346 .forma-growth-image-r346{background:linear-gradient(160deg,#faf8f3,#e9e3d8)}
 html[data-forma-theme=light] #shell #forma-lineup-panel-r74{background:#f4f0e9!important;border-color:#d3cec6!important;color:#343437!important}
-html[data-forma-theme=light] body:has(#shell #viewport) #shell :is(button.forma-growth-card-r346[aria-pressed=true],button.forma-growth-card-r346.active){border-color:#ad864d!important;box-shadow:inset 0 0 0 1px #b48a5055,0 0 7px #b48a5030}
+html[data-forma-theme=light] body:has(#shell #viewport) #shell :is(button.forma-growth-card-r346[aria-pressed=true],button.forma-growth-card-r346.active){background:#f1e8d8!important;color:#3b3024!important;border-color:#ad864d!important;box-shadow:inset 0 0 0 1px #b48a5055,0 0 7px #b48a5030}
 html[data-forma-theme=light] .forma-growth-card-r346 .forma-growth-dims-v9{color:#625d53}
 html[data-forma-theme=light] .forma-growth-card-r346[aria-pressed=true] .forma-growth-dims-v9,html[data-forma-theme=light] .forma-growth-card-r346.active .forma-growth-dims-v9{color:#715631}
 @media(prefers-reduced-motion:reduce){.forma-botanical-v9,.forma-botanical-v9 *{transition:none!important}}
