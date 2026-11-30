@@ -179,7 +179,7 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
   const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.70,.33+amount*.25);
   if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.12))continue;
   if(Math.abs(groundAt(row.x+Math.cos(a)*len,row.z+Math.sin(a)*len)-groundAt(row.x-Math.cos(a)*len,row.z-Math.sin(a)*len))>.09)continue;
-  make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+.075,false);pathCenters.push({x:row.x,z:row.z,len});made++;
+  make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+(options.pathSurfaceOffset??.075),false);pathCenters.push({x:row.x,z:row.z,len});made++;
  }
  // Lawn: reject houses, other paving and water; reserve a gap in the grass.
  const maxGrass=Math.max(3,Math.round(5+amount*13)),allowed=options.lawnAllowed||(()=>true),base=options.lawnHeight||groundAt;
