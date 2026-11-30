@@ -715,3 +715,21 @@ export function photoClosedWorldR362(input){
  'FINAL ACCEPTANCE: match the source object inventory, negative space, framing, material boundaries and season before returning the photograph. If a detailed material instruction conflicts with scene placement, placement wins; reconstruct natural microdetail inside the existing boundary. Retain the requested weather, water state, snow coverage and light. Do not draw guide maps, labels or masks.'
  ].join('\n\n');
 }
+
+
+/** R368: final rain material check, independent of the camera and inventory lock. */
+export function photoWetFinishR368(input){
+ const a=input?.atmosphere||{},e=a.effects||{};
+ if(!['rain','after-rain'].includes(a.weather))return '';
+ const wet=Math.max(0,Math.min(100,Number(e.surfaceWetness??65)||0));
+ const pools=Math.max(0,Math.min(100,Number(e.puddles??0)||0));
+ const rainfall=a.weather==='rain'&&Number(e.rainIntensity??100)>0;
+ if(wet===0&&pools===0&&!rainfall)return '';
+ return [
+ 'R368 WET PHOTOGRAPHIC MATERIAL FINISH — same fixed camera, all authored physical objects, lawn coverage, species, blade heights, paving boundaries, selected weather and light. This is optical material reconstruction ONLY. Never create additional rooted plants, objects, paths or lights. Do not widen or reframe the scene.',
+ wet>0?'Visible surface wetness '+wet+'%: wetness must read at the actual photographed scale, not merely as darker color. Existing paving retains real joints and mineral relief, with irregular continuous thin water films, grazing-angle sky and existing vegetation/architecture reflections, soft reflected warm lamps, localized highlights and matte-to-wet transitions. Wet grass has fine tapered irregular blades, overlapping layers, natural contact shadows and tiny localized transparent droplets and wet edge highlights, without broad coarse ribbon blades, repeated triangles, plastic gloss, excessive saturation or sharpening. Preserve selected grass density and height. Use natural subtle optical softness and the original exposure.':'Surface wetness set to zero: do not impose an overall water film or wet grass sheen.',
+ pools>0?'Selected puddle intensity '+pools+'%: preserve the existing visible puddle distribution and footprint on the existing low paving and ground. Reconstruct their naturally irregular soft margins and shallow water with coherent Fresnel reflections of the actual sky, existing trees, house and lamps; retain readable paving beneath shallow films. No deep flooding, oversized pools, artificial mirrors or floating water.':'Puddle control is zero: do not introduce standing pools.',
+ rainfall?'Active rain: physically subtle rain streaks and small overlapping impact rings only where visible standing water exists.':'No falling rain or active rain rings unless present in the selected source weather.',
+ 'Maintain the authored fog and visibility: a wet atmosphere reads through surface response, subtle sky scattering and actual reflections, not invented dense fog or global saturation changes. Source geometry and negative space remain immutable.'
+ ].join('\n\n');
+}
