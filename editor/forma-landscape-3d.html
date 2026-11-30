@@ -843,7 +843,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 </script>
 <style>
 .extGridR391{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 0}.extCardR391{min-width:0;min-height:106px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 5px!important;white-space:normal!important;border-radius:12px!important;text-align:center;font-size:12px;line-height:1.25}.extCardR391 svg{width:58px!important;height:58px!important;flex:none!important;filter:drop-shadow(0 5px 4px #0003)}.extModelThumbR392{width:100%;height:88px;object-fit:contain;display:block;pointer-events:none}.extCardR391:has(.extModelThumbR392){min-height:132px}.extCardR391.active{border-color:#c9ab7c!important;box-shadow:inset 0 0 18px #c9ab7c20}.extBackR391,.extActionR391{width:100%;margin:5px 0;min-height:42px}.extTitleR391{font-size:17px;display:block;padding:4px 0 8px}.extFieldR391{display:block!important;margin:12px 0!important}.extFieldR391 select,.extFieldR391 input:not([type=color]){display:block;width:100%;margin-top:5px;box-sizing:border-box}.extFieldR391 input[type=color]{display:block;width:100%;height:38px;margin-top:5px}.extNoteR391{font-size:12px;line-height:1.55;opacity:.78}body[data-ext-editing=true] #desktopInspectorNav{display:none!important}body[data-ext-editing=true] #objectInspectorDock>h3{display:none!important}body[data-ext-editing=true] #mobileObjectMove{display:none!important}body[data-ext-editing=true] #properties [hidden]{display:none!important}
-</style><style>#extPlacementDockR392{position:fixed;z-index:1800;bottom:86px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;max-width:calc(100vw - 30px);width:max-content;box-sizing:border-box;padding:10px 12px;border:1px solid #b69d775e;border-radius:15px;background:#242628;color:#f0e9dc;box-shadow:0 12px 40px #0005;font-size:12px;flex-wrap:wrap}#extPlacementDockR392[hidden]{display:none!important}#extPlacementDockR392 button{min-height:40px;padding:8px 12px;border-radius:9px}#extPlacementDockR392 button.primary{background:#c7ad84;color:#211f1c}#extPlacementDockR392 button:disabled{opacity:.38}#extPlacementDockR392 span{padding:4px 6px}@media(max-width:850px){#extPlacementDockR392{bottom:112px;max-width:calc(100vw - 20px)}#extPlacementDockR392 span{width:100%;text-align:center}}</style></head>
+</style><style>#extPlacementDockR392{position:fixed;z-index:1800;bottom:86px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;max-width:calc(100vw - 30px);width:max-content;box-sizing:border-box;padding:10px 12px;border:1px solid #b69d775e;border-radius:15px;background:#242628;color:#f0e9dc;box-shadow:0 12px 40px #0005;font-size:12px;flex-wrap:wrap}#extPlacementDockR392[hidden]{display:none!important}#extPlacementDockR392 button{min-height:40px;padding:8px 12px;border-radius:9px}#extPlacementDockR392 button.primary{background:#c7ad84;color:#211f1c}#extPlacementDockR392 button:disabled{opacity:.38}#extPlacementDockR392 span{padding:4px 6px}@media(max-width:850px){#extPlacementDockR392{bottom:112px;max-width:calc(100vw - 20px)}#extPlacementDockR392 span{width:100%;text-align:center}}</style><style>.extRecognitionGridR394{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.extRecognitionGridR394>div{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid #b69d7740;border-radius:10px;font-size:11px}.extRecognitionGridR394 strong{font-size:23px;color:#b69d77;font-weight:500}.extRecognitionLegendR394{display:grid;gap:8px;margin:12px 0;font-size:12px}.extRecognitionLegendR394>div{display:flex;gap:9px;align-items:center}.extRecognitionLegendR394 i{display:block;width:10px;height:10px;border-radius:50%}</style></head>
 <body>
 <div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Запуск архитектурной лаборатории FORMA" aria-hidden="true" hidden>
 <div id="fs26stage"><div id="fs26title">ВХОД В ЛАБОРАТОРИЮ</div><div id="fs26track"><div id="fs26rail"><div id="fs26beam"></div></div>
@@ -2888,6 +2888,7 @@ function updateTurfDetail(){
  root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});if(!treeLineupMode)bindPhysicalSunShadows(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();
 }
 function rebuild(){
+ clearRecognitionOverlayR394();
  if(reflectionR265.target||reflectionR265.pending)clearLocalReflectionR265();reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();
  temporalRevisionR238++;
  updateRiverCacheR219();
@@ -2972,7 +2973,7 @@ function rebuild(){
  if(treeLightEnabledR230){for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind))installTreeLightingR230(THREE,group,{species:o.catalogId||o.type,height:o.height||o.width,diameter:o.diameter||o.width});}}
  if(!winterWindOffR246())for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind)||(ref.type==='extra'&&/fern|periwinkle|wild-shrub|pine|spruce|fir|thuja|juniper|cedar/i.test(o.type)))windR74.add(group,Number(o.height)||Number(o.width)||2);}
  if(pbrR63Enabled&&!treeLineupMode)bindPhysicalSunShadows(root);
- refreshDraft();updateSun();renderProps();updateModelHealth();if(terrainBrushPreview&&state.tool==='terrain')drawLocalTerrainBrush(terrainBrushPreview.x,terrainBrushPreview.z);renderPhotoFrame();
+ refreshDraft();updateSun();renderProps();if(extRecognitionViewR394)updateRecognitionOverlayR394();updateModelHealth();if(terrainBrushPreview&&state.tool==='terrain')drawLocalTerrainBrush(terrainBrushPreview.x,terrainBrushPreview.z);renderPhotoFrame();
  if(appleTestMode){
   const cards=$('#forma-lineup-panel-r74')?.querySelectorAll('[data-test-age]');
   if(cards)applyGrowthCardsR346(cards,'apple',doc.objects.find(o=>o.catalogId==='apple'));
@@ -3682,7 +3683,7 @@ function plantGrowthFields(entry){
  return fields;
 }
 function chooseTool(t){
- exteriorModeR373=false;extSelectionR373=null;extPendingR373=null;delete document.body.dataset.extEditing;clearExtGuideR391();extPlacementDockR392();scene?.traverse(n=>{if(n.userData.selectionRing)n.visible=true;});
+ exteriorModeR373=false;extSelectionR373=null;extPendingR373=null;delete document.body.dataset.extEditing;extRecognitionViewR394=false;clearRecognitionOverlayR394();clearExtGuideR391();extPlacementDockR392();scene?.traverse(n=>{if(n.userData.selectionRing)n.visible=true;});
  pondEditR372=null;pondNodeR372=-1;delete document.body.dataset.pondContext;
  plantPlacementStage=null;
  $('#library').refreshPlantCards=null;
@@ -4561,7 +4562,7 @@ async function extThumbBatchR392(){
  }catch(e){console.warn('FORMA exterior cards use vector fallback',e);extThumbJobsR392=[];}finally{if(floor)extDisposeR392(floor);r?.dispose();r?.forceContextLoss();extThumbBusyR392=false;if(extThumbJobsR392.some(x=>x.button.isConnected))requestAnimationFrame(extThumbBatchR392);}
 }
 function renderHousePartsR382(){
- const host=$('#library');host.replaceChildren();const ref=selectable(state.selected);const note=document.createElement('div');note.className='real-model-intro';note.textContent=ref?.type==='building'?'Выбранная постройка':'Главный дом';host.append(note);
+ const host=$('#library');host.replaceChildren();const ref=selectable(state.selected);const note=document.createElement('div');note.className='real-model-intro';note.textContent=ref?.type==='building'?'Выбранная постройка':'Главный дом';host.append(note);const recognition=document.createElement('button');recognition.type='button';recognition.className='extActionR391';recognition.textContent='◇ Распознавание геометрии';recognition.onclick=()=>{openExteriorR381('recognition',{},'Геометрия дома');extRecognitionViewR394=true;updateRecognitionOverlayR394();renderProps();};host.append(recognition);
  const make=(label,html)=>{const b=document.createElement('button');b.type='button';b.className='extCardR391';b.innerHTML=html;const span=document.createElement('span');span.textContent=label;b.append(span);return b;};
  if(housePartsGroupR390){const back=document.createElement('button');back.type='button';back.className='extBackR391';back.textContent='‹ Все элементы';back.onclick=()=>{housePartsGroupR390='';renderHousePartsR382();};host.append(back);}
  const grid=document.createElement('div');grid.className='extGridR391';host.append(grid);
@@ -4578,6 +4579,33 @@ function extHitR373(e){
  return {key:g.userData.key,point,normal,mesh:hit.object,host:g,meshId:hit.object.userData.extMeshId,partId:hit.object.userData.exteriorPart,category:recognizedCategory(THREE,g,hit.object,point,normal,extCategory(hit.object))};
 }
 function roofMeshesR391(host){if(!host)return [];try{return recognizeHouse(THREE,host).roofMeshes.filter(n=>n.userData.extMeshId!=null&&!Array.isArray(n.material));}catch(e){console.warn('FORMA roof recognition',e);return [];}}
+const EXT_SEMANTIC_R394={roof:['Кровля','#c8a66f'],facade:['Стены / фасады','#91b9a6'],window:['Остекление','#79b9df'],door:['Двери','#cf9bb3'],base:['Цоколь / фундамент','#aba7ce'],soffit:['Подшивка','#b6bda3'],terrace:['Террасы','#ba9677'],column:['Колонны','#d2c8a9'],unknown:['Не определено','#9c9c9c']};
+let extRecognitionViewR394=false,extRecognitionOverlayR394=null;
+function clearRecognitionOverlayR394(){if(extRecognitionOverlayR394){extRecognitionOverlayR394.parent?.remove(extRecognitionOverlayR394);extDisposeR392(extRecognitionOverlayR394);extRecognitionOverlayR394=null;}}
+function updateRecognitionOverlayR394(){
+ clearRecognitionOverlayR394();if(!extRecognitionViewR394||!exteriorModeR373)return;
+ const host=pickables.find(g=>g.userData.key===state.selected);if(!host)return;
+ const r=recognizeArchitecture(THREE,host),g=new THREE.Group();g.name='FORMA architecture recognition';g.userData.editorOnly=true;
+ const add=(n)=>{n.userData.editorOnly=true;n.raycast=()=>{};n.renderOrder=95;g.add(n);};
+ const points=[];for(const p of r.patches)for(const t of p.tris)for(const v of t.p)points.push(v.x+p.normal.x*.015,v.y+p.normal.y*.015,v.z+p.normal.z*.015);
+ if(points.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#c8a66f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));}
+ for(const e of r.edges){const a=e.a.clone(),b=e.b.clone();a.y+=.035;b.y+=.035;add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:e.kind==='ridge'?'#f0cd8e':e.kind==='valley'?'#e89591':e.kind==='eave'?'#82c6ee':'#b5c7b1',depthTest:false,transparent:true,opacity:.9})));}
+ const inv=new THREE.Matrix4().copy(host.matrixWorld).invert();let count=0;
+ for(const a of r.surfaces){if(a.kind==='roof'||count>=240)continue;const n=a.mesh,geo=n.geometry;if(!geo)continue;const c=EXT_SEMANTIC_R394[a.kind]?.[1]||'#b0b0b0';const helper=new THREE.Box3Helper(a.bounds.clone(),new THREE.Color(c));helper.material.transparent=true;helper.material.opacity=a.confidence==='candidate'?.45:.85;add(helper);count++;}
+ host.add(g);extRecognitionOverlayR394=g;renderGate.invalidate();
+}
+function extRecognitionInspectorR394(el,ref,sel,btn,field,note,commit){
+ const host=pickables.find(g=>g.userData.key===state.selected);if(!host){note('Выберите дом.');return;}const r=recognizeArchitecture(THREE,host);
+ const grid=document.createElement('div');grid.className='extRecognitionGridR394';for(const [name,value] of [['Скаты',r.patches.length],['Коньки',r.edges.filter(e=>e.kind==='ridge').length],['Ендовы',r.edges.filter(e=>e.kind==='valley').length],['Карнизы',r.edges.filter(e=>e.kind==='eave').length]]){const item=document.createElement('div');const b=document.createElement('strong');b.textContent=value;item.append(b,document.createTextNode(name));grid.append(item);}el.append(grid);
+ btn(extRecognitionViewR394?'Скрыть подсветку':'Показать геометрию',()=>{extRecognitionViewR394=!extRecognitionViewR394;updateRecognitionOverlayR394();renderProps();},true);
+ const legend=document.createElement('div');legend.className='extRecognitionLegendR394';for(const [k,[label,color]] of Object.entries(EXT_SEMANTIC_R394)){if(k==='unknown')continue;const row=document.createElement('div');const dot=document.createElement('i');dot.style.background=color;row.append(dot,document.createTextNode(label+' · '+(r.categories[k]||0)));legend.append(row);}el.append(legend);
+ if(r.limited)note('Превышен безопасный лимит анализа. Часть импортированной геометрии не классифицирована.');
+ note('Цветные контуры показывают распознанные поверхности и вероятные архитектурные элементы, а не гарантированные проёмы.');
+ if(sel?.meshId!=null&&!sel.partId){const current=ref.obj.exterior?.surfaceOverrides?.[sel.meshId]||'auto',type=field('Тип выбранной сетки','select',current,[['auto','Автоматически'],...Object.entries(EXT_SEMANTIC_R394).map(([k,v])=>[k,v[0]])]);note('Выбрано: '+(sel.mesh?.name||sel.meshId)+'. Коррекция применяется ко всей выбранной сетке, не отдельному полигону.');
+ btn('Сохранить классификацию',()=>{const id=sel.meshId,value=type.value;extSelectionR373=null;commit(d=>{d.surfaceOverrides=d.surfaceOverrides||{};if(value==='auto')delete d.surfaceOverrides[id];else d.surfaceOverrides[id]=value;});status('Классификация обновлена.');},true);}
+ else note('Нажмите на поверхность дома, чтобы исправить её тип.');
+ btn('Сбросить ручные исправления',()=>{extSelectionR373=null;commit(d=>{d.surfaceOverrides={};});});
+}
 function extRecognitionReportR393(host){if(!host)return null;try{const a=recognizeHouse(THREE,host);return {slopes:a.patches.length,eaves:a.edges.filter(e=>e.kind==='eave').length,ridges:a.edges.filter(e=>e.kind==='ridge').length,valleys:a.edges.filter(e=>e.kind==='valley').length,editable:a.roofMeshes.length,limited:a.limited};}catch(e){return null;}}
 function clearExtGuideR391(){if(!extGuideR391)return;extGuideR391.parent?.remove(extGuideR391);extDisposeR392(extGuideR391);extGuideR391=null;}
 function extRecognizedDrainSitesR393(host,edges,width){
@@ -4613,13 +4641,13 @@ function extWindowHitR392(part){const host=pickables.find(g=>g.userData.key===st
 function extInspectorR373(el,ref){
  el.classList.remove('pine-inspector-open','forma-shrub-open');document.body.dataset.mobilePine='false';el.replaceChildren();syncSelectedObjectDock(ref,'Экстерьер');
  const o=ref.obj,data=o.exterior||{finishes:{},parts:[]},sel=extSelectionR373?.key===state.selected?extSelectionR373:null,k=extKindR381,v=extVariantR391||{};
- const part=sel?.partId?data.parts.find(p=>p.id===sel.partId):null;
+ const part=k!=='recognition'&&sel?.partId?data.parts.find(p=>p.id===sel.partId):null;
  const note=t=>{const p=document.createElement('p');p.className='extNoteR391';p.textContent=t;el.append(p);};
  const btn=(t,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className='extActionR391'+(primary?' primary':'');b.onclick=fn;el.append(b);return b;};
  const field=(label,type,value,opts)=>{const l=document.createElement('label');l.className='extFieldR391';l.textContent=label;const f=document.createElement(type==='select'?'select':'input');if(type==='select'){for(const [a,b] of opts)f.add(new Option(b,a));}else{f.type=type;if(type==='number'){f.min='0';f.step='.01';}}f.value=String(value);l.append(f);el.append(l);return f;};
  const commit=fn=>{push();fn(extDataR373(o));save();rebuild();renderProps();renderGate.invalidate();};
  const title=document.createElement('strong');title.className='extTitleR391';title.textContent=part?EXT_PARTS[part.kind]:(extActiveR391||EXT_PARTS[k]||(k==='finishRoof'?'Кровля':'Материалы фасада'));el.append(title);
- btn('‹ К каталогу',()=>{chooseTool('houseparts');renderProps();if(window.innerWidth<=850)activateMobilePanel('tools');});if(!part&&k!=='finishRoof'){const r=extRecognitionReportR393(pickables.find(g=>g.userData.key===state.selected));if(r&&['ridge','valley','edge','gutter','snow','vent','chimney'].includes(k))note('Геометрия: '+r.slopes+' скатов · '+r.eaves+' карнизов · '+r.ridges+' коньков · '+r.valleys+' ендов'+(r.limited?' · анализ ограничен':'')+'.');}
+ btn('‹ К каталогу',()=>{chooseTool('houseparts');renderProps();if(window.innerWidth<=850)activateMobilePanel('tools');});if(k==='recognition'){extRecognitionInspectorR394(el,ref,sel,btn,field,note,commit);return;}if(!part&&k!=='finishRoof'){const r=extRecognitionReportR393(pickables.find(g=>g.userData.key===state.selected));if(r&&['ridge','valley','edge','gutter','snow','vent','chimney'].includes(k))note('Геометрия: '+r.slopes+' скатов · '+r.eaves+' карнизов · '+r.ridges+' коньков · '+r.valleys+' ендов'+(r.limited?' · анализ ограничен':'')+'.');}
  if(part){note('Установленный элемент');const col=field('Цвет','color',part.color||'#45494b'),win=part.kind==='window',assembly=part.kind==='drainAssembly';
  const width=field(win?'Ширина окна, м':'Ширина / диаметр, м','number',win?part.window.width:part.width||.15),height=win||['vent','chimney'].includes(part.kind)?field(win?'Высота окна, м':'Высота, м','number',win?part.window.height:part.height||.6):null,length=part.length?field('Длина, м','number',part.length):null;
  const profile=win?field('Профиль окна','select',part.window.profile||'pvc',[['pvc','ПВХ 82 мм'],['alu','Алюминий 90 мм']]):['gutter','pipe','drainAssembly'].includes(part.kind)?field('Профиль','select',part.profile||'round',[['round','Круглый'],['square','Прямоугольный']]):null;
@@ -4744,7 +4772,7 @@ function extClickR373(e){
  if(!exteriorModeR373||state.view==='2d'||document.body.dataset.presentation==='true'||!extDownR373||extDownR373[2]!==e.pointerId||Math.hypot(e.clientX-extDownR373[0],e.clientY-extDownR373[1])>(e.pointerType==='touch'?12:8))return;
  extDownR373=null;const hit=extHitR373(e);if(!hit)return;const ref=selectable(hit.key);if(!ref?.obj)return;const pending=extPendingR373;
  if(pending){if(pending.key!==hit.key){status('Выберите поверхность того же дома.');return;}const p=extCandidateR392(hit,pending);if(p==='first'){pending.first=hit.point.clone();pending.candidate=null;clearExtGuideR391();extPlacementDockR392();status('Укажите конец линии.');return;}if(typeof p==='string'){status(p);return;}pending.candidate=p;extPreviewR392(hit,p);extPlacementDockR392();status('Проверьте положение и подтвердите установку.');return;}
- extSelectionR373=hit;state.selected=hit.key;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();renderGate.invalidate();
+ extSelectionR373=hit;state.selected=hit.key;state.mobileObjectCollapsed=false;if(extRecognitionViewR394)updateRecognitionOverlayR394();renderProps();revealSelectedInspector();renderGate.invalidate();
 }
 function extPassportR373(){const rows=[];for(const g of pickables){const key=g.userData.key;if(!['house','building'].includes(selectable(key)?.type))continue;const data=selectable(key)?.obj?.exterior;if(!data)continue;const finishes=[];g.traverse(n=>{if(n.userData.exteriorFinish)finishes.push({surface:n.name||n.userData.extMeshId,...n.userData.exteriorFinish});});rows.push({building:key,finishes,parts:data.parts||[]});}return rows;}
 
