@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FORMA LANDSCAPE · R370 · Studio</title>
-<link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p41">
+<link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p46">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -789,8 +789,8 @@ body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
-  <button id="save" class="primary">Сохранить 3D</button><button id="quickImportR346" type="button" title="Загрузить GLB или FBX">＋ Импорт 3D</button><button id="quickPdfR346" type="button" title="Размерный генплан с ведомостями">Генплан PDF</button><button id="graphicsR105" type="button" title="Качество 3D-графики">Графика</button><button id="pathTraceR72Button" type="button" title="Выбрать способ рендера">Рендер</button><button id="motionOpenR156" type="button" title="Запишите движение камеры и подготовьте референсы для Seedance" style="background:#314e42;border-color:#7da48e;color:#e8f4ed">▶ MOTION · Анимация</button>
-  <details id="moreR75" class="forma-more-r75"><summary aria-label="Дополнительные разделы">⋯</summary><nav><button id="formaEngineeringViewP38" type="button" aria-pressed="false">Инженерный просмотр</button><button id="moreImportR346" type="button">＋ Импорт 3D</button><button id="morePdfR346" type="button">Генплан PDF</button><a href="forma-landscape-3d.html?scene=willow-r51&v=51" title="Отдельная тестовая сцена ивы">Ива</a>
+  <button id="save" class="primary">Сохранить 3D</button><button id="quickImportR346" type="button" title="Загрузить GLB или FBX">＋ Импорт 3D</button><button id="quickPdfR346" type="button" title="Размерный генплан с ведомостями">PDF-альбом</button><button id="graphicsR105" type="button" title="Качество 3D-графики">Графика</button><button id="pathTraceR72Button" type="button" title="Выбрать способ рендера">Рендер</button><button id="motionOpenR156" type="button" title="Запишите движение камеры и подготовьте референсы для Seedance" style="background:#314e42;border-color:#7da48e;color:#e8f4ed">▶ MOTION · Анимация</button>
+  <details id="moreR75" class="forma-more-r75"><summary aria-label="Дополнительные разделы">⋯</summary><nav><button id="formaEngineeringViewP38" type="button" aria-pressed="false">Инженерный просмотр</button><button id="moreImportR346" type="button">＋ Импорт 3D</button><button id="morePdfR346" type="button">PDF-альбом</button><a href="forma-landscape-3d.html?scene=willow-r51&v=51" title="Отдельная тестовая сцена ивы">Ива</a>
 <a href="forma-landscape-3d.html?scene=birch-r56&v=56" title="Отдельная тестовая сцена берёзы">Берёза</a>
 <a href="forma-landscape-3d.html?scene=oak-r139&v=139" title="Отдельная тестовая сцена дуба">Дуб</a><a href="forma-landscape-3d.html?scene=lawn-r92&v=92">Газон</a>
 <button type="button" onclick="document.querySelector('[data-view=&quot;2d&quot;]')?.click();this.closest('details').open=false;">Генплан · вид сверху</button></nav></details>
@@ -1151,7 +1151,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
   <option value="gpt-image-2.6">Сбалансированный · фотореализм</option>
  </select>
  <button class="action primary" id="renderAi">✦ Фотореалистичный AI-рендер</button>
- <div class="pair"><div><label for="pdfPaper">Альбом PDF</label><select id="pdfPaper"><option value="A4">A4</option><option value="A3" selected>A3</option></select></div><div><label>&nbsp;</label><button class="action" id="export3dPdf">Генплан PDF</button></div></div>
+ <div class="pair"><div><label for="pdfPaper">Альбом PDF</label><select id="pdfPaper"><option value="A4">A4</option><option value="A3" selected>A3</option></select></div><div><label>&nbsp;</label><button class="action" id="export3dPdf">PDF-альбом</button></div></div>
   <button class="action" id="exportJSON">Экспорт модели JSON</button>
  <p class="muted">Геометрия создаётся в 3D. AI-фоторендер использует выбранный ракурс и настройки сцены.</p>
  <div id="desktopLawnHost" data-desktop-section="site"><button type="button" id="desktopOpenLawn">Настройки газона</button></div>
@@ -3436,6 +3436,7 @@ function syncMobileTerrainDock(){
 let pondModeR139='lasso',pondGestureR139=null,plantCategoryR143='trees';
 function desktopPondR139(){return window.innerWidth>850&&state.tool==='water'&&catalog(state.placing)?.group==='ponds';}
 function syncPondToolsR139(){const panel=$('#pondToolsR139');if(!panel)return;panel.hidden=!desktopPondR139();if(panel.hidden)return;panel.querySelectorAll('[data-pond-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.pondMode===pondModeR139);b.setAttribute('aria-pressed',String(b.dataset.pondMode===pondModeR139));});$('#pondWidthRowR139').hidden=pondModeR139!=='brush';$('#pondModeHintR139').textContent=pondModeR139==='lasso'?'Зажмите ЛКМ и обведите берег. Отпустите кнопку — контур замкнётся.':pondModeR139==='brush'?'Зажмите ЛКМ и рисуйте водную область. Отпустите для создания.':'Щёлкайте точки берега. Enter, двойной клик или «Завершить» замыкают контур.';const draft=$('#draftActions');if(draft)draft.hidden=pondModeR139!=='polygon';}
+function compactCatalogSearchP46(search){if(!search||search.dataset.compactP46)return;search.dataset.compactP46='1';search.hidden=true;const button=document.createElement('button');button.type='button';button.className='formaCatalogSearchP46';button.textContent='⌕';button.setAttribute('aria-label','Поиск по каталогу');button.setAttribute('aria-expanded','false');search.before(button);button.onclick=()=>{search.hidden=!search.hidden;button.setAttribute('aria-expanded',String(!search.hidden));if(search.hidden){search.value='';search.dispatchEvent(new Event('input'));}else search.focus();};}
 function openPlantCatalog(library){
  const items=[...library.querySelectorAll('button[data-item]')];
  const search=library.querySelector('#catalogSearch');
@@ -3444,13 +3445,13 @@ function openPlantCatalog(library){
  const brush=library.querySelector('.brush-panel');
  brush.querySelector('#useLandscapeBrush').checked=false;
  advanced.append(brush,library.querySelector('.real-flora-upload'));
- library.innerHTML='<section class="plant-catalog"><div data-plant-page="home"><h3>Озеленение</h3><button type="button" data-plant-group="trees">Деревья <span>›</span></button><button type="button" data-plant-group="shrubs">Кустарники и почвопокровные <span>›</span></button></div><div data-plant-page="list" hidden><button type="button" data-plant-back>← Озеленение</button><h3></h3><div class="plant-species-list"></div></div><div data-plant-page="detail" hidden><button type="button" data-plant-back></button><h3></h3><div class="plant-detail-preview"></div><button type="button" class="primary plant-place">Посадить на участке</button></div></section>';
+ library.innerHTML='<section class="plant-catalog"><div data-plant-page="home"><h3>Озеленение</h3><button type="button" data-plant-group="trees">Деревья <span>›</span></button><button type="button" data-plant-group="shrubs">Кустарники <span>›</span></button></div><div data-plant-page="list" hidden><button type="button" data-plant-back>← Озеленение</button><h3></h3><div class="plant-species-list"></div></div><div data-plant-page="detail" hidden><button type="button" data-plant-back></button><h3></h3><div class="plant-detail-preview"></div><button type="button" class="primary plant-place">Посадить на участке</button></div></section>';
  const home=library.querySelector('[data-plant-page=home]');
  const list=library.querySelector('[data-plant-page=list]');
  const detail=library.querySelector('[data-plant-page=detail]');
  const grid=list.querySelector('.plant-species-list');
  const preview=detail.querySelector('.plant-detail-preview');
- list.insertBefore(search,grid);grid.append(...items);detail.append(advanced);
+ list.insertBefore(search,grid);compactCatalogSearchP46(search);grid.append(...items);detail.append(advanced);
  let group='',entry=null,stages=[],cards=[],selectedStage=-1;
  function show(page){
   for(const panel of [home,list,detail])panel.hidden=panel!==page;
@@ -3643,7 +3644,7 @@ function chooseTool(t){
   $('#pondWidthR139').oninput=e=>$('#pondWidthValueR139').textContent=e.target.value+' м';$('#pondTopR139').onclick=()=>{if(state.view!=='2d')setView('2d');};syncPondToolsR139();
  }
  if(desktopSurface)filterCatalog();
- if(t==='plant')openPlantCatalog($('#library'));
+ if(t==='plant')openPlantCatalog($('#library'));else compactCatalogSearchP46($('#catalogSearch'));
  if(t==='select')status('Выбирайте объекты щелчком, перетаскивайте мышью, редактируйте размеры справа.');
 }
 function syncSurfacePaintMode(){
@@ -5846,7 +5847,7 @@ async function refreshPlanR347(){
  const modal=$('#formaPlanR347'),token=++planPreviewSerialR347,info=$('#formaPlanStatusR347'),download=$('#formaPlanDownloadR347');
  info.textContent='Подготовка листа…';download.disabled=true;
  try{
-  const {previewLandscapePlan}=await import('./forma-landscape-pdf.js?v=R361');
+  const {previewLandscapePlan}=await import('./forma-landscape-pdf.js?v=P46');
   if(token!==planPreviewSerialR347||!modal.open)return;
   $('#formaPlanPreviewR347').src=previewLandscapePlan(doc,{format:planFormatR347,mode:planModeR347,extras:planExtrasR347(),houseProjections:housePlanProjectionsR351()});
   info.textContent='Готово · '+planFormatR347+' · размеры из проекта';download.disabled=false;
@@ -5855,7 +5856,7 @@ async function refreshPlanR347(){
 function openPlanR347(){
  const modal=$('#formaPlanR347');if(modal.open)return;
  $('#moreR75').open=false;planModeR347='presentation';planFormatR347=$('#pdfPaper').value||'A3';
- modal.querySelectorAll('[data-fp-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.fpMode===planModeR347));if(b.dataset.fpMode==='planting')b.disabled=!doc.objects.some(o=>['trees','shrubs'].includes(catalog(o.catalogId)?.group));if(b.dataset.fpMode==='engineering')b.disabled=!extra.some(o=>engineeringSpecR350(o.type));});
+ modal.querySelectorAll('[data-fp-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.fpMode===planModeR347));if(b.dataset.fpMode==='planting')b.disabled=!doc.objects.some(o=>['trees','shrubs'].includes(catalog(o.catalogId)?.group));if(b.dataset.fpMode==='engineering')b.disabled=!extra.some(o=>engineeringSpecR350(o.type))&&!(doc.utilityRoutes?.length||doc.elevationMarks?.length);});
  modal.querySelectorAll('[data-fp-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fpFormat===planFormatR347)));
  modal.showModal();refreshPlanR347();
 }
@@ -5869,7 +5870,7 @@ async function export3dPdf(){
   const draft=root.getObjectByName('preview-contour'),old=draft?.visible;let plan=null;
   try{if(draft)draft.visible=false;renderer.render(scene,top);plan=renderer.domElement.toDataURL('image/png');}catch(e){console.warn('Reference plan capture:',e);}
   finally{if(draft)draft.visible=old;renderPhotoFrame();}
-  const {buildLandscapeAlbum}=await import('./forma-landscape-pdf.js?v=R361');
+  const {buildLandscapeAlbum}=await import('./forma-landscape-pdf.js?v=P46');
   const blob=await buildLandscapeAlbum(doc,plan,null,{format:planFormatR347,extras,houseProjections:housePlanProjectionsR351()});
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='FORMA-landscape-album-'+planFormatR347+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
   info.textContent='Альбом сформирован. Проверьте размеры перед передачей заказчику.';status('PDF-альбом готов: генплан, посадочный план и ведомости.');
@@ -7278,7 +7279,7 @@ function animate(now=0){
   if(!sakuraWebGLDemoR222&&!adaptiveSceneEnabledR256()&&phone&&autoReduced&&graphicsChoiceR105==='auto'&&!graphicsAutoLimitR106&&window.FORMA_GRAPHICS_R105!=='eco'&&now-lastCameraMotionR106>450&&!state.painting){graphicsAutoLimitR106=true;applyGraphicsR105();}
  }
 }
-try{initialize();setupMotionR156();setupWalkMoveR164();if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 35 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41';};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
+try{initialize();setupMotionR156();setupWalkMoveR164();if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 35 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41';};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};if(new URLSearchParams(location.search).get('album')==='1')openPlanR347();document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
 </script>
 <script>
 /* Show an actionable message if the 3D module or its CDN imports never start.

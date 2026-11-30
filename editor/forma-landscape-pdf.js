@@ -2,7 +2,7 @@ import {atelierPlant} from './forma-atelier-plan-r361.js?v=361';
 /* Self-contained A4/A3 landscape project album. Measurements come ONLY from the 2D model.
  * Rasterized Cyrillic text ensures reliable browser PDF rendering without a remote font.
  */
-import {normalizeProject,report,byId,areaFor,lineLength,rectBoundary,segmentLength,pavingSegments} from './forma-landscape-project-core.js';
+import {normalizeProject,report,byId,areaFor,lineLength,rectBoundary,segmentLength,pavingSegments} from './forma-landscape-project-core.js?v=P38';
 const WIDTH=595,HEIGHT=842,SCALE=3;
 const fmt=x=>Number(x||0).toFixed(2);
 const ink='#303a34',gold='#8c7860',muted='#6e756e',pale='#f4f2ed';
@@ -87,6 +87,7 @@ function assemble(images,format='A4'){
 }
 
 /* Measured drawing: source geometry, never generated from a render. */
+const routeNamesP46={water:['Водопровод','#287bad'],sewer:['Канализация','#935c42'],drain:['Дренаж','#8e7c45'],storm:['Ливневая канализация','#497f82'],electric:['Электрокабель','#aa493d'],irrigation:['Автополив','#537f45'],gas:['Газопровод','#b69a34']};
 function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],houseProjections=[]){
  const presentation=mode==='presentation',planting=mode==='planting',engineering=mode==='engineering';
  const W=519,H=500,boxX=38,boxY=132;
@@ -136,6 +137,7 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],hous
  for(const [i,b] of [d.house,...d.buildings].entries()){
   const p=corners(b),projection=houseProjections[i];if(projection){c.save();c.translate(X(b.x),Y(b.y));c.rotate((b.rotation||0)*Math.PI/180);if(presentation){c.shadowColor='#59625326';c.shadowBlur=2;c.shadowOffsetX=2;c.shadowOffsetY=3;}c.drawImage(projection,-b.width*scale/2,-b.height*scale/2,b.width*scale,b.height*scale);c.restore();}else{if(presentation){c.save();c.translate(2.5,3.5);poly(p,'#59625324','#59625324');c.restore();}poly(p,'#d8d3c8','#535953');}if(!projection&&!b.modelKey&&b.roof!=='flat'){const mid=(a,z)=>({x:(a.x+z.x)/2,y:(a.y+z.y)/2});const a=mid(p[0],p[3]),z=mid(p[1],p[2]);line(X(a.x),Y(a.y),X(z.x),Y(z.y),'#88877d',.65);}if(!planting)mark(b.x,b.y,'B'+(i+1)+(b.modelKey&&!projection?'*':''));
  }
+ if(engineering){for(const [i,o] of (d.utilityRoutes||[]).entries()){const color=routeNamesP46[o.type]?.[1]||'#52616a';c.save();c.beginPath();trace(o.points,false);c.strokeStyle=color;c.lineWidth=1.6;c.setLineDash([5,3]);c.stroke();c.restore();const p=o.points[Math.floor(o.points.length/2)];if(p)text(c,'Т'+(i+1),X(p.x)+3,Y(p.y)-4,8,color,true);}for(const o of d.elevationMarks||[]){const x=X(o.x),y=Y(o.y);line(x-3,y,x+3,y,'#765e40',.8);line(x,y-3,x,y+3,'#765e40',.8);text(c,(o.z>=0?'+':'')+fmt(o.z),x+4,y-4,8,'#765e40',true);}}
  c.restore();c.beginPath();trace(boundary);c.strokeStyle='#303d35';c.lineWidth=1.2;c.stroke();
  const areaSign=Math.sign(boundary.reduce((v,p,i)=>{const q=boundary[(i+1)%boundary.length];return v+p.x*q.y-q.x*p.y},0))||1;
  if(!presentation&&!planting&&!engineering){for(let i=0;i<boundary.length;i++){const a=boundary[i],b=boundary[(i+1)%boundary.length];if(segmentLength(a,b)*scale>=24)dim(a,b,-areaSign*15,fmt(segmentLength(a,b))+' м');}
@@ -156,7 +158,7 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],hous
  const legend=[['trees','Деревья'],['shrubs','Кустарники'],['pavers','Мощение'],['fills','Отсыпка'],['lawns','Газон'],['ponds','Вода'],['lights','Свет'],['boulders','Камень']];
  for(let i=0;i<legend.length;i++){const [k,l]=legend[i],x=38+i%4*132,y=691+Math.floor(i/4)*18;c.fillStyle=palette[k][0];c.fillRect(x,y-8,11,10);c.strokeStyle=palette[k][1];c.strokeRect(x,y-8,11,10);text(c,l,x+16,y,9);}
  text(c,'Площадь '+fmt(summary.siteArea)+' м² · периметр '+fmt(summary.sitePerimeter)+' м',38,732,9,ink,true);
- text(c,(engineering?'Инженерные точки · проектное положение, не рабочая схема коммуникаций.':presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; B* — условный контур; X — 3D-объекты. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
+ text(c,(engineering?'Инженерные точки и трассы · проектное положение, не рабочая схема.':presentation?'Графическая концепция · размеры на следующем листе.':planting?'Номера посадок соответствуют ведомостям растений.':'B — строения; B* — условный контур; X — 3D-объекты. Размеры в ведомостях.')+' '+(d.northVerified?'':'С* — условный север.'),38,744,7,muted);
 }
 
 const chunks=(arr,n=19)=>arr.length?Array.from({length:Math.ceil(arr.length/n)},(_,i)=>arr.slice(i*n,(i+1)*n)):[];
@@ -191,7 +193,9 @@ export async function buildLandscapeAlbum(project,planImage,aiImage=null,{format
  const plan=push('Размерный генплан','Контуры, габариты и привязки · номера соответствуют ведомостям');
  measuredPlan(plan.c,d,entries,summary,format,'technical',extras,houseProjections);add(plan);
  if(entries.some(e=>['trees','shrubs'].includes(e.entry.group))){const planting=push('Посадочный план','Положение и размеры крон · номера посадок соответствуют ведомости');measuredPlan(planting.c,d,entries,summary,format,'planting',extras,houseProjections);add(planting);}
- const eng=extras.filter(q=>q.engineering);if(eng.length){const p=push('Инженерный план','Размещение оборудования · проектные координаты');measuredPlan(p.c,d,entries,summary,format,'engineering',extras,houseProjections);add(p);sections('Ведомость инженерии','Справочные параметры. Технические решения требуют проверки специалистом.',[['№',45],['Оборудование',185],['X / Y, м',125],['Параметры',164]],eng.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));}
+ const eng=extras.filter(q=>q.engineering);if(eng.length||d.utilityRoutes?.length||d.elevationMarks?.length){const p=push('Инженерный план','Размещение оборудования · проектные координаты');measuredPlan(p.c,d,entries,summary,format,'engineering',extras,houseProjections);add(p);sections('Ведомость инженерии','Справочные параметры. Технические решения требуют проверки специалистом.',[['№',45],['Оборудование',185],['X / Y, м',125],['Параметры',164]],eng.map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));}
+ if(d.utilityRoutes?.length)sections('Инженерные трассы','Длина оси и проектная глубина; расчёты и уклоны требуют проверки.',[['№',45],['Сеть',210],['Длина, м',125],['Глубина, м',139]],d.utilityRoutes.map((o,i)=>['Т'+(i+1),routeNamesP46[o.type]?.[0]||o.type,fmt(lineLength(o.points)),o.depth==null?'Не задана':fmt(o.depth)]));
+ if(d.elevationMarks?.length)sections('Высотные отметки','Ручные проектные отметки относительно нуля проекта.',[['№',45],['Подпись',175],['X / Y, м',160],['Отметка, м',139]],d.elevationMarks.map((o,i)=>[i+1,o.label||'Точка',fmt(o.x)+' / '+fmt(o.y),fmt(o.z)]));
  if(extras.some(q=>!q.engineering))sections('Дополнительные 3D-объекты','Координаты и исходные параметры; контуры воды и трассы ограждений схематичны', [['№',45],['Объект',185],['X / Y, м',125],['Параметры',164]],extras.filter(q=>!q.engineering).map(q=>[q.number,q.name,q.anchor?fmt(q.anchor.x)+' / '+fmt(q.anchor.y):'—',q.detail||'—']));
  const boundary=d.site.boundary||rectBoundary(d.site.width,d.site.height);
  sections('Границы участка','Вершины контура и длины сторон в метрах',
