@@ -146,13 +146,20 @@ export function normalizeLawnR90(raw){
  const v=raw&&typeof raw==='object'?raw:{};
  return {profile:LAWN_R90_IDS.includes(v.profile)?v.profile:'universal',height:finite(v.height,50,180,100),density:finite(v.density,45,160,100),pressed:finite(v.pressed,0,100,45),flowers:finite(v.flowers,0,100,75),wheatHeight:finite(v.wheatHeight,35,140,76)};
 }
+function normalizeExteriorR372(raw){
+ if(!raw||typeof raw!=='object')return null;
+ const out={finishes:{},parts:[]},kinds=['brick','plaster','wood','stone','tile','seam','sheet','shingle','ceramic','concrete','soffit','metal'],parts=['ridge','valley','edge','gutter','pipe','snow','vent','chimney','window'];
+ for(const [key,v] of Object.entries(raw.finishes||{}).slice(0,500)){if(!/^\d{1,6}$/.test(key)||!kinds.includes(v?.kind))continue;out.finishes[key]={kind:v.kind,color:/^#[a-f0-9]{6}$/i.test(v.color)?v.color:'#666666',mortar:/^#[a-f0-9]{6}$/i.test(v.mortar)?v.mortar:'#a6a198',w:finite(v.w,.04,1.5,.25),h:finite(v.h,.025,2,.065),relief:finite(v.relief,0,.06,.006),roughness:finite(v.roughness,.1,1,.7)};}
+ for(const v of (Array.isArray(raw.parts)?raw.parts:[]).slice(0,250)){if(!parts.includes(v?.kind)||!Array.isArray(v.position)||v.position.length!==3||!v.position.every(Number.isFinite)||!Array.isArray(v.quaternion)||v.quaternion.length!==4||!v.quaternion.every(Number.isFinite))continue;try{const s=JSON.stringify(v);if(s.length<16000)out.parts.push(JSON.parse(s));}catch{}}
+ return out;
+}
 export function normalizeProject(raw){
  const obj=raw&&typeof raw==='object'?raw:{},base=freshProject(),site=obj.site||{},house=obj.house||{};
  const width=finite(site.width,5,500,30),height=finite(site.height,5,500,40);
  const boundary=Array.isArray(site.boundary)&&site.boundary.length>=3&&site.boundary.length<=80?site.boundary.map(p=>({x:finite(p?.x,0,width,0),y:finite(p?.y,0,height,0)})):null;
  const r={version:1,title:String(obj.title||base.title).slice(0,75),site:{width,height,orientation:finite(site.orientation,-360,360,0),boundary},
  house:{x:finite(house.x,0,width,width/2),y:finite(house.y,0,height,height*.4),width:finite(house.width,2,60,12),height:finite(house.height,2,60,8),rotation:finite(house.rotation,-360,360,0),type:['house','bath','garage','carport','greenhouse','gazebo','outbuilding'].includes(house.type)?house.type:'house',
- roof:['gable','hip','flat'].includes(house.roof)?house.roof:'gable',archStyle:housePresetIds.includes(house.archStyle)?house.archStyle:'barn',modelKey:/^[a-z0-9-]{1,48}$/i.test(house.modelKey||'')?house.modelKey:null,roofRise:finite(house.roofRise,.4,8,1.4),roofColor:/^#[a-f0-9]{6}$/i.test(house.roofColor||'')?house.roofColor:'#393c3e',ridge:finite(house.ridge,0,360,0),entry:['north','south','east','west'].includes(house.entry)?house.entry:'south',photo:safePhoto(house.photo),garland:normalizeRoofGarland(house.garland)},
+ roof:['gable','hip','flat'].includes(house.roof)?house.roof:'gable',archStyle:housePresetIds.includes(house.archStyle)?house.archStyle:'barn',modelKey:/^[a-z0-9-]{1,48}$/i.test(house.modelKey||'')?house.modelKey:null,roofRise:finite(house.roofRise,.4,8,1.4),roofColor:/^#[a-f0-9]{6}$/i.test(house.roofColor||'')?house.roofColor:'#393c3e',ridge:finite(house.ridge,0,360,0),entry:['north','south','east','west'].includes(house.entry)?house.entry:'south',photo:safePhoto(house.photo),garland:normalizeRoofGarland(house.garland),exterior:normalizeExteriorR372(house.exterior)},
  objects:[],buildings:[],lawn:normalizeLawnR90(obj.lawn),underlay:safePhoto(obj.underlay),
  underlayOpacity:finite(obj.underlayOpacity,0,1,.25),north:finite(obj.north,0,360,0),northVerified:obj.northVerified===true,
  verified:obj.verified===true,style:['natural','modern','architectural'].includes(obj.style)?obj.style:'natural',
@@ -197,7 +204,7 @@ export function normalizeProject(raw){
  }
  for(const b of (Array.isArray(obj.buildings)?obj.buildings:[]).slice(0,24)){
   if(!b||typeof b!=='object')continue;
-  r.buildings.push({id:/^[a-z0-9-]{1,48}$/i.test(b.id||'')?b.id:'b-'+Math.random().toString(36).slice(2,10),x:finite(b.x,0,width,width*.7),y:finite(b.y,0,height,height*.7),width:finite(b.width,2,60,6),height:finite(b.height,2,60,4),rotation:finite(b.rotation,-360,360,0),type:['bath','garage','carport','greenhouse','gazebo','outbuilding','house'].includes(b.type)?b.type:'bath',roof:['gable','hip','flat'].includes(b.roof)?b.roof:'gable',archStyle:housePresetIds.includes(b.archStyle)?b.archStyle:'scandi',modelKey:/^[a-z0-9-]{1,48}$/i.test(b.modelKey||'')?b.modelKey:null,roofRise:finite(b.roofRise,.4,8,1.2),roofColor:/^#[a-f0-9]{6}$/i.test(b.roofColor||'')?b.roofColor:'#454543',photo:safePhoto(b.photo),garland:normalizeRoofGarland(b.garland)});
+  r.buildings.push({id:/^[a-z0-9-]{1,48}$/i.test(b.id||'')?b.id:'b-'+Math.random().toString(36).slice(2,10),x:finite(b.x,0,width,width*.7),y:finite(b.y,0,height,height*.7),width:finite(b.width,2,60,6),height:finite(b.height,2,60,4),rotation:finite(b.rotation,-360,360,0),type:['bath','garage','carport','greenhouse','gazebo','outbuilding','house'].includes(b.type)?b.type:'bath',roof:['gable','hip','flat'].includes(b.roof)?b.roof:'gable',archStyle:housePresetIds.includes(b.archStyle)?b.archStyle:'scandi',modelKey:/^[a-z0-9-]{1,48}$/i.test(b.modelKey||'')?b.modelKey:null,roofRise:finite(b.roofRise,.4,8,1.2),roofColor:/^#[a-f0-9]{6}$/i.test(b.roofColor||'')?b.roofColor:'#454543',photo:safePhoto(b.photo),garland:normalizeRoofGarland(b.garland),exterior:normalizeExteriorR372(b.exterior)});
  }
  r.utilityRoutes=normalizeUtilityRoutes(obj.utilityRoutes,width,height);
  r.planDimensions=normalizePlanDimensions(obj.planDimensions,width,height);
