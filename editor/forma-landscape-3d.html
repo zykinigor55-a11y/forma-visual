@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R386 · Obsidian ASMR</title>
+<title>FORMA LANDSCAPE · R387 · Obsidian Silence</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -838,6 +838,9 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 #forma-intro #fs26key svg{display:block;background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
 @media(max-width:420px){#forma-intro #fs26track{left:6%;right:6%}}
 </style>
+<script>/* FORMA: public entry is the video home; internal editor links open directly. */
+(()=>{try{const current=new URL(location.href),ref=document.referrer?new URL(document.referrer):null,internal=ref&&ref.origin===current.origin&&ref.pathname.startsWith(current.pathname.slice(0,current.pathname.lastIndexOf('/')+1));if(internal||current.searchParams.get('direct')==='1')return;const home=new URL('forma-preview.html',current);const params=new URLSearchParams(current.search);params.delete('tool');params.delete('previewIntro');params.delete('direct');home.search=params.toString();location.replace(home.href)}catch{}})();
+</script>
 </head>
 <body>
 <div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Запуск архитектурной лаборатории FORMA" aria-hidden="true" hidden>
@@ -7669,91 +7672,7 @@ setTimeout(()=>{
 },30000);
 </script>
 <script>(()=>{const root=document.documentElement,button=document.getElementById('formaThemeR253'),key='forma-signature-theme-v1';function apply(value,save){const mode=value==='light'?'light':'dark';root.dataset.formaTheme=mode;root.style.colorScheme=mode;button.setAttribute('aria-checked',String(mode==='light'));const label=mode==='light'?'Включить тёмную тему':'Включить светлую тему';button.setAttribute('aria-label','Светлая тема');button.title=label;if(save)try{localStorage.setItem(key,mode)}catch{};}apply(root.dataset.formaTheme,false);button.onclick=()=>apply(root.dataset.formaTheme==='light'?'dark':'light',true);window.addEventListener('storage',e=>{if(e.key===key)apply(e.newValue,false)});})();</script>
-<script>/* FORMA Signature 26 — independent entrance, genuine editor readiness. */
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id),root=document.documentElement,screen=$('forma-intro'),key=$('fs26key'),track=$('fs26track'),beam=$('fs26beam'),reflect=$('fs26reflect'),hint=$('fs26hint'),wait=$('fs26wait'),recover=$('formaIntroRecover'),canvas=$('fs26canvas');
-if(!screen||!key)return;
-try{const from=new URL(document.referrer);if(from.origin===location.origin&&from.pathname.endsWith('/forma-preview.html'))return}catch{}
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,preview=new URLSearchParams(location.search).get('previewIntro')==='1';
-const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)};
-const F=new Path2D('M24 80 78 46H222L201 66H85L51 93v126H24Z M51 116h101l-20 19H51Z'),A=new Path2D('m102 219 64-108h18l61 108h-32l-38-68-41 68Z');
-let active=false,closing=false,phase='idle',p=0,goal=0,v=0,drag=false,origin=0,initial=0,last=0,stamp=0,raf=0,serial=0,oldFocus=null,minimum=false,readyQueued=false,closeTimer=0,waitTimer=0,recoverTimer=0;
-let audio=null,audioError='',played=0;const sounds=new Set(),buffers=new Map();
-const soundProfile='FORMA ASMR Metal / Atelier resonance v2';
-function unlock(){
-try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state!=='running')audio.resume().catch(e=>{audioError=String(e)})}catch(e){audioError=String(e)}
-}
-function stopAudio(){for(const node of sounds){try{node.stop()}catch{}}sounds.clear()}
-function buildSound(kind){
-if(buffers.has(kind))return buffers.get(kind);
-const rate=audio.sampleRate,duration=kind==='seat'?.36:2.35,b=audio.createBuffer(2,Math.ceil(rate*duration),rate);
-const metalModes=[[620,.19,.026],[1047,.21,.022],[1639,.15,.018],[2381,.12,.013],[3479,.085,.009],[4931,.045,.006],[6857,.018,.004]];
-const brandModes=[[261.63,.12,.57],[392.0,.085,.65],[523.25,.065,.59],[659.25,.042,.48],[784,.026,.43],[1047,.014,.35],[1572,.007,.23]];
-let peak=0;
-for(let ch=0;ch<2;ch++){
-const d=b.getChannelData(ch);let seed=ch?917:341,lp=0,slow=0,prev=0;
-for(let i=0;i<d.length;i++){
-const t=i/rate;seed=(Math.imul(1664525,seed)+1013904223)>>>0;const n=seed/4294967296*2-1;lp+=.18*(n-lp);slow+=.022*(n-slow);const band=lp-slow;let y=0;
-if(kind==='seat'){
-// Two close mechanical contacts: a tiny steel latch then the seated metal body.
-// Inharmonic damped resonances, no wooden transient, no sustained oscillator.
-const pre=t-.002,hit=t-.015;
-if(pre>=0)y+=.12*(n-lp)*Math.exp(-pre/.0018)+.09*Math.sin(2*Math.PI*2830*pre)*Math.exp(-pre/.004);
-if(hit>=0){
-const attack=Math.min(1,hit/.00065);
-let modes=0;for(const [hz,g,decay] of metalModes)modes+=g*Math.sin(2*Math.PI*hz*hit)*Math.exp(-hit/decay);
-y+=attack*(modes+.30*band*Math.exp(-hit/.005)+.09*(n-lp)*Math.exp(-hit/.002)+.095*Math.sin(2*Math.PI*316*hit)*Math.exp(-hit/.025));
-}
-}else{
-// A restrained airy metallic swell, with soft staggered resonances instead of a fanfare.
-const u=t/duration,fade=Math.min(1,t/.35)*Math.min(1,(duration-t)/.5),env=fade*Math.exp(-1.15*t);
-y=.065*band*env+.025*slow*env;
-for(let j=0;j<brandModes.length;j++){const [hz,g,decay]=brandModes[j],q=t-(.16+j*.032);if(q>0){const a=(1-Math.exp(-q/.12))*Math.exp(-q/decay)*Math.min(1,(duration-t)/.4);y+=g*a*Math.sin(2*Math.PI*hz*q+(ch?j*.12:0))}}
-}
-d[i]=y;peak=Math.max(peak,Math.abs(y));prev=y;
-}
-}
-const target=kind==='seat'?.52:.22,scale=target/Math.max(.001,peak);
-for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=scale}
-buffers.set(kind,b);return b
-}
-function sound(kind){
-if(!audio||audio.state!=='running')return;
-try{const b=buildSound(kind),s=audio.createBufferSource(),g=audio.createGain();s.buffer=b;g.gain.value=.8;s.connect(g);g.connect(audio.destination);sounds.add(s);s.onended=()=>{sounds.delete(s);s.disconnect();g.disconnect()};s.start(audio.currentTime+.005);played++}catch(e){audioError=String(e)}
-}
-const distance=()=>Math.max(1,track.clientWidth-key.offsetWidth);
-function update(){key.style.transform='translateX('+(p*distance())+'px)';reflect.setAttribute('transform','translate('+(p*11)+' '+(-p*3)+')');if(drag||phase==='lock'){beam.style.animation='none';beam.style.transform='translateX('+(p*150-35)+'%)';beam.style.opacity='.85'}}
-function resetBeam(){beam.style.transition='';beam.style.animation='';beam.style.transform='';beam.style.opacity=''}
-function workspace(lock){const shell=$('shell');if(!shell)return;if(lock){if(!shell.hasAttribute('inert')){shell.setAttribute('inert','');shell.dataset.formaOpeningLock='1'}}else if(shell.dataset.formaOpeningLock==='1'){shell.removeAttribute('inert');delete shell.dataset.formaOpeningLock}}
-function ready(){return window.FORMA_3D_READY===true}
-function close(force=false){if(!active||closing||(!force&&(!minimum||!ready()||preview)))return;closing=true;cancelAnimationFrame(raf);clearTimeout(waitTimer);clearTimeout(recoverTimer);clearTimeout(closeTimer);screen.classList.add('is-leaving');const id=serial;closeTimer=setTimeout(()=>{if(id!==serial)return;active=false;closing=false;screen.hidden=true;screen.setAttribute('aria-hidden','true');root.classList.remove('forma-intro-pending');workspace(false);if(screen.contains(document.activeElement)){if(oldFocus?.isConnected&&oldFocus!==document.body)oldFocus.focus({preventScroll:true});else $('formaEnvironmentR253')?.focus({preventScroll:true})}},650)}
-function check(){if(!active||closing||!minimum||preview)return;if(ready()){wait.hidden=true;recover.hidden=true;if(!readyQueued){readyQueued=true;closeTimer=setTimeout(()=>close(),260)}}else{wait.hidden=false}}
-function lock(){if(phase!=='idle')return;drag=false;goal=1;phase='lock';recover.hidden=true;if(reduced){p=1;v=0}}
-function tick(now){if(!active||closing)return;const dt=Math.min(.018,(now-(last||now))/1000);last=now;
-if(phase==='idle'||phase==='lock'){const force=drag?620:phase==='lock'?200:165,damp=drag?49:phase==='lock'?31:26;v+=(force*(goal-p)-damp*v)*dt;p=clamp(p+v*dt);update();if(phase==='lock'&&p>.997&&Math.abs(v)<.045){p=1;v=0;update();phase='seat';stamp=now;screen.classList.add('fs26-seated');hint.textContent='Лаборатория активирована';beam.style.transition='opacity .6s';beam.style.opacity='.2';sound('seat')}}
-if(phase==='seat'&&now-stamp>(reduced?250:900)){phase='logo';screen.classList.add('fs26-finish');key.disabled=true;showLogo();return}
-raf=requestAnimationFrame(tick)}
-function showLogo(){const ctx=canvas.getContext('2d'),id=serial;let w=0,h=0,cx=0,cy=0,r=0,dots=[];const start=performance.now();let tone=false;
-function size(){w=canvas.clientWidth;h=canvas.clientHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);cx=w/2;cy=h*.43;r=Math.min(w*.48,h*.46,312);dots=[];for(let y=-r;y<r;y+=7)for(let x=-r;x<r;x+=7){const n=Math.hypot(x,y)/r;if(n<1)dots.push({x,y,a:Math.pow(1-n*n,3.2)})}}
-function draw(now){if(!active||closing||id!==serial)return;if(canvas.clientWidth!==w||canvas.clientHeight!==h)size();const t=reduced?4.6:(now-start)/1000,q=sm((t-1.1)/2.05),lx=r*(-1.15+2.3*sm(t/3.5));if(!tone&&t>=1.1){tone=true;sound('brand')}
-ctx.clearRect(0,0,w,h);for(const z of dots){const light=Math.exp(-((z.x-lx)*(z.x-lx)+z.y*z.y)/Math.pow(r*.73,2));const a=z.a*(.045+.4*light)*sm(t/.8)*(1-.75*q);ctx.beginPath();ctx.arc(cx+z.x,cy+z.y-light*z.a*3,.55+light*z.a*1.1,0,Math.PI*2);ctx.fillStyle='rgba(211,214,208,'+a+')';ctx.fill()}
-const scale=Math.min(150,w*.384)/240;ctx.save();ctx.translate(cx-134.5*scale,cy-42-132.5*scale);ctx.scale(scale,scale);ctx.globalAlpha=q;ctx.shadowColor='#0009';ctx.shadowBlur=12;ctx.shadowOffsetY=4;const k=sm((t-1.1)/2.3),g=ctx.createLinearGradient(-45+k*85,20,190+k*70,240);g.addColorStop(0,'#888c88');g.addColorStop(.36,'#c7cbc7');g.addColorStop(.57,'#eeede8');g.addColorStop(.76,'#c4c8c5');g.addColorStop(1,'#959a97');ctx.fillStyle=g;ctx.fill(F);ctx.fill(A);ctx.restore();
-function lettering(str,y,sz,gap,color,alpha){ctx.save();ctx.font='400 '+sz+'px Arial';ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.textBaseline='middle';const ws=Array.from(str).map(a=>ctx.measureText(a).width);let x=cx-(ws.reduce((a,b)=>a+b,0)+(str.length-1)*gap)/2;Array.from(str).forEach((a,i)=>{ctx.fillText(a,x,y);x+=ws[i]+gap});ctx.restore()}
-lettering('FORMA',cy+51.6,Math.min(39.6,w*.102),Math.min(12,w*.0264),'#e0e1dc',sm((t-1.65)/1.85));lettering('АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ',cy+87.6,Math.min(12,w*.0252),Math.min(2.64,w*.0054),'#aaa9a3',sm((t-2.1)/1.65));
-if(t<4.6)raf=requestAnimationFrame(draw);else{phase='done';minimum=true;check();if(!preview&&!ready())waitTimer=setTimeout(()=>{if(active&&!closing&&!ready()){recover.textContent='Открыть редактор';recover.hidden=false}},10000)}}
-size();raf=requestAnimationFrame(draw)}
-function begin(){serial++;cancelAnimationFrame(raf);clearTimeout(closeTimer);clearTimeout(waitTimer);clearTimeout(recoverTimer);stopAudio();active=true;closing=false;minimum=false;readyQueued=false;phase='idle';p=0;goal=0;v=0;drag=false;last=0;played=0;oldFocus=document.activeElement;screen.hidden=false;screen.setAttribute('aria-hidden','false');screen.classList.remove('is-leaving','fs26-seated','fs26-finish');root.classList.add('forma-intro-pending');key.disabled=false;wait.hidden=true;recover.hidden=true;resetBeam();hint.textContent='Перетащите вправо для запуска →';workspace(true);update();raf=requestAnimationFrame(tick);recoverTimer=setTimeout(()=>{if(active&&phase==='idle'){recover.textContent='Запустить без звука';recover.hidden=false}},12000)}
-key.addEventListener('pointerdown',e=>{if(phase!=='idle')return;unlock();drag=true;origin=e.clientX;initial=p;key.setPointerCapture(e.pointerId)});
-key.addEventListener('pointermove',e=>{if(!drag)return;goal=clamp(initial+(e.clientX-origin)/distance());if(goal>.93)lock()});
-key.addEventListener('pointerup',()=>{if(phase==='idle'||phase==='lock')unlock();if(!drag)return;if(goal>.85)lock();else{drag=false;goal=0;resetBeam()}});
-key.addEventListener('pointercancel',()=>{if(drag){drag=false;goal=0;resetBeam()}});
-key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();lock()}});
-key.addEventListener('click',e=>{if(e.detail===0&&phase==='idle'){unlock();lock()}});
-recover.addEventListener('click',()=>{if(phase==='idle')lock();else if(minimum)close(true)});
-document.addEventListener('forma:editor-ready',check);document.addEventListener('forma:studio-ready',check);document.addEventListener('DOMContentLoaded',()=>{if(active)workspace(true)},{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)begin()});
-window.FORMA_INTRO={replay:begin,enter:()=>close(true),get active(){return active},get stage(){return phase},get audioDiagnostics(){return {state:audio?.state||'unavailable',source:soundProfile,sourceDuration:null,played:!!played,error:audioError}}};begin();
-})();</script>
+
 </body>
 </html>
 
