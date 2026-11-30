@@ -28,7 +28,7 @@ export function mountLandscapeKinetic(host,openPhoto){
  const dissolve=smooth((t-25)/1.5),logoIn=smooth((t-25.5)/1.35),logoOut=smooth((t-28.2)/1.8),logoAlpha=logoIn*(1-logoOut);
  const knots=[[0,0],[3,2.5],[5,4.2],[8,7.4],[11,7.4],[14,7.4],[16,7.4],[20,12],[25,17]];
  let q=0;for(let i=1;i<knots.length;i++)if(raw<=knots[i][0]){let [a,b]=knots[i-1],[c,d]=knots[i];q=b+(d-b)*(raw-a)/(c-a);break;}
- const surfaceT=smooth((raw-5)/3),plantT=smooth((raw-8)/3),furnishT=smooth((raw-11)/3),dimT=smooth((raw-14)/2);
+ const surfaceT=smooth((raw-5)/2),plantT=smooth((raw-8)/3),furnishT=smooth((raw-11)/3),dimT=smooth((raw-14)/2);
  const tool=raw<5?'build':raw<7?'surface':raw<8?'water':raw<10.4?'plant':raw<11?'light':raw<13.55?'2d':raw<14?'furniture':raw<16?'2d':'3d';
  if(activeTool!==tool){activeTool=tool;for(const el of host.querySelectorAll('[data-flk]'))el.classList.toggle('active',el.dataset.flk===tool);}
  const turn=smooth((q-7.4)/3.5)*(1-dissolve),a=-.58*turn+.12*smooth((q-12)/4)*turn,tilt=.91*turn,S=Math.min(W/37,H/29),rise=smooth((q-7.9)/3),wallHeight=4.5,roofThickness=.7,Z=wallHeight*rise;
@@ -49,27 +49,27 @@ export function mountLandscapeKinetic(host,openPhoto){
  const partitions=[[[-3,-6],[-3,-1]],[[-3,.2],[-3,1]],[[-10,-1],[-5,-1]],[[-4,-1],[-3,-1]],[[-7,1],[-7,4]],[[-7,5],[-7,6]],[[4,-6],[4,-4]]];
  for(let i=0;i<partitions.length;i++){let p=partitions[i],pr=clamp(room*partitions.length-i);path(p,.72,.8,false,0,pr);if(rise>.01){path(p.map(v=>[...v,Z*.76]),.39*room,.55);for(let v of p)path([[...v,0],[...v,Z*.76]],.24*room,.45)}}
  for(let [x,y] of [[-5,-1],[-3,-1],[-7,4]]){let a=Array.from({length:12},(_,i)=>[x+Math.cos(i*Math.PI/22),y+Math.sin(i*Math.PI/22),0]);path(a,.4*room*(1-rise*.4),.45)}
- const f=furnishT;let o=.82*smooth((raw-11)/.55);
+ const f=furnishT;let o=.82*smooth((raw-11-.13)/.3);
  if(f>.001){
  box(-1.9,-4.85,4.8,1.15,0,.46,o);box(-1.9,-3.7,1.15,2.5,0,.46,o);rounded(-1.8,-4.75,4.6,.94,.18,.48,o);box(-2,-4.96,4.9,.22,.46,.33,o);box(-2,-4.75,.23,3.55,.46,.33,o);
  for(let i=0;i<4;i++)rounded(-1.51+i*1.05,-4.71,.94,.81,.1,.59,o);
  rounded(-.15,-2.7,2.25,1.1,.22,.42,o);box(-.15,-2.7,2.25,1.1,0,.38,o*.7);path(ring(2.7,-1.7,.48,.44*rise),o,.55,true);rounded(-2,-.9,1.1,.92,.2,.48,o);box(-2,-.9,1.1,.92,0,.42,o*.75);
  path(rect(-2.2,-4,5.5,4.6),o*.27,.45,true);
- o=.76*smooth((raw-11.65)/.55);box(4.4,-2.65,3.6,1.55,0,.76,o);rounded(4.4,-2.65,3.6,1.55,.12,.77,o);
+ o=.76*smooth((raw-11.78)/.3);box(4.4,-2.65,3.6,1.55,0,.76,o);rounded(4.4,-2.65,3.6,1.55,.12,.77,o);
  for(let i=0;i<3;i++)for(let y of [-3.45,-.87]){box(4.55+i*1.13,y,.67,.67,0,.46,o);rounded(4.55+i*1.13,y,.67,.67,.15,.51,o)}
  box(3.55,-2.2,.66,.67,0,.46,o);box(8.15,-2.2,.66,.67,0,.46,o);
- o=.76*smooth((raw-12.15)/.55);box(4.3,-5.8,5.3,.62,0,.9,o);for(let i=0;i<6;i++)path([[4.5+i*.78,-5.8,.9*rise],[4.5+i*.78,-5.18,.9*rise]],o*.65,.45);
+ o=.76*smooth((raw-12.28)/.3);box(4.3,-5.8,5.3,.62,0,.9,o);for(let i=0;i<6;i++)path([[4.5+i*.78,-5.8,.9*rise],[4.5+i*.78,-5.18,.9*rise]],o*.65,.45);
  box(4.8,-4.75,3.55,.78,0,.91,o);for(let i=0;i<4;i++)path(ring(5.2+(i%2)*.3,-4.55+Math.floor(i/2)*.3,.12,.92*rise,20),o,.45,true);
- o=.76*smooth((raw-12.65)/.55);box(-9,-5.55,2.7,3.3,0,.49,o);rounded(-8.93,-5.48,2.56,3.15,.15,.55,o);box(-9,-5.64,2.7,.2,.49,.48,o);rounded(-8.82,-5.37,1.1,.65,.12,.63,o);rounded(-7.55,-5.37,1.1,.65,.12,.63,o);
+ o=.76*smooth((raw-12.78)/.3);box(-9,-5.55,2.7,3.3,0,.49,o);rounded(-8.93,-5.48,2.56,3.15,.15,.55,o);box(-9,-5.64,2.7,.2,.49,.48,o);rounded(-8.82,-5.37,1.1,.65,.12,.63,o);rounded(-7.55,-5.37,1.1,.65,.12,.63,o);
  box(-9.7,-5.6,.55,.65,0,.48,o);box(-6.1,-5.6,.55,.65,0,.48,o);path(rect(-9,-4.45,2.7,2.2,.55*rise),o*.6,.45,true);
  box(-4.2,-5.7,.65,3.2,0,2.1,o*.55);
- o=.82*smooth((raw-13.15)/.45);
+ o=.82*smooth((raw-13.28)/.22);
  box(-9.5,1.5,1.2,2.55,0,.58,o);rounded(-9.35,1.65,.9,2.25,.25,.6,o);
  box(-8.28,4.8,.55,.32,0,.72,o);rounded(-8.28,5.03,.55,.7,.24,.43,o);rounded(-8.19,5.13,.37,.45,.16,.44,o*.8);
  box(-9.65,4.7,.8,.48,0,.83,o);rounded(-9.53,4.79,.56,.29,.12,.84,o);path([[-9.25,4.78,.84*rise],[-9.25,4.78,1.02*rise]],o,.5);
  if(rise<.1)txt('САНУЗЕЛ',-8.65,1.1,0,o*.9);
  box(-6.5,4.6,2.7,.75,0,.76,o);box(-5.5,3.65,.75,.75,0,.47,o);
- o=.76*smooth((raw-13.55)/.45);for(let y of [2.3,3.6]){box(-1.2,y,2.35,.72,0,.4,o);rounded(-1.15,y+.04,2.25,.64,.16,.48,o)}box(2.05,2.55,.95,1.35,0,.42,o);
+ o=.76*smooth((raw-13.68)/.22);for(let y of [2.3,3.6]){box(-1.2,y,2.35,.72,0,.4,o);rounded(-1.15,y+.04,2.25,.64,.16,.48,o)}box(2.05,2.55,.95,1.35,0,.42,o);
  }
  const garden=surfaceT;
  if(rise>.01){path(footprint.map(([x,y])=>[x+.28,y+.35,0]),.1*rise,.45,true,(light?.07:.1)*rise);}
@@ -83,7 +83,7 @@ export function mountLandscapeKinetic(host,openPhoto){
  for(let v of roof)path([[...v,Z],[...v,z]],.32*roofFade,.45);
  for(let x=-10.3;x<10.5;x+=.8)for(let y=-6.3;y<6.5;y+=.8){if(x>-2.35&&y>1.65)continue;let wave=Math.exp(-Math.pow((x-(-13+26*smooth((q-10)/2.8)))/2.3,2))*(1-smooth((q-12.2)/1.4));dot(x,y,z+wave*.13,.37+wave*.48,.048*roofFade+wave*.37)}
  }
- trees.forEach(([x,y,r,h],i)=>{let op=smooth((raw-(8+i*.34))/.22);if(!op)return;path(ring(x,y,r,0,48,i),.48*op*(1-.5*rise),.55,true);if(rise>.01)path([[x,y,0],[x,y,h*.92*rise]],.62*op,.65);
+ trees.forEach(([x,y,r,h],i)=>{let op=smooth((raw-(8+i*.34+.13))/.14);if(!op)return;path(ring(x,y,r,0,48,i),.48*op*(1-.5*rise),.55,true);if(rise>.01)path([[x,y,0],[x,y,h*.92*rise]],.62*op,.65);
  for(let j=0;j<23;j++){let az=j*2.399,rr=r*Math.sqrt((j+1)/24)*.83,px=x+Math.cos(az)*rr,py=y+Math.sin(az)*rr,z=h*rise*(.35+.6*j/19);path([[x,y,z*.56],[px,py,z]],.23*op,.4);path(ring(px,py,r*.29,z,24,j+i),.32*op,.45,true);if(rise>.01)path([[px,py,z],[px+.23*Math.cos(az+1),py+.23*Math.sin(az+1),z+.3*rise]],.25*op,.4)}
  });
  for(let i=0;i<9;i++)path(ring(-9.5+i*1.1,-8.5,.45,.45*rise,24,i),.5*plantT,.5,true);
@@ -93,14 +93,14 @@ export function mountLandscapeKinetic(host,openPhoto){
  if(turn>.7){const o=smooth((q-10.5)/1.5);const top=(wallHeight+roofThickness)*rise;path([[10.65,1.65,top],[12,1.65,top+1.05],[15,1.65,top+1.05]],.65*o,.6);txt('+'+(wallHeight+roofThickness).toFixed(3),13.7,1.65,top+1.35,.85*o)}
  if(raw<16&&!reverse){
  const walk=(pts,f)=>{let lengths=pts.slice(1).map((v,i)=>Math.hypot(v[0]-pts[i][0],v[1]-pts[i][1])),left=lengths.reduce((a,b)=>a+b,0)*clamp(f);for(let i=0;i<lengths.length;i++){if(left<=lengths[i]){let k=left/(lengths[i]||1);return [pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]}left-=lengths[i]}return pts[pts.length-1]};
- let target=raw<3?walk([...footprint,footprint[0]],plan):raw<5?walk(partitions[Math.min(partitions.length-1,Math.floor(room*partitions.length))],Math.min(1,room*partitions.length-Math.min(partitions.length-1,Math.floor(room*partitions.length)))):raw<7?walk([[-14,-10],[-14,10],[-3,8.7],[10,8.7]],smooth((raw-5)/2)):raw<8?walk([[3.2,4.8],[11.2,4.8],[11.2,7.9],[3.2,7.9],[3.2,4.8]],smooth(raw-7)):raw<10.4?(()=>{let k=clamp((raw-8)/.34),i=Math.min(trees.length-1,Math.floor((raw-8)/.34)),j=Math.max(0,i-1),f=smooth(((raw-8)/.34-i)*2.8);return [trees[j][0]+(trees[i][0]-trees[j][0])*f,trees[j][1]+(trees[i][1]-trees[j][1])*f]})():raw<11?walk([[-12,5],[-12,0],[-12,-5]],smooth((raw-10.4)/.6)):raw<14?(()=>{const events=[[11,-1.9,-4.85],[11.65,4.4,-2.65],[12.15,4.3,-5.8],[12.65,-9,-5.55],[13.15,-9.5,1.5],[13.55,-1.2,2.3]];let i=0;while(i+1<events.length&&raw>=events[i+1][0])i++;let e=events[i],p=events[Math.max(0,i-1)],f=smooth((raw-e[0])/.13);return[p[1]+(e[1]-p[1])*f,p[2]+(e[2]-p[2])*f]})():walk([[-15,12.5],[15,12.5],[16.5,-11]],smooth((raw-14)/2));
+ let target=raw<3?walk([...footprint,footprint[0]],plan):raw<5?walk(partitions[Math.min(partitions.length-1,Math.floor(room*partitions.length))],Math.min(1,room*partitions.length-Math.min(partitions.length-1,Math.floor(room*partitions.length)))):raw<7?walk([[-14,-10],[-14,10],[-3,8.7],[10,8.7]],smooth((raw-5)/2)):raw<8?walk([[3.2,4.8],[11.2,4.8],[11.2,7.9],[3.2,7.9],[3.2,4.8]],smooth(raw-7)):raw<10.4?(()=>{let i=Math.min(trees.length-1,Math.floor((raw-8)/.34)),j=Math.max(0,i-1),f=smooth(((raw-8)/.34-i)*2.8);return [trees[j][0]+(trees[i][0]-trees[j][0])*f,trees[j][1]+(trees[i][1]-trees[j][1])*f]})():raw<11?walk([[-12,5],[-12,0],[-12,-5]],smooth((raw-10.4)/.6)):raw<14?(()=>{const events=[[11,-1.9,-4.85],[11.65,4.4,-2.65],[12.15,4.3,-5.8],[12.65,-9,-5.55],[13.15,-9.5,1.5],[13.55,-1.2,2.3]];let i=0;while(i+1<events.length&&raw>=events[i+1][0])i++;let e=events[i],p=events[Math.max(0,i-1)],f=smooth((raw-e[0])/.13);return[p[1]+(e[1]-p[1])*f,p[2]+(e[2]-p[2])*f]})():walk([[-15,12.5],[15,12.5],[16.5,-11]],smooth((raw-14)/2));
  const p=P(target);g.strokeStyle='rgba('+ink+',.85)';g.lineWidth=.8;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+4,p[1]+13);g.lineTo(p[0]+6,p[1]+7);g.lineTo(p[0]+12,p[1]+6);g.closePath();g.fillStyle=light?'#f5f2ec':'#27292b';g.fill();g.stroke();
- const pulse=1-(raw*2.6%1);g.beginPath();g.arc(p[0],p[1],3+7*(1-pulse),0,6.283);g.strokeStyle='rgba('+ink+','+(.4*pulse)+')';g.stroke();
+ const clickAge=raw<3?((raw-.55)/2.35*6%1):raw<5?(room*partitions.length%1):raw<8?(raw%1):raw<10.4?(((raw-8)% .34+.34)%.34-.13)/.21:raw<11?(raw-10.4)/.6:raw<14?((raw-[11,11.65,12.15,12.65,13.15,13.55].filter(v=>v<=raw).at(-1)-.13)/.22):(raw%1);const pulse=clickAge>=0&&clickAge<=1?1-clickAge:0;g.beginPath();g.arc(p[0],p[1],3+7*(1-pulse),0,6.283);g.strokeStyle='rgba('+ink+','+(.4*pulse)+')';g.stroke();
  }
  const lamps=smooth((raw-10.4)/.6);for(let y of [-7,-2,3,8]){dot(-12.75,y,.5*rise,1,.65*lamps);path([[-12.75,y,0],[-12.75,y,.5*rise]],.45*lamps,.5)}
  
  g.globalAlpha=1;
- if(t>=25)drawSignature(W,H,ink,logoIn,logoOut,logoAlpha,dissolve);
+ if(t>=25){for(let x=-15;x<=15;x++)for(let y=-11;y<=11;y++)dot(x,y,0,.43,.075*logoOut);drawSignature(W,H,ink,logoIn,logoOut,logoAlpha,dissolve);}
  phase.textContent=reverse?(t<27?'ЦИФРОВАЯ ТРАНСФОРМАЦИЯ':'АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ'):raw<5?'КОНТУР И ПЛАНИРОВКА МОДЕЛИ':raw<8?'ПОВЕРХНОСТИ И ВОДА':raw<11?'ОЗЕЛЕНЕНИЕ И СВЕТ':raw<14?'ИНТЕРЬЕР МОДЕЛИ':raw<16?'РАЗМЕРЫ':raw<20?'ПЕРЕХОД В 3D':'АРХИТЕКТУРНАЯ МОДЕЛЬ';track.style.width=(t/30*100)+'%';
  }
  function drawSignature(W,H,ink,enter,exit,alpha,dissolve){
