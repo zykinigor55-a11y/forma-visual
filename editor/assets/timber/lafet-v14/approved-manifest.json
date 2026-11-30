@@ -1,0 +1,73 @@
+{
+  "status": "approved",
+  "approved_on": "2026-11-30",
+  "archive": {
+    "name": "FORMA_TIMBER_V14_APPROVED.zip",
+    "bytes": 24543085,
+    "sha256": "b75a7c5642dca4c7500de5db6b73da69ad6844e12ac518b7f079a8dded8145b4",
+    "storage": "ChatGPT Library; verified archive, binary archive not transferred to GitHub",
+    "crc_check": "passed"
+  },
+  "files": {
+    "forma_lafet_corner_v14.glb": {
+      "bytes": 8512564,
+      "sha256": "f3bda87de6aabe6d5f96402a7c8519103fec0bf909b3f82c74a8bbbed34ff0ff"
+    },
+    "forma_lafet_window_v14.glb": {
+      "bytes": 8433440,
+      "sha256": "81151fba1a02f1ea891ca3bed08558098b77ec857a1f2646d20bb1cebcf67aa2"
+    },
+    "forma_lafet_corner_v14.png": {
+      "bytes": 1138560,
+      "sha256": "2fd3595b1d8ee5df5586e1bb9dadb69cc85781262637c4f567d1b717e083f9d4"
+    },
+    "forma_lafet_window_v14.png": {
+      "bytes": 710944,
+      "sha256": "5b2c30310eea9e3a032b684dc815dc8c76263595232f2deff2355a13afe59cd1"
+    },
+    "forma_lafet_ends_v14.png": {
+      "bytes": 1856745,
+      "sha256": "49c32e4f97a5256c28435665133d8ce5d9c768a17ab5b0ec5a6fad1d0581a00e"
+    },
+    "forma_cedar_seamless_v14.jpg": {
+      "bytes": 462272,
+      "sha256": "ad3927e11c38443addd1471cf0f3bcf8abe70b43de99b65567345d1b090591a6"
+    },
+    "forma_cedar_endgrain_v14.jpg": {
+      "bytes": 105399,
+      "sha256": "c617538d378ca10d3080a08df25220540bbf9675d71799a0e97cde20c3ce53a0"
+    },
+    "forma_lafet_v10.scad": {
+      "bytes": 14665,
+      "sha256": "39bedf376199d56e30e177dda32977b5493b8024b955a4a78b268a6aa1208974"
+    },
+    "forma_lafet_v9.scad": {
+      "bytes": 14279,
+      "sha256": "ae904b34b8c0fbbc77ab759456c036d813276325370de1821cf833b77a3d40eb"
+    },
+    "forma_lafet_corner_v10.glb": {
+      "bytes": 2058768,
+      "sha256": "3bae92d57600461dea3fee3ad0cd36c9dc8951c229f25bc4b7a4bceccd6d40b2"
+    },
+    "forma_lafet_window_v9.glb": {
+      "bytes": 2082304,
+      "sha256": "bf85a2deee71a6c825e7737c66ca5b71335dc0c1ed1494533819d6d97f526901"
+    },
+    "lafet_v14_work/build.py": {
+      "bytes": 5843,
+      "sha256": "19ac51aabac67acf355310182957c2d25430231f6df20c6038f3f18c14b36488"
+    },
+    "lafet_v14_work/render.py": {
+      "bytes": 3301,
+      "sha256": "edb17756f9a6f0cc9d37e74eae36bf8590da0fd4f9999158d285963e679f2c04"
+    },
+    "manifest.json": {
+      "bytes": 1818,
+      "sha256": "f3af48eeec7f80e2b779813f6f75f5f14ba0f26590be3fc1611c52d5b7d31d95"
+    },
+    "README.txt": {
+      "bytes": 260,
+      "sha256": "2a816c2c2e4355481cd464a0093f49150dc98cf81a1a64e7af2ad746cf91b0f1"
+    }
+  }
+}
