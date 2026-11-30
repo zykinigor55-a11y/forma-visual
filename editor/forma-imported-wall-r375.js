@@ -47,3 +47,10 @@ export function cutImportedWalls(T,group,nodes,parts){
  }
  return completed;
 }
+
+export function resolveImportedWallParts(T,group,nodes,parts){
+ const inspected=new Map();return parts.map(p=>{if(!p.importWall||!p.importAnchor)return p;const id=p.importWall.meshId;let w=inspected.get(id);if(!inspected.has(id)){const n=nodes.find(v=>v.userData.extMeshId===id);w=n?inspectImportedWall(T,group,n,new T.Vector3().fromArray(p.importWall.normal)):null;inspected.set(id,w);}if(!w)return p;
+ const a=p.importAnchor,x=w.lo[0]+a.u*(w.hi[0]-w.lo[0]),y=a.floor?w.lo[1]:w.lo[1]+a.v*(w.hi[1]-w.lo[1]);
+ return {...p,importWall:{meshId:id,normal:w.normal,lo:w.lo,hi:w.hi},importX:x,importY:y,...importedWindowPose(T,w,x,y)};
+ });
+}
