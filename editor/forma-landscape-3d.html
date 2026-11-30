@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R362</title>
+<title>FORMA LANDSCAPE · R362 · Studio</title>
+<link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p33">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -786,7 +787,7 @@ body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
 <header>
  <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R361">FORMA<small>LANDSCAPE STUDIO · R361</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R361</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
- <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
+ <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
   <button id="save" class="primary">Сохранить 3D</button><button id="quickImportR346" type="button" title="Загрузить GLB или FBX">＋ Импорт 3D</button><button id="quickPdfR346" type="button" title="Размерный генплан с ведомостями">Генплан PDF</button><button id="graphicsR105" type="button" title="Качество 3D-графики">Графика</button><button id="pathTraceR72Button" type="button" title="Выбрать способ рендера">Рендер</button><button id="motionOpenR156" type="button" title="Запишите движение камеры и подготовьте референсы для Seedance" style="background:#314e42;border-color:#7da48e;color:#e8f4ed">▶ MOTION · Анимация</button>
   <details id="moreR75" class="forma-more-r75"><summary aria-label="Дополнительные разделы">⋯</summary><nav><button id="moreImportR346" type="button">＋ Импорт 3D</button><button id="morePdfR346" type="button">Генплан PDF</button><a href="forma-landscape-3d.html?scene=willow-r51&v=51" title="Отдельная тестовая сцена ивы">Ива</a>
@@ -1604,8 +1605,8 @@ function activateMobilePanel(name){
 function save(){
  temporalRevisionR238++;
  doc.title=$('#projectName').value.trim()||'Ландшафтный проект';
- try{localStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)));localStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(TERRAIN,JSON.stringify(heightmap));status('Проект сохранён. 2D и 3D используют общие координаты.')}
- catch(e){status('Сохранение не удалось: '+e.message)}
+ try{localStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)));localStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(TERRAIN,JSON.stringify(heightmap));status('Проект сохранён. 2D и 3D используют общие координаты.');return true;}
+ catch(e){status('Сохранение не удалось: '+e.message);return false;}
 }
 function push(){undo.push(JSON.stringify({doc,extra,heightmap}));if(undo.length>60)undo.shift();redo.length=0}
 function restore(prev,dest){if(!prev.length)return;dest.push(JSON.stringify({doc,extra,heightmap}));const v=JSON.parse(prev.pop());doc=v.doc;extra=v.extra;heightmap=v.heightmap;readLawnSettingsR90();const old=cachedGroundTexture;cachedGroundTexture=null;save();rebuild();old?.dispose();lawnPanelSyncR90?.();renderHouseLibrary()}
@@ -6619,6 +6620,8 @@ installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEv
  controls.mouseButtons.MIDDLE=THREE.MOUSE.DOLLY;
 
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;if(v!==state.view)setView(v);});
+ const planSwitch=document.getElementById('formaPlanSwitch');if(planSwitch){if(treeLineupMode||coastalDemoR298||riverDemoR307){planSwitch.hidden=true;}else{planSwitch.addEventListener('click',e=>{e.preventDefault();if(!save())return;location.href=planSwitch.href;});}}
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  $('#walkLookToggle').onclick=()=>{if(window.innerWidth>850){freezeWalkLook();status('Удерживайте ЛКМ и двигайте мышью. Отпустите кнопку для фиксации.');}else toggleWalkLook();};
  $('#walkFocalLength').oninput=e=>setWalkLens(e.target.value);document.querySelectorAll('[data-walk-lens]').forEach(b=>b.onclick=()=>setWalkLens(b.dataset.walkLens));
  document.querySelectorAll('[data-walk-turn]').forEach(b=>b.onclick=()=>turnWalk(Number(b.dataset.walkTurn)));
