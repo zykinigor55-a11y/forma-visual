@@ -164,22 +164,50 @@ function addPuddles(T,root,site,groundAt,intensity,paths=[],options={}){
  #include <colorspace_fragment>
  }`});
  mat.userData.formaPlanarR273=true;
- const make=(x,z,rx,rz,angle,base,grass)=>{
+ // Each path pool has its own asymmetric silhouette; lawn pools keep R369.
+ const outlineR370=(a,shape)=>shape?1+shape.amp*Math.sin(a*2+shape.phase)+.11*Math.sin(a*3+shape.phase*.71)+.055*Math.cos(a*5-shape.phase)+.035*Math.sin(a*7+shape.phase*1.3):1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5);
+ const make=(x,z,rx,rz,angle,base,grass,shape=null)=>{
   const c=Math.cos(angle),s=Math.sin(angle),pts=[0,0,0],uv=[.5,.5],idx=[],height=base(x,z)+(grass?.010:.005);
-  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=1+.12*Math.sin(a*3+1.7)+.07*Math.sin(a*7+2.5),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.010:-.004,base(x+dx,z+dz)-height+(grass?.006:.002)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,r=outlineR370(a,shape),u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,dx=u*c-v*s,dz=u*s+v*c;pts.push(dx,Math.max(grass?-.010:-.004,base(x+dx,z+dz)-height+(grass?.006:.002)),dz);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<32)idx.push(0,i+2,i+1);}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
   const mesh=new T.Mesh(geo,mat);mesh.position.set(x,height,z);mesh.userData.formaWeatherPreview=true;mesh.userData.formaPuddleR272=true;mesh.userData.formaPathPuddleR368=!grass;mesh.raycast=()=>{};mesh.renderOrder=4;root.add(mesh);
   if(grass)zones.push({x,z,rx:rx*.68,rz:rz*.68}); // leave living blades at shallow pool margins
  };
- // Pavers: position elongated irregular pools entirely inside measured ribbons.
- let made=0;const pathCenters=[];const maxPath=Math.max(2,Math.round(4+amount*20));
- const candidates=paths.flatMap(rows=>rows.length===2?[{row:{x:(rows[0].x+rows[1].x)/2,z:(rows[0].z+rows[1].z)/2,w:Math.min(rows[0].w,rows[1].w)},next:rows[1]}]:rows.slice(1,-1).map((row,i)=>({row,next:rows[i+2]})));
- if(candidates.length)for(let k=0;k<maxPath;k++){
-  const i=Math.floor((k+.45)*candidates.length/maxPath);const item=candidates[Math.min(candidates.length-1,i)];if(!item)continue;
-  const {row,next}=item;if(row.w<.23)continue;const a=Math.atan2(next.z-row.z,next.x-row.x),len=Math.min(.65+amount*.95,Math.max(.40,Math.hypot(next.x-row.x,next.z-row.z)*1.6)),width=Math.min(row.w*.63,.28+amount*.24);
-  if(pathCenters.some(p=>Math.hypot(p.x-row.x,p.z-row.z)<p.len+len+.12))continue;
-  if(Math.abs(groundAt(row.x+Math.cos(a)*len,row.z+Math.sin(a)*len)-groundAt(row.x-Math.cos(a)*len,row.z-Math.sin(a)*len))>.09)continue;
-  make(row.x,row.z,len,width,a,(x,z)=>groundAt(x,z)+(options.pathSurfaceOffset??.075),false);pathCenters.push({x:row.x,z:row.z,len});made++;
+ // R370: sparse, deterministic but non-periodic shallow pools on existing wet paving.
+ // Use a separate random stream: the lawn pool layout is unchanged.
+ let made=0;const pathCenters=[],pathRnd=randSeed(918371);
+ const containsQuad=(x,z,a,b)=>{
+  const v=[[a.lx,a.lz],[a.rx,a.rz],[b.rx,b.rz],[b.lx,b.lz]];
+  if(v.some(p=>p.some(q=>!Number.isFinite(q))))return false;
+  let inside=false;for(let i=0,j=3;i<4;j=i++){const p=v[i],q=v[j];if((p[1]>z)!==(q[1]>z)&&x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])inside=!inside;}
+  return inside;
+ };
+ for(const rows of paths){
+  if(rows.length<2)continue;
+  const segments=[];let length=0,area=0;
+  for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i],d=Math.hypot(b.x-a.x,b.z-a.z);if(d<.001)continue;segments.push({a,b,d,start:length});length+=d;area+=d*(a.w+b.w);}
+  if(length<.45||!segments.length)continue;
+  const count=Math.min(3,Math.max(1,Math.floor(length/2.8)),Math.max(1,Math.ceil(amount*3)));
+  const areaBudget=area*(.025+.065*amount);let used=0,placed=0;
+  const inside=(x,z)=>segments.some(s=>containsQuad(x,z,s.a,s.b));
+  for(let attempt=0;attempt<count*28&&placed<count;attempt++){
+   // Random arc length, not equally spaced rows; stable across camera movement.
+   const distance=length*(.07+.86*pathRnd()),seg=segments.find(s=>distance<=s.start+s.d)||segments[segments.length-1];
+   const t=(distance-seg.start)/seg.d,{a,b}=seg,dx=(b.x-a.x)/seg.d,dz=(b.z-a.z)/seg.d,w=a.w+(b.w-a.w)*t;
+   if(w<.18)continue;
+   const style=pathRnd(),rx=Math.min(length*.20,.19+pathRnd()*(.30+amount*.54)),rz=Math.min(w*.37,style<.38?rx*(.20+.18*pathRnd()):rx*(.43+.37*pathRnd()));
+   if(rx<.09||rz<.035)continue;
+   const angle=Math.atan2(dz,dx)+(pathRnd()-.5)*.70,side=(pathRnd()<.5?-1:1)*w*(.18+pathRnd()*.36);
+   const x=a.x+(b.x-a.x)*t-dz*side,z=a.z+(b.z-a.z)*t+dx*side;
+   const shape={phase:pathRnd()*Math.PI*2,amp:.06+pathRnd()*.14},estimate=Math.PI*rx*rz*1.2;
+   if(used+estimate>areaBudget||pathCenters.some(p=>Math.hypot(p.x-x,p.z-z)<p.len+rx+.42))continue;
+   if(!inside(x,z))continue;
+   const cy=groundAt(x,z),cs=Math.cos(angle),sn=Math.sin(angle);let valid=true;
+   for(let j=0;j<48;j++){const theta=j/48*Math.PI*2,r=outlineR370(theta,shape)*1.04,u=Math.cos(theta)*rx*r,v=Math.sin(theta)*rz*r,px=x+u*cs-v*sn,pz=z+u*sn+v*cs;if(!inside(px,pz)||Math.abs(groundAt(px,pz)-cy)>.035){valid=false;break;}}
+   if(!valid)continue;
+   make(x,z,rx,rz,angle,(px,pz)=>groundAt(px,pz)+(options.pathSurfaceOffset??.075),false,shape);
+   pathCenters.push({x,z,len:rx});used+=estimate;placed++;made++;
+  }
  }
  // Lawn: reject houses, other paving and water; reserve a gap in the grass.
  const maxGrass=Math.max(3,Math.round(5+amount*13)),allowed=options.lawnAllowed||(()=>true),base=options.lawnHeight||groundAt;
