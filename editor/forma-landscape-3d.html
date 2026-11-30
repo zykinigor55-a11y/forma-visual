@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R371 · Studio</title>
+<title>FORMA LANDSCAPE · R372 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -792,7 +792,15 @@ body.p47-ready[data-p47-view=walk] #atelierNavP47{opacity:.88}
 }
 html[data-forma-theme=light] #atelierNavP47,html[data-forma-theme=light] #atelierCameraP47,html[data-forma-theme=light] #atelierMoreP47{background:#f2efe7!important;color:#343832!important;border-color:#b9b8ad!important}
 html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([aria-pressed=true]){background:#e5e2d8;color:#343832}
-</style></head>
+</style><style>
+#library .water-choice-r372{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important;padding:8px!important;margin:8px 0!important;min-height:0!important;border-radius:12px!important;text-align:left;overflow:hidden}
+#library .water-choice-r372 img{grid-column:1/-1;width:100%!important;height:104px!important;max-height:none!important;object-fit:cover!important;border-radius:8px!important;background:#303b3d!important;box-shadow:none!important}
+#library .water-choice-r372 span{font-weight:600;font-size:12px;line-height:1.35;min-width:0}#library .water-choice-r372 .asset-size{font-weight:400;display:block;margin-top:3px;opacity:.72;font-size:10px}#library .water-choice-r372.active{border-color:#bd9b65!important;box-shadow:0 0 0 1px #bd9b6566,inset 0 0 22px #bd9b6518!important}
+#library .water-choice-r372[hidden]{display:none!important}
+.pond-r372{display:grid;gap:10px}.pond-r372 .pond-preview{width:100%;height:112px;object-fit:cover;border-radius:10px;display:block}.pond-r372 .pond-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pond-r372 .pond-metrics>div{padding:9px;border:1px solid #8885;border-radius:8px}.pond-r372 .pond-metrics small{display:block;opacity:.7;font-size:10px;margin-bottom:4px}.pond-r372 .pond-metrics b{font-size:15px;font-weight:600}.pond-r372 details{border:1px solid #8885;padding:9px;border-radius:9px}.pond-r372 summary{cursor:pointer;font-weight:600;padding:4px 0}.pond-r372 button{width:100%;min-height:36px}.pond-r372 label{display:grid;gap:4px;margin:8px 0}.pond-r372 .pond-node-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pond-r372 .pond-hint{font-size:11px;line-height:1.5;opacity:.75}.pond-r372 .pond-back{font-size:11px;text-align:left;background:transparent!important;border-color:transparent!important;padding:0!important;min-height:26px}.pond-r372 .pond-delete{color:#c08b7e!important}
+@media(min-width:851px){body[data-pond-context=true] #desktopInspectorTabs,body[data-pond-context=true] #right #modelHealth,body[data-pond-context=true] #right #pineInspectorShortcut{display:none!important}}
+</style>
+</head>
 <body>
 <div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Загрузка студии FORMA" aria-hidden="true" hidden>
  <div id="formaLaunchComposition">
@@ -3242,13 +3250,13 @@ function polygon(points,y,color,water=false,materialId='universal'){
  // Stable metre-based UVs; every patch shares the same world origin.
  const uv=geo.attributes.uv;
  const tile=({'formal':1.75,'universal':1.75,'shade':1.75,'meadow':2.1,'pine-bark':.85,'marble-chips':.7,'granite-chips':.7,'river-pebble':.9,'slate-chips':.85})[materialId]||1;
- if(!water&&uv){for(let i=0;i<verts.count;i++)uv.setXY(i,verts.getX(i)/tile,verts.getZ(i)/tile);uv.needsUpdate=true;}
+ if(uv){for(let i=0;i<verts.count;i++)uv.setXY(i,verts.getX(i)/tile,verts.getZ(i)/tile);uv.needsUpdate=true;}
  const waterLevel=water?Math.min(...points.map(p=>{const v=pos(p.x,p.y);return terrainAt(v.x,v.z)}))+.09:0;
  for(let i=0;i<verts.count;i++){const x=verts.getX(i),z=verts.getZ(i);verts.setY(i,water?waterLevel:terrainAt(x,z)+y)}
  geo.computeVertexNormals();cutPoolOpenings(geo);
  const m=water?new THREE.MeshPhysicalMaterial({
-  color:'#467F8C',roughness:.17,metalness:.08,transparent:true,opacity:.95,
-  clearcoat:.62,clearcoatRoughness:.13,side:THREE.DoubleSide,
+  color:({'natural':'#48686a','formal-pond':'#486e80','bio-pond':'#4a6c61'})[materialId]||'#527780',roughness:.24,metalness:.04,transparent:true,opacity:.96,
+  clearcoat:.75,clearcoatRoughness:.19,envMapIntensity:1.15,side:THREE.DoubleSide,
   bumpMap:waterRippleTexture,bumpScale:sceneAtmosphere.ripples*.00023
  }):surfaceMaterial(THREE,materialId,color);
  m.side=THREE.DoubleSide;const o=mesh(geo,m);o.castShadow=false;
@@ -3487,6 +3495,7 @@ function syncMobileTerrainDock(){
  dock.querySelectorAll('[data-mt-mode]').forEach(b=>{const active=b.dataset.mtMode===state.placing;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
  const radius=$('#brushRadius');if(radius){$('#mtRadius').value=radius.value;$('#mtRadiusValue').textContent=radius.value+' м'}
 }
+let pondEditR372=null,pondNodeR372=-1,pondDragR372=null;
 let pondModeR139='lasso',pondGestureR139=null,plantCategoryR143='trees';
 function desktopPondR139(){return window.innerWidth>850&&state.tool==='water'&&catalog(state.placing)?.group==='ponds';}
 function syncPondToolsR139(){const panel=$('#pondToolsR139');if(!panel)return;panel.hidden=!desktopPondR139();if(panel.hidden)return;panel.querySelectorAll('[data-pond-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.pondMode===pondModeR139);b.setAttribute('aria-pressed',String(b.dataset.pondMode===pondModeR139));});$('#pondWidthRowR139').hidden=pondModeR139!=='brush';$('#pondModeHintR139').textContent=pondModeR139==='lasso'?'Зажмите ЛКМ и обведите берег. Отпустите кнопку — контур замкнётся.':pondModeR139==='brush'?'Зажмите ЛКМ и рисуйте водную область. Отпустите для создания.':'Щёлкайте точки берега. Enter, двойной клик или «Завершить» замыкают контур.';const draft=$('#draftActions');if(draft)draft.hidden=pondModeR139!=='polygon';}
@@ -3588,6 +3597,7 @@ function plantGrowthFields(entry){
  return fields;
 }
 function chooseTool(t){
+ pondEditR372=null;pondNodeR372=-1;delete document.body.dataset.pondContext;
  plantPlacementStage=null;
  $('#library').refreshPlantCards=null;
  riverReplaceR219=null;if(riverGestureR219){riverGestureR219=null;if(controls)controls.enabled=state.view!=='walk';}
@@ -3616,13 +3626,13 @@ function chooseTool(t){
  if(t==='creatures'){renderCreatureCatalog();return}
  $('#library').innerHTML=t==='select'?'<p>Коснитесь газона для настройки покрытия или выберите дерево из списка.</p><div class="pine-object-list"><strong>ДЕРЕВЬЯ НА УЧАСТКЕ</strong>'+
  doc.objects.filter(o=>catalog(o.catalogId)?.group==='trees').map((o,i)=>'<button type="button" data-select-pine="'+o.id+'">🌲 '+(catalog(o.catalogId)?.name||'Дерево')+' '+(i+1)+' · '+Number(o.height||14).toFixed(1)+' м · параметры</button>').join('')+
- (!doc.objects.some(o=>catalog(o.catalogId)?.group==='trees')?'<small>Посаженных деревьев пока нет.</small>':'')+'</div>':(arr.length>4?'<input id="catalogSearch" type="search" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу…" autocomplete="off">':'')+(t==='light'?'<div class="real-model-intro" id="lightPickerStatus">11 разных архитектурных светильников · 10 популярных типов и светильник-шар. Выберите конкретный корпус, затем нажмите на участок.</div>':'')+(t==='plant'?(desktopPlant?'<div class="catalog-filter plant-tabs-r143" role="group" aria-label="Озеленение"><button type="button" data-catalog-filter="trees" class="'+(plantCategoryR143==='trees'?'active':'')+'" aria-pressed="'+(plantCategoryR143==='trees')+'">Деревья · '+CATALOG.filter(x=>x.group==='trees').length+'</button><button type="button" data-catalog-filter="shrubs" class="'+(plantCategoryR143==='shrubs'?'active':'')+'" aria-pressed="'+(plantCategoryR143==='shrubs')+'">Кустарники · '+CATALOG.filter(x=>x.group==='shrubs').length+'</button></div>':'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="all">Все · '+CATALOG.filter(x=>x.group==='trees'||x.group==='shrubs').length+'</button><button type="button" data-catalog-filter="trees">Деревья</button><button type="button" data-catalog-filter="shrubs">Кустарники</button></div>'):t==='surface'?(desktopSurface?'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="pavers">Брусчатка</button><button type="button" data-catalog-filter="fills">Гравий</button></div><p class="hint">Газон: нажмите на свободную землю без выбранного покрытия или перейдите в «Выбор».</p>':'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="all">Все · 19</button><button type="button" data-catalog-filter="pavers">Брусчатка</button><button type="button" data-catalog-filter="fills">Отсыпки</button><button type="button" data-catalog-filter="lawns">Газоны</button></div>'):t==='models40'?'<div class="real-model-intro">24 настоящих GLB-модели архитектуры и малых форм с PBR-текстурами · CC0. Растительность теперь полностью своя 3D в «Озеленение». Выберите модель, затем нажмите на участок. Масштаб и поворот — справа.</div><div class="catalog-filter real-model-filters"><button class="active" type="button" data-catalog-filter="all">Все 3D-модели · '+REAL_3D_TOTAL+'</button><button type="button" data-catalog-filter="favorites">★ Избранное</button><button type="button" data-catalog-filter="recent">Недавние</button>'+Object.entries(REAL_3D_CATEGORIES).filter(([key])=>key!=='plants').map(([key,name])=>'<button type="button" data-catalog-filter="'+key+'">'+name+'</button>').join('')+'</div>':'')+arr.map((c,ci)=>{
+ (!doc.objects.some(o=>catalog(o.catalogId)?.group==='trees')?'<small>Посаженных деревьев пока нет.</small>':'')+'</div>':(arr.length>4&&t!=='water'?'<input id="catalogSearch" type="search" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу…" autocomplete="off">':'')+(t==='light'?'<div class="real-model-intro" id="lightPickerStatus">11 разных архитектурных светильников · 10 популярных типов и светильник-шар. Выберите конкретный корпус, затем нажмите на участок.</div>':'')+(t==='plant'?(desktopPlant?'<div class="catalog-filter plant-tabs-r143" role="group" aria-label="Озеленение"><button type="button" data-catalog-filter="trees" class="'+(plantCategoryR143==='trees'?'active':'')+'" aria-pressed="'+(plantCategoryR143==='trees')+'">Деревья · '+CATALOG.filter(x=>x.group==='trees').length+'</button><button type="button" data-catalog-filter="shrubs" class="'+(plantCategoryR143==='shrubs'?'active':'')+'" aria-pressed="'+(plantCategoryR143==='shrubs')+'">Кустарники · '+CATALOG.filter(x=>x.group==='shrubs').length+'</button></div>':'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="all">Все · '+CATALOG.filter(x=>x.group==='trees'||x.group==='shrubs').length+'</button><button type="button" data-catalog-filter="trees">Деревья</button><button type="button" data-catalog-filter="shrubs">Кустарники</button></div>'):t==='surface'?(desktopSurface?'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="pavers">Брусчатка</button><button type="button" data-catalog-filter="fills">Гравий</button></div><p class="hint">Газон: нажмите на свободную землю без выбранного покрытия или перейдите в «Выбор».</p>':'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="all">Все · 19</button><button type="button" data-catalog-filter="pavers">Брусчатка</button><button type="button" data-catalog-filter="fills">Отсыпки</button><button type="button" data-catalog-filter="lawns">Газоны</button></div>'):t==='models40'?'<div class="real-model-intro">24 настоящих GLB-модели архитектуры и малых форм с PBR-текстурами · CC0. Растительность теперь полностью своя 3D в «Озеленение». Выберите модель, затем нажмите на участок. Масштаб и поворот — справа.</div><div class="catalog-filter real-model-filters"><button class="active" type="button" data-catalog-filter="all">Все 3D-модели · '+REAL_3D_TOTAL+'</button><button type="button" data-catalog-filter="favorites">★ Избранное</button><button type="button" data-catalog-filter="recent">Недавние</button>'+Object.entries(REAL_3D_CATEGORIES).filter(([key])=>key!=='plants').map(([key,name])=>'<button type="button" data-catalog-filter="'+key+'">'+name+'</button>').join('')+'</div>':'')+arr.map((c,ci)=>{
   const asset=catalog(c[0]),real=realModelById(c[0]),modelPreview=Boolean(modelPath(c[0]))&&(['landscape','furniture','models40'].includes(t)||(t==='plant'&&['fern','fern-02','fern-03','fern-04'].includes(c[0]))),photo=['plant','light','surface','water'].includes(t)||(t==='landscape'&&Boolean(asset))||modelPreview;
-  const uri=modelPreview?'./assets/landscape-models/thumbs/'+c[0]+'.webp':t==='plant'?(POLY_HAVEN_TREE_MODELS[c[0]]?.thumbnail||(['willow-nana','thuja-smaragd','pennisetum','hosta','ornamental-grass','fern','fern-02','fern-03','fern-04'].includes(c[0])?fallbackIconURL(asset):'./assets/landscape-photo/'+c[0]+'.png')):
+  const uri=t==='water'?waterCardR372(c[0]):modelPreview?'./assets/landscape-models/thumbs/'+c[0]+'.webp':t==='plant'?(POLY_HAVEN_TREE_MODELS[c[0]]?.thumbnail||(['willow-nana','thuja-smaragd','pennisetum','hosta','ornamental-grass','fern','fern-02','fern-03','fern-04'].includes(c[0])?fallbackIconURL(asset):'./assets/landscape-photo/'+c[0]+'.png')):
     t==='light'?iconURL(asset):t==='landscape'?'./assets/landscape-card-photo/'+c[0]+'.jpg':t==='surface'?surfacePreviewURL(c[0]):t==='water'?fallbackIconURL(asset):'';
-  const diameter=t==='light'&&asset?'Высота '+Number(asset.height).toFixed(2)+' м · корпус '+Number(asset.diameter).toFixed(2)+' м':t==='models40'&&real?'3D · CC0 · ≈ '+real.width.toFixed(2)+' м':t==='water'&&asset?.group==='pools'?'Параметрическая 3D-модель':asset?.diameter?('Крона '+Number(asset.diameter).toFixed(1)+' м'+((TREE_HEIGHT_M[c[0]]||SHRUB_HEIGHT_M[c[0]])?' · высота '+Number(TREE_HEIGHT_M[c[0]]||SHRUB_HEIGHT_M[c[0]]).toFixed(1)+' м':'')):'';
+  const diameter=t==='water'?waterLabelR372(c[0]):t==='light'&&asset?'Высота '+Number(asset.height).toFixed(2)+' м · корпус '+Number(asset.diameter).toFixed(2)+' м':t==='models40'&&real?'3D · CC0 · ≈ '+real.width.toFixed(2)+' м':t==='water'&&asset?.group==='pools'?'Параметрическая 3D-модель':asset?.diameter?('Крона '+Number(asset.diameter).toFixed(1)+' м'+((TREE_HEIGHT_M[c[0]]||SHRUB_HEIGHT_M[c[0]])?' · высота '+Number(TREE_HEIGHT_M[c[0]]||SHRUB_HEIGHT_M[c[0]]).toFixed(1)+' м':'')):'';
   const header=t==='light'&&ci===0?'<div class="asset-group-heading">САДОВОЕ ОСВЕЩЕНИЕ · 11 РАЗНЫХ 3D-МОДЕЛЕЙ</div>':t==='plant'&&(ci===0||catalog(c[0])?.group!==catalog(arr[ci-1]?.[0])?.group)?'<div class="asset-group-heading">'+(ci===0?'ДЕРЕВЬЯ · '+CATALOG.filter(x=>x.group==='trees').length+' ВИДОВ':'КУСТАРНИКИ · '+CATALOG.filter(x=>x.group==='shrubs').length+' ВИДОВ')+'</div>':t==='surface'&&(ci===0||ci===6||ci===15)?'<div class="asset-group-heading">'+(ci===0?'БРУСЧАТКА · 6 ВИДОВ':ci===6?'ОТСЫПКИ · 9 ВИДОВ':'ГАЗОНЫ · 4 ВИДА')+'</div>':t==='landscape'&&ci===4?'<div class="asset-group-heading">ПРИРОДНЫЕ РАСТЕНИЯ · 3 ВИДА</div>':t==='models40'&&(ci===0||real?.group!==realModelById(arr[ci-1]?.[0])?.group)?'<div class="asset-group-heading">'+REAL_3D_CATEGORIES[real.group]+' · '+REAL_3D_OBJECTS.filter(x=>x.group===real.group).length+' МОДЕЛЕЙ</div>':'';
-  return header+(t==='models40'?'<div class="model-row">':'')+'<button class="choice'+(photo?' has-preview':'')+(t==='light'?' light-choice':'')+'"'+(t==='surface'?' data-surface="true"':'')+' data-item="'+c[0]+'">'+
+  return header+(t==='models40'?'<div class="model-row">':'')+'<button class="choice'+(photo?' has-preview':'')+(t==='light'?' light-choice':'')+(t==='water'?' water-choice-r372':'')+'"'+(t==='surface'?' data-surface="true"':'')+' data-item="'+c[0]+'">'+
    (photo?'<img src="'+uri+'" alt="'+(t==='light'?'Точная модель: '+c[1]:'')+'" loading="lazy" decoding="async">':'')+
    '<span>'+c[1]+(photo&&diameter?'<small class="asset-size">'+diameter+'</small>':'')+
    '</span><b class="asset-add">＋</b></button>'+(t==='models40'?'<button type="button" class="model-favorite" data-favorite-id="'+c[0]+'" aria-label="Добавить '+c[1]+' в избранное" aria-pressed="'+readModelList(MODEL_FAVORITES_KEY).includes(c[0])+'">'+(readModelList(MODEL_FAVORITES_KEY).includes(c[0])?'★':'☆')+'</button></div>':'')
@@ -4343,7 +4353,69 @@ function renderRiverInspectorR219(el,ref){
  el.querySelector('[data-river-redraw]').onclick=()=>{chooseTool('water');state.placing='river-procedural';riverReplaceR219=o.id;setView('2d');activateMobilePanel('scene');status('Нарисуйте новую центральную линию.');};
  el.querySelector('[data-river-delete]').onclick=deleteSelectedObject;
 }
+
+/* R372 — editable pond geometry, context-only inspector and authored water cards. */
+
+function waterDescriptionsR372(){return {'natural':['Природный пруд','Свободный контур · естественная вода'],'formal-pond':['Декоративный пруд','Геометрический контур · спокойная вода'],'bio-pond':['Биопруд','Природный контур · зеленоватый оттенок'],'river-procedural':['Река','Русло · течение и берега'],'lake-procedural':['Озеро','Большой водоём · береговая линия'],'sea-procedural':['Море','Побережье · волны'],'pool-fixed':['Стационарный бассейн','Прямоугольная чаша'],'pool-frame':['Каркасный бассейн','Круглая чаша · каркас'],'pool-inflatable':['Надувной бассейн','Круглая мягкая чаша']};}
+function waterLabelR372(k){return waterDescriptionsR372()[k]?.[1]||'Водный объект';}
+function waterCardR372(k){
+ const shapes={'natural':'M40 73C31 50 54 29 91 30S137 18 165 36S211 44 209 70S188 112 157 108S113 120 89 105S47 104 40 73Z','formal-pond':'M42 35Q42 29 49 29H202Q209 29 209 36V109Q209 116 202 116H49Q42 116 42 109Z','bio-pond':'M31 79C21 50 60 33 86 39C111 45 119 20 153 30S210 43 216 69S196 110 169 104S140 120 111 110S40 115 31 79Z','river-procedural':'M-15 22C54 8 72 76 127 68S192 20 265 35L265 78C192 62 178 112 126 111S62 49 -15 66Z','lake-procedural':'M15 67C12 32 59 9 93 20S139 8 169 25S230 38 232 75S196 128 159 122S102 139 66 118S21 109 15 67Z','sea-procedural':'M-10 64C42 43 85 74 130 46S210 16 260 31V150H-10Z','pool-fixed':'M43 36H207V113H43Z','pool-frame':'M125 23A51 51 0 1 1 124.99 23Z','pool-inflatable':'M125 29A45 45 0 1 1 124.99 29Z'};
+ const p=shapes[k]||shapes.natural,bio=k==='bio-pond',pool=k.startsWith('pool'),sea=k==='sea-procedural',river=k==='river-procedural',formal=k==='formal-pond';
+ const waves=Array.from({length:19},(_,j)=>{let y=12+j*7.4;return '<path d="M-12 '+y+' Q45 '+(y-4)+' 86 '+y+' T170 '+y+' T256 '+(y-1)+'" fill="none" stroke="'+(j%4===0?'#d4e6df':'#a9c9c7')+'" stroke-opacity="'+(j%4===0?.43:.18)+'" stroke-width="'+(j%4===0?1.0:.6)+'"/>'}).join('');
+ const stone=pool?'#d0c9b7':formal?'#b8b4a0':'#6d7b69',rim=pool?(k==='pool-inflatable'?9:5):formal?4:sea?5:river?5:6;
+ const plants=bio?Array.from({length:15},(_,i)=>{const x=44+(i*31)%155,y=45+(i*19)%52;return '<circle cx="'+x+'" cy="'+y+'" r="'+(2+i%3)+'" fill="#647e5e" stroke="#a6b19a" stroke-width=".6"/>'}).join(''):'';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 145"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#48534e"/><stop offset="1" stop-color="#252f30"/></linearGradient><linearGradient id="w" x2="1" y2="1"><stop stop-color="'+(bio?'#9ab5a5':'#a1c1c5')+'"/><stop offset=".45" stop-color="'+(bio?'#608d80':'#6998a2')+'"/><stop offset="1" stop-color="'+(bio?'#375c53':'#345f70')+'"/></linearGradient><clipPath id="c"><path d="'+p+'"/></clipPath></defs><rect width="250" height="145" fill="url(#bg)"/><path d="'+p+'" stroke="#0c1719" stroke-opacity=".36" stroke-width="'+(rim+9)+'" transform="translate(0 4)" fill="none"/><path d="'+p+'" stroke="'+stone+'" stroke-width="'+rim+'" fill="url(#w)" stroke-linejoin="round"/><g clip-path="url(#c)">'+waves+plants+'</g><path d="'+p+'" fill="none" stroke="#a8c8c1" stroke-opacity=".5" stroke-width=".8"/></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function pondAreaR372(pts){return Math.abs(pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p.x*q.y-q.x*p.y;},0))/2;}
+function pondPerimeterR372(pts){return pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+Math.hypot(q.x-p.x,q.y-p.y)},0);}
+function pondValidNodesR372(pts){
+ if(pts.length>512||!pondValidR139(pts))return false;
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ const on=(a,b,p)=>Math.abs(cross(a,b,p))<1e-8&&p.x>=Math.min(a.x,b.x)-1e-8&&p.x<=Math.max(a.x,b.x)+1e-8&&p.y>=Math.min(a.y,b.y)-1e-8&&p.y<=Math.max(a.y,b.y)+1e-8;
+ for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if(Math.hypot(a.x-b.x,a.y-b.y)<.025)return false;for(let j=i+2;j<pts.length;j++){if(i===0&&j===pts.length-1)continue;const c=pts[j],d=pts[(j+1)%pts.length];if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b))return false;}}return true;
+}
+function pondCommitR372(o,pts,idx){if(!pondValidNodesR372(pts)){status('Контур должен быть внутри участка и без самопересечений.');return false;}push();o.points=pts;delete o.fillShape;pondNodeR372=idx;save();rebuild();renderProps();status('Контур пруда сохранён.');return true;}
+function pondSelectNodeR372(o,idx){pondNodeR372=idx;renderGate.invalidate();renderProps();}
+function renderPondInspectorR372(el,ref){
+ const o=ref.obj,name=catalog(o.catalogId)?.name||'Пруд',pts=o.points||[];
+ if(pondEditR372!==state.selected){pondEditR372=state.selected;pondNodeR372=-1;}
+ if(pondNodeR372>=pts.length)pondNodeR372=-1;
+ const node=pts[pondNodeR372];
+ el.classList.remove('pine-inspector-open','forma-shrub-open');document.body.dataset.mobilePine='false';document.body.dataset.pondContext='true';
+ if($('#desktopInspectorTitle'))$('#desktopInspectorTitle').textContent=name;
+ const f=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
+ el.innerHTML='<section class="pond-r372"><button class="pond-back" type="button" data-pond-close>← Все инструменты</button><img class="pond-preview" alt="" src="'+waterCardR372(o.catalogId)+'"><strong>'+name+'</strong><div class="pond-metrics"><div><small>Площадь</small><b>'+f(pondAreaR372(pts))+' м²</b></div><div><small>Береговая линия</small><b>'+f(pondPerimeterR372(pts))+' м</b></div></div><details open><summary>Геометрия · '+pts.length+' точек</summary><p class="pond-hint">Белые точки — перемещаемые вершины. Плюс на длинном ребре — новая точка. Контур один для 2D и 3D.</p><button type="button" data-pond-edit>Редактировать на генплане</button><label>Вершина<select data-pond-node><option value="-1">Выберите точку</option>'+pts.map((p,i)=>'<option value="'+i+'" '+(i===pondNodeR372?'selected':'')+'>Точка '+(i+1)+'</option>').join('')+'</select></label>'+(node?'<div class="pond-node-row"><label>X, м<input type="number" step=".01" data-pond-x value="'+node.x.toFixed(2)+'"></label><label>Y, м<input type="number" step=".01" data-pond-y value="'+node.y.toFixed(2)+'"></label></div><button type="button" data-pond-remove '+(pts.length<=3?'disabled':'')+'>Удалить выбранную точку</button>':'')+'<button type="button" data-pond-add '+(pts.length>=512?'disabled':'')+'>＋ Добавить точку</button></details><details open><summary>Поверхность воды</summary><label>Тип воды<select data-pond-kind>'+CATALOG.filter(e=>e.group==='ponds').map(e=>'<option value="'+e.id+'" '+(e.id===o.catalogId?'selected':'')+'>'+e.name+'</option>').join('')+'</select></label><small class="pond-hint">Оттенок и мелкая рябь меняются по типу пруда. Освещение и отражение используют текущую сцену.</small></details><button class="pond-delete" type="button" data-pond-delete>Удалить пруд</button></section>';
+ syncSelectedObjectDock(ref,name);
+ const q=k=>el.querySelector('[data-pond-'+k+']');
+ q('close').onclick=()=>{state.selected=null;pondEditR372=null;pondNodeR372=-1;renderProps();if(window.innerWidth<=850)activateMobilePanel('scene');else showDesktopSectionR137('weather');renderGate.invalidate();};
+ q('edit').onclick=()=>{setView('2d');pondEditR372=state.selected;if(window.innerWidth<=850)activateMobilePanel('scene');renderGate.invalidate();status('Перетащите точку берега или нажмите + на ребре.');};
+ q('node').onchange=e=>pondSelectNodeR372(o,Number(e.target.value));
+ q('add').onclick=()=>{if(pts.length>=512)return;let i=pondNodeR372;if(i<0){i=pts.reduce((best,p,j)=>Math.hypot(p.x-pts[(j+1)%pts.length].x,p.y-pts[(j+1)%pts.length].y)>Math.hypot(pts[best].x-pts[(best+1)%pts.length].x,pts[best].y-pts[(best+1)%pts.length].y)?j:best,0);}const a=pts[i],b=pts[(i+1)%pts.length],next=pts.map(p=>({...p}));next.splice(i+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2});pondCommitR372(o,next,i+1);};
+ if(q('remove'))q('remove').onclick=()=>pondCommitR372(o,pts.filter((_,i)=>i!==pondNodeR372),-1);
+ const coord=()=>{const x=Number(q('x').value),y=Number(q('y').value);if(!q('x').value||!q('y').value||!Number.isFinite(x)||!Number.isFinite(y))return;const next=pts.map((p,i)=>i===pondNodeR372?{x,y}:{...p});pondCommitR372(o,next,pondNodeR372);};if(node){q('x').onchange=coord;q('y').onchange=coord;}
+ q('kind').onchange=e=>{if(catalog(e.target.value)?.group!=='ponds')return;push();o.catalogId=e.target.value;save();rebuild();renderProps();};
+ q('delete').onclick=deleteSelectedObject;
+}
+function installPondNodesR372(){
+ const stop=e=>{e.preventDefault();e.stopImmediatePropagation();};
+ const screen=p=>{const r=canvas.getBoundingClientRect(),v=new THREE.Vector3(p.x-doc.site.width/2,0,p.y-doc.site.height/2).project(camera);return{x:r.left+(v.x+1)*r.width/2,y:r.top+(1-v.y)*r.height/2};};
+ canvas.addEventListener('pointerdown',e=>{
+  if(state.tool!=='select'||state.view!=='2d'||!atelierPlanR361?.visible||pondEditR372!==state.selected||e.button!==0||pondDragR372||document.body.dataset.presentation==='true')return;
+  const o=selectable(state.selected)?.obj;if(catalog(o?.catalogId)?.group!=='ponds')return;
+  const pts=o.points,threshold=e.pointerType==='mouse'?10:15,dist=p=>Math.hypot(p.x-e.clientX,p.y-e.clientY);let idx=-1,best=threshold;
+  camera.updateMatrixWorld(true);const ss=pts.map(screen);ss.forEach((p,i)=>{const d=dist(p);if(d<best){idx=i;best=d;}});
+  if(idx<0&&pts.length<512){for(let i=0;i<pts.length;i++){const a=ss[i],b=ss[(i+1)%pts.length];if(Math.hypot(a.x-b.x,a.y-b.y)<=32)continue;const d=dist({x:(a.x+b.x)/2,y:(a.y+b.y)/2});if(d<best){idx=i;best=d;}}if(idx>=0){stop(e);const a=pts[idx],b=pts[(idx+1)%pts.length],next=pts.map(p=>({...p}));next.splice(idx+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2});pondCommitR372(o,next,idx+1);return;}}
+  if(idx<0)return;stop(e);pondNodeR372=idx;pondDragR372={id:e.pointerId,o,idx,original:pts.map(p=>({...p})),moved:false};controls.enabled=false;canvas.setPointerCapture?.(e.pointerId);renderGate.invalidate();
+ },{capture:true});
+ canvas.addEventListener('pointermove',e=>{const d=pondDragR372;if(d?.id!==e.pointerId)return;stop(e);const p=hitGround(e);if(!p)return;const pt=fromWorld(p),next=d.o.points.map((p,i)=>i===d.idx?pt:{...p});if(!pondValidNodesR372(next))return;d.o.points=next;d.moved=true;renderGate.invalidate();},{capture:true});
+ const finish=e=>{const d=pondDragR372;if(d?.id!==e.pointerId)return;stop(e);const next=d.o.points.map(p=>({...p}));d.o.points=d.original;pondDragR372=null;controls.enabled=state.view!=='walk';if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(d.moved&&e.type==='pointerup')pondCommitR372(d.o,next,d.idx);else{renderGate.invalidate();renderProps();}};
+ canvas.addEventListener('pointerup',finish,{capture:true});canvas.addEventListener('pointercancel',finish,{capture:true});
+}
+
 function renderProps(){
+ const pondRef=selectable(state.selected);const isPond=pondRef?.type==='object'&&catalog(pondRef.obj?.catalogId)?.group==='ponds';document.body.dataset.pondContext=String(!!isPond);if(!isPond){pondEditR372=null;pondNodeR372=-1;}
+
  const targetKey=state.selected?.startsWith('building:')?state.selected:'house:main';
  if(targetKey!==lastHouseTargetKey){lastHouseTargetKey=targetKey;renderHouseLibrary()}
  const el=$('#properties'),ref=state.selected?selectable(state.selected):null;
@@ -4352,6 +4424,7 @@ function renderProps(){
  const pinePanel=$('#right'),priorScroll=pinePanel?.scrollTop||0;
  const o=ref.obj;
  if(ref.type==='extra'&&engineeringSpecR350(o.type)){const spec=engineeringSpecR350(o.type);el.classList.remove('pine-inspector-open','forma-shrub-open');el.innerHTML='<strong>'+spec.name+'</strong><p class="muted">Проектное положение · параметры уточняются по выбранному оборудованию.</p>'+[['x','X, м',o.x,0,doc.site.width],['y','Y, м',o.y,0,doc.site.height],['width','Размер видимой части, м',o.width||spec.w,.08,5],['depth','Глубина, м (необязательно)',o.depth??'',0,500]].map(([k,n,v,min,max])=>'<label>'+n+'<input data-eng="'+k+'" type="number" min="'+min+'" max="'+max+'" step=".01" value="'+v+'"></label>').join('')+'<button type="button" data-eng-apply>Применить</button><button type="button" data-eng-remove>Удалить</button>';syncSelectedObjectDock(ref,spec.name);el.querySelector('[data-eng-apply]').onclick=()=>{const next={};for(const f of el.querySelectorAll('[data-eng]')){if(f.dataset.eng==='depth'&&f.value===''){next.depth=null;continue;}const n=Number(f.value);if(!f.value||!Number.isFinite(n)||n<Number(f.min)||n>Number(f.max)){status('Проверьте значение: '+f.parentElement.textContent);return;}next[f.dataset.eng]=n;}if(!inParcel(next,doc.site)){status('Точка должна находиться внутри участка.');return;}push();Object.assign(o,next);save();rebuild();renderProps();};el.querySelector('[data-eng-remove]').onclick=()=>{push();extra=extra.filter(v=>v.id!==o.id);state.selected=null;save();rebuild();renderProps();};return;}
+ if(ref.type==='object'&&catalog(o.catalogId)?.group==='ponds'){renderPondInspectorR372(el,ref);return;}
  if(ref.type==='extra'&&isBasinR221(o)){renderBasinInspectorR221(el,ref);return;}
  if(ref.type==='extra'&&o.type==='river'){renderRiverInspectorR219(el,ref);return;}
  if(ref.type==='extra'&&o.type==='wall-light'){renderWallLightInspectorR214(el,ref);return;}
@@ -5737,11 +5810,11 @@ function finishContour(){
   if(!['fence-louver','fence-side'].includes(state.placing)){status('Выберите способ установки забора.');return;}const fence={id:id(),type:'fence',points:pointMode.map(p=>({...p})),x:pointMode[0].x,y:pointMode[0].y,rotation:0,fence:normalizeFence()};push();extra.push(fence);chooseTool('select');state.selected='extra:'+fence.id;selectedFenceSideR208=0;state.mobileObjectCollapsed=false;
  }else if(tool==='water'||tool==='surface'){
   if(!catalog(state.placing)){status('Выберите покрытие или водоём.');return}
-  push();doc.objects.push({id:id(),catalogId:state.placing,type:type||'ponds',points:pointMode.map(p=>({...p})),width:1.5,...(desktopPondR139()&&pondModeR139==='brush'?{geometry:'paint'}:{})});
+  const newArea={id:id(),catalogId:state.placing,type:type||'ponds',points:pointMode.map(p=>({...p})),width:1.5,...(desktopPondR139()&&pondModeR139==='brush'?{geometry:'paint'}:{})};push();doc.objects.push(newArea);if(tool==='water'){chooseTool('select');state.selected='object:'+newArea.id;state.mobileObjectCollapsed=false;pondEditR372=state.selected;pondNodeR372=-1;}
  }else{status('Выберите инструмент рисования.');return}
  pointMode=[];
- if(tool==='water'&&window.innerWidth<=850)chooseTool('select');
- save();rebuild();if(tool==='fence'){renderProps();revealSelectedInspector();}if(desktopPondR139())syncPondToolsR139();status(tool==='water'?'Водоём добавлен.':'Контур сохранён. Остальные объекты не затронуты.');
+ if(tool==='water'&&state.tool!=='select')chooseTool('select');
+ save();rebuild();if(tool==='fence'||tool==='water'){renderProps();revealSelectedInspector();}if(desktopPondR139())syncPondToolsR139();status(tool==='water'?'Водоём добавлен.':'Контур сохранён. Остальные объекты не затронуты.');
 }
 function place(world){
  let point=fromWorld(world);const tool=state.tool,entry=catalog(state.placing),type=entry?.group;
@@ -6984,7 +7057,7 @@ const up=e=>{
  }
  state.down=null;
 };
-installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);
+installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);
  canvas.addEventListener('dblclick',e=>{if(desktopPondR139()&&pondModeR139==='polygon'&&pointMode.length>=3){e.preventDefault();finishContour();}});
  canvas.addEventListener('lostpointercapture',e=>{if(directTreeGestureR171?.id===e.pointerId){endDirectTreeR171(e);touchPointers.delete(e.pointerId);}if(state.view==='walk'&&e.pointerType==='mouse'&&walkDrag?.id===e.pointerId){walkDrag=null;state.down=null;}});
  canvas.addEventListener('pointercancel',e=>{if(endDirectTreeR171(e)){touchPointers.delete(e.pointerId);return;}if(state.view==='walk'&&walkDrag?.id===e.pointerId)walkDrag=null;if(pondGestureR139?.id===e.pointerId)cancelPondGestureR139();touchPointers.delete(e.pointerId);tapCancelled=true;if(e.pointerId!==state.activePointer)return;stopTerrainHold();state.down=null;if(state.painting){if(brushStroke)finishBrush();else{state.painting=false;commitTerrainStroke()}}terrainStrokeLast=null;if(state.drag&&state.draggingMoved)save();state.drag=false;state.draggingMoved=false;state.painting=false;state.dragAnchor=null;state.dragPoints=null;state.dragOriginal=null;state.r74ScreenDrag=false;state.mobileMoveMode=false;window.FORMA_FINISH_TREE_MOVE_R74?.();controls.touches.ONE=state.tool==='terrain'?null:THREE.TOUCH.ROTATE;controls.enabled=state.view!=='walk';syncSelectedObjectDock(selectable(state.selected),$('#selectedObjectName')?.textContent||'Объект')});
@@ -7244,7 +7317,7 @@ installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEv
 function resize(){if(gpuLostR75||pathTraceR72?.active)return;renderGate.invalidate();const rect=canvas.getBoundingClientRect();if(!renderer||!camera)return;renderer.setSize(rect.width,rect.height,false);if(camera.isPerspectiveCamera){camera.aspect=rect.width/Math.max(1,rect.height);if(state.view==='walk'&&window.innerWidth>850)applyWalkLens();else camera.updateProjectionMatrix()}else if(camera.isOrthographicCamera){const ratio=rect.width/Math.max(1,rect.height),half=Math.max(doc.site.height,doc.site.width/Math.max(.15,ratio))*.66;camera.left=-half*ratio;camera.right=-camera.left;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}}
 /* ATELIER working view. The document and input handlers remain authoritative. */
 let atelierPlanR361=null,atelierLoadingR361=false,atelierFailedR361=false,atelierLastR361=0,atelierMetaRevR361=-1,atelierMetaR361=[],atelierProjectionsR361=[];
-function ensureAtelierR361(){if(treeLineupMode||atelierPlanR361||atelierLoadingR361||atelierFailedR361)return;atelierLoadingR361=true;import('./forma-atelier-plan-r361.js?v=361').then(m=>{atelierPlanR361=m.createAtelierPlan(canvas);atelierLoadingR361=false;renderGate.invalidate();}).catch(e=>{atelierLoadingR361=false;atelierFailedR361=true;console.warn('FORMA 2D fallback',e);status('Чертёж не загрузился. Доступен вид сверху.');});}
+function ensureAtelierR361(){if(treeLineupMode||atelierPlanR361||atelierLoadingR361||atelierFailedR361)return;atelierLoadingR361=true;import('./forma-atelier-plan-r372.js?v=372').then(m=>{atelierPlanR361=m.createAtelierPlan(canvas);atelierLoadingR361=false;renderGate.invalidate();}).catch(e=>{atelierLoadingR361=false;atelierFailedR361=true;console.warn('FORMA 2D fallback',e);status('Чертёж не загрузился. Доступен вид сверху.');});}
 function hideAtelierR361(){if(atelierPlanR361?.visible)atelierPlanR361.hide();if(document.body.dataset.atelierPlan==='true')delete document.body.dataset.atelierPlan;}
 function tickAtelierR361(now){
  if(state.view!=='2d'||!atelierPlanR361||treeLineupMode||state.tool==='terrain'||state.tool==='primitives'||shoreBrushR305||fencePlaceR211||fenceEditR211||motionR156.active||pathTraceR72?.active||document.body.classList.contains('forma-render-clean-r293')||document.body.dataset.presentation==='true'){hideAtelierR361();return false;}
@@ -7255,7 +7328,7 @@ function tickAtelierR361(now){
  const moving=Boolean(state.drag||state.painting||directTreeGestureR171?.active||pondGestureR139||riverGestureR219);
  if(atelierMetaRevR361!==temporalRevisionR238||moving){atelierMetaR361=planExtrasR347();atelierProjectionsR361=housePlanProjectionsR351();atelierMetaRevR361=temporalRevisionR238;}
  const W=canvas.clientWidth,H=canvas.clientHeight,project=(x,y)=>{const v=new THREE.Vector3(x-doc.site.width/2,0,y-doc.site.height/2).project(camera);return{x:(v.x+1)*W/2,y:(1-v.y)*H/2}};
- const shown=atelierPlanR361.draw({doc,project,catalog,pavingSegments,poolFootprint,extras:extra,extraMeta:atelierMetaR361,draft:pointMode,selected:state.selected,revision:temporalRevisionR238,theme:document.documentElement.dataset.formaTheme,houses:[doc.house,...doc.buildings].filter(Boolean),projections:atelierProjectionsR361,tool:state.tool,force:moving});
+ const shown=atelierPlanR361.draw({doc,project,catalog,pavingSegments,poolFootprint,extras:extra,extraMeta:atelierMetaR361,draft:pointMode,selected:state.selected,revision:temporalRevisionR238,theme:document.documentElement.dataset.formaTheme,houses:[doc.house,...doc.buildings].filter(Boolean),projections:atelierProjectionsR361,tool:state.tool,force:moving||!!pondDragR372,pondEdit:pondEditR372===state.selected,pondNode:pondNodeR372});
  if(shown){if(document.body.dataset.atelierPlan!=='true')document.body.dataset.atelierPlan='true';return true;}
  }catch(e){console.warn('FORMA ATELIER frame fallback',e);atelierFailedR361=true;hideAtelierR361();atelierPlanR361=null;status('Включён резервный вид сверху.');}
  return false;
