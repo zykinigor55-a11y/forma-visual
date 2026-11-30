@@ -24,11 +24,13 @@ export function importedWindowPose(T,wall,x,y){const f=frame(T,wall.normal),p=f.
 export function importedWallPoint(T,wall,p){return coords(p,frame(T,wall.normal));}
 function shape(T,points){const s=new T.Shape();points.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));s.closePath();return s;}
 export function cutImportedWalls(T,group,nodes,parts){
- const completed=new Set(),sets=new Map();for(const p of parts||[]){if(p.kind==='window'&&p.importWall){const id=p.importWall.meshId;if(!sets.has(id))sets.set(id,[]);sets.get(id).push(p);}}
+ const completed=new Set(),sets=new Map();for(const p of parts||[]){if(['window','door','opening'].includes(p.kind)&&p.importWall){const id=p.importWall.meshId;if(!sets.has(id))sets.set(id,[]);sets.get(id).push(p);}}
  for(const [id,openings] of sets){const mesh=nodes.find(n=>n.userData.extMeshId===id);if(!mesh)continue;const wall=openings[0].importWall,f=frame(T,wall.normal),lo=wall.lo,hi=wall.hi;
  const current=inspectImportedWall(T,group,mesh,f.n);if(!current||[...lo,...hi].some((v,i)=>Math.abs(v-[...current.lo,...current.hi][i])>.005))continue;
- const outer=shape(T,[[lo[0],lo[1]],[hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]]);
- for(const p of openings){const h=new T.Path();[...p.window.contour].reverse().forEach((q,i)=>i?h.lineTo(q[0]+p.importX,q[1]+p.importY):h.moveTo(q[0]+p.importX,q[1]+p.importY));h.closePath();outer.holes.push(h);}
+ const floorCuts=openings.filter(p=>p.kind==='door'&&Math.abs(p.importY-lo[1])<.005).sort((a,b)=>a.importX-b.importX),poly=[[lo[0],lo[1]]];
+ for(const p of floorCuts){const w=p.window.width,h=p.window.height,x=p.importX;poly.push([x-w/2,lo[1]],[x-w/2,lo[1]+h],[x+w/2,lo[1]+h],[x+w/2,lo[1]]);}
+ poly.push([hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]);const outer=shape(T,poly);
+ for(const p of openings.filter(p=>!floorCuts.includes(p))){const h=new T.Path();[...p.window.contour].reverse().forEach((q,i)=>i?h.lineTo(q[0]+p.importX,q[1]+p.importY):h.moveTo(q[0]+p.importX,q[1]+p.importY));h.closePath();outer.holes.push(h);}
  const geo=new T.ExtrudeGeometry(outer,{depth:hi[2]-lo[2],bevelEnabled:false,curveSegments:1});geo.translate(0,0,lo[2]);
  const pos=geo.attributes.position,uv=geo.attributes.uv;
  for(let i=0;i<pos.count;i++){const p=[pos.getX(i),pos.getY(i),pos.getZ(i)];let side=-1;for(let k=0;k<3;k++)for(let j=0;j<2;j++)if(Math.abs(p[k]-(j?hi[k]:lo[k]))<.0001)side=k*2+j;const mapping=current.uvs[side];if(mapping){const [a,b]=mapping.axes,dx=p[a]-mapping.origin[0],dy=p[b]-mapping.origin[1];uv.setXY(i,mapping.base[0]+dx*mapping.du[0]+dy*mapping.du[1],mapping.base[1]+dx*mapping.dv[0]+dy*mapping.dv[1]);}}
