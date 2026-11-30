@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R365 · Studio</title>
+<title>FORMA LANDSCAPE · R366 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p38">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -3889,28 +3889,58 @@ function gizmoHitR171(e){
  mousePosition(e);raycaster.setFromCamera(mouse,camera);const p=raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-groundGizmoR171.position.y),new THREE.Vector3());
  return !!p&&p.distanceTo(groundGizmoR171.position)<groundGizmoR171.scale.x*1.6;
 }
+// R366: touch-hold moves any supported placed point object or authored contour.
+function mobileMoveRefR366(key){
+ const ref=selectable(key),o=ref?.obj;if(!o||o.type==='wall-light')return null; // wall-attached lights use their own constrained gesture
+ const group=catalog(o.catalogId)?.group;
+ if(o.autoFill&&group==='lawns')return null; // automatic parcel lawn is not an independent movable object
+ if(Array.isArray(o.points)&&o.points.length)return o.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))?ref:null;
+ return Number.isFinite(Number(o.x))&&o.x!=null&&Number.isFinite(Number(o.y))&&o.y!=null?ref:null;
+}
 function beginDirectTreeR171(e,key,mobile){
- const ref=treeRefR171(key);if(!ref)return false;
- const p=hitGround(e),base=p?fromWorld(p):{x:Number(ref.obj.x),y:Number(ref.obj.y)};
- const d={id:e.pointerId,key,ref,mobile,sx:e.clientX,sy:e.clientY,x:Number(ref.obj.x),y:Number(ref.obj.y),base,ground:!!p,active:!mobile,moved:false,timer:null};
+ const ref=mobile?mobileMoveRefR366(key):treeRefR171(key);if(!ref)return false;
+ const points=mobile&&Array.isArray(ref.obj.points)&&ref.obj.points.length?ref.obj.points.map(p=>({...p})):null;
+ const x=points?points[0].x:Number(ref.obj.x),y=points?points[0].y:Number(ref.obj.y);
+ const p=hitGround(e),base=p?fromWorld(p):{x,y};
+ const d={id:e.pointerId,key,ref,mobile,sx:e.clientX,sy:e.clientY,x,y,points,base,ground:!!p,active:!mobile,moved:false,timer:null};
  directTreeGestureR171=d;
- const activate=()=>{if(directTreeGestureR171!==d)return;d.active=true;state.selected=key;state.mobileMoveMode=false;state.mobileObjectCollapsed=true;controls.enabled=false;state.drag=false;state.down=null;walkDrag=null;canvas.setPointerCapture?.(d.id);if(mobile){activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;status('Двигайте дерево пальцем. Отпустите для сохранения.');}syncGroundGizmoR171();renderGate.invalidate();};
- if(mobile){d.timer=setTimeout(activate,420);}else activate();
+ const activate=()=>{if(directTreeGestureR171!==d)return;d.active=true;state.selected=key;state.mobileMoveMode=false;state.mobileObjectCollapsed=true;controls.enabled=false;state.drag=false;state.down=null;walkDrag=null;try{canvas.setPointerCapture?.(d.id);}catch{}if(mobile){heldWalkKeys.clear();activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;status('Двигайте объект пальцем. Отпустите для сохранения.');try{navigator.vibrate?.(18);}catch{}}syncGroundGizmoR171();renderGate.invalidate();};
+ if(mobile){d.timer=setTimeout(activate,350);}else activate();
  return true;
 }
 function moveDirectTreeR171(e){
  const d=directTreeGestureR171;if(!d||d.id!==e.pointerId)return false;
- if(!d.active){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>10){clearTimeout(d.timer);directTreeGestureR171=null;}return false;}
+ if(!d.active){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>8){clearTimeout(d.timer);directTreeGestureR171=null;}return false;}
  e.preventDefault();const p=hitGround(e);let x=d.x,y=d.y;
  if(p&&d.ground){const q=fromWorld(p);x+=q.x-d.base.x;y+=q.y-d.base.y;}else{const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);right.y=0;right.normalize();const forward=camera.getWorldDirection(new THREE.Vector3());forward.y=0;if(forward.lengthSq()<.001)forward.set(0,0,-1);forward.normalize();const scale=Math.max(2,camera.position.distanceTo(pos(d.x,d.y)))*.0018;x+=(e.clientX-d.sx)*scale*right.x-(e.clientY-d.sy)*scale*forward.x;y+=(e.clientX-d.sx)*scale*right.z-(e.clientY-d.sy)*scale*forward.z;}
  if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<3&&!d.moved)return true;
- if(!inParcel({x,y},doc.site))return true;if(!d.moved){push();d.moved=true;}
- applyWalkMoveR164(d.ref,x,y);syncGroundGizmoR171();return true;
+ if(!inParcel({x,y},doc.site))return true;
+ if(d.points){
+  const dx=x-d.x,dy=y-d.y,shifted=d.points.map(p=>({...p,x:p.x+dx,y:p.y+dy}));
+  if(!shifted.every(p=>inParcel(p,doc.site)))return true;
+  const o=d.ref.obj;
+  if(o.type==='river'&&validateRiverR219({...o,points:shifted}))return true;
+  if(isBasinR221(o)&&validateBasinR221({...o,points:shifted}))return true;
+  if(!d.moved){push();d.moved=true;}
+  o.points=shifted;
+  if(o.type==='river'||isBasinR221(o)){o.x=shifted[0].x;o.y=shifted[0].y;}
+  scheduleBrushRebuild();renderGate.invalidate();return true;
+ }
+ if(!d.moved){push();d.moved=true;}
+ if(!d.mobile||treeRefR171(d.key)){applyWalkMoveR164(d.ref,x,y);}
+ else {
+  const o=d.ref.obj,old=pos(Number(o.x),Number(o.y)),next=pos(x,y);
+  o.x=Math.round(x*100)/100;o.y=Math.round(y*100)/100;
+  const node=pickables.find(g=>g.userData.key===d.key);
+  if(node){const v=pos(o.x,o.y);node.position.x+=v.x-old.x;node.position.z+=v.z-old.z;node.position.y+=terrainAt(v.x,v.z)-terrainAt(old.x,old.z);node.updateMatrixWorld(true);if(renderer?.shadowMap)renderer.shadowMap.needsUpdate=true;}else scheduleBrushRebuild();
+  renderGate.invalidate();
+ }
+ syncGroundGizmoR171();return true;
 }
 function endDirectTreeR171(e){
  const d=directTreeGestureR171;if(!d||d.id!==e.pointerId)return false;clearTimeout(d.timer);directTreeGestureR171=null;if(!d.active)return false;
  state.down=null;state.drag=false;walkDrag=null;controls.enabled=state.view!=='walk';if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
- if(d.moved){save();rebuild();}renderProps();if(d.mobile){state.mobileMoveMode=false;state.mobileObjectCollapsed=true;activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;}syncGroundGizmoR171();status(d.moved?'Дерево перемещено · отмена Ctrl+Z':'Дерево выбрано');return true;
+ if(d.moved){save();rebuild();}renderProps();if(d.mobile){state.mobileMoveMode=false;state.mobileObjectCollapsed=true;activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;}syncGroundGizmoR171();status(d.moved?'Объект перемещён и сохранён · ↶ отмена':'Объект выбран');return true;
 }
 function syncSelectedObjectDock(ref,label){
  syncWalkMoveR164(ref,label);syncGroundGizmoR171();
@@ -6610,7 +6640,7 @@ function addEvents(){
  }
  tapCancelled=false;
  if(state.painting)return;
- if(state.tool==='select'&&!motionR156.active&&!pathTraceR72?.active){if(e.pointerType==='mouse'&&e.button===0&&gizmoHitR171(e)&&beginDirectTreeR171(e,state.selected,false))return;if(e.pointerType!=='mouse'&&window.innerWidth<=850){const key=hitTreeOnMobile(e);if(treeRefR171(key))beginDirectTreeR171(e,key,true);}}
+ if(state.tool==='select'&&!motionR156.active&&!pathTraceR72?.active){if(e.pointerType==='mouse'&&e.button===0&&gizmoHitR171(e)&&beginDirectTreeR171(e,state.selected,false))return;if(e.pointerType!=='mouse'&&window.innerWidth<=850&&!state.mobileMoveMode){const direct=hitObj(e),key=mobileMoveRefR366(direct)?direct:hitTreeOnMobile(e);if(mobileMoveRefR366(key))beginDirectTreeR171(e,key,true);}}
  if(state.view==='walk'){
   if(motionR156.active&&motionR156.mode==='path')return;
   if(e.pointerType==='mouse'){
@@ -6700,7 +6730,7 @@ const move=e=>{
  renderGate.invalidate();
  if(state.view==='walk'){
   if(document.pointerLockElement===canvas)return; // document mousemove handles locked look
-  if(e.pointerType!=='mouse'&&state.down&&e.pointerId===state.activePointer){walkLook(e.clientX-state.down.x,e.clientY-state.down.y);state.down={x:e.clientX,y:e.clientY};}
+  if(e.pointerType!=='mouse'&&state.down&&e.pointerId===state.activePointer){if(directTreeGestureR171?.id===e.pointerId&&!directTreeGestureR171.active)return;walkLook(e.clientX-state.down.x,e.clientY-state.down.y);state.down={x:e.clientX,y:e.clientY};}
   else if(e.pointerType==='mouse'&&walkDrag&&e.pointerId===walkDrag.id){
    const mask=walkDrag.button===2?2:1;
    if(!(e.buttons&mask)){walkDrag=null;state.down=null;return;}
@@ -6826,7 +6856,7 @@ const up=e=>{
 };
 installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);
  canvas.addEventListener('dblclick',e=>{if(desktopPondR139()&&pondModeR139==='polygon'&&pointMode.length>=3){e.preventDefault();finishContour();}});
- canvas.addEventListener('lostpointercapture',e=>{if(state.view==='walk'&&e.pointerType==='mouse'&&walkDrag?.id===e.pointerId){walkDrag=null;state.down=null;}});
+ canvas.addEventListener('lostpointercapture',e=>{if(directTreeGestureR171?.id===e.pointerId){endDirectTreeR171(e);touchPointers.delete(e.pointerId);}if(state.view==='walk'&&e.pointerType==='mouse'&&walkDrag?.id===e.pointerId){walkDrag=null;state.down=null;}});
  canvas.addEventListener('pointercancel',e=>{if(endDirectTreeR171(e)){touchPointers.delete(e.pointerId);return;}if(state.view==='walk'&&walkDrag?.id===e.pointerId)walkDrag=null;if(pondGestureR139?.id===e.pointerId)cancelPondGestureR139();touchPointers.delete(e.pointerId);tapCancelled=true;if(e.pointerId!==state.activePointer)return;stopTerrainHold();state.down=null;if(state.painting){if(brushStroke)finishBrush();else{state.painting=false;commitTerrainStroke()}}terrainStrokeLast=null;if(state.drag&&state.draggingMoved)save();state.drag=false;state.draggingMoved=false;state.painting=false;state.dragAnchor=null;state.dragPoints=null;state.dragOriginal=null;state.r74ScreenDrag=false;state.mobileMoveMode=false;window.FORMA_FINISH_TREE_MOVE_R74?.();controls.touches.ONE=state.tool==='terrain'?null:THREE.TOUCH.ROTATE;controls.enabled=state.view!=='walk';syncSelectedObjectDock(selectable(state.selected),$('#selectedObjectName')?.textContent||'Объект')});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('pointerleave',()=>{if(document.pointerLockElement!==canvas)walkDrag=null;if(brushCursor)brushCursor.visible=false;hideLocalTerrainBrush();renderGate.invalidate()});
