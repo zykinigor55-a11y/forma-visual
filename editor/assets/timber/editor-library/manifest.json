@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "asset-upload-pending",
+  "defaultLogLOD": "LOD1",
+  "files": [
+    {
+      "name": "FORMA_LAFET_V14_APPROVED_PACK.json",
+      "bytes": 1413028,
+      "sha256": "bfcc037cb528c6c8c8cb08d3f4c5bc4606b8eb2811d95ccb08ccfead8f263080"
+    },
+    {
+      "name": "FORMA_GLULAM_V4_EDITOR_PACK.json",
+      "bytes": 6000018,
+      "sha256": "4c57443ae5ad497fdc07d05b78fdc14a43713cc742e4442403ac2f9e79ff9bae"
+    },
+    {
+      "name": "FORMA_RUBLENOE_V10_V11_EDITOR_PACK_LOD1.json",
+      "bytes": 7838813,
+      "sha256": "acddb8f70465f598b46d9b183fda229dda0c132085102a495ad9449adf61d516"
+    },
+    {
+      "name": "FORMA_RUBLENOE_V10_V11_EDITOR_PACK_LOD2.json",
+      "bytes": 7679524,
+      "sha256": "71b2834ea9f17b77a0da32a33d99077c71af68bfa5cb7cf3bdd22c81f6c79329"
+    },
+    {
+      "name": "FORMA_TIMBER_LOD_VALIDATION.json",
+      "bytes": 52501,
+      "sha256": "e59e386b9bcd32ea68d5e61fc5da840d797f9b0a88f9fc1a5c979c4f87a94369"
+    }
+  ],
+  "note": "Exact uploaded JSON packs, not GLB files. Current review integration is a separate template viewer; procedural house walls are unchanged."
+}
