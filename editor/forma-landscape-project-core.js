@@ -1,3 +1,4 @@
+import {normalizePlantLines} from './forma-plant-line-p56.js?v=56';
 import {normalizeWillowGrowth} from './forma-landscape-willow-growth.js';
 import {normalizeMapleGrowth} from './forma-landscape-maple-growth.js?v=R39';
 import {normalizePineGrowth} from './forma-landscape-pine-growth.js';
@@ -166,7 +167,7 @@ export function normalizeProject(raw){
  const r={version:1,title:String(obj.title||base.title).slice(0,75),site:{width,height,orientation:finite(site.orientation,-360,360,0),boundary},
  house:{x:finite(house.x,0,width,width/2),y:finite(house.y,0,height,height*.4),width:finite(house.width,2,60,12),height:finite(house.height,2,60,8),rotation:finite(house.rotation,-360,360,0),type:['house','bath','garage','carport','greenhouse','gazebo','outbuilding'].includes(house.type)?house.type:'house',
  roof:['gable','hip','flat'].includes(house.roof)?house.roof:'gable',archStyle:housePresetIds.includes(house.archStyle)?house.archStyle:'barn',modelKey:/^[a-z0-9-]{1,48}$/i.test(house.modelKey||'')?house.modelKey:null,roofRise:finite(house.roofRise,.4,8,1.4),roofColor:/^#[a-f0-9]{6}$/i.test(house.roofColor||'')?house.roofColor:'#393c3e',ridge:finite(house.ridge,0,360,0),entry:['north','south','east','west'].includes(house.entry)?house.entry:'south',photo:safePhoto(house.photo),garland:normalizeRoofGarland(house.garland),exterior:normalizeExteriorR372(house.exterior)},
- objects:[],buildings:[],lawn:normalizeLawnR90(obj.lawn),underlay:safePhoto(obj.underlay),
+ objects:[],buildings:[],plantLines:normalizePlantLines(obj.plantLines,{width,height},byId,TREE_HEIGHT_M),lawn:normalizeLawnR90(obj.lawn),underlay:safePhoto(obj.underlay),
  underlayOpacity:finite(obj.underlayOpacity,0,1,.25),north:finite(obj.north,0,360,0),northVerified:obj.northVerified===true,
  verified:obj.verified===true,style:['natural','modern','architectural'].includes(obj.style)?obj.style:'natural',
  atmosphere:{
@@ -190,6 +191,7 @@ export function normalizeProject(raw){
      ?item.holes.slice(0,128).filter(poly=>Array.isArray(poly)&&poly.length>=3&&poly.length<=180).map(poly=>poly.map(p=>({x:finite(p?.x,0,width,0),y:finite(p?.y,0,height,0)}))):[];
     r.objects.push({id,catalogId:entry.id,type:entry.group,points,width:finite(item.width,.4,10,1.2),...(entry.group==='pavers'?{cornerRounds:normalizeCornerRounds(item.cornerRounds,points.length),segments:normalizePavingSegments({...item,points,catalogId:entry.id})}:{}),...(strip?{geometry:'strip'}:paintedPond?{geometry:'paint'}:{}),...(!strip&&['fills','ponds'].includes(entry.group)&&((item.fillShape==='circle'&&points.length===48)||(['square','rectangle'].includes(item.fillShape)&&points.length===4))?{fillShape:item.fillShape}:{}),...(holes.length?{holes}:{}),...(entry.group==='lawns'&&item.autoFill===true?{autoFill:true}:{}),...(entry.group==='lawns'&&!item.autoFill&&item.lawnSettings&&typeof item.lawnSettings==='object'?{lawnSettings:normalizeLawnR90({...item.lawnSettings,profile:entry.id})}:{})});
   }else r.objects.push({id,catalogId:entry.id,type:entry.group,x:finite(item.x,0,width,width/2),y:finite(item.y,0,height,height/2),diameter:legacyNinebark?.87:finite(item.diameter,.1,30,entry.diameter||1),height:legacyNinebark?.76:finite(item.height,.15,40,entry.group==='trees'?(TREE_HEIGHT_M[entry.id]||12):.9),rotation:finite(item.rotation,-360,360,0),...(['trees','shrubs','boulders'].includes(entry.group)?{variant:finite(item.variant,1,entry.group==='boulders'?4:3,1)}:{}),
+    ...(['trees','shrubs'].includes(entry.group)&&r.plantLines.some(l=>l.id===item.plantLineId)&&typeof item.plantSlot==='string'&&/^\d-\d{1,3}$/.test(item.plantSlot)?{plantLineId:item.plantLineId,plantSlot:item.plantSlot}:{}),
     ...(entry.group==='boulders'?{burial:finite(item.burial,0,.36,.12)}:{}),
     ...(entry.group==='lights'?{brightness:finite(item.brightness,0,2,1),kelvin:[2200,2700,3000,4000].includes(Number(item.kelvin))?Number(item.kelvin):2700,...(entry.id==='globe'?{variant:finite(item.variant,1,4,1)}:{})}:{}),
     ...(entry.id==='pine'?{pine:normalizePineGrowth(item.pine)}:{}),
@@ -212,6 +214,7 @@ export function normalizeProject(raw){
   if(!b||typeof b!=='object')continue;
   r.buildings.push({id:/^[a-z0-9-]{1,48}$/i.test(b.id||'')?b.id:'b-'+Math.random().toString(36).slice(2,10),x:finite(b.x,0,width,width*.7),y:finite(b.y,0,height,height*.7),width:finite(b.width,2,60,6),height:finite(b.height,2,60,4),rotation:finite(b.rotation,-360,360,0),type:['bath','garage','carport','greenhouse','gazebo','outbuilding','house'].includes(b.type)?b.type:'bath',roof:['gable','hip','flat'].includes(b.roof)?b.roof:'gable',archStyle:housePresetIds.includes(b.archStyle)?b.archStyle:'scandi',modelKey:/^[a-z0-9-]{1,48}$/i.test(b.modelKey||'')?b.modelKey:null,roofRise:finite(b.roofRise,.4,8,1.2),roofColor:/^#[a-f0-9]{6}$/i.test(b.roofColor||'')?b.roofColor:'#454543',photo:safePhoto(b.photo),garland:normalizeRoofGarland(b.garland),exterior:normalizeExteriorR372(b.exterior)});
  }
+ r.plantLines=r.plantLines.filter(l=>r.objects.some(o=>o.plantLineId===l.id));
  r.utilityRoutes=normalizeUtilityRoutes(obj.utilityRoutes,width,height);
  r.planDimensions=normalizePlanDimensions(obj.planDimensions,width,height);
  r.elevationMarks=normalizeElevationMarks(obj.elevationMarks,width,height);
@@ -357,7 +360,7 @@ export const isInside=(p,polygon)=>{
 };
 export function coordinateSummary(doc){
  const d=normalizeProject(doc),r=report(d);
- return {version:1,units:'m',site:d.site,house:{...d.house,photo:undefined},buildings:d.buildings.map(b=>({...b,photo:undefined})),objects:d.objects.map(item=>({catalogId:item.catalogId,...item})),measured:{siteArea:r.siteArea,buildingArea:r.buildingArea,counts:r.counts,areas:r.areas,lengths:r.lengths,areaPrecision:r.areaPrecision},verified:d.verified,atmosphere:d.atmosphere};
+ return {version:1,units:'m',site:d.site,house:{...d.house,photo:undefined},buildings:d.buildings.map(b=>({...b,photo:undefined})),objects:d.objects.map(item=>({catalogId:item.catalogId,...item})),plantLines:d.plantLines,measured:{siteArea:r.siteArea,buildingArea:r.buildingArea,counts:r.counts,areas:r.areas,lengths:r.lengths,areaPrecision:r.areaPrecision},verified:d.verified,atmosphere:d.atmosphere};
 }
 
 // Project each path segment onto parcel directions. Clamp length, never its axes,
