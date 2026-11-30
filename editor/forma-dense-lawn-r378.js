@@ -367,6 +367,7 @@ export function lawnBladeBudget(quality='standard',low=false){
 }
 export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains=()=>true,low=false,bounds=null,outerBounds=null,edgeWeight=null,contactMap=null,contactSide=1}){
  if(profile.crop)return createDryField(T,{profile,focus,mobile,low,terrainAt,contains,bounds});
+ const bladeBudget=lawnBladeBudget(profile.previewQualityR385,low);profile={...profile,bladeWidthScaleR385:bladeBudget.widthScale};
  const root=new T.Group();root.name='forma-dense-lawn-r106';const volume=!!profile.volumePreviewR231;const maps=mobile?{}:bladeMaps(T),u={t:{value:0},wind:{value:0}};
  const mat=mobile?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92,metalness:0,envMapIntensity:.20}):new T.MeshPhysicalMaterial({...maps,vertexColors:true,side:T.DoubleSide,roughness:.90,metalness:0,clearcoat:.03,clearcoatRoughness:.85,specularIntensity:.22,normalScale:new T.Vector2(.12,.10),envMapIntensity:.23});
  mat.onBeforeCompile=shader=>{
