@@ -394,12 +394,12 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_pars_fragment>',physical.replace(needle,m=>m+`
     float formaBack=max(0.0,dot(-geometryNormal,directLight.direction));
     float formaForward=pow(max(0.0,dot(-directLight.direction,geometryViewDir)),3.0);
-    reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*(formaBack*.28+formaForward*.08)*vec3(.96,1.0,.77);
+    reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*(formaBack*.22+formaForward*.04);
    `));
   }
   shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
    ${contactMap?'float gc=texture2D(formaGrassContact,vFormaGrassContact/formaGrassContactSide+.5).r; reflectedLight.indirectDiffuse*=mix(.58,1.,gc); reflectedLight.indirectSpecular*=mix(.62,1.,gc); reflectedLight.directDiffuse*=mix(.86,1.,gc);':''}
-   ${profile.microGrassR264?'float rootAO264=smoothstep(0.,.55,vFormaBladeHeightR231);reflectedLight.indirectDiffuse*=mix(.93,1.,rootAO264);reflectedLight.directDiffuse*=mix(.985,1.,rootAO264);':''}
+   ${profile.microGrassR264?'float rootAO264=smoothstep(0.,.55,vFormaBladeHeightR231);reflectedLight.indirectDiffuse*=mix(.84,1.,rootAO264);reflectedLight.directDiffuse*=mix(.985,1.,rootAO264);':''}
    #ifdef USE_MAP
     float formaRoot=smoothstep(0.0,.85,vMapUv.y);
     reflectedLight.indirectDiffuse*=mix(.94,1.0,formaRoot);
@@ -409,7 +409,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
   `);
 
  };
- mat.customProgramCacheKey=()=> 'forma-grass-r266'+(profile.microGrassR264?'|micro':'')+(volume?'|volume-r231':'')+(profile.fullCarpetR263?'|carpet':'')+(contactMap?'|contact':'');
+ mat.customProgramCacheKey=()=> 'forma-grass-realism-v2'+(profile.microGrassR264?'|micro':'')+(volume?'|volume-r231':'')+(profile.fullCarpetR263?'|carpet':'')+(contactMap?'|contact':'');
  const pressedColor=new T.Color('#746c47'),color=new T.Color(),palette=profile.palette.map(c=>new T.Color(c).lerp(new T.Color('#46603b'),.12)),dummy=new T.Object3D();const autumnColors=['#7b824c','#a29b56','#b3a15a','#997c43','#806a42','#65794a'].map(c=>new T.Color(c));
  const cx=Math.round(focus.x/.6)*.6,cz=Math.round(focus.z/.6)*.6;
  const integrated=!!profile.integrated;const near=mobile?(integrated?1.05:1.15):1.55,mid=mobile?(integrated?3.0:3.2):4.0,far=mobile?7.5:9.2,horizon=mobile?14:19;

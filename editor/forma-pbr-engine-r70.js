@@ -2,7 +2,7 @@
  * Retains authored geometry, maps, alpha masks, and existing weather effects.
  * Indirect illumination is IBL + sky/ground bounce approximation, not ray tracing.
  */
-import {installSurfaceDetail} from './forma-material-detail-v1.js?v=1';
+import {installSurfaceDetail} from './forma-material-detail-v1.js?v=2';
 const applied=new WeakSet();
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function leafTransmission(T,m,amount){

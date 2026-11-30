@@ -55,7 +55,7 @@ export function installSurfaceDetail(T,node,material,role,{portable=false}={}){
    vec2 formaMicroUV=formaMicroN.y>max(formaMicroN.x,formaMicroN.z)?vFormaMicroWorld.xz:(formaMicroN.x>formaMicroN.z?vFormaMicroWorld.zy:vFormaMicroWorld.xy);
    vec2 formaMicroHR=texture2D(formaMicroTex,formaMicroUV*formaMicroParams.x).rg;
    float formaMicroFade=1.-smoothstep(3.,formaMicroParams.w,length(vViewPosition));
-   roughnessFactor=clamp(roughnessFactor+(formaMicroHR.g-.5)*formaMicroParams.z*formaMicroFade,.045,1.);`);
+   roughnessFactor=clamp(roughnessFactor+(formaMicroHR.g-.62)*formaMicroParams.z*formaMicroFade,.045,1.);`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    float formaMicroH=formaMicroHR.r*formaMicroParams.y*formaMicroFade;
    vec3 formaMicroDx=dFdx(-vViewPosition),formaMicroDy=dFdy(-vViewPosition);
@@ -64,6 +64,6 @@ export function installSurfaceDetail(T,node,material,role,{portable=false}={}){
    vec3 formaMicroGrad=dFdx(formaMicroH)*formaMicroR1+dFdy(formaMicroH)*formaMicroR2;
    if(abs(formaMicroDet)>.00000001)normal=normalize(abs(formaMicroDet)*normal-sign(formaMicroDet)*formaMicroGrad);`);
  };
- material.customProgramCacheKey=()=>key+'|forma-surface-micro-v1';material.needsUpdate=true;
+ material.customProgramCacheKey=()=>key+'|forma-surface-micro-v2';material.needsUpdate=true;
  (material.userData??={}).formaSurfaceDetailV1={kind:p.kind,size:p.size};return true;
 }
