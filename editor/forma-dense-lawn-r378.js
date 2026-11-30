@@ -29,7 +29,7 @@ export function tuftGeometry(T,profile,variant,detail,mobile=false){
   const lean=(basal?.65:.16)+r(4)*(basal?.33:.65);
   const bend=lean*clamp(profile.lean/.30,.65,1.45)*(profile.fullCarpetR263?1.12:1);
   const widthBoost=(profile.viewGrassR262?(detail>=7?2.35:detail===6?1.85:detail>=3?1.55:1.40):1)*(profile.fullCarpetR263?(detail>=6?1.30:1.25):1)*(profile.microGrassR264&&detail>=6?1.12:1);
-  const half=ratio*(.43+r(5)*.29)*widthBoost*(mobile?(detail===7?1.10:detail===5?1.05:detail===6?1.10:1.05):(detail===5?3.5:detail===4?3.0:detail===3?2.7:detail===2?1.6:detail===1?1.25:1.0));
+  const half=(profile.bladeWidthScaleR385??1)*ratio*(.43+r(5)*.29)*widthBoost*(mobile?(detail===7?1.10:detail===5?1.05:detail===6?1.10:1.05):(detail===5?3.5:detail===4?3.0:detail===3?2.7:detail===2?1.6:detail===1?1.25:1.0));
   const first=pos.length/3,twist=(r(8)-.5)*1.5,curve=(r(9)-.5)*.20,age=r(10);
   for(let j=0;j<rows;j++){
    const t=j/rows,w=half*(.73+.32*Math.sin(t*Math.PI))*Math.pow(1-t,.65);
@@ -361,6 +361,10 @@ function addDistantTurf(T,root,{profile,focus,bounds,outerBounds,edgeWeight,hori
  m.name='forma-parcel-distant-turf-r104';m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.raycast=()=>{};root.add(m);return rows.length*5;
 }
 
+export function lawnBladeBudget(quality='standard',low=false){
+ const scale=low?.96:quality==='ultra'?.80:quality==='high'?.86:.94;
+ return {nearStep:scale,widthScale:.64};
+}
 export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains=()=>true,low=false,bounds=null,outerBounds=null,edgeWeight=null,contactMap=null,contactSide=1}){
  if(profile.crop)return createDryField(T,{profile,focus,mobile,low,terrainAt,contains,bounds});
  const root=new T.Group();root.name='forma-dense-lawn-r106';const volume=!!profile.volumePreviewR231;const maps=mobile?{}:bladeMaps(T),u={t:{value:0},wind:{value:0}};
@@ -426,7 +430,7 @@ export function createDenseLawn(T,{profile,focus,mobile=false,terrainAt,contains
  }
  let total=0,triangles=0;
  for(const [bandIndex,b] of bands.entries()){
-  const step=b.step/Math.sqrt(mobile?Math.min(1.35,profile.density):profile.density)*(low&&bandIndex<2?1.06:1)*(mobile?1:bandIndex===0?.81:bandIndex===1?.90:1),groups=[[],[],[]];
+  const step=b.step*(mobile&&bandIndex<2?bladeBudget.nearStep:1)/Math.sqrt(mobile?Math.min(1.35,profile.density):profile.density)*(low&&bandIndex<2?1.06:1)*(mobile?1:bandIndex===0?.81:bandIndex===1?.90:1),groups=[[],[],[]];
   const scan=profile.zoneLimitedR378&&bounds?bounds:null,pad=step*2;for(let iz=Math.floor(Math.max(cz-b.max,scan?scan.z0-pad:-Infinity)/step);iz<=Math.ceil(Math.min(cz+b.max,scan?scan.z1+pad:Infinity)/step);iz++)for(let ix=Math.floor(Math.max(cx-b.max,scan?scan.x0-pad:-Infinity)/step);ix<=Math.ceil(Math.min(cx+b.max,scan?scan.x1+pad:Infinity)/step);ix++){
    const jitter=profile.organicR261?1.35:mobile?.65:0;const x=(ix+hash(ix,iz,1)+(hash(ix,iz,91)-.5)*jitter)*step,z=(iz+hash(ix,iz,2)+(hash(ix,iz,92)-.5)*jitter)*step,d=Math.hypot(x-cx,z-cz);
    if(d<b.min||d>b.max||!contains(x,z))continue;
