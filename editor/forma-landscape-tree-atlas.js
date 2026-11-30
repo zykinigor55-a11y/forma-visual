@@ -3,7 +3,7 @@
  * species is extracted with Canvas to an independent transparent PNG data URL.
  * The editable plan draws tree shadows separately, according to sun & height.
  */
-export const TREE_ATLAS_URL='/assets/landscape/trees/canopy-atlas-v1.webp?v=20261117';
+export const TREE_ATLAS_URL=new URL('./assets/landscape/trees/canopy-atlas-v1.webp?v=20261117',import.meta.url).href;
 export const TREE_SPECIES=Object.freeze(['pine','spruce','birch','oak','maple','linden','willow','rowan','apple','sakura']);
 const cache=new Map();
 let pending=null;

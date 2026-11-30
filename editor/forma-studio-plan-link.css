@@ -18,3 +18,31 @@ html[data-forma-theme=light] .forma-plan-standalone #faLandscapeMasterplan :is(.
 html[data-forma-theme=light] .forma-plan-standalone #faLandscapeMasterplan :is(.lp-brand b,.lp-brand span,.lp-sidebar-head b,.lp-sidebar-head small,#lpStatus,#lpSourceState){color:#44453e}
 html[data-forma-theme=light] .forma-plan-standalone #faLandscapeMasterplan .lp-canvas{background:#dcd9d0}
 @media(max-width:850px){.forma-studio-mode-switch :is(span,b){padding:8px 6px!important;font-size:11px!important}.forma-studio-mode-switch{min-height:36px!important}#formaPlanSwitch{order:-1}}
+
+/* P34: original plan assets, restrained studio UI. */
+#faLandscapeMasterplan{--sp:#232527;--sb:#191b1d;--sl:#41413e;--st:#e7e2d9;--sm:#aaa9a1;--sc:#2b2d2e;--sg:#d0b58b;color:var(--st);background:var(--sb);font-family:Inter,system-ui,sans-serif}
+#faLandscapeMasterplan :is(.lp-head,.lp-sidebar,.lp-properties,.lp-tools,.lp-path-controls,.lp-work-foot){background:var(--sp);border-color:var(--sl)}
+#faLandscapeMasterplan .lp-brand b{font-weight:650;letter-spacing:.22em}
+#faLandscapeMasterplan .lp-sidebar-head{border-color:var(--sl)}
+#faLandscapeMasterplan :is(.lp-groups,.lp-assets) button{background:var(--sc);border-color:var(--sl);color:var(--st);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+#faLandscapeMasterplan .lp-assets button img{background:#353735;border-radius:7px;box-shadow:none}
+#faLandscapeMasterplan .lp-assets button[data-photo-type=trees] img{object-fit:contain!important;background:radial-gradient(ellipse,#454841,#30332f)!important}
+#faLandscapeMasterplan .lp-assets button span{color:var(--st);line-height:1.35}
+#faLandscapeMasterplan .lp-assets button small{color:var(--sm)}
+#faLandscapeMasterplan :is(.lp-assets,.lp-groups) button.active{background:#39352e;border-color:var(--sg);box-shadow:0 0 12px #d0b58b25,inset 0 0 0 1px #d0b58b24}
+#faLandscapeMasterplan .lp-work{background:var(--sb)}
+#faLandscapeMasterplan .lp-tools button{border-radius:8px;border-color:var(--sl);background:var(--sc);color:var(--st)}
+#faLandscapeMasterplan .lp-tools button.active{background:var(--sg);color:#24241f;border-color:var(--sg)}
+#faLandscapeMasterplan .lp-canvas{background:radial-gradient(ellipse at 50% 40%,#353936,#222625 72%)}
+#faLandscapeMasterplan #lpSvg{border:1px solid #777b70;filter:drop-shadow(0 9px 20px #0005)}
+#faLandscapeMasterplan .lp-zoom-tools{background:var(--sp);border:1px solid var(--sl);border-radius:10px;box-shadow:0 5px 18px #0003}
+#faLandscapeMasterplan .lp-zoom-tools button{border-color:var(--sl);background:var(--sc);color:var(--st)}
+#faLandscapeMasterplan #lpLayers{background:var(--sp);border-color:var(--sl);color:var(--st)}
+#faLandscapeMasterplan #lpStatus{color:var(--sm)}
+html[data-forma-theme=light] #faLandscapeMasterplan{--sp:#eae6de;--sb:#e2ded5;--sl:#c9c4b9;--st:#333731;--sm:#696c63;--sc:#f6f3ec;--sg:#a18151}
+html[data-forma-theme=light] #faLandscapeMasterplan .lp-assets button img{background:#d8d9cc}
+html[data-forma-theme=light] #faLandscapeMasterplan .lp-assets button[data-photo-type=trees] img{background:radial-gradient(ellipse,#e6e7d9,#cdd1c2)!important}
+html[data-forma-theme=light] #faLandscapeMasterplan :is(.lp-assets,.lp-groups) button.active{background:#e7dcc8}
+html[data-forma-theme=light] #faLandscapeMasterplan .lp-canvas{background:#d8d5ca}
+@media(max-width:760px){#faLandscapeMasterplan .lp-brand>span,#faLandscapeMasterplan #lpSourceState{display:none!important}#faLandscapeMasterplan .lp-head .lp-launch-3d{max-width:none!important;margin:0!important}#faLandscapeMasterplan .lp-mobile-tools{background:var(--sp)!important}#faLandscapeMasterplan .lp-mobile-tools button{background:var(--sc)!important;color:var(--st)!important;border-color:var(--sl)!important}#faLandscapeMasterplan .lp-mobile-tools button[aria-pressed=true]{background:#d0b58b!important;border-color:#d0b58b!important;color:#25241f!important}}
+@media(prefers-reduced-motion:reduce){#faLandscapeMasterplan :is(.lp-assets,.lp-groups) button{transition:none}}

@@ -1,4 +1,4 @@
-import {prepareTreeAtlas,treeCanopyPNG,treeCanopyCount} from './forma-landscape-tree-atlas.js?v=generated-256px-v1';
+import {prepareTreeAtlas,treeCanopyPNG,treeCanopyCount} from './forma-landscape-tree-atlas.js?v=studio-P34';
 /* FORMA Landscape Plan top-down vector previews. Every asset is orthographic,
    scale independent, same exact geometry in plan and 1080×1080 library export.
    These are deterministic previews; AI presentation is a separate layer. */
