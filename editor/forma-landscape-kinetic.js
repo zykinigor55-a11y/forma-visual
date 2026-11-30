@@ -18,7 +18,7 @@ export function mountLandscapeKinetic(host,openPhoto){
  host.querySelector('.flk-photo').addEventListener('click',openPhoto);
  const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),phase=host.querySelector('.flk-phase'),track=host.querySelector('.flk-track i'),pause=host.querySelector('.flk-pause');
  if(!g)return;
- let time=0,last=0,raf=0,visible=false,paused=false,drawLast=0;
+ let time=0,last=0,raf=0,visible=false,paused=false,drawLast=0,videoReady=false,videoFailed=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function draw(seconds){
  const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
@@ -91,7 +91,7 @@ export function mountLandscapeKinetic(host,openPhoto){
  
  phase.textContent=reverse?'ВОЗВРАЩЕНИЕ К ПЛАНУ':raw<5?'КОНТУР И ПЛАНИРОВКА МОДЕЛИ':raw<8?'ПОВЕРХНОСТИ И ВОДА':raw<11?'ОЗЕЛЕНЕНИЕ И СВЕТ':raw<14?'ИНТЕРЬЕР МОДЕЛИ':raw<16?'РАЗМЕРЫ':raw<20?'ПЕРЕХОД В 3D':'АРХИТЕКТУРНАЯ МОДЕЛЬ';track.style.width=(t/30*100)+'%';
  }
- function eligible(){return visible&&!paused&&!document.hidden&&!reduced.matches&&!document.querySelector('dialog[open]')}
+ function eligible(){return !videoReady&&visible&&!paused&&!document.hidden&&!reduced.matches&&!document.querySelector('dialog[open]')}
  function tick(now){raf=0;if(!eligible()){last=0;return}if(last)time=(time+Math.min(.1,(now-last)/1000))%30;last=now;if(now-drawLast>=15){draw(time);drawLast=now}raf=requestAnimationFrame(tick)}
  function sync(){if(eligible()){if(!raf){last=0;raf=requestAnimationFrame(tick)}}else{if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(reduced.matches)draw(23)}}
  const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.05});io.observe(host);
@@ -101,4 +101,22 @@ export function mountLandscapeKinetic(host,openPhoto){
  new MutationObserver(()=>draw(reduced.matches?23:time)).observe(document.documentElement,{attributes:true,attributeFilter:['data-forma-theme']});
  pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Продолжить анимацию':'Приостановить анимацию');sync()});
  if(reduced.matches){paused=true;pause.hidden=true;draw(23)}else draw(0);
+ // Approved R358 footage is optional until both repository assets are uploaded.
+ const visual=host.querySelector('.flk-visual'),video=document.createElement('video');
+ video.className='flk-r358-video';video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.preload='metadata';video.setAttribute('aria-label','Архитектурный проект — демонстрация');video.setAttribute('disablepictureinpicture','');
+ visual.prepend(video);
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='flk-r358-toggle';toggle.textContent='Ⅱ';toggle.setAttribute('aria-label','Приостановить демонстрацию');visual.append(toggle);
+ const vcss=document.createElement('style');vcss.textContent='.flk-r358-video,.flk-r358-toggle{display:none}.flk-video-ready .flk-r358-video{display:block;width:100%;height:auto;aspect-ratio:16/11;border-radius:4px}.flk-video-ready .flk-visual{position:relative}.flk-video-ready .flk-tools,.flk-video-ready canvas,.flk-video-ready .flk-meta{display:none}.flk-video-ready .flk-r358-toggle{display:block;position:absolute;right:4px;bottom:20px;background:#222427b0;color:#e5d4b0;border:1px solid #a99b8070;border-radius:4px;font-size:12px;padding:5px 8px;cursor:pointer}:root[data-forma-theme=light] .flk-video-ready .flk-r358-toggle{background:#f5f2e8c0;color:#65533d}.flk-r358-toggle:focus-visible{outline:2px solid #b6a17b}';document.head.append(vcss);
+ let theme='',resumeAt=0,videoPaused=false;
+ function selectVideo(){const next=document.documentElement.dataset.formaTheme==='light'?'light':'dark';if(next===theme)return;resumeAt=videoReady?video.currentTime:time;theme=next;videoReady=false;videoFailed=false;host.classList.remove('flk-video-ready');video.src='forma-r358-'+theme+'.mp4';video.load();sync();syncVideo();}
+ function syncVideo(){if(videoFailed)return;if(visible&&!videoPaused&&!paused&&!document.hidden&&!reduced.matches&&!document.querySelector('dialog[open]')){video.play().catch(()=>{});}else video.pause();}
+ video.addEventListener('loadedmetadata',()=>{video.currentTime=reduced.matches?22:Math.min(resumeAt,Math.max(0,video.duration-.1));});
+ video.addEventListener('loadeddata',()=>{videoReady=true;host.classList.add('flk-video-ready');toggle.hidden=reduced.matches;sync();syncVideo()});
+ video.addEventListener('error',()=>{videoReady=false;videoFailed=true;host.classList.remove('flk-video-ready');sync()});
+ toggle.addEventListener('click',()=>{videoPaused=!videoPaused;toggle.textContent=videoPaused?'▶':'Ⅱ';toggle.setAttribute('aria-label',videoPaused?'Продолжить демонстрацию':'Приостановить демонстрацию');syncVideo()});
+ new IntersectionObserver(()=>syncVideo(),{threshold:.05}).observe(host);
+ new MutationObserver(()=>{selectVideo();syncVideo()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-forma-theme']});
+ new MutationObserver(syncVideo).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',syncVideo);reduced.addEventListener?.('change',()=>{toggle.hidden=reduced.matches;if(reduced.matches&&videoReady)video.currentTime=22;syncVideo()});
+ selectVideo();
 }
