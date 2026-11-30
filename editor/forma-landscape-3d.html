@@ -4005,7 +4005,7 @@ function beginDirectTreeR171(e,key,mobile){
  const d={id:e.pointerId,key,ref,mobile,sx:e.clientX,sy:e.clientY,x,y,points,base,ground:!!p,active:!mobile,moved:false,timer:null};
  directTreeGestureR171=d;
  const activate=()=>{if(directTreeGestureR171!==d)return;d.active=true;state.selected=key;state.mobileMoveMode=false;state.mobileObjectCollapsed=true;controls.enabled=false;state.drag=false;state.down=null;walkDrag=null;try{canvas.setPointerCapture?.(d.id);}catch{}if(mobile){heldWalkKeys.clear();const anchor=hitGround({clientX:d.sx,clientY:d.sy});d.ground=!!anchor;if(anchor)d.base=fromWorld(anchor);if(lawnPanelR90)lawnPanelR90.style.display='none';activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;status('Двигайте объект пальцем. Отпустите для сохранения.');try{navigator.vibrate?.(18);}catch{}}syncGroundGizmoR171();renderGate.invalidate();};
- if(mobile){d.timer=setTimeout(activate,350);}else activate();
+ if(mobile){d.timer=setTimeout(activate,key===state.selected?0:350);}else activate();
  return true;
 }
 function moveDirectTreeR171(e){
@@ -6967,7 +6967,7 @@ function addEvents(){
  }
  tapCancelled=false;
  if(state.painting)return;
- if(state.tool==='select'&&!motionR156.active&&!pathTraceR72?.active){if(e.pointerType==='mouse'&&e.button===0&&gizmoHitR171(e)&&beginDirectTreeR171(e,state.selected,false))return;if(e.pointerType!=='mouse'&&window.innerWidth<=850&&!state.mobileMoveMode){const key=mobileObjectHitR367(e);if(mobileMoveRefR366(key))beginDirectTreeR171(e,key,true);}}
+ if(state.tool==='select'&&!motionR156.active&&!pathTraceR72?.active){if(e.pointerType==='mouse'&&e.button===0&&gizmoHitR171(e)&&beginDirectTreeR171(e,state.selected,false))return;if(e.pointerType!=='mouse'&&!state.mobileMoveMode){const key=mobileObjectHitR367(e);if(mobileMoveRefR366(key))beginDirectTreeR171(e,key,true);}}
  if(state.view==='walk'){
   if(motionR156.active&&motionR156.mode==='path')return;
   if(e.pointerType==='mouse'){
@@ -7039,6 +7039,7 @@ function addEvents(){
   const obj=selectable(key)?.obj,anchor=hitGround(e);if(obj?.type==='fence'){state.drag=false;rebuild();renderProps();revealSelectedInspector();return;}
   state.dragAnchor=anchor?fromWorld(anchor):null;
   state.dragPoints=Array.isArray(obj?.points)?obj.points.map(p=>({...p})):null;
+  controls.enabled=false;canvas.setPointerCapture?.(e.pointerId);e.preventDefault();
   renderProps();revealSelectedInspector();
   // Desktop must reveal the inspector immediately, even if the user
   // clicked the crown rather than its trunk.
