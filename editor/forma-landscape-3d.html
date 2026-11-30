@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R380 · Adaptive</title>
+<title>FORMA LANDSCAPE · R381 · Adaptive</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -827,7 +827,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R380">FORMA<small>LANDSCAPE STUDIO · R380</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R380</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R381">FORMA<small>LANDSCAPE STUDIO · R381</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R381</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1062,7 +1062,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
  </div>
  
  <section class="house-preset-section">
- <div class="house-preset-heading"><button type="button" id="selectMainHouse">Выбрать главный дом</button><button type="button" id="exteriorR373" style="margin-top:6px;width:100%">Экстерьер · материалы и конструкции</button></div>
+ <div class="house-preset-heading"><button type="button" id="selectMainHouse">Выбрать главный дом</button><button type="button" id="exteriorR373" style="margin-top:6px;width:100%">Открыть конструктор экстерьера</button></div>
  <details id="houseCatalog"><summary>АРХИТЕКТУРА · 19 ТИПОВ ДОМОВ <span>Показать каталог</span></summary>
  <small id="houseEditing">Редактируется основной дом</small>
   <div id="houseStyles" class="house-style-list" aria-label="Архитектурные стили домов"></div>
@@ -4435,6 +4435,9 @@ function installPondNodesR372(){
 
 
 let exteriorModeR373=false,extSelectionR373=null,extPendingR373=null,extDownR373=null;
+let extKindR381='window';
+function exteriorShortcutsR381(host){const section=document.createElement('section');section.className='roof-garland-editor';section.style.margin='0 0 10px';const title=document.createElement('strong');title.textContent='АРХИТЕКТУРА ДОМА';section.append(title);const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';for(const [kind,label] of [['window','Окна'],['gutter','Желоба'],['pipe','Водосточные трубы'],['chimney','Дымоходы'],['vent','Вентиляция'],['ridge','Конёк и кровля'],['snow','Снегозадержатели'],['edge','Карнизные планки']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;white-space:normal;padding:6px';b.onclick=()=>openExteriorR381(kind);grid.append(b);}section.append(grid);host.prepend(section);}
+function openExteriorR381(kind='window'){extSelectionR373=null;extPendingR373=null;chooseTool('select');if(state.view==='2d')setView('3d');if(!['house','building'].includes(selectable(state.selected)?.type))state.selected='house:main';extKindR381=kind;exteriorModeR373=true;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();status('Экстерьер: '+(EXT_PARTS[kind]||'выберите поверхность дома'));}
 function extDataR373(o){return o.exterior||(o.exterior={finishes:{},parts:[]});}
 function extHitR373(e){
  mousePosition(e);camera.updateMatrixWorld(true);root.updateMatrixWorld(true);raycaster.setFromCamera(mouse,camera);
@@ -4459,10 +4462,10 @@ function extInspectorR373(el,ref){
  else{const old=data.finishes[sel.meshId],kind=field('Покрытие','select',old?.kind||(sel.category==='roof'?'tile':sel.category==='soffit'?'soffit':'brick'),Object.entries(EXT_FINISHES).map(([k,v])=>[k,v[0]])),v=EXT_FINISHES[kind.value],col=field('Цвет','color',old?.color||v[3]),w=field('Ширина модуля, м','number',old?.w||v[1]),h=field('Высота / шаг модуля, м','number',old?.h||v[2]),rel=field('Рельеф, м','number',old?.relief??.006),mortar=field('Цвет раствора','color',old?.mortar||'#a6a198'),rough=field('Шероховатость 0.1–1','number',old?.roughness||.7);
  kind.onchange=()=>{const a=EXT_FINISHES[kind.value];col.value=a[3];w.value=a[1];h.value=a[2];};btn('Применить материал',()=>commit(d=>{d.finishes[sel.meshId]={kind:kind.value,color:col.value,w:+w.value,h:+h.value,relief:+rel.value,mortar:mortar.value,roughness:+rough.value};}));btn('Вернуть исходный материал',()=>commit(d=>delete d.finishes[sel.meshId]));}}
  else note('Выберите фасад, скат, цоколь, подшивку или установленный элемент.');
- const kind=field('Добавить конструкцию','select','ridge',Object.entries(EXT_PARTS)),col=field('Цвет элемента','color','#45494b'),width=field('Ширина / диаметр, м','number',.25),height=field('Высота, м','number',.6),roof=field('Тип кровли','select','tile',Object.entries(EXT_FINISHES).filter(([k])=>['tile','seam','sheet','shingle','ceramic','concrete'].includes(k)).map(([k,v])=>[k,v[0]])),profile=field('Желоб','select','round',[['round','Круглый'],['square','Прямоугольный']]),material=field('Дымоход','select','metal',[['metal','Металл'],['brick','Кирпич'],['stone','Камень'],['plaster','Штукатурка']]),cap=field('Колпак','select','mushroom',[['mushroom','Грибок'],['cone','Конус'],['flat','Плоский'],['gable','Двускатный']]);
+ const kind=field('Добавить конструкцию','select',extKindR381, Object.entries(EXT_PARTS)),col=field('Цвет элемента','color','#45494b'),width=field('Ширина / диаметр, м','number',.25),height=field('Высота, м','number',.6),roof=field('Тип кровли','select','tile',Object.entries(EXT_FINISHES).filter(([k])=>['tile','seam','sheet','shingle','ceramic','concrete'].includes(k)).map(([k,v])=>[k,v[0]])),profile=field('Желоб','select','round',[['round','Круглый'],['square','Прямоугольный']]),material=field('Дымоход','select','metal',[['metal','Металл'],['brick','Кирпич'],['stone','Камень'],['plaster','Штукатурка']]),cap=field('Колпак','select','mushroom',[['mushroom','Грибок'],['cone','Конус'],['flat','Плоский'],['gable','Двускатный']]);
  const winWidth=field('Окно — ширина, м','number',1.8),winHeight=field('Окно — высота, м','number',1.5),winShape=field('Форма окна','select','rectangle',[['rectangle','Прямоугольник'],['triangle','Треугольник'],['trapezoid','Трапеция'],['arch','Арка'],['semicircle','Полукруг'],['circle','Круг']]),winProfile=field('Профиль окна','select','pvc',[['pvc','ПВХ 82 мм'],['alu','Алюминий 90 мм']]),glass=field('Камер стеклопакета','select','2',[['1','1'],['2','2'],['3','3']]),columns=field('Секций окна','select','2',Array.from({length:6},(_,i)=>[String(i+1),String(i+1)])),trim=field('Обналичка','select','metal',[['none','Без наличника'],['metal','Металлическая планка'],['wood','Плоская доска'],['bead','Доска с выступающим профилем']]),trimWidth=field('Ширина наличника, м','number',.09),trimColor=field('Цвет наличника','color','#434548');
  function visibility(){const k=kind.value;for(const f of [roof,profile,material,cap,winWidth,winHeight,winShape,winProfile,glass,columns,trim,trimWidth,trimColor])f.parentElement.hidden=true;if(k==='ridge'||k==='valley')roof.parentElement.hidden=false;if(k==='gutter')profile.parentElement.hidden=false;if(k==='vent'||k==='chimney'){cap.parentElement.hidden=false;material.parentElement.hidden=k==='vent';}if(k==='window')for(const f of [winWidth,winHeight,winShape,winProfile,glass,columns,trim,trimWidth,trimColor])f.parentElement.hidden=false;}
- kind.onchange=visibility;visibility();
+ kind.onchange=()=>{extKindR381=kind.value;visibility();};visibility();
  btn('Разместить на модели',()=>{const k=kind.value;extPendingR373={key:state.selected,first:null,p:{id:'ext-'+Date.now().toString(36),kind:k,color:col.value,width:+width.value,height:+height.value,roof:roof.value,profile:profile.value,material:material.value,cap:cap.value,trim:trim.value,trimWidth:+trimWidth.value,trimColor:trimColor.value,window:{width:+winWidth.value,height:+winHeight.value,shape:winShape.value,profile:winProfile.value,profileDepth:winProfile.value==='alu'?.09:.082,color:col.value,glassChambers:+glass.value,columns:+columns.value,rows:1,sill:true}}};if(window.innerWidth<=850)activateMobilePanel('scene');status(k==='window'?'Нажмите на старое окно для замены или на стену для создания проёма.':['vent','chimney'].includes(k)?'Коснитесь точки установки на доме.':'Укажите начало и конец линии на доме.');});
  btn('Отменить размещение',()=>{extPendingR373=null;status('Размещение отменено.');});
  btn('Оконный конструктор V5',()=>window.open('./forma-windows-v5.html?v=5','_blank','noopener'));
@@ -4626,6 +4629,7 @@ function renderProps(){
   // Put architectural garlands at the TOP of the house inspector.
   el.insertAdjacentHTML('afterbegin',roofGarlandMarkup(o));
   wireRoofGarlandEditor(el,o);
+  exteriorShortcutsR381(el);
  }
  if(ref.type==='object'&&catalog(o.catalogId)?.group==='pavers'){
   const pathMaterial=document.createElement('section');
@@ -7301,7 +7305,8 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  $('#fit3dScene').onclick=()=>{setView('3d');houseCameraStage=2;syncSceneCameraButton();};
  $('#cameraHeight').oninput=()=>setOrbitCameraHeight($('#cameraHeight').value);
  $('#cameraEyeLevel').onclick=()=>{if(state.view!=='3d')setView('3d');setOrbitCameraHeight(WALK_EYE_HEIGHT);status('Камера опущена к уровню глаз: 1,7 м над рельефом.')};
- $('#exteriorR373').onclick=()=>{exteriorModeR373=!exteriorModeR373;extSelectionR373=null;extPendingR373=null;chooseTool('select');if(state.view==='2d')setView('3d');if(!['house','building'].includes(selectable(state.selected)?.type))state.selected='house:main';state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();status(exteriorModeR373?'Экстерьер: выберите поверхность дома.':'Редактор экстерьера закрыт.');};
+ $('#exteriorR373').onclick=()=>openExteriorR381('window');
+ exteriorShortcutsR381(document.querySelector('.house-preset-section'));
  $('#customHouseGlb').onchange=e=>importHouseGlb(e.target.files?.[0]);
  for(const id of ['quickImportR346','moreImportR346'])$('#'+id).onclick=()=>{if(!$('#customHouseGlb').disabled)$('#customHouseGlb').click();};
  for(const id of ['quickPdfR346','morePdfR346'])$('#'+id).onclick=openPlanR347;
