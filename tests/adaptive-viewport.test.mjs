@@ -19,7 +19,7 @@ test('RAM omission on Safari and tablet rotation do not become a weak phone',()=
  for(const [width,height] of [[1024,1366],[1366,1024],[768,1024],[1024,768]]){
   const caps=viewportCapabilities({...tablet,width,height,memory:0});
   assert.equal(caps.device,'tablet');assert.equal(caps.ceiling,2);
-  assert.equal(viewportPolicy(caps).aoMode,'gtao');assert.equal(viewportPolicy(caps).gi,true);
+  assert.equal(caps.initialTier,1);assert.equal(viewportPolicy(caps).aoMode,'ssao');assert.equal(viewportPolicy(caps).gi,false);assert.ok(viewportPolicy(caps).shadow<=2048);
  }
 });
 test('a resized powerful desktop keeps GPU capability independent of layout',()=>{
@@ -33,7 +33,7 @@ test('mobile profiles cap cost while retaining shadows, even in economy',()=>{
  assert.equal(caps.device,'phone');assert.equal(caps.ceiling,1);
  for(const tier of [0,1]){
   const p=viewportPolicy(caps,{tier});assert.ok(p.shadow>=1024);assert.equal(p.gi,false);
-  assert.equal(viewportPolicy(caps,{tier,moving:true}).post,false);
+  assert.equal(viewportPolicy(caps,{tier,moving:true}).post,tier>0);
  }
 });
 test('manual choice takes precedence; GPU recovery always wins',()=>{
@@ -53,17 +53,17 @@ test('4K and retina displays stay within the requested drawing-buffer budget',()
 });
 test('overload adapts within five submitted frames without permanently locking economy',()=>{
  const g=createViewportGovernor(viewportCapabilities(workstation));
- for(let i=0;i<5;i++)g.sample(i*40,45,{moving:true});assert.equal(g.tier,2);
- for(let i=5;i<10;i++)g.sample(i*40,45,{moving:true});assert.equal(g.tier,2);
- for(let i=0;i<5;i++)g.sample(2600+i*40,45,{moving:true});assert.equal(g.tier,1);
- for(let i=0;i<120;i++)g.sample(18000+i*33,2,{moving:true});assert.equal(g.tier,2);
+ assert.equal(g.tier,2);for(let i=0;i<5;i++)g.sample(i*40,45,{moving:true});assert.equal(g.tier,1);
+ for(let i=5;i<10;i++)g.sample(i*40,45,{moving:true});assert.equal(g.tier,1);
+ for(let i=0;i<5;i++)g.sample(2600+i*40,45,{moving:true});assert.equal(g.tier,0);
+ for(let i=0;i<200;i++)g.sample(30000+i*33,2,{moving:true});assert.equal(g.tier,1);
 });
 test('isolated slow frames and idle gaps cannot cause quality flicker',()=>{
  const g=createViewportGovernor(viewportCapabilities(workstation));
- for(let i=0;i<30;i++)g.sample(i*33,i%4===0?50:3);assert.equal(g.tier,3);
- for(let i=0;i<5;i++)g.sample(3000+i*40,50);assert.equal(g.tier,2);
- for(let i=0;i<200;i++)g.sample(10000+i*2000,1);assert.equal(g.tier,2);
- g.sample(NaN,2);g.sample(1000000,Infinity);assert.equal(g.tier,2);
+ for(let i=0;i<30;i++)g.sample(i*33,i%4===0?50:3);assert.equal(g.tier,2);
+ for(let i=0;i<5;i++)g.sample(3000+i*40,50);assert.equal(g.tier,1);
+ for(let i=0;i<200;i++)g.sample(10000+i*2000,1);assert.equal(g.tier,1);
+ g.sample(NaN,2);g.sample(1000000,Infinity);assert.equal(g.tier,1);
 });
 function model(key,x,{cast=true}={}){
  const mesh={isMesh:true,castShadow:cast,userData:{}};
@@ -106,6 +106,7 @@ test('solar filtering retains material hooks and uses world-space shadow scale',
  updatePhysicalSunShadow({shadow:{camera:{left:-10,right:10,bottom:-10,top:10,near:1,far:101},mapSize:{x:2048}}},{softness:2});
  assert.equal(shader.uniforms.formaSunShadowTexel.value,20/2048);assert.equal(shader.uniforms.formaSunShadowDepth.value,100);
  assert.ok(mat.customProgramCacheKey().startsWith('foliage'));
+ updatePhysicalSunShadow({shadow:{camera:{left:-10,right:10,bottom:-10,top:10,near:1,far:101},mapSize:{x:2048}}},{portable:true});assert.equal(shader.uniforms.formaSunShadowSamples.value,4);
  const T={ShaderChunk:{shadowmap_pars_fragment:'float getShadow( ){\nvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n}',lights_fragment_begin:'colour *= getShadow( spotShadowMap[ i ], size );\ncolour *= getShadow( directionalShadowMap[ i ], size );'}};
  assert.equal(installSoftPenumbra(T),true);assert.equal(installSoftPenumbra(T),false);
  assert.match(T.ShaderChunk.lights_fragment_begin,/formaFilteringSun=true;\ncolour \*= getShadow\( directionalShadowMap/);
@@ -123,6 +124,8 @@ test('production adaptive integration changes draw resolution without touching t
   renderer:{capabilities:{maxTextureSize:4096},getPixelRatio:()=>ratio,setPixelRatio:n=>ratio=n,shadowMap:{}},scene:{getObjectByName:()=>sun},
   invalidateTurfDetail(){},resize(){},updateSun(){updated++;},releasePhotorealPipeline(){released++;},renderGate:{invalidate(){}},temporalRevisionR238:0,doc:project};
  vm.createContext(ctx);vm.runInContext(source,ctx);assert.equal(ctx.applyAdaptiveSceneQualityR256(1000,true,true),true);
- assert.equal(size,1024);assert.equal(ratio,1);assert.equal(updated,1);assert.equal(released,1);assert.equal(JSON.stringify(project),snapshot);
- ctx.motionR156.active=true;assert.equal(ctx.applyAdaptiveSceneQualityR256(2000,false,true),true);assert.equal(size,1024);
+ assert.equal(size,2048);assert.equal(ratio,.9);assert.equal(updated,0);assert.equal(released,0);assert.equal(JSON.stringify(project),snapshot);
+ assert.equal(ctx.applyAdaptiveSceneQualityR256(2000,false,true),true);assert.equal(updated,0);assert.equal(released,0);assert.equal(ratio,.9);
+ ctx.motionR156.active=true;assert.equal(ctx.applyAdaptiveSceneQualityR256(3000,false,true),true);assert.equal(size,2048);
 });
+

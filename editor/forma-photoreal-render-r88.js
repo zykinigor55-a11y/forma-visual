@@ -2,14 +2,16 @@
  * Preserves alpha-tested foliage silhouettes; no override material pass.
  * The directional penumbra filter is a blocker-based approximation, not RT.
  */
+import {createSunShaftPass,shaftVisibility} from './forma-sun-shafts-v1.js?v=1';
 const pipelines=new WeakMap();
 let GTAO=null,loading=false,unavailable=false;
 const physicalShadowMaterials=new WeakSet();
-const physicalSunShadow={texel:{value:0},depth:{value:0},angle:{value:0}};
-export function updatePhysicalSunShadow(sun,{softness=2.8,enabled=true}={}){
+const physicalSunShadow={texel:{value:0},depth:{value:0},angle:{value:0},samples:{value:8}};
+export function updatePhysicalSunShadow(sun,{softness=2.8,enabled=true,portable=false}={}){
  const cam=sun?.shadow?.camera;if(!cam)return;
  physicalSunShadow.texel.value=enabled?Math.max(cam.right-cam.left,cam.top-cam.bottom)/Math.max(1,sun.shadow.mapSize.x):0;
  physicalSunShadow.depth.value=Math.max(.01,cam.far-cam.near);
+ physicalSunShadow.samples.value=portable?4:8;
  // The clear-sky reference is the Sun's approximate 0.53-degree diameter.
  // User softness/cloud diffusion may enlarge the apparent source.
  physicalSunShadow.angle.value=.00465*(.7+Math.max(0,Math.min(7,softness)-1)*1.3);
@@ -21,8 +23,8 @@ export function bindPhysicalSunShadows(root){
    if(!mat?.isMeshStandardMaterial||physicalShadowMaterials.has(mat))continue;
    physicalShadowMaterials.add(mat);
    const prior=mat.onBeforeCompile,key=mat.customProgramCacheKey?.()||'';
-   mat.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);Object.assign(shader.uniforms,{formaSunShadowTexel:physicalSunShadow.texel,formaSunShadowDepth:physicalSunShadow.depth,formaSunShadowAngle:physicalSunShadow.angle});};
-   mat.customProgramCacheKey=()=>key+'|forma-physical-sun-v1';mat.needsUpdate=true;
+   mat.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);Object.assign(shader.uniforms,{formaSunShadowTexel:physicalSunShadow.texel,formaSunShadowDepth:physicalSunShadow.depth,formaSunShadowAngle:physicalSunShadow.angle,formaSunShadowSamples:physicalSunShadow.samples});};
+   mat.customProgramCacheKey=()=>key+'|forma-physical-sun-v2';mat.needsUpdate=true;
   }
  });
 }
@@ -37,6 +39,7 @@ export function installSoftPenumbra(T){
  float formaBlockerSum=0.0;float formaBlockerCount=0.0;
  if(shadowRadius>1.5){
   for(int formaI=0;formaI<8;formaI++){
+   if(formaSunShadowSamples>0.0&&float(formaI)>=formaSunShadowSamples)break;
    float angle=float(formaI)*2.39996323;
    vec2 off=vec2(cos(angle),sin(angle))*texelSize*(2.0+float(formaI)*0.75);
    float blocker=unpackRGBAToDepth(texture2D(shadowMap,clamp(shadowCoord.xy+off,vec2(0.0),vec2(1.0))));
@@ -51,7 +54,7 @@ export function installSoftPenumbra(T){
  }
  #endif
  `;
- T.ShaderChunk.shadowmap_pars_fragment='uniform float formaSunShadowTexel,formaSunShadowDepth,formaSunShadowAngle;\nbool formaFilteringSun=false;\n'+chunk.slice(0,pos)+code+chunk.slice(pos);
+ T.ShaderChunk.shadowmap_pars_fragment='uniform float formaSunShadowTexel,formaSunShadowDepth,formaSunShadowAngle,formaSunShadowSamples;\nbool formaFilteringSun=false;\n'+chunk.slice(0,pos)+code+chunk.slice(pos);
  // Apply world-space solar filtering only to directional lights. Spotlights
  // retain their authored local-light filter and depth range.
  if(T.ShaderChunk.lights_fragment_begin)T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace(/^([^\n]*getShadow\s*\(\s*directionalShadowMap[^\n]*;)$/gm,'formaFilteringSun=true;\n$1\nformaFilteringSun=false;');
@@ -78,14 +81,14 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode,budget={}){
  }else{
   // R236: depth-only hemisphere approximation, no normal override pass.
   aoTarget=new T.WebGLRenderTarget(aw,ah,{type:T.UnsignedByteType,depthBuffer:false});
-  aoMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{depth:{value:target.depthTexture},invProjection:{value:camera.projectionMatrixInverse.clone()},pixel:{value:new T.Vector2(1/w,1/h)},projectionScale:{value:camera.projectionMatrix.elements[5]},radius:{value:sakura?.42:lawn?.22:.65},winter:{value:0}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
+  aoMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,defines:{AO_SAMPLES:budget.aoSamples??12},uniforms:{depth:{value:target.depthTexture},invProjection:{value:camera.projectionMatrixInverse.clone()},pixel:{value:new T.Vector2(1/w,1/h)},projectionScale:{value:camera.projectionMatrix.elements[5]},radius:{value:sakura?.42:lawn?.22:.65},winter:{value:0}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
   varying vec2 vUv;uniform sampler2D depth;uniform mat4 invProjection;uniform vec2 pixel;uniform float projectionScale,radius,winter;
   vec3 at(vec2 uv){float z=texture2D(depth,uv).r;vec4 p=invProjection*vec4(uv*2.-1.,z*2.-1.,1.);return p.xyz/p.w;}
   void main(){float z=texture2D(depth,vUv).r;if(z>.99999){gl_FragColor=vec4(1.);return;}
    vec3 p=at(vUv),a=at(clamp(vUv+vec2(pixel.x,0.),0.,1.))-p,b=p-at(clamp(vUv-vec2(pixel.x,0.),0.,1.)),c=at(clamp(vUv+vec2(0.,pixel.y),0.,1.))-p,d=p-at(clamp(vUv-vec2(0.,pixel.y),0.,1.));
    vec3 n=cross(length(a)<length(b)?a:b,length(c)<length(d)?c:d);n/=max(length(n),.000001);if(dot(n,-p)<0.)n=-n;
    float occ=0.;float hits=0.;float screenRadius=clamp(radius*projectionScale*.5/max(.12,-p.z),pixel.y*2.,.13);
-   for(int i=0;i<12;i++){float fi=float(i);float ang=fi*2.39996323;float rr=mix(sqrt((fi+.5)/12.),pow((fi+.5)/12.,.82),winter);vec2 uv=vUv+vec2(cos(ang)*pixel.x/pixel.y,sin(ang))*screenRadius*rr;
+   for(int i=0;i<AO_SAMPLES;i++){float fi=float(i);float ang=fi*2.39996323;float rr=mix(sqrt((fi+.5)/float(AO_SAMPLES)),pow((fi+.5)/float(AO_SAMPLES),.82),winter);vec2 uv=vUv+vec2(cos(ang)*pixel.x/pixel.y,sin(ang))*screenRadius*rr;
     if(any(lessThan(uv,vec2(.001)))||any(greaterThan(uv,vec2(.999))))continue;
     if(texture2D(depth,uv).r>.99999)continue;vec3 v=at(uv)-p;float dist=length(v);if(dist<.012||dist>radius*1.5)continue;
     float closeWeight=mix(1.,1.+.6*(1.-smoothstep(.05,radius*.52,dist)),winter);occ+=max(0.,dot(n,v/dist)-.08)*(1.-smoothstep(radius*.2,radius*1.5,dist))*closeWeight;hits+=1.;
@@ -96,7 +99,7 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode,budget={}){
  }
  const ambient=ao?.gtaoMap||ao?.pdRenderTarget?.texture||aoTarget?.texture;
  if(!ambient)throw Error('AO output unavailable');
- const giScale=budget.giScale??.5;
+ const giScale=budget.portable?0:(budget.giScale??.5);
  const giTarget=new T.WebGLRenderTarget(Math.max(1,Math.round(w*giScale)),Math.max(1,Math.round(h*giScale)),{type:T.HalfFloatType,depthBuffer:false});
  const giMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,defines:{GI_SAMPLES:budget.giSamples??(mobile?6:10)},uniforms:{beauty:{value:target.texture},depth:{value:target.depthTexture},invProjection:{value:camera.projectionMatrixInverse.clone()},pixel:{value:new T.Vector2(1/w,1/h)}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`varying vec2 vUv;uniform sampler2D beauty,depth;uniform mat4 invProjection;uniform vec2 pixel;
  vec3 pos(vec2 uv,float z){vec4 p=invProjection*vec4(uv*2.-1.,z*2.-1.,1.);return p.xyz/p.w;}
@@ -106,7 +109,7 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode,budget={}){
  for(int i=0;i<GI_SAMPLES;i++){float fi=float(i),ang=rot+fi*2.39996;float radius=(.35+fi/float(GI_SAMPLES))*.085/max(1.,-p.z*.12);vec2 uv=vUv+vec2(cos(ang),sin(ang))*radius*vec2(pixel.x/pixel.y,1.);if(any(lessThan(uv,vec2(.002)))||any(greaterThan(uv,vec2(.998))))continue;float dz=texture2D(depth,uv).r;if(dz>.99999)continue;vec3 q=pos(uv,dz),v=q-p;float dist=length(v);if(dist<.04||dist>3.5)continue;float cosine=max(0.,dot(n,v/dist));float weight=cosine*exp(-dist*.65);vec3 light=min(texture2D(beauty,uv).rgb,vec3(1.6));bounce+=light*weight;total+=weight;}
  gl_FragColor=vec4(bounce/max(2.5,total),-p.z);}`});
  const giScene=new T.Scene(),giCamera=new T.Camera(),giQuad=new T.Mesh(new T.PlaneGeometry(2,2),giMat);giQuad.frustumCulled=false;giScene.add(giQuad);
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:true,uniforms:{beauty:{value:target.texture},ambient:{value:ambient},depth:{value:target.depthTexture},strength:{value:.52},detailSharp:{value:0},lowFogActive:{value:0},lowFogHeightMap:{value:target.texture},lowFogMask:{value:target.texture},lowFogSite:{value:new T.Vector2(1,1)},lowFogBounds:{value:new T.Vector2(0,1)},lowFogParams:{value:new T.Vector4(.8,0,.75,0)},lowFogTint:{value:new T.Color('#c1ced2')},winter:{value:0},lawnAA:{value:lawn?1:0},sakuraAA:{value:sakura?1:0},aoTexel:{value:new T.Vector2(1/aw,1/ah)},cameraNear:{value:camera.near},cameraFar:{value:camera.far},gi:{value:giTarget.texture},giStrength:{value:0},giEnabled:{value:0},inverseProjection:{value:camera.projectionMatrixInverse.clone()},cameraWorld:{value:camera.matrixWorld.clone()},fogColor:{value:new T.Color('#c4d3df')},fogDensity:{value:.002},fogStart:{value:20},pixel:{value:new T.Vector2(1/w,1/h)}},
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:true,uniforms:{sunShafts:{value:target.texture},sunShaftStrength:{value:0},sunShaftTint:{value:new T.Color(1,.94,.84)},beauty:{value:target.texture},ambient:{value:ambient},depth:{value:target.depthTexture},strength:{value:.52},detailSharp:{value:0},lowFogActive:{value:0},lowFogHeightMap:{value:target.texture},lowFogMask:{value:target.texture},lowFogSite:{value:new T.Vector2(1,1)},lowFogBounds:{value:new T.Vector2(0,1)},lowFogParams:{value:new T.Vector4(.8,0,.75,0)},lowFogTint:{value:new T.Color('#c1ced2')},winter:{value:0},lawnAA:{value:lawn?1:0},sakuraAA:{value:sakura?1:0},aoTexel:{value:new T.Vector2(1/aw,1/ah)},cameraNear:{value:camera.near},cameraFar:{value:camera.far},gi:{value:giTarget.texture},giStrength:{value:0},giEnabled:{value:0},inverseProjection:{value:camera.projectionMatrixInverse.clone()},cameraWorld:{value:camera.matrixWorld.clone()},fogColor:{value:new T.Color('#c4d3df')},fogDensity:{value:.002},fogStart:{value:20},pixel:{value:new T.Vector2(1/w,1/h)}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`varying vec2 vUv;uniform sampler2D beauty,ambient,depth;uniform float strength,detailSharp,winter,cameraNear,cameraFar,giStrength,giEnabled,fogDensity,fogStart,lawnAA,sakuraAA;uniform vec2 aoTexel,pixel;uniform sampler2D gi;uniform mat4 inverseProjection,cameraWorld;uniform vec3 fogColor,lowFogTint;uniform sampler2D lowFogHeightMap,lowFogMask;uniform vec2 lowFogSite,lowFogBounds;uniform vec4 lowFogParams;uniform float lowFogActive;
  float lfHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -161,10 +164,12 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode,budget={}){
  // No RGB clamp to unlit neighbor samples when sharpening is disabled.
  if(z<.99999&&sharp>0.)c.rgb=clamp(c.rgb+(texture2D(beauty,vUv).rgb-crossMean)*sharp,min(c.rgb,lowC),max(c.rgb,highC));
  if(lowFogActive>.5){vec4 v=inverseProjection*vec4(vUv*2.-1.,z*2.-1.,1.);vec3 ro=cameraWorld[3].xyz;vec3 end=(cameraWorld*vec4(v.xyz/v.w,1.)).xyz;vec3 ray=end-ro;float rayLen=length(ray);vec3 rd=ray/max(.001,rayLen);vec3 inv=1./(sign(rd+vec3(.000001))*max(abs(rd),vec3(.00001)));vec3 boxMin=vec3(-lowFogSite.x*.5,lowFogBounds.x-.05,-lowFogSite.y*.5),boxMax=vec3(lowFogSite.x*.5,lowFogBounds.y+lowFogParams.x,lowFogSite.y*.5);vec3 a=(boxMin-ro)*inv,b=(boxMax-ro)*inv;vec3 lo=min(a,b),hi=max(a,b);float nearT=max(0.,max(lo.x,max(lo.y,lo.z))),farT=min(rayLen,min(hi.x,min(hi.y,hi.z)));if(farT>nearT){float stride=(farT-nearT)/16.;float sumFog=0.;for(int i=0;i<16;i++){vec3 pos=ro+rd*(nearT+(float(i)+.5)*stride);vec2 uv=pos.xz/lowFogSite+.5;vec2 enc=texture2D(lowFogHeightMap,uv).rg;float base=lowFogBounds.x+(enc.r*65280.+enc.g*255.)/65535.*max(.01,lowFogBounds.y-lowFogBounds.x);float h=(pos.y-base)/max(.1,lowFogParams.x);float vertical=smoothstep(-.08,.04,h)*exp(-max(0.,h)*mix(5.,2.8,lowFogParams.z))*(1.-smoothstep(.55,1.,h));vec2 q=pos.xz*.19-vec2(lowFogParams.w*.32,lowFogParams.w*.11);float n=lfNoise(q)*.72+lfNoise(q*2.3+h*.5)*.28;float edge=min(min(uv.x,1.-uv.x)*lowFogSite.x,min(uv.y,1.-uv.y)*lowFogSite.y);sumFog+=vertical*smoothstep(0.,min(5.,min(lowFogSite.x,lowFogSite.y)*.22),edge)*mix(.25,1.,smoothstep(.05,.9,n))*(1.-texture2D(lowFogMask,uv).r*.72)*stride;}c.rgb=mix(c.rgb,lowFogTint,1.-exp(-sumFog*lowFogParams.y*.42));}}
+ if(sunShaftStrength>0.)c.rgb+=texture2D(sunShafts,vUv).r*sunShaftTint*sunShaftStrength;
  gl_FragColor=c;
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
+ mat.fragmentShader='uniform sampler2D sunShafts; uniform float sunShaftStrength; uniform vec3 sunShaftTint;\n'+mat.fragmentShader;
  const quadScene=new T.Scene(),quadCamera=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);quad.frustumCulled=false;quadScene.add(quad);
  return {target,ao,aoTarget,aoMat,aoScene,aoCamera,mat,quadScene,quadCamera,giTarget,giMat,giScene,giCamera,w,h,mobile,mode,aw,ah,failed:false};
 }
@@ -187,11 +192,11 @@ function makeTemporalR238(T,w,h){
  const quadScene=new T.Scene(),cam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quad.frustumCulled=false;quadScene.add(quad);
  return {current,history,material,output,quadScene,cam,quad,index:0,count:0,key:''};
 }
-export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force=false,onReady=()=>{},mode='auto',gi=false,temporal=false,detailSharp=false,temporalKey='',budget={}}={}){
+export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force=false,onReady=()=>{},mode='auto',gi=false,temporal=false,detailSharp=false,temporalKey='',budget={},shafts=null}={}){
  scene.userData.formaSSGIR70=false;scene.userData.formaPostFXR236='pbr';scene.userData.formaTAAR238=0;
  if(!enabled||!camera?.isPerspectiveCamera||!renderer.extensions.has('EXT_color_buffer_float')){const p=pipelines.get(renderer);if(p?.temporal)p.temporal.count=0;renderer.render(scene,camera);return false;}
  const mobile=budget.compact??(typeof window!=='undefined'&&window.innerWidth<=850);
- const budgetKey=[mobile,budget.aoScale,budget.giScale,budget.giSamples].join(':');
+ const budgetKey=[mobile,budget.portable,budget.aoScale,budget.aoSamples,budget.giScale,budget.giSamples].join(':');
  const preferGTAO=mode==='gtao'||(mode==='auto'&&!mobile);
  if(preferGTAO&&!GTAO&&!loading&&!unavailable){loading=true;import('three/addons/postprocessing/GTAOPass.js').then(mod=>{GTAO=mod.GTAOPass;onReady();}).catch(e=>{unavailable=true;console.warn('FORMA GTAO unavailable; SSAO fallback',e);onReady();});}
  let selected=preferGTAO&&GTAO&&!unavailable?'gtao':'ssao';
@@ -225,6 +230,21 @@ export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force
    state.ao.camera=camera;state.ao.scene=scene;state.ao.render(renderer,null,state.target);
   }
   else{state.aoMat.uniforms.invProjection.value.copy(camera.projectionMatrixInverse);state.aoMat.uniforms.projectionScale.value=camera.projectionMatrix.elements[5];renderer.setRenderTarget(state.aoTarget);renderer.render(state.aoScene,state.aoCamera);}
+  u.sunShaftStrength.value=0;
+  if(shafts&&budget.shafts!==false){
+   const sun=scene.getObjectByName('sun');
+   if(sun){
+    const direction=sun.position.clone().sub(sun.target.position).normalize(),forward=camera.getWorldDirection(new T.Vector3());
+    const projected=camera.position.clone().addScaledVector(direction,Math.min(camera.far*.9,10000)).project(camera);
+    const strength=shaftVisibility({...shafts,sunIntensity:sun.intensity,facing:direction.dot(forward),x:projected.x,y:projected.y});
+    if(strength>0){
+     if(!state.shafts)state.shafts=createSunShaftPass(T,w,h,{maxSide:budget.shaftWidth||192,portable:budget.portable!==false});
+     state.shafts.render(renderer,state.target.depthTexture,new T.Vector2(projected.x*.5+.5,projected.y*.5+.5),performance.now(),temporalKey);
+     u.sunShafts.value=state.shafts.texture;u.sunShaftTint.value.copy(sun.color);u.sunShaftStrength.value=strength;
+    }
+    scene.userData.formaSunShaftsV2={active:strength>0,strength,width:state.shafts?.size.width||0,height:state.shafts?.size.height||0};
+   }
+  }
   const doGI=gi&&selected==='gtao'&&!mobile;
   if(doGI){state.giMat.uniforms.invProjection.value.copy(camera.projectionMatrixInverse);renderer.setRenderTarget(state.giTarget);renderer.render(state.giScene,state.giCamera);}
   u.giEnabled.value=doGI?1:0;u.giStrength.value=doGI?(winter?.09:.16):0;
@@ -271,7 +291,9 @@ export function createPreviewMeadow(T,grass,side){
 export function releasePhotorealPipeline(renderer){
  const p=pipelines.get(renderer);pipelines.delete(renderer);if(!p||p.failed)return;
  for(const r of [p.target,p.ao,p.aoTarget,p.aoMat,p.mat,p.giTarget,p.giMat]){try{r?.dispose();}catch{}}
+ p.shafts?.dispose();
  if(p.temporal){const t=p.temporal;for(const x of [t.current,...t.history,t.material,t.output,t.quad.geometry])try{x.dispose()}catch{}}
  for(const scene of [p.quadScene,p.giScene,p.aoScene])scene?.traverse(n=>{if(n.isMesh)n.geometry?.dispose();});
 }
+
 

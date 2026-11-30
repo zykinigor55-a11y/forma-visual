@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R382 · Adaptive</title>
+<title>FORMA LANDSCAPE · R383 · Adaptive Light</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -827,7 +827,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R382">FORMA<small>LANDSCAPE STUDIO · R382</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R381</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R383">FORMA<small>LANDSCAPE STUDIO · R383</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R383</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -960,6 +960,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
   <label for="quickSunElevation" data-climate-group="sun">Высота солнца <output id="quickSunElevationValue">67°</output></label><input id="quickSunElevation" data-climate-group="sun" type="range" min="-18" max="85" step="1">
   <label for="quickSunStrength" data-climate-group="sun">Яркость солнца <output id="quickSunStrengthValue">100%</output></label><input id="quickSunStrength" data-climate-group="sun" type="range" min="30" max="170" step="5">
   <label for="quickSunSoftness" data-climate-group="shadows">Мягкость теней <output id="quickSunSoftnessValue">2.6</output></label><input id="quickSunSoftness" data-climate-group="shadows" type="range" min="1" max="5" step=".2">
+  <label for="quickSunRays" data-climate-group="sun">Лучи сквозь крону <output id="quickSunRaysValue">18%</output></label><input id="quickSunRays" data-climate-group="sun" type="range" min="0" max="40" step="1" value="18" aria-label="Сила солнечных лучей сквозь крону">
   <label for="quickCloudCover" data-climate-group="atmosphere">Облачность <output id="quickCloudCoverValue">35%</output></label><input id="quickCloudCover" data-climate-group="atmosphere" type="range" min="0" max="100" step="5">
   <label for="quickCloudDensity" data-climate-group="atmosphere">Плотность облаков <output id="quickCloudDensityValue">65%</output></label><input id="quickCloudDensity" data-climate-group="atmosphere" type="range" min="15" max="100" step="5" value="65">
   <label for="quickCloudScale" data-climate-group="atmosphere">Размер облаков <output id="quickCloudScaleValue">100%</output></label><input id="quickCloudScale" data-climate-group="atmosphere" type="range" min="40" max="200" step="5" value="100">
@@ -1177,6 +1178,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
   <input type="range" id="sunStrength" min="30" max="170" step="5" value="100" aria-label="Множитель яркости солнца">
   <label for="sunSoftness">Мягкость теней <output id="sunSoftnessValue" for="sunSoftness">2.6</output></label>
   <input type="range" id="sunSoftness" min="1" max="5" step=".2" value="2.6" aria-label="Мягкость солнечных теней">
+  <label for="sunRays">Лучи сквозь крону <output id="sunRaysValue">18%</output></label><input id="sunRays" type="range" min="0" max="40" step="1" value="18" aria-label="Сила солнечных лучей сквозь крону">
   <button id="sunReset" type="button">↺ Солнце по времени суток</button>
   <small>Изменения видны в 3D-сцене и передаются в AI-фоторендер. Точные тени доступны в режиме «Максимум · PBR и тени». Значения сохраняются для проекта.</small>
  </section>
@@ -1264,7 +1266,7 @@ let pathTraceR72=null,gpuLostR75=false,gpuMenuR75=null,gpuPendingFallbackR140=fa
 import {updateHDRSky} from './forma-pbr-sky-r64.js?v=R250';
 import {photographicHDR} from './forma-photo-assets-r73.js?v=R73';
 import {makePhotographicSky,updatePhotographicSky,photographicFog,solarAppearance,continuousSkyPalette} from './forma-photographic-environment-r71.js?v=R306';
-import {installSoftPenumbra,bindPhysicalSunShadows,updatePhysicalSunShadow,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=device-v1';
+import {installSoftPenumbra,bindPhysicalSunShadows,updatePhysicalSunShadow,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=tablet-v2';
 const pbrR63Enabled=new URLSearchParams(location.search).get('pbr')!=='off';
 const r66AOEnabled=pbrR63Enabled&&new URLSearchParams(location.search).get('ao')!=='off';
 let postFXEnabledR236=r66AOEnabled,postFXSlowR236=0,postFXCooldownR236=0,temporalRevisionR238=0;
@@ -1315,7 +1317,7 @@ import {shrubEditorMarkup,shrubSizePreset} from './forma-landscape-shrub-editor.
 
 import {createFrameGate} from './forma-landscape-3d-frame-gate.js?v=device-v1';
 import {applyRealModelShadowBudget} from './forma-landscape-3d-shadow-budget.js?v=device-v1';
-import {viewportCapabilities,viewportPolicy,createViewportGovernor,createGpuFrameTimer,pixelRatioFor,balanceOutdoorLighting,cloudShadowSoftness} from './forma-adaptive-viewport-v1.js?v=1';
+import {viewportCapabilities,viewportPolicy,createViewportGovernor,createGpuFrameTimer,pixelRatioFor,balanceOutdoorLighting,cloudShadowSoftness} from './forma-adaptive-viewport-v1.js?v=tablet-v2';
 import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-lighting-r230.js?v=237';
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
@@ -1947,6 +1949,11 @@ function gpuProfileR75(){
 function closeRenderMenuR75(){gpuMenuR75?.remove();gpuMenuR75=null;}
 // R105 viewport quality is separate from final render quality.
 const GRAPHICS_R105={eco:{label:'Эконом',ratio:.75,shadow:1024},standard:{label:'Стандарт',ratio:1.05,shadow:2048},high:{label:'Высокое',ratio:1.4,shadow:4096},ultra:{label:'Ультра',ratio:1.8,shadow:4096}};
+let sunRaysAmountV2=18;try{const v=localStorage.getItem('forma-sun-rays-v2');if(v!==null)sunRaysAmountV2=Math.max(0,Math.min(40,Number(v)||0));}catch{}
+function setupSunRaysV2(){
+ const sync=()=>{for(const id of ['sunRays','quickSunRays']){const input=$('#'+id),out=$('#'+id+'Value');if(input)input.value=String(sunRaysAmountV2);if(out)out.textContent=sunRaysAmountV2+'%';}};
+ for(const id of ['sunRays','quickSunRays']){const input=$('#'+id);if(input)input.oninput=()=>{sunRaysAmountV2=Math.max(0,Math.min(40,Number(input.value)||0));sync();try{localStorage.setItem('forma-sun-rays-v2',String(sunRaysAmountV2));}catch{}renderGate.invalidate();};}sync();
+}
 let viewportGovernorV1=null,viewportCapsAtV1=-Infinity,activeViewportPolicyV1=null,gpuTimerV1=null,gpuTimerFailedV1=false,lastGpuFrameMsV1=null,lastGpuSampleAtV1=-Infinity;
 function viewportCapsV1(now=performance.now(),reset=false){
  if(!viewportGovernorV1||reset||now-viewportCapsAtV1>5000){
@@ -1986,16 +1993,16 @@ function applyAdaptiveSceneQualityR256(now=performance.now(),moving=false,force=
   sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(shadow,shadow);
   sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;updateSun();
  }
- if(!policy.post||previous?.aoScale!==policy.aoScale)releasePhotorealPipeline(renderer);
+ if(previous?.tier!==policy.tier&&(!policy.post||previous?.aoScale!==policy.aoScale))releasePhotorealPipeline(renderer);
  temporalRevisionR238++;renderGate.invalidate();return true;
 }
-function trackAdaptiveSceneR256(now,cost,phone,gpuMs=null){
+function trackAdaptiveSceneR256(now,cost,phone,gpuMs=null,elapsedMs=0){
  if(!adaptiveSceneEnabledR256()||motionR156.active||document.hidden)return;
  const q=sceneAdaptiveR256;q.cost=q.cost?q.cost*.8+cost*.2:cost;
- if(viewportGovernorV1?.sample(now,Math.max(cost,gpuMs||0),{moving:q.phase==='motion'}))applyAdaptiveSceneQualityR256(now,q.phase==='motion',true);
+ if(viewportGovernorV1?.sample(now,Math.max(cost,gpuMs||0),{moving:q.phase==='motion',elapsedMs}))applyAdaptiveSceneQualityR256(now,q.phase==='motion',true);
 }
 window.FORMA_ADAPTIVE_LIGHT_R256=()=>({active:adaptiveSceneEnabledR256(),device:viewportGovernorV1?.caps.device,phase:sceneAdaptiveR256.phase,quality:window.FORMA_GRAPHICS_R105,targetFPS:activeViewportPolicyV1?.targetFPS,pixelRatio:renderer?.getPixelRatio(),shadow:scene?.getObjectByName('sun')?.shadow.mapSize.x,cpuFrameMs:Math.round(sceneAdaptiveR256.cost),gpuFrameMs:lastGpuFrameMsV1,post:scene?.userData.formaPostFXR236||null});
-const mobileDeviceR106=()=>window.innerWidth<=850||/Android|iPhone|iPad/i.test(navigator.userAgent);
+const mobileDeviceR106=()=>viewportGovernorV1?.caps.portable??(window.innerWidth<=850||/Android|iPhone|iPad/i.test(navigator.userAgent));
 function chooseGraphicsR105(){
  if(gpuRecoveryR140)return 'eco';
  if(GRAPHICS_R105[graphicsChoiceR105])return graphicsChoiceR105;
@@ -2018,7 +2025,7 @@ function openGraphicsR105(){
  const card=document.createElement('section');card.style.cssText='width:min(420px,100%);background:#24272d;color:#eee;border:1px solid #5e6066;border-radius:14px;padding:18px;display:grid;gap:12px;max-height:90dvh;overflow:auto';
  card.innerHTML='<strong style="font-size:19px">Качество 3D-графики</strong><small>Детализация редактора, не финального рендера.</small><select data-graphics style="padding:12px"><option value="auto">Автоматически</option><option value="eco">Эконом · слабые устройства</option><option value="standard">Стандарт</option><option value="high">Высокое</option><option value="ultra">Ультра · мощная видеокарта</option></select><small data-spec></small><button data-apply class="primary">Применить</button><button data-close>Закрыть</button>';
  const sel=card.querySelector('[data-graphics]');sel.value=graphicsChoiceR105;
- const show=()=>{const caps=viewportCapsV1(),p=viewportPolicy(caps,{tier:viewportGovernorV1.tier,choice:sel.value}),device={phone:'Телефон',tablet:'Планшет',desktop:'Компьютер'}[caps.device];card.querySelector('[data-spec]').textContent=device+' · '+(sel.value==='auto'?'автоматическое качество':'ручное качество')+' · тени до '+p.shadow+'² · цель '+p.targetFPS+' кадров/с. При движении обзор упрощается, после остановки возвращаются детали. Фактическая скорость зависит от сцены.';};sel.onchange=show;show();
+ const show=()=>{const caps=viewportCapsV1(),p=viewportPolicy(caps,{tier:viewportGovernorV1.tier,choice:sel.value}),device={phone:'Телефон',tablet:'Планшет',desktop:'Компьютер'}[caps.device];card.querySelector('[data-spec]').textContent=device+' · '+(sel.value==='auto'?'автоматическое качество':'ручное качество')+' · тени до '+p.shadow+'² · цель '+p.targetFPS+' кадров/с. Качество снижается при перегрузке и повышается при устойчивом запасе мощности. Фактическая скорость зависит от сцены.';};sel.onchange=show;show();
  card.querySelector('[data-apply]').onclick=()=>{graphicsChoiceR105=sel.value;graphicsAutoLimitR106=false;gpuRecoveryR140=false;try{sessionStorage.removeItem('forma-gpu-recovery-r140')}catch{}try{localStorage.setItem('forma-graphics-r105',graphicsChoiceR105)}catch{}closeRenderMenuR75();const level=applyGraphicsR105();status('Графика: '+GRAPHICS_R105[level].label);};
  card.querySelector('[data-close]').onclick=closeRenderMenuR75;overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75()};overlay.append(card);document.body.append(overlay);
 }
@@ -2213,7 +2220,7 @@ function setupAtelierP47(){
  body.classList.add('p47-ready');if(viewportCapsV1().device==='tablet'&&window.innerWidth>850){body.classList.add('p47-inspector-collapsed');}page('groups');sync();
 }
 function initialize(){
- setupDesktopInspectorR137();
+ setupDesktopInspectorR137();setupSunRaysV2();
  $('#pathTraceR72Button').onclick=()=>{if(motionR156.active){status('Сначала остановите запись MOTION.');return;}openRenderMenuR75();};
  $('#graphicsR105').onclick=openGraphicsR105;
  const windInput=$('#windR74'),windLabel=$('#windR74Value'),quickWind=$('#quickWindR91'),quickLabel=$('#quickWindR91Value');const setWind=v=>{if(winterWindOffR246()){syncWindSeasonR246();return;}windAmountR74=Math.max(0,Math.min(100,Number(v)||0));windInput.value=quickWind.value=String(windAmountR74);windLabel.textContent=quickLabel.textContent=windAmountR74+'%';try{localStorage.setItem('forma-wind-r75',String(windAmountR74))}catch{}renderGate.invalidate();};windInput.oninput=()=>setWind(windInput.value);quickWind.oninput=()=>setWind(quickWind.value);setWind(windAmountR74);if(sakuraWebGLDemoR222&&new URLSearchParams(location.search).get('still')==='1'){windAmountR74=0;windInput.value=quickWind.value='0';windLabel.textContent=quickLabel.textContent='0%';}
@@ -5211,7 +5218,7 @@ function updateSun(){
  sun.shadow.radius=THREE.MathUtils.clamp(penumbraM/shadowTexel,.65,8);
  sun.shadow.needsUpdate=true;sun.shadow.intensity=1;
  if(sakuraWebGLDemoR222&&!winterDemoR243&&sakuraQualityR222!=='basic'&&!modellingLight){fitSakuraShadowR227(THREE,sun,doc.objects.filter(o=>o.catalogId==='sakura').map(o=>{const p=pos(o.x,o.y);return {x:p.x,z:p.z,height:o.height,diameter:o.diameter};}),terrainAt,solarSettings.softness);}else if(!modellingLight){fitSiteShadowsR249(sun,effectiveSoftnessV1);}
- if(!treeLineupMode)updatePhysicalSunShadow(sun,{softness:effectiveSoftnessV1,enabled:pbrR63Enabled});
+ if(!treeLineupMode)updatePhysicalSunShadow(sun,{softness:effectiveSoftnessV1,enabled:pbrR63Enabled,portable:activeViewportPolicyV1?.portable===true});
  if(atmosphereSky){
   atmosphereSky.visible=false;
   const uniforms=atmosphereSky.material.uniforms;
@@ -5303,12 +5310,12 @@ function updateSun(){
    root?.updateMatrixWorld(true);
    root?.traverse(n=>{if(n.userData.sakuraSunLocalR229){n.userData.sakuraSunLocalR229.value.copy(worldSun).applyQuaternion(n.getWorldQuaternion(new THREE.Quaternion()).invert());n.userData.sakuraSunWeightR229.value=sat(direct*weatherDirect*cloudT);}});
   }
-  if(!treeLineupMode)balanceOutdoorLighting(sky,bounced,{snow:snowBounce});
+  if(!treeLineupMode)balanceOutdoorLighting(sky,bounced,{snow:snowBounce,weather});
   scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounced?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,cloudT,winterSnow,winterDiffuse};
  }else{
   sun.userData.formaUncloudedIntensity=sun.intensity;
  }
- if(treeLightEnabledR230){const dir=sun.position.clone().sub(sun.target.position).normalize(),weight=appearance.direct*({sunny:1,'after-rain':.7,overcast:.32,rain:.22,fog:.18,snow:.3}[weather]??1);for(const group of pickables){updateTreeLightingR230(THREE,group,dir,{enabled:!sakuraWebGLDemoR222||sakuraQualityR222!=='basic',weight, ...treeLightControlsR230,...(!treeLineupMode&&season!=='winter'?{depth:1.20,contrast:1.04,rim:1.23}:{})});}}
+ if(treeLightEnabledR230){const dir=sun.position.clone().sub(sun.target.position).normalize(),weight=appearance.direct*({sunny:1,'after-rain':.7,overcast:.32,rain:.22,fog:.18,snow:.3}[weather]??1);for(const group of pickables){updateTreeLightingR230(THREE,group,dir,{enabled:!sakuraWebGLDemoR222||sakuraQualityR222!=='basic',weight, ...treeLightControlsR230,...(!treeLineupMode&&season!=='winter'?{depth:1.32,contrast:1.04,rim:1.00}:{})});}}
  scene.background=new THREE.Color(atmosphere.background);
  scene.fog.color.set(atmosphere.fogColor);
  const extent=Math.max(doc.site.width,doc.site.height);
@@ -7359,7 +7366,7 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  });
  window.addEventListener('keyup',e=>heldWalkKeys.delete(walkKey(e)));
  window.addEventListener('blur',()=>{heldWalkKeys.clear();walkDrag=null;if(state.view==='walk')state.down=null;stopTerrainHold()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){heldWalkKeys.clear();stopTerrainHold()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){heldWalkKeys.clear();stopTerrainHold();lastContinuousV2=false;lastSubmittedAtV2=0;}});
  window.addEventListener('resize',()=>{viewportCapsAtV1=-Infinity;if(activeViewportPolicyV1&&!treeLineupMode){const moving=sceneAdaptiveR256.phase==='motion';activeViewportPolicyV1=policyV1(moving);if(renderer)renderer.setPixelRatio(pixelRatioFor(activeViewportPolicyV1,{width:canvas.clientWidth,height:canvas.clientHeight,dpr:window.devicePixelRatio||1}));sceneAdaptiveR256.phase='';}resize();});
  canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault();gpuPendingFallbackR140=gpuPendingFallbackR140||!!pathTraceR72?.active;
@@ -7392,7 +7399,7 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  function tickLocalReflectionR265(now,phone){
   const r=reflectionR265,quality=window.FORMA_GRAPHICS_R105;
   if(!renderer||!scene||!root||treeLineupMode||state.view==='2d'||!pbrR63Enabled)return;
-  if(gpuRecoveryR140||gpuLostR75||quality==='eco'||autoReduced){if(r.target)clearLocalReflectionR265();return;}
+  if(gpuRecoveryR140||gpuLostR75||quality==='eco'||autoReduced||activeViewportPolicyV1?.portable){if(r.target)clearLocalReflectionR265();return;}
   if(r.blocked||!r.dirty||document.hidden||state.painting||state.down||state.drag||motionR156.active||now-lastCameraMotionR106<1400||now-r.changedAt<1000||now-r.last<12000||lastRenderCost>(activeViewportPolicyV1?.frameBudget||33)||currentPlantCount>(phone?24:70))return;
   const house=pickables.find(n=>n.userData.key==='house:main');if(!house)return;
   const materials=new Set(),glassMeshes=[];
@@ -7417,16 +7424,16 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
   for(const m of r.materials){m.envMap=target.texture;m.envMapIntensity=1.12;m.needsUpdate=true;}
   r.dirty=false;if(r.cost>(phone?180:450))r.blocked=true;temporalRevisionR238++;renderGate.invalidate();
  }
- function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d')try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
+ function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d')try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
  const phone=mobileDeviceR106(),quality=window.FORMA_GRAPHICS_R105,weak=gpuRecoveryR140||autoReduced;
  const budget=treeLineupMode?{}:(activeViewportPolicyV1||policyV1(false));
  const settled=performance.now()-lastCameraMotionR106>650;
  const adaptive=adaptiveSceneEnabledR256(),sceneDetail=adaptive&&sceneAdaptiveR256.phase==='detail';
  const detail=sakuraWebGLDemoR222&&sakuraQualityR222==='detail'||sceneDetail;
- const allowed=postFXEnabledR236&&state.view!=='2d'&&!gpuRecoveryR140&&quality!=='eco'&&(!sakuraWebGLDemoR222||sakuraQualityR222!=='basic')&&(force||performance.now()>postFXCooldownR236)&&(force||!adaptive||sceneDetail)&&(force||detail||!phone||settled);
+ const allowed=postFXEnabledR236&&state.view!=='2d'&&!gpuRecoveryR140&&quality!=='eco'&&(!sakuraWebGLDemoR222||sakuraQualityR222!=='basic')&&(force||performance.now()>postFXCooldownR236)&&(force||!adaptive||sceneDetail||budget.portable)&&(force||detail||!phone||settled||budget.portable);
  const stillTest=sakuraWebGLDemoR222&&new URLSearchParams(location.search).get('still')==='1';
- const temporal=settled&&!weak&&(!phone||new URLSearchParams(location.search).get('taa')==='1'||sceneDetail)&&!state.painting&&!state.down&&!motionR156.active&&effectiveWindR246()===0&&!(liveFogR216.groundDensity>0&&liveFogR216.driftSpeed>0)&&!waterSurfaces.length&&!['rain','snow','fog'].includes(doc.atmosphere.weather)&&(stillTest||winterWindOffR246()||sceneAtmosphere.clouds<=1);
- ao=renderPhotorealFrame(THREE,renderer,scene,camera,{enabled:allowed&&(treeLineupMode||budget.post||force),force,mode:treeLineupMode?(phone||weak?'ssao':'gtao'):budget.aoMode,gi:treeLineupMode?!phone&&!weak&&(force||sceneDetail||['high','ultra'].includes(quality)):!weak&&budget.gi,budget,temporal,detailSharp:false,temporalKey:String(temporalRevisionR238),onReady:()=>renderGate.invalidate()});
+ const temporal=budget.temporal!==false&&settled&&!weak&&(!phone||new URLSearchParams(location.search).get('taa')==='1'||sceneDetail)&&!state.painting&&!state.down&&!motionR156.active&&effectiveWindR246()===0&&!(liveFogR216.groundDensity>0&&liveFogR216.driftSpeed>0)&&!waterSurfaces.length&&!['rain','snow','fog'].includes(doc.atmosphere.weather)&&(stillTest||winterWindOffR246()||sceneAtmosphere.clouds<=1);
+ ao=renderPhotorealFrame(THREE,renderer,scene,camera,{enabled:allowed&&(treeLineupMode||budget.post||force),force,mode:treeLineupMode?(phone||weak?'ssao':'gtao'):budget.aoMode,gi:treeLineupMode?!phone&&!weak&&(force||sceneDetail||['high','ultra'].includes(quality)):!weak&&budget.gi,budget,shafts:treeLineupMode?null:{amount:sunRaysAmountV2,elevation:solarSettings.elevation,weather:doc.atmosphere.weather,foliage:adaptivePlantGroupsR142.length+botanicalGroups.length>0,moving:!settled||!!state.down||!!state.painting},temporal,detailSharp:false,temporalKey:String(temporalRevisionR238),onReady:()=>renderGate.invalidate()});
  }finally{if(authored){fog.near=authored.near;fog.far=authored.far;}scene.userData.formaAtmosphereR70=post;}
  scene.userData.formaGTAOR66=ao&&scene.userData.formaPostFXR236.startsWith('gtao');
  const label=scene.userData.formaPostFXR236==='gtao + ssgi'?'GTAO + экранное отражённое освещение':scene.userData.formaPostFXR236==='gtao'?'GTAO · пространственные тени':scene.userData.formaPostFXR236==='ssao'?'SSAO · пространственные тени':'PBR · локальные тени';
@@ -7452,7 +7459,7 @@ function tickAtelierR361(now){
  }catch(e){console.warn('FORMA ATELIER frame fallback',e);atelierFailedR361=true;hideAtelierR361();atelierPlanR361=null;status('Включён резервный вид сверху.');}
  return false;
 }
-let lastRenderMs=0,lastRenderCost=0,lastShadowBudgetAt=0,lastTurfDetailAt=0,shadowBudgetDirty=true;
+let lastRenderMs=0,lastRenderCost=0,lastSubmittedAtV2=0,lastContinuousV2=false,lastShadowBudgetAt=0,lastTurfDetailAt=0,shadowBudgetDirty=true;
 let engineeringViewP38=false,engineeringCanvasP38=null;
 function setEngineeringViewP38(on){engineeringViewP38=on;const b=$('#formaEngineeringViewP38');if(b)b.setAttribute('aria-pressed',String(on));if(!on&&engineeringCanvasP38)engineeringCanvasP38.hidden=true;if(on)updateEngineeringViewP38();}
 function updateEngineeringViewP38(){if(!engineeringViewP38||!camera||!doc||document.body.classList.contains('forma-render-clean-r293')||motionR156.active||pathTraceR72?.active){if(engineeringCanvasP38)engineeringCanvasP38.hidden=true;return;}if(!engineeringCanvasP38){const el=document.createElement('div');el.id='formaEngineeringOverlayP38';el.innerHTML='<svg aria-hidden="true"></svg><div><b>ИНЖЕНЕРНЫЙ ПРОСМОТР</b><small>Проекция сетей · глубина по проекту</small><button type="button">Закрыть ×</button></div>';document.body.append(el);el.querySelector('button').onclick=()=>setEngineeringViewP38(false);engineeringCanvasP38=el;}const box=canvas.getBoundingClientRect();if(box.width<1||box.height<1){engineeringCanvasP38.hidden=true;return;}const el=engineeringCanvasP38;el.hidden=false;Object.assign(el.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});const svg=el.querySelector('svg');svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);camera.updateMatrixWorld(true);const proj=(x,y,depth)=>{const v=pos(x,y);v.y=terrainAt(v.x,v.z)-(depth??0)+.02;const view=v.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-.05)return null;v.project(camera);return Number.isFinite(v.x)&&Number.isFinite(v.y)&&Math.abs(v.x)<20&&Math.abs(v.y)<20?[(v.x+1)*box.width/2,(1-v.y)*box.height/2]:null;};const colors={water:'#62b9f0',sewer:'#e2a27e',drain:'#d8c682',storm:'#82d5df',electric:'#f47e78',irrigation:'#a7d18b',gas:'#f4d775'};let out='';for(const o of doc.utilityRoutes||[]){const col=colors[o.type]||'#e7ded0';let prev=null;for(const p of o.points){const t=proj(p.x,p.y,o.depth);if(t&&prev)out+='<path d="M'+prev.join(' ')+'L'+t.join(' ')+'" fill="none" stroke="#24252a" stroke-width="5" stroke-linecap="round"/><path d="M'+prev.join(' ')+'L'+t.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="'+(o.depth==null?'3 6':'8 4')+'"/>';if(t)out+='<circle cx="'+t[0]+'" cy="'+t[1]+'" r="3" fill="'+col+'"/>';prev=t;}}for(const o of doc.elevationMarks||[]){const t=proj(o.x,o.y,0);if(t)out+='<text x="'+t[0]+'" y="'+(t[1]-7)+'" fill="#fff0d1" stroke="#282722" stroke-width="3" paint-order="stroke" font-size="12">'+(o.z>=0?'+':'')+Number(o.z).toFixed(2)+'</text>';}svg.innerHTML=out;}
@@ -7473,6 +7480,7 @@ function animate(now=0){
  const interval=softwareView?Math.max(preferred,Math.min(500,lastRenderCost*1.5)):Math.max(preferred,lastRenderCost>preferred?Math.min(120,lastRenderCost*1.12):0);
  if(now-lastRenderMs+.75<interval)return;
  lastRenderMs=now;
+ const frameWorkStartV2=performance.now();
  const renderCameraFrozenR293=document.body.classList.contains('forma-render-clean-r293');
  if(!renderCameraFrozenR293)motionTickR156(now);
  const frameSeconds=lastWalkFrame?Math.min(.1,(now-lastWalkFrame)/1000):0;
@@ -7538,11 +7546,11 @@ function animate(now=0){
  if(renderer&&scene&&camera&&(motionR156.active||renderGate.allow(now,{cameraMoved,walking:activeWalk,interval}))){
   let gpuSampleV1=null;
   if(!gpuTimerFailedV1&&!treeLineupMode)try{if(!gpuTimerV1)gpuTimerV1=createGpuFrameTimer(renderer.getContext());gpuSampleV1=gpuTimerV1.poll();if(gpuSampleV1!==null){lastGpuFrameMsV1=Math.round(gpuSampleV1*10)/10;lastGpuSampleAtV1=now;}else if(gpuTimerV1.lastMs===null){lastGpuFrameMsV1=null;lastGpuSampleAtV1=-Infinity;}gpuTimerV1.begin();}catch(e){gpuTimerFailedV1=true;console.warn('GPU timing unavailable',e);}
-  const start=performance.now();
   try{renderPhotoFrame();}finally{if(gpuTimerV1&&!gpuTimerFailedV1)try{gpuTimerV1.end();}catch{gpuTimerFailedV1=true;}}
-  const frameSubmissionCostV1=performance.now()-start;
+  const fullFrameCostV2=performance.now()-frameWorkStartV2;
   motionCaptureR156(now);
-  lastRenderCost=frameSubmissionCostV1;trackAdaptiveSceneR256(now,lastRenderCost,phone,gpuSampleV1??(now-lastGpuSampleAtV1<1000?lastGpuFrameMsV1:null));if(scene.userData.formaPostFXR236!=='pbr'){postFXSlowR236=lastRenderCost>(treeLineupMode?(phone?65:110):(activeViewportPolicyV1?.frameBudget||33)*1.2)?postFXSlowR236+1:Math.max(0,postFXSlowR236-1);if(postFXSlowR236>=3){postFXCooldownR236=now+8000;postFXSlowR236=0;releasePhotorealPipeline(renderer);renderGate.invalidate();}}if(sakuraWebGLDemoR222){sakuraGpuCostR222=sakuraGpuCostR222*.8+lastRenderCost*.2;if(sakuraPhaseR222==='detail')sakuraSlowR222=lastRenderCost>(phone?85:150)?sakuraSlowR222+1:Math.max(0,sakuraSlowR222-1);if(sakuraQualityR222==='auto'&&sakuraSlowR222>=3&&sakuraPhaseR222==='detail'){sakuraRetryDetailR239=now+3500;sakuraSlowR222=0;applySakuraQualityR222(now,true,true);}const q=$('#sakuraQualityAOStatusR222');if(q)q.title='CPU-время подготовки кадра: '+Math.round(sakuraGpuCostR222)+' мс (не замер FPS или GPU)';}
+  const continuousV2=!!(cameraMoved||activeWalk||state.down||state.painting);const elapsedV2=continuousV2&&lastContinuousV2&&lastSubmittedAtV2?now-lastSubmittedAtV2:0;lastSubmittedAtV2=now;lastContinuousV2=continuousV2;
+  lastRenderCost=fullFrameCostV2;trackAdaptiveSceneR256(now,lastRenderCost,phone,gpuSampleV1??(now-lastGpuSampleAtV1<1000?lastGpuFrameMsV1:null),elapsedV2);if(scene.userData.formaPostFXR236!=='pbr'){postFXSlowR236=lastRenderCost>(treeLineupMode?(phone?65:110):(activeViewportPolicyV1?.frameBudget||33)*1.2)?postFXSlowR236+1:Math.max(0,postFXSlowR236-1);if(postFXSlowR236>=3){postFXCooldownR236=now+8000;postFXSlowR236=0;releasePhotorealPipeline(renderer);renderGate.invalidate();}}if(sakuraWebGLDemoR222){sakuraGpuCostR222=sakuraGpuCostR222*.8+lastRenderCost*.2;if(sakuraPhaseR222==='detail')sakuraSlowR222=lastRenderCost>(phone?85:150)?sakuraSlowR222+1:Math.max(0,sakuraSlowR222-1);if(sakuraQualityR222==='auto'&&sakuraSlowR222>=3&&sakuraPhaseR222==='detail'){sakuraRetryDetailR239=now+3500;sakuraSlowR222=0;applySakuraQualityR222(now,true,true);}const q=$('#sakuraQualityAOStatusR222');if(q)q.title='CPU-время подготовки кадра: '+Math.round(sakuraGpuCostR222)+' мс (не замер FPS или GPU)';}
   // After sustained frame lag, protect editing and mobile interactions.
   // Surveyed coordinates and plant sizes are never changed by this preview.
   if(!autoReduced&&!sakuraWebGLDemoR222&&!adaptiveSceneEnabledR256()){
@@ -7799,3 +7807,4 @@ setTimeout(()=>{
 })();</script>
 </body>
 </html>
+
