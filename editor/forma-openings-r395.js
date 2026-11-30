@@ -12,6 +12,14 @@ export function boundaryLoops(tris){
  return loops;
 }
 export function enclosedHoles(tris){const loops=boundaryLoops(tris);return loops.filter(p=>{const a=Math.abs(area(p));const parent=loops.filter(q=>q!==p&&Math.abs(area(q))>a&&p.every(v=>inside(v,q)));if(parent.length%2!==1)return false;const b=bounds(p);return b.r-b.l>=.25&&b.t-b.b>=.25&&b.r-b.l<=12&&b.t-b.b<=8;});}
+export function thresholdNotches(tris){
+ const loops=boundaryLoops(tris),result=[];for(const p of loops){const b=bounds(p),span=b.r-b.l;if(span<1.1)continue;
+  for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length],d=p[(i+2)%p.length],e=p[(i+3)%p.length],w=Math.abs(e[0]-a[0]),h=Math.min(c[1],d[1])-b.b;
+   if(Math.abs(a[1]-b.b)>.015||Math.abs(e[1]-b.b)>.015||Math.abs(a[0]-c[0])>.025||Math.abs(d[0]-e[0])>.025||Math.abs(c[1]-d[1])>.04||w<.55||w>Math.min(5,span*.85)||h<1.5||h>4.5)continue;
+   const center=[(a[0]+e[0])/2,b.b+h*.5];if(inside(center,p))continue;const poly=[a,c,d,e];if(!result.some(x=>Math.abs(bounds(x).l-bounds(poly).l)<.02&&Math.abs(bounds(x).b-bounds(poly).b)<.02))result.push(poly);
+  }
+ }return result;
+}
 function frame(T,n){const normal=new T.Vector3(n.x,0,n.z).normalize(),u=new T.Vector3(0,1,0).cross(normal).normalize();return {normal,u};}
 function worldContour(T,frame,plane,poly){return poly.map(p=>frame.u.clone().multiplyScalar(p[0]).addScaledVector(frame.normal,plane).add(new T.Vector3(0,p[1],0)));}
 function rect(w,h){return [[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]];}
@@ -30,10 +38,10 @@ export function recognizeOpenings(T,host){
  const geo=n.geometry,pos=geo.attributes.position,ix=geo.index,count=ix?ix.count:pos.count;if(budget+count/3>55000){result.limited=true;return;}budget+=count/3;const m=inv.clone().multiply(n.matrixWorld);
  for(let i=0;i+2<count;i+=3){const v=[i,i+1,i+2].map(j=>new T.Vector3().fromBufferAttribute(pos,ix?ix.getX(j):j).applyMatrix4(m)),normal=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));if(normal.lengthSq()<1e-9)continue;normal.normalize();if(Math.abs(normal.y)>.07)continue;const f=frame(T,normal),plane=f.normal.dot(v[0]),key=[Math.round(f.normal.x*100),Math.round(f.normal.z*100),Math.round(plane*100)].join(',');let p=planes.get(key);if(!p){p={f,plane,tris:[],meshes:new Set()};planes.set(key,p);}p.tris.push(v.map(q=>[q.dot(f.u),q.y]));p.meshes.add(n);}
  });
- for(const p of planes.values()){if(p.tris.length<4)continue;for(const contour of enclosedHoles(p.tris)){const b=bounds(contour),width=b.r-b.l,height=b.t-b.b,vertices=worldContour(T,p.f,p.plane,contour),center=p.f.u.clone().multiplyScalar((b.l+b.r)/2).addScaledVector(p.f.normal,p.plane).add(new T.Vector3(0,(b.b+b.t)/2,0));
+ for(const p of planes.values()){if(p.tris.length<4)continue;for(const item of [...enclosedHoles(p.tris).map(contour=>({contour,door:false})),...thresholdNotches(p.tris).map(contour=>({contour,door:true}))]){const {contour,door}=item;const b=bounds(contour),width=b.r-b.l,height=b.t-b.b,vertices=worldContour(T,p.f,p.plane,contour),center=p.f.u.clone().multiplyScalar((b.l+b.r)/2).addScaledVector(p.f.normal,p.plane).add(new T.Vector3(0,(b.b+b.t)/2,0));
  const match=glazing.find(g=>{const q=g.center.clone().sub(center);return Math.abs(q.dot(p.f.normal))<.6&&Math.abs(q.dot(p.f.u))<width*.55&&Math.abs(q.y)<height*.55;});
  const existing=result.openings.find(o=>Math.abs(o.width-width)<.06&&Math.abs(o.height-height)<.06&&Math.abs(o.center.y-center.y)<.05&&o.center.distanceTo(center)<.65&&Math.abs(o.normal.dot(p.f.normal))>.97);if(existing)continue;
- result.openings.push({id:'hole:'+result.openings.length,kind:match?'window':'opening',confidence:'topology',width,height,bottom:b.b,center,vertices,normal:p.f.normal,contour:contour.map(q=>[q[0]-(b.l+b.r)/2,q[1]-b.b]),mesh:match?.mesh,wallMeshes:[...p.meshes]});
+ result.openings.push({id:'hole:'+result.openings.length,kind:door?'door':match?'window':'opening',confidence:'topology',width,height,bottom:b.b,center,vertices,normal:p.f.normal,contour:contour.map(q=>[q[0]-(b.l+b.r)/2,q[1]-b.b]),mesh:match?.mesh,wallMeshes:[...p.meshes]});
  }}
  // Glazing alone is explicitly a candidate, not proof of a cut wall.
  for(const g of glazing){if(result.openings.some(o=>o.mesh===g.mesh))continue;const s=g.bounds.getSize(new T.Vector3()),thin=Math.min(s.x,s.z);if(thin>.45)continue;result.openings.push({id:'glass:'+result.openings.length,kind:'window',confidence:'candidate',width:Math.max(s.x,s.z),height:s.y,bottom:g.bounds.min.y,center:g.center,mesh:g.mesh,bounds:g.bounds});}
