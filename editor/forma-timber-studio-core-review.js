@@ -110,7 +110,7 @@ for(let o of openings){
  part('steel',x+(fw>1.1?.065:fw*.3),y,.065,.018,.14,.025,'window-handle',true);
  }
  if(o.casing!==false)for(let face of [-1,1]){
- let casingSeat=width/2+.008,z=face*(casingSeat+casingThick/2),inner=b/2-.025,boardH=casingWidth,lower=o.kind==='door'?o.bottom:o.bottom-boardH+.025,upper=o.bottom+h+boardH-.025,jointGap=.003;
+ let casingSeat=approved&&w.type==='lafet'?width*.40+.004:width/2+.008,z=face*(casingSeat+casingThick/2),inner=b/2-.025,boardH=casingWidth,lower=o.kind==='door'?o.bottom:o.bottom-boardH+.025,upper=o.bottom+h+boardH-.025,jointGap=.003;
  // Same butt-jointed board construction as the approved round-log casing.
  for(let side of [-1,1])part(casingGroup,x+side*(inner+casingWidth/2), (lower+upper)/2,z,casingWidth,upper-lower,casingThick,'window-casing',true);
  part(casingGroup,x,upper-boardH/2,z,Math.max(.05,2*inner-2*jointGap),boardH,casingThick,'window-casing');
