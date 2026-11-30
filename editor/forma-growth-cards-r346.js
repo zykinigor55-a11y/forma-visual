@@ -3,7 +3,8 @@ const labels=['Молодое','Развитое','Зрелое'];
 const cache=new Map(),pending=new Map();let renderer=null,timer=null;
 const queue=[];let working=false;
 function schedule(fn){if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:1800});else setTimeout(fn,80);}
-function renderApple(T,result,stage){
+const botanicalModelCards=new Set(['apple','sakura']);
+function renderBotanical(T,result,stage){
  const {object}=result;
  const bounds=new T.Box3().setFromObject(object);
  const center=bounds.getCenter(new T.Vector3());
@@ -60,7 +61,7 @@ function renderApple(T,result,stage){
 function render(T,result,stage,id){
  if(!result?.object)return null;
  if(!renderer){renderer=new T.WebGLRenderer({alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;}
- if(id==='apple')return renderApple(T,result,stage);
+ if(botanicalModelCards.has(id))return renderBotanical(T,result,stage);
  const obj=result.object;const scene=new T.Scene();scene.background=new T.Color(0x30372f);
  scene.add(new T.HemisphereLight(0xe9efe4,0x54584a,1.9));
  const key=new T.DirectionalLight(0xfff0d5,2.3);key.position.set(-3,5,4);scene.add(key);
@@ -195,7 +196,7 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
    const dim=document.createElement('span');dim.className='forma-growth-dims-v9';dim.textContent=['0,5 × 0,7 м','1,0 × 1,4 м','1,5 × 2,0 м'][i];button.append(dim);
    return;
   }
-  if(id==='apple'){
+  if(botanicalModelCards.has(id)){
    button.classList.add('forma-botanical-v9');
    const dim=document.createElement('span');
    dim.className='forma-growth-dims-v9';
