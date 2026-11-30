@@ -251,7 +251,7 @@ export function pavingRibbonPolygon(item){
 export function normalizePavingSegments(item){
  const baseWidth=finite(item?.width,.4,10,1.2),baseId=byId(item?.catalogId)?.group==='pavers'?item.catalogId:'concrete-pavers';
  return Array.from({length:Math.max(0,(item?.points?.length||0)-1)},(_,i)=>{
-  const raw=item.segments?.[i];return {width:finite(raw?.width,.4,10,baseWidth),catalogId:byId(raw?.catalogId)?.group==='pavers'?raw.catalogId:baseId};
+  const raw=item.segments?.[i];return {width:finite(raw?.width,.4,10,baseWidth),catalogId:byId(raw?.catalogId)?.group==='pavers'?raw.catalogId:baseId,...(Number(raw?.rowModule)>0?{rowModule:finite(raw.rowModule,.05,2,.3)}:{})};
  });
 }
 // Partition the shared centerline at the midpoint of each rounded turn.
