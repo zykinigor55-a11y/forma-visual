@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FORMA · Crystal & Steel — тест звука</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FORMA · Frosted Crystal — тест звука v2</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#151617;font-family:Arial,sans-serif;color:#bec0bf}#forma-intro{position:fixed;inset:0;overflow:hidden;isolation:isolate}#forma-intro[hidden]{display:none}#formaIntroRecover{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:transparent;border:1px solid #555;border-radius:24px;color:#c0c0c0;padding:10px 18px;cursor:pointer}#formaIntroRecover[hidden],#previewControls[hidden]{display:none!important}
 #previewControls{position:fixed;z-index:100;bottom:max(25px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:0 12px}#previewControls button{font:12px Arial;background:#202123;color:#bbb;border:1px solid #454648;border-radius:24px;padding:10px 16px;cursor:pointer}#previewControls button:active{background:#343535}
 </style><style id="forma-signature-26">
@@ -36,7 +36,7 @@
 #forma-intro #fs26key:focus-visible{outline:1px solid #a99b87!important;outline-offset:4px!important}
 #forma-intro #fs26key svg{display:block;background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
 @media(max-width:420px){#forma-intro #fs26track{left:6%;right:6%}}
-</style></head><body><div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Запуск архитектурной лаборатории FORMA" aria-hidden="true" hidden>
+</style><style>#forma-intro.fs26-seated #fs26led,#forma-intro.fs26-seated #fs26core{transition-delay:.45s}@media(prefers-reduced-motion:reduce){#forma-intro.fs26-seated #fs26led,#forma-intro.fs26-seated #fs26core{transition-delay:0s}}</style></head><body><div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Запуск архитектурной лаборатории FORMA" aria-hidden="true" hidden>
 <div id="fs26stage"><div id="fs26title">ВХОД В ЛАБОРАТОРИЮ</div><div id="fs26track"><div id="fs26rail"><div id="fs26beam"></div></div>
 <svg id="fs26hole" viewBox="0 0 100 100" aria-hidden="true"><defs>
 <linearGradient id="fs26bronze" x1="10%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#20150e"/><stop offset="0.25" stop-color="#503824"/><stop offset="0.42" stop-color="#71523a"/><stop offset="0.62" stop-color="#493423"/><stop offset="0.83" stop-color="#ac8966"/><stop offset="1" stop-color="#654b37"/></linearGradient>
@@ -77,32 +77,37 @@ const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)};
 const F=new Path2D('M24 80 78 46H222L201 66H85L51 93v126H24Z M51 116h101l-20 19H51Z'),A=new Path2D('m102 219 64-108h18l61 108h-32l-38-68-41 68Z');
 let active=false,closing=false,phase='idle',p=0,goal=0,v=0,drag=false,origin=0,initial=0,last=0,stamp=0,raf=0,serial=0,oldFocus=null,minimum=false,readyQueued=false,closeTimer=0,waitTimer=0,recoverTimer=0;
 let audio=null,audioError='',played=0;const sounds=new Set(),buffers=new Map();
-const soundProfile='FORMA Crystal & Steel / solid sphere contact + crystal fragments';
+const soundProfile='FORMA Mechanical ASMR + Frosted Crystal v3';
 function unlock(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state!=='running')audio.resume().catch(e=>{audioError=String(e)})}catch(e){audioError=String(e)}}
 function stopAudio(){for(const node of sounds){try{node.stop()}catch{}}sounds.clear()}
 function buildSound(kind){
 if(buffers.has(kind))return buffers.get(kind);
-const rate=audio.sampleRate,steel=kind==='seat',dur=steel?.115:1.85,b=audio.createBuffer(2,Math.ceil(rate*dur),rate);
-const glass=[[.035,2817,.085,.15,-.35],[.155,3581,.095,.105,.3],[.32,2379,.13,.11,-.12],[.48,4159,.079,.082,.42],[.69,3037,.12,.066,-.42],[.94,4919,.064,.047,.12]];
+const rate=audio.sampleRate,steel=kind==='seat',dur=steel?.57:2.35,b=audio.createBuffer(2,Math.ceil(rate*dur),rate);
+// Rounded, thick glass: irregularly spaced contacts rather than a melody.
+const glass=[[.04,1289,.14,.095,-.32],[.20,1763,.13,.080,.22],[.39,1061,.19,.072,-.12],[.60,1527,.15,.055,.38],[.85,1217,.20,.044,-.26]];
 let peak=0;
 for(let ch=0;ch<2;ch++){
-const d=b.getChannelData(ch);let seed=137+ch*71,lp=0;
+const d=b.getChannelData(ch);let seed=137+ch*71,lp=0,slow=0,filtered=0;
 for(let i=0;i<d.length;i++){
-const t=i/rate;seed=(Math.imul(1664525,seed)+1013904223)>>>0;const n=seed/4294967296*2-1;lp+=.25*(n-lp);let y=0;
+const t=i/rate;seed=(Math.imul(1664525,seed)+1013904223)>>>0;const n=seed/4294967296*2-1;lp+=.16*(n-lp);slow+=.018*(n-slow);let y=0;
 if(steel){
-// Short, stiff contact between solid bodies: no shell resonance or low-end boom.
-const q=t-.006;if(q>=0){const attack=Math.min(1,q/.00055),tail=Math.min(1,(dur-t)/.012);
-y=attack*tail*(.23*(n-lp)*Math.exp(-q/.0015)+.31*Math.sin(2*Math.PI*3271*q)*Math.exp(-q/.0065)+.22*Math.sin(2*Math.PI*4867*q)*Math.exp(-q/.0044)+.105*Math.sin(2*Math.PI*1927*q)*Math.exp(-q/.009)+.09*Math.sin(2*Math.PI*6239*q)*Math.exp(-q/.0027)+.035*Math.sin(2*Math.PI*8843*q)*Math.exp(-q/.0015));}
+// Soft friction accompanies the actual 480 ms downward movement.
+const u=Math.max(0,Math.min(1,t/.46));y+=.021*(lp-slow)*Math.pow(Math.sin(Math.PI*u),2);
+// Initial contact with the bronze guide.
+const q=t-.028;if(q>=0){const at=Math.min(1,q/.001);y+=at*(.095*Math.sin(2*Math.PI*2671*q)*Math.exp(-q/.007)+.055*Math.sin(2*Math.PI*3827*q)*Math.exp(-q/.004)+.065*(lp-slow)*Math.exp(-q/.003))}
+ // Final contact of a massive stone disk with its solid mechanical stop.
+const h=t-.465;if(h>=0){const at=Math.min(1,h/.0008);y+=at*(.30*Math.sin(2*Math.PI*2573*h)*Math.exp(-h/.006)+.17*Math.sin(2*Math.PI*3791*h)*Math.exp(-h/.004)+.105*Math.sin(2*Math.PI*1327*h)*Math.exp(-h/.012)+.045*Math.sin(2*Math.PI*4793*h)*Math.exp(-h/.0028)+.12*(lp-slow)*Math.exp(-h/.003)+.052*Math.sin(2*Math.PI*426*h)*Math.exp(-h/.015))}
 }else{
-for(const [at,hz,decay,amp,pan] of glass){
-const q=t-at-(ch?Math.max(0,-pan):Math.max(0,pan))*.0012;if(q<0||q>.72)continue;
-const a=(1-Math.exp(-q/.0018))*Math.exp(-q/decay)*Math.min(1,(.72-q)/.045);
-const balance=ch?1+pan*.36:1-pan*.36;
-y+=amp*balance*(a*(Math.sin(2*Math.PI*hz*q)+.24*Math.sin(2*Math.PI*hz*1.414*q)*Math.exp(-q/.035)+.13*Math.sin(2*Math.PI*hz*1.827*q)*Math.exp(-q/.018))+.07*(n-lp)*Math.exp(-q/.0025));
+for(const [at,hz,decay,amp,pan] of glass){const q=t-at-(ch?Math.max(0,-pan):Math.max(0,pan))*.0016;if(q<0||q>1.1)continue;
+const balance=ch?1+pan*.28:1-pan*.28;
+const tone=x=>x<0?0:(1-Math.exp(-x/.008))*Math.exp(-x/decay)*(Math.sin(2*Math.PI*hz*x)+.13*Math.sin(2*Math.PI*hz*1.49*x)*Math.exp(-x/.047));
+y+=amp*balance*(tone(q)+.07*tone(q-.037)+.035*tone(q-.081));
+}
+}
+const cutoff=steel?4700:2050;filtered+=(1-Math.exp(-2*Math.PI*cutoff/rate))*(y-filtered);
+d[i]=filtered*Math.min(1,(dur-t)/.04);peak=Math.max(peak,Math.abs(d[i]));
 }}
-d[i]=y;peak=Math.max(peak,Math.abs(y));
-}}
-const scale=(steel?.35:.16)/Math.max(.001,peak);
+const scale=(steel?.33:.078)/Math.max(.001,peak);
 for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=scale}
 buffers.set(kind,b);return b
 }
@@ -117,11 +122,11 @@ function check(){if(!active||closing||!minimum||preview)return;if(ready()){wait.
 function lock(){if(phase!=='idle')return;drag=false;goal=1;phase='lock';recover.hidden=true;if(reduced){p=1;v=0}}
 function tick(now){if(!active||closing)return;const dt=Math.min(.018,(now-(last||now))/1000);last=now;
 if(phase==='idle'||phase==='lock'){const force=drag?620:phase==='lock'?200:165,damp=drag?49:phase==='lock'?31:26;v+=(force*(goal-p)-damp*v)*dt;p=clamp(p+v*dt);update();if(phase==='lock'&&p>.997&&Math.abs(v)<.045){p=1;v=0;update();phase='seat';stamp=now;screen.classList.add('fs26-seated');hint.textContent='Лаборатория активирована';beam.style.transition='opacity .6s';beam.style.opacity='.2';sound('seat')}}
-if(phase==='seat'&&now-stamp>(reduced?250:900)){phase='logo';screen.classList.add('fs26-finish');key.disabled=true;showLogo();return}
+if(phase==='seat'&&now-stamp>(reduced?650:900)){phase='logo';screen.classList.add('fs26-finish');key.disabled=true;showLogo();return}
 raf=requestAnimationFrame(tick)}
 function showLogo(){const ctx=canvas.getContext('2d'),id=serial;let w=0,h=0,cx=0,cy=0,r=0,dots=[];const start=performance.now();let tone=false;
 function size(){w=canvas.clientWidth;h=canvas.clientHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);cx=w/2;cy=h*.43;r=Math.min(w*.48,h*.46,312);dots=[];for(let y=-r;y<r;y+=7)for(let x=-r;x<r;x+=7){const n=Math.hypot(x,y)/r;if(n<1)dots.push({x,y,a:Math.pow(1-n*n,3.2)})}}
-function draw(now){if(!active||closing||id!==serial)return;if(canvas.clientWidth!==w||canvas.clientHeight!==h)size();const t=reduced?4.6:(now-start)/1000,q=sm((t-1.1)/2.05),lx=r*(-1.15+2.3*sm(t/3.5));if(!tone&&t>=1.1){tone=true;sound('brand')}
+function draw(now){if(!active||closing||id!==serial)return;if(canvas.clientWidth!==w||canvas.clientHeight!==h)size();const t=reduced?4.6:(now-start)/1000,q=sm((t-1.1)/2.05),lx=r*(-1.15+2.3*sm(t/3.5));if(!tone&&t>=.85){tone=true;sound('brand')}
 ctx.clearRect(0,0,w,h);for(const z of dots){const light=Math.exp(-((z.x-lx)*(z.x-lx)+z.y*z.y)/Math.pow(r*.73,2));const a=z.a*(.045+.4*light)*sm(t/.8)*(1-.75*q);ctx.beginPath();ctx.arc(cx+z.x,cy+z.y-light*z.a*3,.55+light*z.a*1.1,0,Math.PI*2);ctx.fillStyle='rgba(211,214,208,'+a+')';ctx.fill()}
 const scale=Math.min(150,w*.384)/240;ctx.save();ctx.translate(cx-134.5*scale,cy-42-132.5*scale);ctx.scale(scale,scale);ctx.globalAlpha=q;ctx.shadowColor='#0009';ctx.shadowBlur=12;ctx.shadowOffsetY=4;const k=sm((t-1.1)/2.3),g=ctx.createLinearGradient(-45+k*85,20,190+k*70,240);g.addColorStop(0,'#888c88');g.addColorStop(.36,'#c7cbc7');g.addColorStop(.57,'#eeede8');g.addColorStop(.76,'#c4c8c5');g.addColorStop(1,'#959a97');ctx.fillStyle=g;ctx.fill(F);ctx.fill(A);ctx.restore();
 function lettering(str,y,sz,gap,color,alpha){ctx.save();ctx.font='400 '+sz+'px Arial';ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.textBaseline='middle';const ws=Array.from(str).map(a=>ctx.measureText(a).width);let x=cx-(ws.reduce((a,b)=>a+b,0)+(str.length-1)*gap)/2;Array.from(str).forEach((a,i)=>{ctx.fillText(a,x,y);x+=ws[i]+gap});ctx.restore()}
