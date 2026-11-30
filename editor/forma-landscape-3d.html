@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R366 · Studio</title>
+<title>FORMA LANDSCAPE · R367 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p38">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -785,7 +785,7 @@ body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R361">FORMA<small>LANDSCAPE STUDIO · R361</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R361</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R367">FORMA<small>LANDSCAPE STUDIO · R367</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R361</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -3904,7 +3904,7 @@ function beginDirectTreeR171(e,key,mobile){
  const p=hitGround(e),base=p?fromWorld(p):{x,y};
  const d={id:e.pointerId,key,ref,mobile,sx:e.clientX,sy:e.clientY,x,y,points,base,ground:!!p,active:!mobile,moved:false,timer:null};
  directTreeGestureR171=d;
- const activate=()=>{if(directTreeGestureR171!==d)return;d.active=true;state.selected=key;state.mobileMoveMode=false;state.mobileObjectCollapsed=true;controls.enabled=false;state.drag=false;state.down=null;walkDrag=null;try{canvas.setPointerCapture?.(d.id);}catch{}if(mobile){heldWalkKeys.clear();activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;status('Двигайте объект пальцем. Отпустите для сохранения.');try{navigator.vibrate?.(18);}catch{}}syncGroundGizmoR171();renderGate.invalidate();};
+ const activate=()=>{if(directTreeGestureR171!==d)return;d.active=true;state.selected=key;state.mobileMoveMode=false;state.mobileObjectCollapsed=true;controls.enabled=false;state.drag=false;state.down=null;walkDrag=null;try{canvas.setPointerCapture?.(d.id);}catch{}if(mobile){heldWalkKeys.clear();const anchor=hitGround({clientX:d.sx,clientY:d.sy});d.ground=!!anchor;if(anchor)d.base=fromWorld(anchor);if(lawnPanelR90)lawnPanelR90.style.display='none';activateMobilePanel('scene');$('#selectedObjectDock').hidden=true;status('Двигайте объект пальцем. Отпустите для сохранения.');try{navigator.vibrate?.(18);}catch{}}syncGroundGizmoR171();renderGate.invalidate();};
  if(mobile){d.timer=setTimeout(activate,350);}else activate();
  return true;
 }
@@ -5514,6 +5514,50 @@ function hitLawnR92(e){
  return lawnAllowedR90(ground.x,ground.z);
 }
 
+// R367: use the same exact object picker on mobile tap and touch-hold.
+// The lawn is a fallback, not a foreground object. Ignore invisible tree proxies
+// while testing real geometry, then allow a small screen-space tolerance for fixtures/animals.
+function mobileObjectHitR367(e){
+ if(atelierPlanR361?.visible&&state.view==='2d')return hitObj(e);
+ if(!camera||!root)return null;
+ const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;
+ camera.updateMatrixWorld(true);root.updateMatrixWorld(true);mousePosition(e);raycaster.setFromCamera(mouse,camera);
+ const ground=terrainMesh?raycaster.intersectObject(terrainMesh,false)[0]:null;
+ const groundDistance=ground?.distance??Infinity;
+ const isGround=o=>!o||catalog(o.catalogId)?.group==='lawns';
+ const hits=raycaster.intersectObjects(pickables.filter(g=>g.visible),true);
+ let surface=null;
+ for(const h of hits){
+  if(h.distance>groundDistance+.12)break;
+  let n=h.object,key=null,skip=false;
+  while(n){if(!n.visible||n.userData?.editorOnly||n.userData?.selectionProxy||n.userData?.selectionRing||n.material?.colorWrite===false){skip=true;break;}if(n.userData?.key){key=n.userData.key;break;}n=n.parent;}
+  if(skip||!key)continue;
+  const o=selectable(key)?.obj;if(isGround(o))continue;
+  if(Array.isArray(o.points)){surface=key;break;}
+  return key;
+ }
+ const px=e.clientX-rect.left,py=e.clientY-rect.top;let best=null,score=Infinity;
+ for(const g of pickables){
+  if(!g.visible)continue;const key=g.userData.key,o=selectable(key)?.obj;if(!o)continue;
+  if(catalog(o.catalogId)?.group!=='lights'&&!isCreatureId(o.type))continue;
+  const box=new THREE.Box3();
+  g.traverseVisible(n=>{if(!n.isMesh||!n.geometry||n.userData?.selectionProxy||n.userData?.editorOnly||n.userData?.selectionRing||n.material?.colorWrite===false)return;if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();if(n.geometry.boundingBox)box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));});
+  if(box.isEmpty())continue;
+  const points=[];
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const world=new THREE.Vector3(x,y,z),view=world.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-camera.near)continue;const p=world.project(camera);if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.z<=1)points.push({x:(p.x+1)*rect.width/2,y:(1-p.y)*rect.height/2});}
+  if(!points.length)continue;
+  const left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x)),top=Math.min(...points.map(p=>p.y)),bottom=Math.max(...points.map(p=>p.y));
+  const dx=Math.max(left-px,0,px-right),dy=Math.max(top-py,0,py-bottom),outside=Math.hypot(dx,dy);
+  if(outside>12)continue;
+  const center=box.getCenter(new THREE.Vector3()),depth=center.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
+  if(depth>groundDistance+box.getSize(new THREE.Vector3()).length()+.15)continue;
+  const v=outside*4+Math.hypot(px-(left+right)/2,py-(top+bottom)/2)*.12+Math.max(0,depth)*.002;
+  if(v<score){score=v;best=key;}
+ }
+ if(best)return best;
+ if(surface)return surface;
+ const fallback=hitTreeOnMobile(e);return isGround(selectable(fallback)?.obj)?null:fallback;
+}
 function hitTreeOnMobile(e){
  if(atelierPlanR361?.visible&&state.view==='2d'){const key=hitObj(e),group=catalog(selectable(key)?.obj?.catalogId)?.group;if(state.tool!=='select'&&['lawns','fills','pavers','ponds'].includes(group))return null;return key;}
  // Branch/needle GLB alpha cards can miss a geometric raycast on BOTH mouse
@@ -6640,7 +6684,7 @@ function addEvents(){
  }
  tapCancelled=false;
  if(state.painting)return;
- if(state.tool==='select'&&!motionR156.active&&!pathTraceR72?.active){if(e.pointerType==='mouse'&&e.button===0&&gizmoHitR171(e)&&beginDirectTreeR171(e,state.selected,false))return;if(e.pointerType!=='mouse'&&window.innerWidth<=850&&!state.mobileMoveMode){const direct=hitObj(e),key=mobileMoveRefR366(direct)?direct:hitTreeOnMobile(e);if(mobileMoveRefR366(key))beginDirectTreeR171(e,key,true);}}
+ if(state.tool==='select'&&!motionR156.active&&!pathTraceR72?.active){if(e.pointerType==='mouse'&&e.button===0&&gizmoHitR171(e)&&beginDirectTreeR171(e,state.selected,false))return;if(e.pointerType!=='mouse'&&window.innerWidth<=850&&!state.mobileMoveMode){const key=mobileObjectHitR367(e);if(mobileMoveRefR366(key))beginDirectTreeR171(e,key,true);}}
  if(state.view==='walk'){
   if(motionR156.active&&motionR156.mode==='path')return;
   if(e.pointerType==='mouse'){
@@ -6806,6 +6850,11 @@ const up=e=>{
  if(state.view==='walk'){
   const start=state.down;walkDrag=null;state.down=null;
   if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+  if(e.pointerType!=='mouse'&&!tapCancelled&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<14&&state.tool==='select'){
+   const key=mobileObjectHitR367(e);state.selected=key;state.mobileMoveMode=false;state.mobileObjectCollapsed=!key;renderProps();
+   if(key){if(lawnPanelR90)lawnPanelR90.style.display='none';revealSelectedInspector();status('Объект выбран · удерживайте палец для перемещения.');}
+   else if(lawnIntegratedR90&&hitLawnR92(e)){openLawnPanelR90();}return;
+  }
   if(e.pointerType==='mouse'&&start.button===0&&e.button===0&&!tapCancelled&&!walkLookEnabled&&!motionR156.active&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<5){
    if(state.tool==='creatures'&&state.placing){const p=hitGround(e);if(p)place(p);else status('Наведите камеру на землю внутри участка.');return;}
    const direct=hitObj(e);chooseTool('select');
@@ -6841,9 +6890,8 @@ const up=e=>{
  const finger=e.pointerType==='touch'||e.pointerType==='pen';
  if(!tapCancelled&&movement<(finger?14:5)){
   if(state.tool==='select'){
-   const directHitR194=hitObj(e);const desktopHit=window.innerWidth>850||isSurfacePrimitive(selectable(directHitR194)?.obj)||['fence','river','lake','sea'].includes(selectable(directHitR194)?.obj?.type)?directHitR194:null;
-   if(!desktopHit&&lawnIntegratedR90&&hitLawnR92(e)){openLawnPanelR90();status('Настройки газона участка.');state.down=null;return;}
-   const key=desktopHit||hitTreeOnMobile(e);
+   const key=finger?mobileObjectHitR367(e):hitTreeOnMobile(e);
+   if(!key&&lawnIntegratedR90&&hitLawnR92(e)){openLawnPanelR90();status('Настройки газона участка.');state.down=null;return;}
    state.selected=key;
    state.mobileMoveMode=false;
    state.mobileObjectCollapsed=!key;
