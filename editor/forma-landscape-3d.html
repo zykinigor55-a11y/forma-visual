@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R372 · Studio</title>
+<title>FORMA LANDSCAPE · R373 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -826,7 +826,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R371">FORMA<small>LANDSCAPE STUDIO · R371</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R371</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R373">FORMA<small>LANDSCAPE STUDIO · R373</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R373</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1061,7 +1061,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
  </div>
  
  <section class="house-preset-section">
- <div class="house-preset-heading"><button type="button" id="selectMainHouse">Выбрать главный дом</button></div>
+ <div class="house-preset-heading"><button type="button" id="selectMainHouse">Выбрать главный дом</button><button type="button" id="exteriorR373" style="margin-top:6px;width:100%">Экстерьер · материалы и конструкции</button></div>
  <details id="houseCatalog"><summary>АРХИТЕКТУРА · 19 ТИПОВ ДОМОВ <span>Показать каталог</span></summary>
  <small id="houseEditing">Редактируется основной дом</small>
   <div id="houseStyles" class="house-style-list" aria-label="Архитектурные стили домов"></div>
@@ -1276,7 +1276,8 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=P49';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=P50';
+import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior} from './forma-exterior-r372.js?v=R372';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
 import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R273';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
@@ -2912,7 +2913,7 @@ function buildingGroup(b){
  group.add(content);group.userData.archStyle='custom-glb';group.userData.footprint={width:b.width,height:b.height};
  return group;
 }
-function buildBuilding(b,key){const g=buildingGroup(b),p=pos(b.x,b.y);g.position.set(p.x,terrainAt(p.x,p.z),p.z);g.rotation.y=-(b.rotation||0)*Math.PI/180;g.traverse(n=>{if(!n.isMesh||!n.material)return;const mats=Array.isArray(n.material)?n.material:[n.material];n.receiveShadow=!/aframe-panoramic-glass/i.test(n.userData.architecturePart||'');if(mats.every(m=>m&&m.colorWrite!==false&&!m.transmission&&!(m.transparent&&m.opacity<.95))&&!/glass|glazing|pane|rooflight/i.test(n.userData.architecturePart||n.name||''))n.castShadow=true;});mark(g,key);root.add(g)}
+function buildBuilding(b,key){const g=buildingGroup(b),p=pos(b.x,b.y);applyExterior(THREE,g,b.exterior);g.position.set(p.x,terrainAt(p.x,p.z),p.z);g.rotation.y=-(b.rotation||0)*Math.PI/180;g.traverse(n=>{if(!n.isMesh||!n.material)return;const mats=Array.isArray(n.material)?n.material:[n.material];n.receiveShadow=!/aframe-panoramic-glass/i.test(n.userData.architecturePart||'');if(mats.every(m=>m&&m.colorWrite!==false&&!m.transmission&&!(m.transparent&&m.opacity<.95))&&!/glass|glazing|pane|rooflight/i.test(n.userData.architecturePart||n.name||''))n.castShadow=true;});mark(g,key);root.add(g)}
 function addCylinderBetween(g,a,b,r=.06,color='#8d9080'){
  const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b);const delta=v2.clone().sub(v1);
  const beam=mesh(new THREE.CylinderGeometry(r,r,delta.length(),8),material(color));beam.position.copy(v1.add(v2).multiplyScalar(.5));beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());g.add(beam);
@@ -3794,7 +3795,7 @@ async function importHouseGlb(file){
   if(!confirm('Импорт: '+file.name+'\n'+(target===doc.house?'Заменить главный дом':'Заменить выбранную постройку')+'?\nШирина × глубина × высота: '+[size.x,size.z,size.y].map(v=>v.toFixed(2)).join(' × ')+' м.\nГабариты генплана обновятся. Положение и поворот сохранятся.')){importedHouseModels.delete(key);status('Импорт отменён.');return;}
   await storeGlb(key,stored);
   if(target!==doc.house&&!doc.buildings.includes(target))throw Error('Выбранная постройка изменилась. Повторите импорт.');
-  push();target.width=size.x;target.height=size.z;target.modelKey=key;save();rebuild();renderHouseLibrary();renderProps();
+  push();target.width=size.x;target.height=size.z;target.modelKey=key;target.exterior=null;save();rebuild();renderHouseLibrary();renderProps();
   status('Импорт '+ext.toUpperCase()+': '+meshes+' элементов · '+size.x.toFixed(2)+' × '+size.z.toFixed(2)+' м. Размеры генплана обновлены.');
  }catch(error){importedHouseModels.delete(key);status('Не удалось загрузить модель: '+String(error?.message||error).slice(0,180))}
  finally{was.disabled=false;was.value='';if(quick)quick.disabled=false;}
@@ -4413,6 +4414,54 @@ function installPondNodesR372(){
  canvas.addEventListener('pointerup',finish,{capture:true});canvas.addEventListener('pointercancel',finish,{capture:true});
 }
 
+
+let exteriorModeR373=false,extSelectionR373=null,extPendingR373=null,extDownR373=null;
+function extDataR373(o){return o.exterior||(o.exterior={finishes:{},parts:[]});}
+function extHitR373(e){
+ mousePosition(e);camera.updateMatrixWorld(true);root.updateMatrixWorld(true);raycaster.setFromCamera(mouse,camera);
+ const hit=raycaster.intersectObjects(pickables.filter(g=>g.visible),true).find(h=>{let n=h.object;while(n){if(!n.visible||n.userData.editorOnly||n.userData.selectionProxy||n.userData.selectionRing)return false;if(n.userData.key)return true;n=n.parent;}return false;});
+ if(!hit)return null;let g=hit.object;while(g&&!g.userData.key)g=g.parent;if(!g||!['house','building'].includes(selectable(g.userData.key)?.type))return null;
+ const point=g.worldToLocal(hit.point.clone()),normal=hit.face?.normal?.clone()||new THREE.Vector3(0,1,0);normal.applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).transformDirection(new THREE.Matrix4().copy(g.matrixWorld).invert());
+ return {key:g.userData.key,point,normal,mesh:hit.object,meshId:hit.object.userData.extMeshId,partId:hit.object.userData.exteriorPart,category:extCategory(hit.object)};
+}
+function extInspectorR373(el,ref){
+ el.classList.remove('pine-inspector-open','forma-shrub-open');document.body.dataset.mobilePine='false';el.replaceChildren();syncSelectedObjectDock(ref,'Экстерьер');const o=ref.obj,data=o.exterior||{finishes:{},parts:[]},sel=extSelectionR373?.key===state.selected?extSelectionR373:null;
+ const title=document.createElement('strong');title.textContent='FORMA EXTERIOR · R373';el.append(title);
+ const note=s=>{const p=document.createElement('p');p.className='muted';p.textContent=s;el.append(p);};
+ const btn=(s,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.style.width='100%';b.style.margin='4px 0';b.onclick=fn;el.append(b);return b;};
+ const field=(label,type,value,opts)=>{const l=document.createElement('label');l.textContent=label;const f=document.createElement(type==='select'?'select':'input');if(type==='select'){for(const [k,v] of opts)f.add(new Option(v,k));}else{f.type=type;if(type==='number'){f.min='0';f.step='.01';}}f.value=String(value);l.append(f);el.append(l);return f;};
+ const commit=fn=>{push();fn(extDataR373(o));save();rebuild();renderProps();renderGate.invalidate();};
+ btn('← Настройки дома',()=>{exteriorModeR373=false;extPendingR373=null;extSelectionR373=null;renderProps();});
+ const part=sel?.partId?data.parts.find(p=>p.id===sel.partId):null;
+ if(part){note(EXT_PARTS[part.kind]);const col=field('Цвет','color',part.color||'#45494b'),w=field('Ширина / диаметр, м','number',part.width||.15),h=field('Высота, м','number',part.height||.45);btn('Применить к элементу',()=>commit(d=>{const p=d.parts.find(x=>x.id===part.id);if(p)Object.assign(p,{color:col.value,width:+w.value,height:+h.value});}));btn('Удалить элемент',()=>commit(d=>{d.parts=d.parts.filter(p=>p.id!==part.id);extSelectionR373=null;}));}
+ else if(sel?.meshId!=null){
+ note('Поверхность: '+(sel.mesh.name||sel.category||'элемент')+'. Замена материала отдельной сетки.');
+ if(Array.isArray(sel.mesh.material))note('Сетка с несколькими материалами: требуется предварительное разделение.');
+ else{const old=data.finishes[sel.meshId],kind=field('Покрытие','select',old?.kind||(sel.category==='roof'?'tile':sel.category==='soffit'?'soffit':'brick'),Object.entries(EXT_FINISHES).map(([k,v])=>[k,v[0]])),v=EXT_FINISHES[kind.value],col=field('Цвет','color',old?.color||v[3]),w=field('Ширина модуля, м','number',old?.w||v[1]),h=field('Высота / шаг модуля, м','number',old?.h||v[2]),rel=field('Рельеф, м','number',old?.relief??.006),mortar=field('Цвет раствора','color',old?.mortar||'#a6a198'),rough=field('Шероховатость 0.1–1','number',old?.roughness||.7);
+ kind.onchange=()=>{const a=EXT_FINISHES[kind.value];col.value=a[3];w.value=a[1];h.value=a[2];};btn('Применить материал',()=>commit(d=>{d.finishes[sel.meshId]={kind:kind.value,color:col.value,w:+w.value,h:+h.value,relief:+rel.value,mortar:mortar.value,roughness:+rough.value};}));btn('Вернуть исходный материал',()=>commit(d=>delete d.finishes[sel.meshId]));}}
+ else note('Выберите фасад, скат, цоколь, подшивку или установленный элемент.');
+ const kind=field('Добавить конструкцию','select','ridge',Object.entries(EXT_PARTS)),col=field('Цвет элемента','color','#45494b'),width=field('Ширина / диаметр, м','number',.25),height=field('Высота, м','number',.6),roof=field('Тип кровли','select','tile',Object.entries(EXT_FINISHES).filter(([k])=>['tile','seam','sheet','shingle','ceramic','concrete'].includes(k)).map(([k,v])=>[k,v[0]])),profile=field('Желоб','select','round',[['round','Круглый'],['square','Прямоугольный']]),material=field('Дымоход','select','metal',[['metal','Металл'],['brick','Кирпич'],['stone','Камень'],['plaster','Штукатурка']]),cap=field('Колпак','select','mushroom',[['mushroom','Грибок'],['cone','Конус'],['flat','Плоский'],['gable','Двускатный']]);
+ const winWidth=field('Окно — ширина, м','number',1.8),winHeight=field('Окно — высота, м','number',1.5),winShape=field('Форма окна','select','rectangle',[['rectangle','Прямоугольник'],['triangle','Треугольник'],['trapezoid','Трапеция'],['arch','Арка'],['semicircle','Полукруг'],['circle','Круг']]),winProfile=field('Профиль окна','select','pvc',[['pvc','ПВХ 82 мм'],['alu','Алюминий 90 мм']]),glass=field('Камер стеклопакета','select','2',[['1','1'],['2','2'],['3','3']]),columns=field('Секций окна','select','2',Array.from({length:6},(_,i)=>[String(i+1),String(i+1)])),trim=field('Обналичка','select','metal',[['none','Без наличника'],['metal','Металлическая планка'],['wood','Плоская доска'],['bead','Доска с выступающим профилем']]),trimWidth=field('Ширина наличника, м','number',.09),trimColor=field('Цвет наличника','color','#434548');
+ function visibility(){const k=kind.value;for(const f of [roof,profile,material,cap,winWidth,winHeight,winShape,winProfile,glass,columns,trim,trimWidth,trimColor])f.parentElement.hidden=true;if(k==='ridge'||k==='valley')roof.parentElement.hidden=false;if(k==='gutter')profile.parentElement.hidden=false;if(k==='vent'||k==='chimney'){cap.parentElement.hidden=false;material.parentElement.hidden=k==='vent';}if(k==='window')for(const f of [winWidth,winHeight,winShape,winProfile,glass,columns,trim,trimWidth,trimColor])f.parentElement.hidden=false;}
+ kind.onchange=visibility;visibility();
+ btn('Разместить на модели',()=>{const k=kind.value;extPendingR373={key:state.selected,first:null,p:{id:'ext-'+Date.now().toString(36),kind:k,color:col.value,width:+width.value,height:+height.value,roof:roof.value,profile:profile.value,material:material.value,cap:cap.value,trim:trim.value,trimWidth:+trimWidth.value,trimColor:trimColor.value,window:{width:+winWidth.value,height:+winHeight.value,shape:winShape.value,profile:winProfile.value,profileDepth:winProfile.value==='alu'?.09:.082,color:col.value,glassChambers:+glass.value,columns:+columns.value,rows:1,sill:true}}};if(window.innerWidth<=850)activateMobilePanel('scene');status(['vent','chimney','window'].includes(k)?'Коснитесь точки установки на доме.':'Укажите начало и конец линии на доме.');});
+ btn('Отменить размещение',()=>{extPendingR373=null;status('Размещение отменено.');});
+ btn('Оконный конструктор V5',()=>window.open('./forma-windows-v5.html?v=5','_blank','noopener'));
+ note('Линии задаются двумя точками. Окно размещается поверх модели: старое окно и проём не удаляются автоматически.');
+}
+function extClickR373(e){
+ if(!exteriorModeR373||state.view==='2d'||document.body.dataset.presentation==='true'||!extDownR373||Math.hypot(e.clientX-extDownR373[0],e.clientY-extDownR373[1])>8)return;
+ const hit=extHitR373(e);if(!hit)return;const ref=selectable(hit.key);if(!ref?.obj)return;const pending=extPendingR373;
+ if(pending){if(pending.key!==hit.key){status('Выберите поверхность того же дома.');return;}const p=pending.p,point=hit.point.clone(),q=new THREE.Quaternion();
+ if(['vent','chimney'].includes(p.kind)){if(Math.abs(hit.normal.y)<.25){status('Выберите поверхность ската.');return;}p.position=point.toArray();}
+ else if(p.kind==='window'){if(Math.abs(hit.normal.y)>.2){status('Выберите вертикальную поверхность.');return;}const normal=hit.normal.clone();normal.y=0;normal.normalize();q.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);point.y-=p.window.height/2;point.addScaledVector(normal,.04);p.position=point.toArray();}
+ else{if(!pending.first){pending.first=point;status('Теперь укажите конец линии.');return;}const delta=point.clone().sub(pending.first);p.length=delta.length();if(p.length<.05){status('Слишком короткая линия.');return;}const z=delta.normalize(),x=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),z);if(x.lengthSq()<.0001)x.set(1,0,0);x.normalize();const y=new THREE.Vector3().crossVectors(z,x).normalize();q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));p.position=pending.first.toArray();}
+ p.quaternion=q.toArray();push();extDataR373(ref.obj).parts.push(p);extPendingR373=null;save();rebuild();extSelectionR373={key:hit.key,partId:p.id};}
+ else extSelectionR373=hit;
+ state.selected=hit.key;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();renderGate.invalidate();
+}
+function extPassportR373(){const rows=[];for(const g of pickables){const key=g.userData.key;if(!['house','building'].includes(selectable(key)?.type))continue;const data=selectable(key)?.obj?.exterior;if(!data)continue;const finishes=[];g.traverse(n=>{if(n.userData.exteriorFinish)finishes.push({surface:n.name||n.userData.extMeshId,...n.userData.exteriorFinish});});rows.push({building:key,finishes,parts:data.parts||[]});}return rows;}
+
 function renderProps(){
  const pondRef=selectable(state.selected);const isPond=pondRef?.type==='object'&&catalog(pondRef.obj?.catalogId)?.group==='ponds';document.body.dataset.pondContext=String(!!isPond);if(!isPond){pondEditR372=null;pondNodeR372=-1;}
 
@@ -4423,6 +4472,7 @@ function renderProps(){
  $('#pineInspectorShortcut').hidden=true;el.classList.remove('pine-inspector-open','forma-shrub-open');el.innerHTML='<p>Выберите объект в сцене, чтобы изменить его координаты и параметры.</p>';return}
  const pinePanel=$('#right'),priorScroll=pinePanel?.scrollTop||0;
  const o=ref.obj;
+ if(exteriorModeR373&&['house','building'].includes(ref.type)){extInspectorR373(el,ref);return;}
  if(ref.type==='extra'&&engineeringSpecR350(o.type)){const spec=engineeringSpecR350(o.type);el.classList.remove('pine-inspector-open','forma-shrub-open');el.innerHTML='<strong>'+spec.name+'</strong><p class="muted">Проектное положение · параметры уточняются по выбранному оборудованию.</p>'+[['x','X, м',o.x,0,doc.site.width],['y','Y, м',o.y,0,doc.site.height],['width','Размер видимой части, м',o.width||spec.w,.08,5],['depth','Глубина, м (необязательно)',o.depth??'',0,500]].map(([k,n,v,min,max])=>'<label>'+n+'<input data-eng="'+k+'" type="number" min="'+min+'" max="'+max+'" step=".01" value="'+v+'"></label>').join('')+'<button type="button" data-eng-apply>Применить</button><button type="button" data-eng-remove>Удалить</button>';syncSelectedObjectDock(ref,spec.name);el.querySelector('[data-eng-apply]').onclick=()=>{const next={};for(const f of el.querySelectorAll('[data-eng]')){if(f.dataset.eng==='depth'&&f.value===''){next.depth=null;continue;}const n=Number(f.value);if(!f.value||!Number.isFinite(n)||n<Number(f.min)||n>Number(f.max)){status('Проверьте значение: '+f.parentElement.textContent);return;}next[f.dataset.eng]=n;}if(!inParcel(next,doc.site)){status('Точка должна находиться внутри участка.');return;}push();Object.assign(o,next);save();rebuild();renderProps();};el.querySelector('[data-eng-remove]').onclick=()=>{push();extra=extra.filter(v=>v.id!==o.id);state.selected=null;save();rebuild();renderProps();};return;}
  if(ref.type==='object'&&catalog(o.catalogId)?.group==='ponds'){renderPondInspectorR372(el,ref);return;}
  if(ref.type==='extra'&&isBasinR221(o)){renderBasinInspectorR221(el,ref);return;}
@@ -6467,7 +6517,7 @@ async function renderAi(series=null,precision=null,settings=null){
     p.landscapeMasterplan=sceneInfo;
    }
    const winter309=sceneInfo.atmosphere?.season==='winter',effective309=winter309?{...sceneInfo,rivers:sceneInfo.rivers.map(o=>({...o,river:winterEffectiveWaterR308(normalizeRiver(o),'river','winter')})),basins:sceneInfo.basins.map(o=>({...o,basin:winterEffectiveWaterR308(normalizeBasin(o),o.type==='sea'?'sea':'lake','winter')}))}:sceneInfo;const seaLock310=openWinterSeaLockR310(sceneInfo);const priority306=seaLock310+'\n'+photoWeatherWaterPriorityR306(effective309)+'\n'+winterWaterPromptR308(sceneInfo)+'\n'+photoRoofLandscapeLockR309(sceneInfo);p.prompt=priority306+'\n\n'+(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo)+'\n\n'+photoTreeLockR280(sceneInfo)+'\n\n'+photoCameraLockR285(sceneInfo)+'\n\n'+photoSceneLockR286(sceneInfo)+'\n\n'+photoConiferWetR289(sceneInfo)+'\n\n'+photoSurfaceDetailR295(sceneInfo)+'\n\n'+photoPathMaterialLockR296(sceneInfo)+'\n\n'+photoWaterLockR299(effective309)+'\n\n'+riverPrompt(effective309.rivers,false)+'\n\n'+basinPrompt(effective309.basins,false)+'\n\n'+priority306+'\n'+seaLock310+'\n\nOUTPUT FRAME: '+(p.outputAspect&&p.outputAspect!=='auto'?p.outputAspect:'same as the supplied image')+'. Match source image aspect and orientation exactly. Never crop or rotate. Source pixels '+sourceCheck.naturalWidth+' × '+sourceCheck.naturalHeight+'.';
-   if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const contract=photoClosedWorldR362(sceneInfo),wetFinish=photoWetFinishR368(sceneInfo),fragments=photoFrameFragmentsR371(sceneInfo);p.prompt=fragments+'\n\n'+contract+'\n\n'+p.prompt+'\n\n'+wetFinish+'\n\n'+contract+'\n\n'+fragments;}
+   if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const exterior=extPassportR373();if(exterior.length)p.prompt+='\n\nBUILDING FINISH AND COMPONENT PASSPORT (only reconstruct actually visible surfaces and objects, never invent unseen elements): '+JSON.stringify(exterior).slice(0,14000);const contract=photoClosedWorldR362(sceneInfo),wetFinish=photoWetFinishR368(sceneInfo),fragments=photoFrameFragmentsR371(sceneInfo);p.prompt=fragments+'\n\n'+contract+'\n\n'+p.prompt+'\n\n'+wetFinish+'\n\n'+contract+'\n\n'+fragments;}
    if(series?.isCancelled?.()){fatalR363=true;throw Error('Серия отменена до платного запроса.');}
    dispatchedR363=true;billingUnknownR363=true;
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
@@ -7057,7 +7107,7 @@ const up=e=>{
  }
  state.down=null;
 };
-installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);
+installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointerdown',e=>{extDownR373=[e.clientX,e.clientY];});canvas.addEventListener('pointerup',extClickR373);
  canvas.addEventListener('dblclick',e=>{if(desktopPondR139()&&pondModeR139==='polygon'&&pointMode.length>=3){e.preventDefault();finishContour();}});
  canvas.addEventListener('lostpointercapture',e=>{if(directTreeGestureR171?.id===e.pointerId){endDirectTreeR171(e);touchPointers.delete(e.pointerId);}if(state.view==='walk'&&e.pointerType==='mouse'&&walkDrag?.id===e.pointerId){walkDrag=null;state.down=null;}});
  canvas.addEventListener('pointercancel',e=>{if(endDirectTreeR171(e)){touchPointers.delete(e.pointerId);return;}if(state.view==='walk'&&walkDrag?.id===e.pointerId)walkDrag=null;if(pondGestureR139?.id===e.pointerId)cancelPondGestureR139();touchPointers.delete(e.pointerId);tapCancelled=true;if(e.pointerId!==state.activePointer)return;stopTerrainHold();state.down=null;if(state.painting){if(brushStroke)finishBrush();else{state.painting=false;commitTerrainStroke()}}terrainStrokeLast=null;if(state.drag&&state.draggingMoved)save();state.drag=false;state.draggingMoved=false;state.painting=false;state.dragAnchor=null;state.dragPoints=null;state.dragOriginal=null;state.r74ScreenDrag=false;state.mobileMoveMode=false;window.FORMA_FINISH_TREE_MOVE_R74?.();controls.touches.ONE=state.tool==='terrain'?null:THREE.TOUCH.ROTATE;controls.enabled=state.view!=='walk';syncSelectedObjectDock(selectable(state.selected),$('#selectedObjectName')?.textContent||'Объект')});
@@ -7193,6 +7243,7 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  $('#fit3dScene').onclick=()=>{setView('3d');houseCameraStage=2;syncSceneCameraButton();};
  $('#cameraHeight').oninput=()=>setOrbitCameraHeight($('#cameraHeight').value);
  $('#cameraEyeLevel').onclick=()=>{if(state.view!=='3d')setView('3d');setOrbitCameraHeight(WALK_EYE_HEIGHT);status('Камера опущена к уровню глаз: 1,7 м над рельефом.')};
+ $('#exteriorR373').onclick=()=>{exteriorModeR373=!exteriorModeR373;extSelectionR373=null;extPendingR373=null;chooseTool('select');if(state.view==='2d')setView('3d');if(!['house','building'].includes(selectable(state.selected)?.type))state.selected='house:main';state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();status(exteriorModeR373?'Экстерьер: выберите поверхность дома.':'Редактор экстерьера закрыт.');};
  $('#customHouseGlb').onchange=e=>importHouseGlb(e.target.files?.[0]);
  for(const id of ['quickImportR346','moreImportR346'])$('#'+id).onclick=()=>{if(!$('#customHouseGlb').disabled)$('#customHouseGlb').click();};
  for(const id of ['quickPdfR346','morePdfR346'])$('#'+id).onclick=openPlanR347;
