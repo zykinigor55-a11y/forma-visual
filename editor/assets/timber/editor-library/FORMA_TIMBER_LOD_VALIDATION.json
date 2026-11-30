@@ -1,0 +1,1959 @@
+{
+  "description": "Derived LODs from approved V10/V11 source GLBs; source files unchanged. Geometry deviation sampled in both directions. Original GLB texture bytes unchanged. Editor pack uses original pack atlas, not full PBR maps. LOD1 is proposed, not integrated in deployed editor.",
+  "models": [
+    {
+      "file": "forma_rublenoe_corner_v10_LOD1.glb",
+      "original": 440832,
+      "optimized": 66101,
+      "max_sample_mm": 1.7134949756668636,
+      "worst_primitive_p95_mm": 0.3484842891070802,
+      "samples": 273629,
+      "original_bytes": 100615044,
+      "optimized_bytes": 74573284,
+      "primitives": [
+        {
+          "mesh": "X_crown_01",
+          "original": 31507,
+          "optimized": 4725,
+          "samples": 14000,
+          "p95_mm": 0.1309765831212674,
+          "p99_mm": 0.1797538456819987,
+          "max_mm": 0.3195150573132703
+        },
+        {
+          "mesh": "X_crown_01",
+          "original": 5933,
+          "optimized": 889,
+          "samples": 8664,
+          "p95_mm": 0.227776661266846,
+          "p99_mm": 0.677970321076184,
+          "max_mm": 1.4734381155910343
+        },
+        {
+          "mesh": "Z_crown_01",
+          "original": 29822,
+          "optimized": 4472,
+          "samples": 14000,
+          "p95_mm": 0.25973508273742674,
+          "p99_mm": 0.3685206678614228,
+          "max_mm": 0.6822387136859049
+        },
+        {
+          "mesh": "Z_crown_01",
+          "original": 6274,
+          "optimized": 940,
+          "samples": 8751,
+          "p95_mm": 0.1430058548948961,
+          "p99_mm": 0.5773416778572993,
+          "max_mm": 1.3878802516965396
+        },
+        {
+          "mesh": "X_crown_02",
+          "original": 30477,
+          "optimized": 4571,
+          "samples": 14000,
+          "p95_mm": 0.3192173429818587,
+          "p99_mm": 0.4747237730146485,
+          "max_mm": 1.2928283551401778
+        },
+        {
+          "mesh": "X_crown_02",
+          "original": 7155,
+          "optimized": 1073,
+          "samples": 8988,
+          "p95_mm": 0.12518809887796956,
+          "p99_mm": 0.5076153574788307,
+          "max_mm": 1.129874436979658
+        },
+        {
+          "mesh": "Z_crown_02",
+          "original": 28863,
+          "optimized": 4329,
+          "samples": 14000,
+          "p95_mm": 0.3481392523628674,
+          "p99_mm": 0.5104343363780967,
+          "max_mm": 1.2046780579141
+        },
+        {
+          "mesh": "Z_crown_02",
+          "original": 7233,
+          "optimized": 1083,
+          "samples": 9006,
+          "p95_mm": 0.1243514136998699,
+          "p99_mm": 0.5116206842136245,
+          "max_mm": 1.0397102180230227
+        },
+        {
+          "mesh": "X_crown_03",
+          "original": 31973,
+          "optimized": 4795,
+          "samples": 14000,
+          "p95_mm": 0.30322373436021993,
+          "p99_mm": 0.4380580633018267,
+          "max_mm": 1.2149591561616018
+        },
+        {
+          "mesh": "X_crown_03",
+          "original": 5659,
+          "optimized": 847,
+          "samples": 8592,
+          "p95_mm": 0.17293054566111535,
+          "p99_mm": 0.6766021606745842,
+          "max_mm": 1.2618930527361278
+        },
+        {
+          "mesh": "Z_crown_03",
+          "original": 30842,
+          "optimized": 4626,
+          "samples": 14000,
+          "p95_mm": 0.3059214176121992,
+          "p99_mm": 0.4509129073514492,
+          "max_mm": 1.0733125636489267
+        },
+        {
+          "mesh": "Z_crown_03",
+          "original": 5062,
+          "optimized": 758,
+          "samples": 8428,
+          "p95_mm": 0.22619288053390835,
+          "p99_mm": 0.7478804771914527,
+          "max_mm": 1.2806483223755964
+        },
+        {
+          "mesh": "X_crown_04",
+          "original": 29934,
+          "optimized": 4490,
+          "samples": 14000,
+          "p95_mm": 0.3166675953400159,
+          "p99_mm": 0.4683787630042357,
+          "max_mm": 1.7134949756668636
+        },
+        {
+          "mesh": "X_crown_04",
+          "original": 7314,
+          "optimized": 1096,
+          "samples": 9033,
+          "p95_mm": 0.1274682365674648,
+          "p99_mm": 0.5119227817251116,
+          "max_mm": 1.3733619474218404
+        },
+        {
+          "mesh": "Z_crown_04",
+          "original": 28904,
+          "optimized": 4334,
+          "samples": 14000,
+          "p95_mm": 0.3417326928959225,
+          "p99_mm": 0.4820718354505514,
+          "max_mm": 1.0793069874701107
+        },
+        {
+          "mesh": "Z_crown_04",
+          "original": 7000,
+          "optimized": 1050,
+          "samples": 8948,
+          "p95_mm": 0.1413359127614278,
+          "p99_mm": 0.5427350774663002,
+          "max_mm": 1.1320325753583032
+        },
+        {
+          "mesh": "X_crown_05",
+          "original": 32259,
+          "optimized": 4837,
+          "samples": 14000,
+          "p95_mm": 0.2984920546604347,
+          "p99_mm": 0.4166102694722947,
+          "max_mm": 1.3530612477287185
+        },
+        {
+          "mesh": "X_crown_05",
+          "original": 5181,
+          "optimized": 777,
+          "samples": 8464,
+          "p95_mm": 0.20084450761518416,
+          "p99_mm": 0.7163449720947881,
+          "max_mm": 1.6209074045679144
+        },
+        {
+          "mesh": "Z_crown_05",
+          "original": 29826,
+          "optimized": 4472,
+          "samples": 14000,
+          "p95_mm": 0.3484842891070802,
+          "p99_mm": 0.4868841153880455,
+          "max_mm": 1.4282575436717182
+        },
+        {
+          "mesh": "Z_crown_05",
+          "original": 6078,
+          "optimized": 910,
+          "samples": 8705,
+          "p95_mm": 0.17069943524573558,
+          "p99_mm": 0.653616147537856,
+          "max_mm": 1.244663532219417
+        },
+        {
+          "mesh": "X_crown_06",
+          "original": 30210,
+          "optimized": 4530,
+          "samples": 14000,
+          "p95_mm": 0.30997042518793816,
+          "p99_mm": 0.45103543309788313,
+          "max_mm": 1.310846931602099
+        },
+        {
+          "mesh": "X_crown_06",
+          "original": 7422,
+          "optimized": 1112,
+          "samples": 9063,
+          "p95_mm": 0.10867790092589456,
+          "p99_mm": 0.49684011897762803,
+          "max_mm": 1.0931784996429244
+        },
+        {
+          "mesh": "Z_crown_06",
+          "original": 28715,
+          "optimized": 4307,
+          "samples": 14000,
+          "p95_mm": 0.3403714736337524,
+          "p99_mm": 0.5071588790871018,
+          "max_mm": 1.7107434480320332
+        },
+        {
+          "mesh": "Z_crown_06",
+          "original": 7189,
+          "optimized": 1078,
+          "samples": 8987,
+          "p95_mm": 0.10950975768413082,
+          "p99_mm": 0.4480752296993865,
+          "max_mm": 1.0722818427995786
+        }
+      ]
+    },
+    {
+      "file": "forma_rublenoe_window_v11_open_LOD1.glb",
+      "original": 537606,
+      "optimized": 195282,
+      "max_sample_mm": 1.6749269453141356,
+      "worst_primitive_p95_mm": 0.061181554842211494,
+      "samples": 214929,
+      "original_bytes": 43526240,
+      "optimized_bytes": 35887200,
+      "primitives": [
+        {
+          "mesh": "Full_log_0_round",
+          "original": 87552,
+          "optimized": 12256,
+          "samples": 14000,
+          "p95_mm": 0.015057347966887678,
+          "p99_mm": 0.020891223824834156,
+          "max_mm": 0.029543890683884598
+        },
+        {
+          "mesh": "Full_log_1_round",
+          "original": 73775,
+          "optimized": 10327,
+          "samples": 14000,
+          "p95_mm": 0.015183581826686006,
+          "p99_mm": 0.021048565520715316,
+          "max_mm": 0.03135796345895549
+        },
+        {
+          "mesh": "Full_log_1_hewn",
+          "original": 15313,
+          "optimized": 7655,
+          "samples": 14000,
+          "p95_mm": 2.9276332417081775e-05,
+          "p99_mm": 5.2355871030322375e-05,
+          "max_mm": 0.00011042438131959255
+        },
+        {
+          "mesh": "Left_log_2_round",
+          "original": 27397,
+          "optimized": 25103,
+          "samples": 14000,
+          "p95_mm": 0.00014931481276436002,
+          "p99_mm": 0.0006478493938922265,
+          "max_mm": 0.0018222856318429058
+        },
+        {
+          "mesh": "Left_log_2_hewn",
+          "original": 3067,
+          "optimized": 3025,
+          "samples": 9424,
+          "p95_mm": 3.5817904769735166e-05,
+          "p99_mm": 4.959406221387036e-05,
+          "max_mm": 9.901159111868925e-05
+        },
+        {
+          "mesh": "Right_log_2_round",
+          "original": 27613,
+          "optimized": 5885,
+          "samples": 14000,
+          "p95_mm": 0.061181554842211494,
+          "p99_mm": 0.08373271423623437,
+          "max_mm": 0.2977988460945186
+        },
+        {
+          "mesh": "Right_log_2_hewn",
+          "original": 2851,
+          "optimized": 2117,
+          "samples": 7731,
+          "p95_mm": 3.857319086831848e-05,
+          "p99_mm": 5.316899617196794e-05,
+          "max_mm": 0.00010639251915868901
+        },
+        {
+          "mesh": "Left_log_3_round",
+          "original": 27564,
+          "optimized": 22087,
+          "samples": 14000,
+          "p95_mm": 0.002207743255204265,
+          "p99_mm": 0.0037677810176518314,
+          "max_mm": 0.007021849727516983
+        },
+        {
+          "mesh": "Left_log_3_hewn",
+          "original": 2900,
+          "optimized": 2850,
+          "samples": 8907,
+          "p95_mm": 3.5817904769735166e-05,
+          "p99_mm": 4.959406221387036e-05,
+          "max_mm": 9.901159111868925e-05
+        },
+        {
+          "mesh": "Right_log_3_round",
+          "original": 27425,
+          "optimized": 11529,
+          "samples": 14000,
+          "p95_mm": 0.010944908360860095,
+          "p99_mm": 0.014069003568635795,
+          "max_mm": 0.02321819260959315
+        },
+        {
+          "mesh": "Right_log_3_hewn",
+          "original": 3039,
+          "optimized": 629,
+          "samples": 5791,
+          "p95_mm": 9.901159111868925e-05,
+          "p99_mm": 0.0005878580831888496,
+          "max_mm": 0.020950607318877497
+        },
+        {
+          "mesh": "Left_log_4_round",
+          "original": 27403,
+          "optimized": 16743,
+          "samples": 14000,
+          "p95_mm": 0.006974978978897125,
+          "p99_mm": 0.00941169475070905,
+          "max_mm": 0.01076538349243716
+        },
+        {
+          "mesh": "Left_log_4_hewn",
+          "original": 3061,
+          "optimized": 3020,
+          "samples": 9410,
+          "p95_mm": 3.857319086831848e-05,
+          "p99_mm": 0.004073818997794853,
+          "max_mm": 1.6749269453141356
+        },
+        {
+          "mesh": "Right_log_4_round",
+          "original": 27532,
+          "optimized": 5318,
+          "samples": 14000,
+          "p95_mm": 0.055185425512666225,
+          "p99_mm": 0.07574212998334208,
+          "max_mm": 0.11729409765018238
+        },
+        {
+          "mesh": "Right_log_4_hewn",
+          "original": 2932,
+          "optimized": 656,
+          "samples": 5666,
+          "p95_mm": 4.959406221387036e-05,
+          "p99_mm": 8.123695491450915e-05,
+          "max_mm": 0.0010371768395266274
+        },
+        {
+          "mesh": "Full_log_5_round",
+          "original": 73772,
+          "optimized": 44626,
+          "samples": 14000,
+          "p95_mm": 0.0016637186563487486,
+          "p99_mm": 0.0019285517080217345,
+          "max_mm": 0.0039008165161578323
+        },
+        {
+          "mesh": "Full_log_5_hewn",
+          "original": 15316,
+          "optimized": 7658,
+          "samples": 14000,
+          "p95_mm": 0.00010081238248151216,
+          "p99_mm": 0.0001979935084556126,
+          "max_mm": 0.0003520679817839699
+        },
+        {
+          "mesh": "Full_log_6_round",
+          "original": 87552,
+          "optimized": 12256,
+          "samples": 14000,
+          "p95_mm": 0.01488924015899092,
+          "p99_mm": 0.020684731383491327,
+          "max_mm": 0.030696298771184523
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_000",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_001",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_002",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_003",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_004",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_005",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_006",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_007",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Polyamide_008",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Polyamide_009",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_010",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_011",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Outer_gasket_012",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Inner_gasket_013",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Mullion_014",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Mullion_exterior_step_015",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Fixed_glass_outer_seal_016",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Fixed_glazing_bead_017",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Fixed_glass_inner_seal_018",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_0_0_019",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_0_1_020",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_0_2_021",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_0_0_022",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_0_0_023",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_0_1_024",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_0_1_025",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_026",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_027",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_028",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_029",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_030",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_031",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_032",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_033",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Polyamide_034",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Polyamide_035",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_036",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Glazing_gasket_037",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Glazing_bead_038",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Inner_glass_gasket_039",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_1_0_040",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_1_1_041",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_1_2_042",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_1_0_043",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_1_0_044",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_1_1_045",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_1_1_046",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Handle_rose_047",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Handle_spindle_048",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Handle_lever_049",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Hinge_cover_050",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Hinge_cover_051",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Sill_support_profile_052",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_External_sill_folded_sheet_053",
+          "original": 30,
+          "optimized": 30,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Raised_end_dam_054",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Raised_end_dam_055",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Drainage_cap_056",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Drainage_cap_057",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_left",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_right",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_bottom",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_top",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        }
+      ]
+    },
+    {
+      "file": "forma_rublenoe_window_v11_casing_LOD1.glb",
+      "original": 537654,
+      "optimized": 195668,
+      "max_sample_mm": 1.6749269453141356,
+      "worst_primitive_p95_mm": 0.11741789090863128,
+      "samples": 216360,
+      "original_bytes": 43531740,
+      "optimized_bytes": 35898776,
+      "primitives": [
+        {
+          "mesh": "Full_log_0_round",
+          "original": 87552,
+          "optimized": 12256,
+          "samples": 14000,
+          "p95_mm": 0.015017179069287272,
+          "p99_mm": 0.020718995495087923,
+          "max_mm": 0.029543890683884598
+        },
+        {
+          "mesh": "Full_log_1_round",
+          "original": 73775,
+          "optimized": 10327,
+          "samples": 14000,
+          "p95_mm": 0.015280653210201368,
+          "p99_mm": 0.021082293574965834,
+          "max_mm": 0.03135796345895549
+        },
+        {
+          "mesh": "Full_log_1_hewn",
+          "original": 15313,
+          "optimized": 7655,
+          "samples": 14000,
+          "p95_mm": 2.9914138471049387e-05,
+          "p99_mm": 5.2061694650211825e-05,
+          "max_mm": 9.172635016886708e-05
+        },
+        {
+          "mesh": "Left_log_2_round",
+          "original": 27397,
+          "optimized": 25103,
+          "samples": 14000,
+          "p95_mm": 0.00014931481276436002,
+          "p99_mm": 0.0006478493938922265,
+          "max_mm": 0.0018222856318429058
+        },
+        {
+          "mesh": "Left_log_2_hewn",
+          "original": 3067,
+          "optimized": 3025,
+          "samples": 9424,
+          "p95_mm": 3.5817904769735166e-05,
+          "p99_mm": 4.959406221387036e-05,
+          "max_mm": 9.901159111868925e-05
+        },
+        {
+          "mesh": "Right_log_2_round",
+          "original": 27613,
+          "optimized": 3865,
+          "samples": 13187,
+          "p95_mm": 0.11158794225030061,
+          "p99_mm": 0.1506016744626097,
+          "max_mm": 0.36927881735119755
+        },
+        {
+          "mesh": "Right_log_2_hewn",
+          "original": 2851,
+          "optimized": 2125,
+          "samples": 7743,
+          "p95_mm": 3.7494195088119464e-05,
+          "p99_mm": 5.14732348657127e-05,
+          "max_mm": 0.00013963368908340002
+        },
+        {
+          "mesh": "Left_log_3_round",
+          "original": 27564,
+          "optimized": 22087,
+          "samples": 14000,
+          "p95_mm": 0.002207743255204265,
+          "p99_mm": 0.0037677810176518314,
+          "max_mm": 0.007021849727516983
+        },
+        {
+          "mesh": "Left_log_3_hewn",
+          "original": 2900,
+          "optimized": 2850,
+          "samples": 8907,
+          "p95_mm": 3.5817904769735166e-05,
+          "p99_mm": 4.959406221387036e-05,
+          "max_mm": 9.901159111868925e-05
+        },
+        {
+          "mesh": "Right_log_3_round",
+          "original": 27425,
+          "optimized": 15193,
+          "samples": 14000,
+          "p95_mm": 0.008326031205779494,
+          "p99_mm": 0.00987164296723671,
+          "max_mm": 0.01433979802247229
+        },
+        {
+          "mesh": "Right_log_3_hewn",
+          "original": 3039,
+          "optimized": 1519,
+          "samples": 7126,
+          "p95_mm": 4.1328385144867247e-05,
+          "p99_mm": 5.963914871778751e-05,
+          "max_mm": 0.00011603222525304974
+        },
+        {
+          "mesh": "Left_log_4_round",
+          "original": 27403,
+          "optimized": 12435,
+          "samples": 14000,
+          "p95_mm": 0.11741789090863128,
+          "p99_mm": 0.17751367181387268,
+          "max_mm": 0.23743493047291603
+        },
+        {
+          "mesh": "Left_log_4_hewn",
+          "original": 3061,
+          "optimized": 3020,
+          "samples": 9410,
+          "p95_mm": 3.857319086831848e-05,
+          "p99_mm": 0.004073818997794853,
+          "max_mm": 1.6749269453141356
+        },
+        {
+          "mesh": "Right_log_4_round",
+          "original": 27532,
+          "optimized": 6846,
+          "samples": 14000,
+          "p95_mm": 0.04918450181691593,
+          "p99_mm": 0.06816472347953384,
+          "max_mm": 0.3280073663463263
+        },
+        {
+          "mesh": "Right_log_4_hewn",
+          "original": 2932,
+          "optimized": 1254,
+          "samples": 6563,
+          "p95_mm": 4.257778100958444e-05,
+          "p99_mm": 6.403814508639547e-05,
+          "max_mm": 0.00015595853895101312
+        },
+        {
+          "mesh": "Full_log_5_round",
+          "original": 73772,
+          "optimized": 44604,
+          "samples": 14000,
+          "p95_mm": 0.0016645325710462737,
+          "p99_mm": 0.0019154746367131676,
+          "max_mm": 0.0039878111389332295
+        },
+        {
+          "mesh": "Full_log_5_hewn",
+          "original": 15316,
+          "optimized": 7658,
+          "samples": 14000,
+          "p95_mm": 0.00010506740166637443,
+          "p99_mm": 0.00020084209500526186,
+          "max_mm": 0.0003917602829562614
+        },
+        {
+          "mesh": "Full_log_6_round",
+          "original": 87552,
+          "optimized": 12256,
+          "samples": 14000,
+          "p95_mm": 0.015041286927344726,
+          "p99_mm": 0.020688597735428645,
+          "max_mm": 0.030696298771184523
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_000",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_001",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_002",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_003",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_004",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_005",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_006",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_007",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Polyamide_008",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Polyamide_009",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_010",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Profile_011",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Outer_gasket_012",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Outer_frame_Inner_gasket_013",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Mullion_014",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Mullion_exterior_step_015",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Fixed_glass_outer_seal_016",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Fixed_glazing_bead_017",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Fixed_glass_inner_seal_018",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_0_0_019",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_0_1_020",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_0_2_021",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_0_0_022",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_0_0_023",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_0_1_024",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_0_1_025",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_026",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_027",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_028",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_029",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_030",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_031",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_032",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_033",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Polyamide_034",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Polyamide_035",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Profile_036",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Glazing_gasket_037",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Glazing_bead_038",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Opening_sash_Inner_glass_gasket_039",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_1_0_040",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_1_1_041",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_pane_1_2_042",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_1_0_043",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_1_0_044",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Warm_edge_1_1_045",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_IGU_edge_seal_1_1_046",
+          "original": 32,
+          "optimized": 32,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Handle_rose_047",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Handle_spindle_048",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Handle_lever_049",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Hinge_cover_050",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Hinge_cover_051",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Sill_support_profile_052",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_External_sill_folded_sheet_053",
+          "original": 30,
+          "optimized": 30,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Raised_end_dam_054",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Raised_end_dam_055",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Drainage_cap_056",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Right_Window_Drainage_cap_057",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_left",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_right",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_bottom",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Buck_top",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Casing_left",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Casing_right",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Casing_header",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        },
+        {
+          "mesh": "Casing_lower",
+          "original": 12,
+          "optimized": 12,
+          "samples": 0,
+          "max_mm": 0.0,
+          "p95_mm": 0.0,
+          "p99_mm": 0.0
+        }
+      ]
+    }
+  ],
+  "editorPacks": [
+    {
+      "file": "FORMA_RUBLENOE_V10_V11_EDITOR_PACK_LOD1.json",
+      "original": 76096,
+      "optimized": 16865,
+      "max_sample_mm": 1.612490792734815,
+      "worst_primitive_p95_mm": 0.48475008645571666,
+      "samples": 85908,
+      "original_bytes": 9581654,
+      "optimized_bytes": 7838813,
+      "primitives": [
+        {
+          "template": "cornerX",
+          "part": 0,
+          "original": 16845,
+          "optimized": 2525,
+          "samples": 11352,
+          "p95_mm": 0.19965855970688,
+          "p99_mm": 0.4271968546526106,
+          "max_mm": 1.3980983533814606
+        },
+        {
+          "template": "cornerX",
+          "part": 1,
+          "original": 7155,
+          "optimized": 1073,
+          "samples": 8925,
+          "p95_mm": 0.029155245002102984,
+          "p99_mm": 0.2020593951933979,
+          "max_mm": 0.5501488540665174
+        },
+        {
+          "template": "plainX",
+          "part": 0,
+          "original": 9024,
+          "optimized": 1352,
+          "samples": 9291,
+          "p95_mm": 0.3389812883557369,
+          "p99_mm": 0.4681007328822909,
+          "max_mm": 0.7099145780704785
+        },
+        {
+          "template": "endX",
+          "part": 0,
+          "original": 1344,
+          "optimized": 200,
+          "samples": 2625,
+          "p95_mm": 0.48475008645571666,
+          "p99_mm": 0.8457736835740436,
+          "max_mm": 1.3004002280821865
+        },
+        {
+          "template": "cornerZ",
+          "part": 0,
+          "original": 16767,
+          "optimized": 2515,
+          "samples": 11355,
+          "p95_mm": 0.2344331704789604,
+          "p99_mm": 0.47238807898304497,
+          "max_mm": 1.612490792734815
+        },
+        {
+          "template": "cornerZ",
+          "part": 1,
+          "original": 7233,
+          "optimized": 1083,
+          "samples": 8945,
+          "p95_mm": 0.022687424739411727,
+          "p99_mm": 0.16875834775341406,
+          "max_mm": 0.3946027753579978
+        },
+        {
+          "template": "plainZ",
+          "part": 0,
+          "original": 9216,
+          "optimized": 1382,
+          "samples": 9339,
+          "p95_mm": 0.3480300603959874,
+          "p99_mm": 0.47921778285584266,
+          "max_mm": 0.7737275203928764
+        },
+        {
+          "template": "endZ",
+          "part": 0,
+          "original": 1344,
+          "optimized": 201,
+          "samples": 2637,
+          "p95_mm": 0.4187092976676911,
+          "p99_mm": 0.6390173668357341,
+          "max_mm": 0.8214884972300138
+        },
+        {
+          "template": "jamb",
+          "part": 0,
+          "original": 4101,
+          "optimized": 3507,
+          "samples": 12009,
+          "p95_mm": 0.0003188699421563078,
+          "p99_mm": 0.0006681922016857875,
+          "max_mm": 0.002147256128668866
+        },
+        {
+          "template": "jamb",
+          "part": 1,
+          "original": 3067,
+          "optimized": 3027,
+          "samples": 9430,
+          "p95_mm": 8.773114999927857e-06,
+          "p99_mm": 1.63904713068503e-05,
+          "max_mm": 4.2656999227190166e-05
+        }
+      ]
+    },
+    {
+      "file": "FORMA_RUBLENOE_V10_V11_EDITOR_PACK_LOD2.json",
+      "original": 76096,
+      "optimized": 12048,
+      "max_sample_mm": 6.842899284392104,
+      "worst_primitive_p95_mm": 2.090525047258602,
+      "samples": 78008,
+      "original_bytes": 9581654,
+      "optimized_bytes": 7679524,
+      "primitives": [
+        {
+          "template": "cornerX",
+          "part": 0,
+          "original": 16845,
+          "optimized": 925,
+          "samples": 8699,
+          "p95_mm": 1.0940669532832938,
+          "p99_mm": 2.0241119448201257,
+          "max_mm": 4.91362268582518
+        },
+        {
+          "template": "cornerX",
+          "part": 1,
+          "original": 7155,
+          "optimized": 629,
+          "samples": 8251,
+          "p95_mm": 2.090525047258602,
+          "p99_mm": 3.1324652089296006,
+          "max_mm": 4.887608291129837
+        },
+        {
+          "template": "plainX",
+          "part": 0,
+          "original": 9024,
+          "optimized": 495,
+          "samples": 7802,
+          "p95_mm": 0.7714824935187213,
+          "p99_mm": 1.1787568950472804,
+          "max_mm": 2.3653227670280663
+        },
+        {
+          "template": "endX",
+          "part": 0,
+          "original": 1344,
+          "optimized": 200,
+          "samples": 2625,
+          "p95_mm": 0.48475008645571666,
+          "p99_mm": 0.8457736835740436,
+          "max_mm": 1.3004002280821865
+        },
+        {
+          "template": "cornerZ",
+          "part": 0,
+          "original": 16767,
+          "optimized": 1475,
+          "samples": 9795,
+          "p95_mm": 1.249622786476273,
+          "p99_mm": 2.7681621561387084,
+          "max_mm": 6.842899284392104
+        },
+        {
+          "template": "cornerZ",
+          "part": 1,
+          "original": 7233,
+          "optimized": 1083,
+          "samples": 8945,
+          "p95_mm": 0.022687424739411727,
+          "p99_mm": 0.16875834775341406,
+          "max_mm": 0.3946027753579978
+        },
+        {
+          "template": "plainZ",
+          "part": 0,
+          "original": 9216,
+          "optimized": 506,
+          "samples": 7815,
+          "p95_mm": 0.7237709975275453,
+          "p99_mm": 1.0172127487405203,
+          "max_mm": 1.9936302808550754
+        },
+        {
+          "template": "endZ",
+          "part": 0,
+          "original": 1344,
+          "optimized": 201,
+          "samples": 2637,
+          "p95_mm": 0.4187092976676911,
+          "p99_mm": 0.6390173668357341,
+          "max_mm": 0.8214884972300138
+        },
+        {
+          "template": "jamb",
+          "part": 0,
+          "original": 4101,
+          "optimized": 3507,
+          "samples": 12009,
+          "p95_mm": 0.0003188699421563078,
+          "p99_mm": 0.0006681922016857875,
+          "max_mm": 0.002147256128668866
+        },
+        {
+          "template": "jamb",
+          "part": 1,
+          "original": 3067,
+          "optimized": 3027,
+          "samples": 9430,
+          "p95_mm": 8.773114999927857e-06,
+          "p99_mm": 1.63904713068503e-05,
+          "max_mm": 4.2656999227190166e-05
+        }
+      ]
+    }
+  ]
+}
