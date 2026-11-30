@@ -25,9 +25,11 @@ export function importedWindowPose(T,wall,x,y){const f=frame(T,wall.normal),p=f.
 export function importedWallPoint(T,wall,p){return coords(p,frame(T,wall.normal));}
 function shape(T,points){const s=new T.Shape();points.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));s.closePath();return s;}
 export function cutImportedWalls(T,group,nodes,parts){
+ group.userData.importWallConflicts=[];
  const completed=new Set(),sets=new Map();for(const p of parts||[]){if(['window','door','opening'].includes(p.kind)&&p.importWall){const id=p.importWall.meshId;if(!sets.has(id))sets.set(id,[]);sets.get(id).push(p);}}
- for(const [id,openings] of sets){const mesh=nodes.find(n=>n.userData.extMeshId===id);if(!mesh)continue;const wall=openings[0].importWall,f=frame(T,wall.normal),lo=wall.lo,hi=wall.hi;
- const current=inspectImportedWall(T,group,mesh,f.n);if(!current||[...lo,...hi].some((v,i)=>Math.abs(v-[...current.lo,...current.hi][i])>.005))continue;
+ for(const [id,openings] of sets){const mesh=nodes.find(n=>n.userData.extMeshId===id);if(!mesh){group.userData.importWallConflicts.push(...openings.map(p=>p.id));continue;}const wall=openings[0].importWall,f=frame(T,wall.normal),lo=wall.lo,hi=wall.hi;
+ const current=inspectImportedWall(T,group,mesh,f.n);if(!current||[...lo,...hi].some((v,i)=>Math.abs(v-[...current.lo,...current.hi][i])>.005)){group.userData.importWallConflicts.push(...openings.map(p=>p.id));continue;}
+ const valid=openings.every((p,i)=>{const w=p.window.width,h=p.window.height,x=p.importX,y=p.importY;if(![w,h,x,y].every(Number.isFinite)||w<.35||h<.35||x-w/2<lo[0]+.115||x+w/2>hi[0]-.115||y<lo[1]-.001||y+h>hi[1]-.115||!Array.isArray(p.window.contour))return false;return !openings.slice(0,i).some(q=>Math.abs(q.importX-x)<(q.window.width+w)/2+.075&&q.importY<y+h+.075&&q.importY+q.window.height>y-.075);});if(!valid){group.userData.importWallConflicts.push(...openings.map(p=>p.id));continue;}
  const floorCuts=openings.filter(p=>p.kind==='door'&&Math.abs(p.importY-lo[1])<.005).sort((a,b)=>a.importX-b.importX),poly=[[lo[0],lo[1]]];
  for(const p of floorCuts){const w=p.window.width,h=p.window.height,x=p.importX;poly.push([x-w/2,lo[1]],[x-w/2,lo[1]+h],[x+w/2,lo[1]+h],[x+w/2,lo[1]]);}
  poly.push([hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]);const outer=shape(T,poly);
