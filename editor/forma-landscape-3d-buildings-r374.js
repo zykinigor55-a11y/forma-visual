@@ -1,4 +1,4 @@
-import {createPart as makeExteriorWindowP374} from './forma-exterior-r375.js?v=R395';
+import {createPart as makeExteriorWindowP374} from './forma-exterior-r375.js?v=R397';
 import {reflowOpening,openingOverlap} from './forma-openings-r395.js?v=R395';
 /* FORMA architectural houses: metrically correct footprints, distinct facade
  * systems and real roof planes. These are editable, procedural Three.js models.
