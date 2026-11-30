@@ -1,4 +1,4 @@
-import {prepareRecognizedRoof} from './forma-house-recognition-r393.js?v=R393';
+import {prepareRecognizedRoof,invalidateRecognition} from './forma-house-recognition-r393.js?v=R394';
 import {cutImportedWalls} from './forma-imported-wall-r375.js?v=375';
 import {buildWindow} from './forma-windows-v5.js?v=5';
 export const FINISHES={
@@ -130,7 +130,7 @@ export function createPart(T,p){const g=new T.Group(),m=new T.MeshStandardMateri
  }
 }
  g.userData.exteriorPart=p.id;g.traverse(n=>{if(n.isMesh){n.userData.exteriorPart=p.id;n.userData.formaWeatherableSurface=true;}});return g;}
-export function applyExterior(T,group,data){tagMeshes(group);if(group.userData.archStyle==='custom-glb'){try{prepareRecognizedRoof(T,group,data);}catch(e){console.warn('FORMA geometry recognition fallback',e);}}const nodes=[];group.traverse(n=>{if(n.isMesh&&n.userData.extMeshId!=null)nodes.push(n);});for(const n of nodes){const p=data?.finishes?.[n.userData.extMeshId];if(p)applyFinish(T,group,n,p);}
+export function applyExterior(T,group,data,resolveParts){tagMeshes(group);const overrides=data?.surfaceOverrides||{};group.traverse(n=>{if(n.isMesh&&overrides[n.userData.extMeshId])n.userData.formaSurfaceOverride=overrides[n.userData.extMeshId];});if(group.userData.archStyle==='custom-glb'){try{prepareRecognizedRoof(T,group,data);}catch(e){console.warn('FORMA geometry recognition fallback',e);}}let changed=false;group.traverse(n=>{const kind=overrides[n.userData.extMeshId];if(n.isMesh&&kind&&n.userData.formaSurfaceOverride!==kind){n.userData.formaSurfaceOverride=kind;changed=true;}});if(changed)invalidateRecognition(group);if(resolveParts&&data?.parts?.length){try{data={...data,parts:resolveParts(group,data.parts)};}catch(e){console.warn('FORMA anchor fallback',e);}}const nodes=[];group.traverse(n=>{if(n.isMesh&&n.userData.extMeshId!=null)nodes.push(n);});for(const n of nodes){const p=data?.finishes?.[n.userData.extMeshId];if(p)applyFinish(T,group,n,p);}
  if(data?.parts?.some(p=>p.kind==='drainAssembly')){for(const n of nodes){const tag=(n.userData.architecturePart||'')+' '+n.name;if(!n.userData.exteriorPart&&/^(gutter|downpipe|flat-roof-scupper|scupper-drip)/i.test(tag.trim()))n.visible=false;}}
  const completed=cutImportedWalls(T,group,nodes,data?.parts);for(const p of data?.parts||[]){if(p.kind==='window'&&(p.facadeOpening||p.importWall&&!completed.has(p.id)))continue;try{const o=createPart(T,p);o.position.fromArray(p.position);if(p.quaternion)o.quaternion.fromArray(p.quaternion);group.add(o);}catch(e){console.warn('Exterior element skipped',e);}}
 }
