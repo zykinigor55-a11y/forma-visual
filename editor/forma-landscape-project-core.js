@@ -16,7 +16,7 @@ export const GROUPS=Object.freeze([
  {id:'pavers',name:'Брусчатка',qty:6,symbol:'▤'},
  {id:'fills',name:'Отсыпки',qty:9,symbol:'░'},
  {id:'lights',name:'Светильники',qty:11,symbol:'☼'},
- {id:'lawns',name:'Газоны',qty:4,symbol:'≋'},
+ {id:'lawns',name:'Газоны',qty:10,symbol:'≋'},
  {id:'ponds',name:'Водоёмы',qty:3,symbol:'≈'},
  {id:'pools',name:'Бассейны',qty:3,symbol:'▣'},
  {id:'boulders',name:'Валуны',qty:4,symbol:'⬡'}
@@ -104,7 +104,13 @@ export const CATALOG=Object.freeze([
  ['formal','Коротко стриженный · партерный газон','#79a24e','formal'],
  ['universal','Универсальный газон · классический','#779853','universal'],
  ['shade','Теневыносливый газон · плотный','#4c7950','shade'],
- ['meadow','Луговой газон · разнотравье','#769b4b','meadow']
+ ['meadow','Луговой газон · разнотравье','#769b4b','meadow'],
+ ['striped','Полосы от косилки','#87996d','striped'],
+ ['forest','Лесной газон','#7b8d68','forest'],
+ ['clover','Газон с клевером','#81996e','clover'],
+ ['wheat','Поле сухих колосьев','#b9aa79','wheat'],
+ ['dandelion','С жёлтыми одуванчиками','#8e9e73','dandelion'],
+ ['dandelionPuff','С пушистыми одуванчиками','#8e9e73','dandelionPuff']
  ].map(([id,name,color,texture])=>({id,group:'lawns',name,color,texture})),
  ...[
  {id:'pool-fixed',group:'pools',name:'Стационарный бассейн',color:'#5a99ad',diameter:8,width:4,height:1.5},
