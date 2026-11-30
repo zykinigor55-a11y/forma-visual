@@ -34,6 +34,26 @@
      poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy,v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
      let pieces=roofCuts?roofCuts.map(s=>cutPlane(clip(clip(poly,0,s.a,1),0,s.b,-1),v=>s.ha+(s.hb-s.ha)*(v[0]-s.a)/(s.b-s.a)+s.cross*v[2]-s.clearance-v[1])):[poly];
      for(let notch of activeNotches)pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
+     // Mill the horizontal casing seats into the existing approved lafet surface.
+     // Split at every transition boundary before moving vertices; keep the original UV and aperture.
+     if(type==='lafet'&&!roofCuts&&openings.length){
+      const fade=.035*sx,cap=.40*width;
+      for(let o of openings){
+       const board=o.casingWidth??.14,l=o.x-o.width/2-board-.015,r=o.x+o.width/2+board+.015;
+       const bands=[[o.bottom+o.height,o.bottom+o.height+board+.015]];
+       if(o.kind!=='door')bands.push([o.bottom-board-.015,o.bottom]);
+       for(let [low,high] of bands){
+        const limits=[[0,l-fade],[0,l],[0,r],[0,r+fade],[1,low-fade],[1,low],[1,high],[1,high+fade]];
+        pieces=pieces.flatMap(poly=>{
+         let xx=poly.map(v=>v[0]),yy=poly.map(v=>v[1]);
+         if(Math.max(...xx)<l-fade||Math.min(...xx)>r+fade||Math.max(...yy)<low-fade||Math.min(...yy)>high+fade)return [poly];
+         let cells=[poly];
+         for(let [axis,k] of limits)cells=cells.flatMap(q=>{let values=q.map(v=>v[axis]);if(Math.min(...values)>=k-eps||Math.max(...values)<=k+eps)return [q];return [clip(q,axis,k,1),clip(q,axis,k,-1)].filter(p=>p.length>=3)});
+         return cells.map(q=>q.map(v=>{let a=clamp(Math.min((v[0]-l+fade)/fade,(r+fade-v[0])/fade,(v[1]-low+fade)/fade,(high+fade-v[1])/fade),0,1),z=Math.abs(v[2]);return [v[0],v[1],Math.sign(v[2])*(z-a*Math.max(0,z-cap)),v[3],v[4]]}));
+        });
+       }
+      }
+     }
      const va=source[1].map((v,i)=>v-source[0][i]),vb=source[2].map((v,i)=>v-source[0][i]),normal=[va[1]*vb[2]-va[2]*vb[1],va[2]*vb[0]-va[0]*vb[2],va[0]*vb[1]-va[1]*vb[0]],nx=Math.abs(normal[0])/(Math.hypot(...normal)||1);
      const isEnd=part.tex===5||nx>.94&&role!=='plain',tex=isEnd?(type==='lafet'?5:2):(type==='lafet'?4:type==='log'?3:7);
      // Continuous metric grain on the assembled crown; separate end grain.
