@@ -10,7 +10,3 @@ class_name = "FormaRenderJob"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FormaRenderJob"]
-
-[[r2_buckets]]
-binding = "RENDER_STORE"
-bucket_name = "forma-render-jobs"
