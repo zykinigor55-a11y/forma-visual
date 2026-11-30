@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R362 · Studio</title>
+<title>FORMA LANDSCAPE · R363 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p36">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -5948,9 +5948,25 @@ async function renderOutputImageR175(url,aspect='auto',file='png',guide=false){
  let cw=w,ch=h;if(aspect!=='auto'){const [a,b]=aspect.split(':').map(Number),r=a/b;if(w/h>r)cw=Math.max(1,Math.round(h*r));else ch=Math.max(1,Math.round(w/r));}
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d');if(!ctx)throw Error('Не удалось подготовить формат кадра');ctx.imageSmoothingEnabled=!guide;ctx.drawImage(img,Math.floor((w-cw)/2),Math.floor((h-ch)/2),cw,ch,0,0,cw,ch);return {url:c.toDataURL(file==='jpeg'?'image/jpeg':'image/png',.95),width:cw,height:ch,originalWidth:w,originalHeight:h};
 }
+// R363: retry only read-only availability checks. A dispatched POST is never blindly replayed.
+const renderDelayR363=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function coreReadyR363(onWait=()=>{},isCancelled=()=>false){
+ let last='API недоступен';
+ for(let i=0;i<3;i++){
+  if(isCancelled())return false;
+  try{
+   const response=await fetch(FORMA_COREINFRA_URL+'/api/status',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+   const health=await response.json();
+   if(response.ok&&health?.ready&&health.provider==='CoreInfra')return true;
+   last='HTTP '+response.status+' · API не готов';
+  }catch(e){last=e?.message||'Нет связи с Worker';}
+  if(i<2){onWait('Бесплатная проверка API '+(i+1)+'/3 · '+last);await renderDelayR363(2000*(i+1));}
+ }
+ return false;
+}
 async function renderFourSeasonsR362(settings,precision){
  if(aiRenderActive||!camera?.isPerspectiveCamera)return;
- if(!confirm('Создать четыре отдельных платных рендера: весна, лето, осень, зима. Камера, формат и проект фиксируются. Автоматические платные повторы отключены. Продолжить?'))return;
+ if(!confirm('Создать четыре отдельных платных рендера: весна, лето, осень, зима. Камера, формат и проект фиксируются. При сбое следующий сезон продолжится после бесплатной проверки API. Повтор сбойного кадра без проверки списаний запрещён. Продолжить?'))return;
  const original=doc.atmosphere.season,pose={position:camera.position.clone(),quaternion:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom,target:controls?.target?.clone(),size:renderer.getSize(new THREE.Vector2())};
  const enabled=controls?.enabled;
  const seasons=[['spring','Весна'],['summer','Лето'],['autumn','Осень'],['winter','Зима']];
@@ -5960,15 +5976,23 @@ async function renderFourSeasonsR362(settings,precision){
  const restorePose=()=>{camera.position.copy(pose.position);camera.quaternion.copy(pose.quaternion);camera.fov=pose.fov;camera.zoom=pose.zoom;if(pose.target&&controls?.target)controls.target.copy(pose.target);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);renderGate.invalidate();};
  const changeSeason=value=>{doc.atmosphere.season=value;const old=cachedGroundTexture;cachedGroundTexture=null;rebuild();old?.dispose();syncWeatherIntensityControls();restorePose();};
  try{
-  if(controls)controls.enabled=false;heldWalkKeys.clear();let done=0;
+  if(controls)controls.enabled=false;heldWalkKeys.clear();let done=0,failed=0,attempted=0;
   for(const [season,label] of seasons){
    if(cancelled)break;
    const size=renderer.getSize(new THREE.Vector2());if(settings.aspect==='auto'&&Math.abs(size.x/size.y-pose.size.x/pose.size.y)>.005){info.textContent='Формат экрана изменился. Серия остановлена.';break;}
-   info.textContent=(done+1)+'/4 · '+label;changeSeason(season);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));restorePose();
-   const result=await renderAi({model:'nano-banana-2.1',label:label},precision,settings);
-   if(!result?.url){info.textContent='Серия остановлена: '+label+' — API не вернул кадр. Повтор не отправлен.';break;}
+   info.textContent=(attempted+1)+'/4 · '+label;changeSeason(season);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));restorePose();if(cancelled)break;attempted++;
+   const result=await renderAi({model:'nano-banana-2.1',label:label,isCancelled:()=>cancelled},precision,settings);
+   if(!result?.url){
+    failed++;const cell=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('p');cell.style.cssText='padding:10px;border:1px solid #78654d;border-radius:8px';name.textContent=label+' · '+(result?.billingUnknown?'Списание не подтверждено':'Кадр не получен');detail.style.cssText='font-size:12px;overflow-wrap:anywhere';detail.textContent=result?.error||'Запрос не завершён';cell.append(name,detail);grid.append(cell);
+    $('#aiProgress').hidden=true;
+    if(cancelled||result?.fatal){info.textContent='Готово '+done+'/4 · пропущено '+failed+' · серия остановлена: '+(result?.error||'отменено');break;}
+    info.textContent='Готово '+done+'/4 · пропущено '+failed+' · '+label+' не повторяем. Проверяем связь бесплатно.';
+    if(location.hostname==='zykinigor55-a11y.github.io'&&!await coreReadyR363(m=>{info.textContent=m;},()=>cancelled)){info.textContent='Готово '+done+'/4 · пропущено '+failed+' · API недоступен или серия отменена. Готовые кадры сохранены в этом окне.';break;}
+    if(cancelled)break;
+    continue;
+   }
    const cell=document.createElement('div'),img=document.createElement('img'),link=document.createElement('a'),name=document.createElement('strong');name.textContent=label+(result.incomplete?' · проверить кадр':'');img.src=result.url;img.alt=label;img.style.cssText='width:100%;display:block;border-radius:8px;margin:6px 0';link.href=result.url;link.download='FORMA-'+season+(result.url.startsWith('data:image/jpeg')?'.jpg':'.png');link.textContent='Скачать';cell.append(name,img,link);grid.append(cell);done++;
-   info.textContent='Готово '+done+'/4'+(cancelled?' · остановлено':'');
+   info.textContent='Готово '+done+'/4 · пропущено '+failed+(cancelled?' · остановлено':'');
   }
  }catch(e){info.textContent='Серия остановлена: '+(e?.message||e);}
  finally{try{changeSeason(original);}catch(e){info.textContent+=' · Не удалось восстановить сезон: '+e.message;}if(controls)controls.enabled=enabled;stop.disabled=false;stop.textContent='Закрыть';stop.onclick=()=>{dialog.close();dialog.remove();};}
@@ -5983,6 +6007,7 @@ async function renderAi(series=null,precision=null,settings=null){
  resetAiProgress(settings?.aspect||'auto');
  setAiProgress('preparing',series?'Кадр '+series.label:'Готовим фотореалистичный рендер текущего ракурса…');
  status('AI-рендер: подготовка исходной 3D-сцены и запрос в очередь…');
+ let dispatchedR363=false,fatalR363=false,billingUnknownR363=false;
  try{
   setAiProgress('capturing',series?'Снимаем кадр '+series.label:'Снимаем 3D-кадр в повышенном качестве с солнечными тенями…');
   if(precision&&!camera.isPerspectiveCamera)throw Error('Для точного рендера выберите 3D или Прогулку.');
@@ -6068,21 +6093,28 @@ async function renderAi(series=null,precision=null,settings=null){
   let response;
   if(location.hostname==='zykinigor55-a11y.github.io'){
    if(model!=='nano-banana-2.1')throw Error('На GitHub сейчас подключается только фотографический режим Nano Banana.');
-   const health=await fetch(FORMA_COREINFRA_URL+'/api/status',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
-   if(!health?.ready||health.provider!=='CoreInfra')throw Error('Cloudflare Worker ещё не настроен под CoreInfra. Проверьте код и два секрета.');
+   if(!await coreReadyR363(m=>setAiProgress('preparing',m),series?.isCancelled||(()=>false))){fatalR363=true;throw Error('API недоступен после бесплатных проверок. Платный запрос не отправлен.');}
    if(!formaAccessTokenR274)requestFormaTokenR300();
-   if(!formaAccessTokenR274)throw Error('Генерация отменена: пароль не введён.');
+   if(!formaAccessTokenR274){fatalR363=true;throw Error('Генерация отменена: пароль не введён. Платный запрос не отправлен.');}
    const p=JSON.parse(payload);
    const winter309=sceneInfo.atmosphere?.season==='winter',effective309=winter309?{...sceneInfo,rivers:sceneInfo.rivers.map(o=>({...o,river:winterEffectiveWaterR308(normalizeRiver(o),'river','winter')})),basins:sceneInfo.basins.map(o=>({...o,basin:winterEffectiveWaterR308(normalizeBasin(o),o.type==='sea'?'sea':'lake','winter')}))}:sceneInfo;const seaLock310=openWinterSeaLockR310(sceneInfo);const priority306=seaLock310+'\n'+photoWeatherWaterPriorityR306(effective309)+'\n'+winterWaterPromptR308(sceneInfo)+'\n'+photoRoofLandscapeLockR309(sceneInfo);p.prompt=priority306+'\n\n'+(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo)+'\n\n'+photoTreeLockR280(sceneInfo)+'\n\n'+photoCameraLockR285(sceneInfo)+'\n\n'+photoSceneLockR286(sceneInfo)+'\n\n'+photoConiferWetR289(sceneInfo)+'\n\n'+photoSurfaceDetailR295(sceneInfo)+'\n\n'+photoPathMaterialLockR296(sceneInfo)+'\n\n'+photoWaterLockR299(effective309)+'\n\n'+riverPrompt(effective309.rivers,false)+'\n\n'+basinPrompt(effective309.basins,false)+'\n\n'+priority306+'\n'+seaLock310+'\n\nOUTPUT FRAME: '+(p.outputAspect&&p.outputAspect!=='auto'?p.outputAspect:'same as the supplied image')+'. Match source image aspect and orientation exactly. Never crop or rotate. Source pixels '+sourceCheck.naturalWidth+' × '+sourceCheck.naturalHeight+'.';
    if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const contract=photoClosedWorldR362(sceneInfo);p.prompt=contract+'\n\n'+p.prompt+'\n\n'+contract;}
+   if(series?.isCancelled?.()){fatalR363=true;throw Error('Серия отменена до платного запроса.');}
+   dispatchedR363=true;billingUnknownR363=true;
    response=await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
-   if(response.status===401)clearFormaTokenR300();
+   if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
    const transport=window.FORMA_RENDER_QUEUE?.fetch||fetch;
+   dispatchedR363=true;billingUnknownR363=true;
    response=await transport('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
   }
   const data=await response.json().catch(()=>({}));
-  if(!response.ok||!data.images?.[0])throw Error(data.error||'Сервер не вернул изображение. Повторный платный запрос не запускался.');
+  if(!response.ok||!data.images?.[0]){
+   const message=String(data.error||('HTTP '+response.status+' · сервер не вернул изображение'));
+   fatalR363=fatalR363||[400,401,402,403,413,422,429].includes(response.status)||/payment.required|cost.limit.reached|недостаточно средств|недостаточн.{0,12}баланс|пополните баланс|invalid.api.key/i.test(message);
+   throw Error(message);
+  }
+  billingUnknownR363=false;
   let url='data:'+(data.mimes?.[0]||'image/png')+';base64,'+data.images[0];
   const nativeImage=new Image();nativeImage.src=url;await nativeImage.decode();const nativeSize=nativeImage.naturalWidth+' × '+nativeImage.naturalHeight+' px';
   const aspectMismatch=Math.abs(nativeImage.naturalWidth/nativeImage.naturalHeight/requestedRatio-1)>.025;
@@ -6105,8 +6137,10 @@ async function renderAi(series=null,precision=null,settings=null){
   $('#aiResult').hidden=false;
   status(incomplete?'Внимание: нижняя часть результата выглядит неполной. Проверьте PNG перед скачиванием.':'AI-изображение получено через '+modelName+'. Исходная 3D-геометрия не изменена.');
  }catch(error){
-  const message='Ошибка AI: '+(error?.message||'Неизвестная ошибка');
-  setAiProgress('failed',message);$('#aiProgress').hidden=false;status(message);
+  const reason=error?.message||'Неизвестная ошибка';
+  const message='Ошибка AI: '+reason+(billingUnknownR363?' · Списание не подтверждено. Проверьте историю CoreInfra. Повтор автоматически не отправлен.':(!dispatchedR363?' · Платный запрос не отправлен.':' · Повтор автоматически не отправлен.'));
+  setAiProgress('failed',message);$('#aiProgress').hidden=!!series;status(message);
+  if(series)return {error:message,billingUnknown:billingUnknownR363,fatal:fatalR363};
  }finally{aiRenderActive=false;btn.disabled=false;
   if(aiProgressTicker!==null){clearInterval(aiProgressTicker);aiProgressTicker=null}
  }
