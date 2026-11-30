@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R363 · Studio</title>
+<title>FORMA LANDSCAPE · R364 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p37">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -1195,7 +1195,14 @@ html[data-forma-theme=light] .plant-catalog .plant-detail-preview:not(.plant-gro
 import * as THREE from 'three';
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=all-plant-growth-cards';
 import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362} from './forma-landscape-project-prompts.js?v=R362';
+import {createDurableRenderClient} from './forma-durable-render-r364.js?v=364';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
+const FORMA_DURABLE_QUEUE_URL='https://forma-visual-queue.zykinigor55.workers.dev';
+const useDurableQueueR364=new URLSearchParams(location.search).get('queue')==='1';
+const durableQueueR364=createDurableRenderClient({base:FORMA_DURABLE_QUEUE_URL,getToken:()=>formaAccessTokenR274,onStatus:(phase,j)=>{
+ const labels={queued:'Задание сохранено на сервере',running:'AI генерирует на сервере',recovering:'Связь потеряна. Восстанавливаем то же задание',completed:'Загружаем сохранённый кадр',unknown:'Проверить списание CoreInfra'};
+ setAiProgress(phase, (labels[phase]||phase)+' · '+(j.jobId||''));
+}});
 const formaTokenKeyR300='forma-render-device-token-r300';
 let formaAccessTokenR274='';try{formaAccessTokenR274=localStorage.getItem(formaTokenKeyR300)||'';}catch{}
 function requestFormaTokenR300(){if(formaAccessTokenR274)return formaAccessTokenR274;const v=String(window.prompt('Введите пароль FORMA один раз. Он сохранится в этом браузере.')||'').trim();if(v&&/^[\x21-\x7e]+$/.test(v)){formaAccessTokenR274=v;try{localStorage.setItem(formaTokenKeyR300,v);}catch{}}return formaAccessTokenR274;}
@@ -1994,6 +2001,8 @@ function openRenderMenuR75(reason=''){
  card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(false,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
  card.querySelector('[data-ai]').onclick=()=>{const settings=frameSettings();const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
  const seasonsButton=document.createElement('button');seasonsButton.textContent='4 сезона · один ракурс';seasonsButton.style.minHeight='44px';seasonsButton.disabled=unavailable||aiRenderActive||!camera?.isPerspectiveCamera;card.querySelector('[data-ai]').after(seasonsButton);seasonsButton.onclick=()=>{const settings={...frameSettings(),fitHouse:false};const precise=mode.value==='precision';closeRenderMenuR75();renderFourSeasonsR362(settings,precise);};
+ const recovery=document.createElement('button');recovery.textContent='История / восстановить рендер';recovery.disabled=aiRenderActive;card.querySelector('[data-ai]').after(recovery);recovery.onclick=()=>{closeRenderMenuR75();openDurableHistoryR364();};
+ if(useDurableQueueR364){const note=document.createElement('small');note.textContent='R364 · серверная очередь (тестовый режим). При недоступности очереди платный запрос не отправляется.';card.append(note);}
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
 }
 function renderSafeGPU75(reason=''){
@@ -6085,6 +6094,14 @@ async function coreReadyR363(onWait=()=>{},isCancelled=()=>false){
  }
  return false;
 }
+function openDurableHistoryR364(){
+ const d=document.createElement('dialog');d.style.cssText='width:min(92vw,520px);max-height:85dvh;overflow:auto;background:#24282a;color:#edf0ef;border:1px solid #505b56;border-radius:14px;padding:18px';
+ const h=document.createElement('h3');h.textContent='История серверных рендеров';const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(h);
+ const list=durableQueueR364.list();if(!list.length){const p=document.createElement('p');p.textContent='Нет заданий серверной очереди. Старые прямые запросы восстановить через неё нельзя.';d.append(p);}
+ for(const j of list){const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #555;display:grid;gap:6px';const label=document.createElement('small');label.textContent=new Date(j.created).toLocaleString('ru-RU')+' · '+(j.season||'')+' · '+j.status+' · '+j.id;const btn=document.createElement('button');btn.textContent='Восстановить без генерации';row.append(label,btn);d.append(row);
+ btn.onclick=async()=>{if(aiRenderActive)return;if(!formaAccessTokenR274)requestFormaTokenR300();if(!formaAccessTokenR274)return;aiRenderActive=true;btn.disabled=true;label.textContent='Проверяем '+j.id;try{const response=await durableQueueR364.poll(j.id),data=await response.json();const src='data:'+(data.mimes?.[0]||'image/png')+';base64,'+data.images[0];const a=document.createElement('a');a.href=src;a.download='FORMA-recovered-'+j.id+(src.startsWith('data:image/jpeg')?'.jpg':src.startsWith('data:image/webp')?'.webp':'.png');a.textContent='Скачать готовый кадр';const im=document.createElement('img');im.src=src;im.style.cssText='width:100%;border-radius:8px';row.append(im,a);label.textContent='Готовый кадр восстановлен. Новая генерация не запускалась.';}catch(e){label.textContent=e.message;}finally{btn.disabled=false;aiRenderActive=false;}};}
+ d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
 async function renderFourSeasonsR362(settings,precision){
  if(aiRenderActive||!camera?.isPerspectiveCamera)return;
  if(!confirm('Создать четыре отдельных платных рендера: весна, лето, осень, зима. Камера, формат и проект фиксируются. При сбое следующий сезон продолжится после бесплатной проверки API. Повтор сбойного кадра без проверки списаний запрещён. Продолжить?'))return;
@@ -6214,7 +6231,10 @@ async function renderAi(series=null,precision=null,settings=null){
   let response;
   if(location.hostname==='zykinigor55-a11y.github.io'){
    if(model!=='nano-banana-2.1')throw Error('На GitHub сейчас подключается только фотографический режим Nano Banana.');
-   if(!await coreReadyR363(m=>setAiProgress('preparing',m),series?.isCancelled||(()=>false))){fatalR363=true;throw Error('API недоступен после бесплатных проверок. Платный запрос не отправлен.');}
+   if(useDurableQueueR364){
+    const q=await fetch(FORMA_DURABLE_QUEUE_URL+'/api/queue/status',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(!q?.ready){fatalR363=true;throw Error('Серверная очередь не активирована. Платный запрос не отправлен.');}
+   }else if(!await coreReadyR363(m=>setAiProgress('preparing',m),series?.isCancelled||(()=>false))){fatalR363=true;throw Error('API недоступен после бесплатных проверок. Платный запрос не отправлен.');}
    if(!formaAccessTokenR274)requestFormaTokenR300();
    if(!formaAccessTokenR274){fatalR363=true;throw Error('Генерация отменена: пароль не введён. Платный запрос не отправлен.');}
    const p=JSON.parse(payload);
@@ -6222,7 +6242,7 @@ async function renderAi(series=null,precision=null,settings=null){
    if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const contract=photoClosedWorldR362(sceneInfo);p.prompt=contract+'\n\n'+p.prompt+'\n\n'+contract;}
    if(series?.isCancelled?.()){fatalR363=true;throw Error('Серия отменена до платного запроса.');}
    dispatchedR363=true;billingUnknownR363=true;
-   response=await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
+   response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
    const transport=window.FORMA_RENDER_QUEUE?.fetch||fetch;
