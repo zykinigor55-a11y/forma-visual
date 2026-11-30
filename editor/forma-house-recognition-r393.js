@@ -59,19 +59,23 @@ export function prepareRecognizedRoof(T,host,data){
  const result=recognizeHouse(T,host);
  if(host.userData.archStyle!=='custom-glb'||result.limited)return result;
  const protectedIds=new Set([...(Object.keys(data?.finishes||{})),...(data?.parts||[]).map(p=>p.importWall?.meshId).filter(x=>x!=null)]);
- for(const r of result.nodes){const n=r.n,g=n.geometry,id=n.userData.extMeshId;if(!r.roofTris.size||protectedIds.has(id)&&!n.userData.formaSurfaceOverride||Array.isArray(n.material)||n.isSkinnedMesh||n.isInstancedMesh||Object.keys(g.morphAttributes||{}).length||id==null)continue;
- const planes=result.patches.map(p=>({p,tris:p.tris.filter(t=>t.record===r).map(t=>t.index)})).filter(p=>p.tris.length).sort((a,b)=>a.tris[0]-b.tris[0]);
- if(planes.length===1&&result.roofMeshes.includes(n))continue;
+ for(const r of result.nodes){const n=r.n,g=n.geometry,id=n.userData.extMeshId,multi=Array.isArray(n.material);if(!r.roofTris.size||protectedIds.has(id)||n.isSkinnedMesh||n.isInstancedMesh||Object.keys(g.morphAttributes||{}).length||id==null)continue;
+ const matAt=i=>multi?g.groups.find(q=>i*3>=q.start&&i*3+2<q.start+q.count)?.materialIndex:0;
+ if(multi){let valid=true;for(let i=0;i<r.triCount;i++){const m=matAt(i);if(m==null||!n.material[m]){valid=false;break;}}if(!valid)continue;}
+ const planes=[];for(const p of result.patches){const byMat=new Map();for(const t of p.tris){if(t.record!==r)continue;const m=matAt(t.index);if(!byMat.has(m))byMat.set(m,[]);byMat.get(m).push(t.index);}for(const [mat,tris] of byMat)planes.push({p,tris,mat});}planes.sort((a,b)=>a.tris[0]-b.tris[0]);
+ if(!multi&&planes.length===1&&result.roofMeshes.includes(n))continue;
  const rest=[],idx=g.index,indices=tris=>tris.flatMap(i=>[0,1,2].map(j=>idx?idx.getX(i*3+j):i*3+j));
  for(let i=0;i<r.triCount;i++)if(!r.roofTris.has(i))rest.push(i);
- if(!planes.length)continue;
- const originalPlane=rest.length?null:planes.shift();
- const originalIndices=indices(originalPlane?originalPlane.tris:rest);
- if(!originalIndices.length)continue;
- const subset=tri=>{const geo=g.clone();geo.clearGroups();geo.setIndex(tri);geo.setDrawRange(0,Infinity);return geo;};
- const children=planes.map(({tris})=>{const child=new T.Mesh(subset(indices(tris)),n.material.clone());child.name='FORMA recognized roof';child.userData={architecturePart:'roof-layer',extMeshId:'roof:'+id+':'+tris[0],recognizedRoof:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;return child;});
- n.geometry=subset(originalIndices);g.dispose();result.roofMeshes=result.roofMeshes.filter(x=>x!==n);
- if(originalPlane){n.userData.recognizedRoof=true;n.userData.extMeshId='roof:'+id+':'+originalPlane.tris[0];result.roofMeshes.push(n);}
+ if(!planes.length)continue;const originalPlane=rest.length?null:planes.shift(),baseTris=originalPlane?originalPlane.tris:rest;
+ if(!baseTris.length)continue;
+ const subset=(tris,preserveGroups=false)=>{const geo=g.clone();geo.clearGroups();geo.setIndex(indices(tris));geo.setDrawRange(0,Infinity);
+ if(preserveGroups){let last=-1,start=0;for(let j=0;j<tris.length;j++){const m=matAt(tris[j]);if(m!==last){if(last>=0)geo.addGroup(start,j*3-start,last);last=m;start=j*3;}}if(last>=0)geo.addGroup(start,tris.length*3-start,last);}
+ // Compact the used vertices: bounds and picking must not include removed faces.
+ const compact=geo.toNonIndexed();geo.dispose();compact.computeBoundingBox();compact.computeBoundingSphere();return compact;};
+ const originalMaterial=n.material;
+ const children=planes.map(({tris,mat})=>{const child=new T.Mesh(subset(tris), (multi?originalMaterial[mat]:originalMaterial).clone());child.name='FORMA recognized roof';child.userData={architecturePart:'roof-layer',extMeshId:'roof:'+id+':'+tris[0],recognizedRoof:true};child.castShadow=n.castShadow;child.receiveShadow=n.receiveShadow;return child;});
+ n.geometry=subset(baseTris,multi&&!originalPlane);g.dispose();result.roofMeshes=result.roofMeshes.filter(x=>x!==n);
+ if(originalPlane){if(multi)n.material=originalMaterial[originalPlane.mat].clone();n.userData.recognizedRoof=true;n.userData.extMeshId='roof:'+id+':'+originalPlane.tris[0];result.roofMeshes.push(n);}
  for(const child of children){n.add(child);result.roofMeshes.push(child);}
  }
  return result;
