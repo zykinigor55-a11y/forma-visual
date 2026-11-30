@@ -1174,7 +1174,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=R362-thuja-cards';
+import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=apple-botanical-cards';
 import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362} from './forma-landscape-project-prompts.js?v=R362';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
@@ -1730,14 +1730,20 @@ function setupSakuraQualityR222(){
  (panel.querySelector('[data-sakura-fold-body]')||panel).append(dock);dock.querySelector('[data-sakura-quality=auto]').style.background='#46564b';applySakuraQualityR222(performance.now(),false,true);
 }
 // R346: use the same model factories as the scene, not generic tree pictograms.
-function growthPreviewR346(id,stage,original={}){
- const i=stage.index, age=stage.age, opt={season:doc.atmosphere.season,mobile:true};
+function growthPreviewR346(id,stage,original,atmosphere){
+ const i=stage.index, age=stage.age, opt={season:atmosphere.season,mobile:true};
  let obj={...original,id:'growth-thumbnail-'+id,catalogId:id,rotation:0,variant:original.variant||1},p;
  const build=(factory,profile,key)=>{p=profile(age);Object.assign(obj,{height:p.height,diameter:p.diameter,[key]:{...original[key],age:p.age??age}});return {object:factory(THREE,obj,opt),height:p.height,diameter:p.diameter};};
  switch(id){
   case 'willow-nana':{const [height,diameter]=[[.5,.7],[1,1.4],[1.5,2]][i];Object.assign(obj,{height,diameter});return {object:createNanaR345(THREE,obj,opt),height,diameter};}
   case 'thuja-smaragd':return build(createNaturalThujaR327,thujaStageR327,'thuja');
-  case 'apple':return build(createNaturalAppleR314,appleStageR314,'apple');
+  case 'apple':{
+   const preview=build((T,plant,options)=>createNaturalAppleR314(T,{
+    ...plant,apple:{...plant.apple,fruitSize:Math.min(.11,plant.apple.fruitSize*1.3)}
+   },options),appleStageR314,'apple');
+   if(opt.season==='winter')attachObjectSnowPreview(THREE,preview.object,'trees',atmosphere,{mobile:true});
+   return preview;
+  }
   case 'sakura':return build(createNaturalSakura,sakuraStage,'sakura');
   case 'rowan':return build(createNaturalRowan,rowanStage,'rowan');
   case 'birch':return build(createNaturalBirch,birchStage,'birch');
@@ -1760,7 +1766,16 @@ function applyGrowthCardsR346(buttons,id,original={}){
  if(!GROWTH_CARD_SPECIES_R349.has(id)){list.forEach((b,i)=>b.textContent=['Молодое','Развитое','Зрелое'][i]);return;}
  const stages=list.map((b,index)=>({index,age:Number(b.getAttribute('data-test-age')||Array.from(b.attributes).find(a=>/^data-.*-age$/.test(a.name))?.value)||[10,35,75][index]}));
  if(id==='willow-nana')stages.forEach((s,i)=>s.age=[10,35,75][i]);
- decorateGrowthCardsR346(THREE,list,stages,id,doc.atmosphere.season,(s)=>growthPreviewR346(id,s,original),String(original.variant||1));
+ const atmosphere={...doc.atmosphere};
+ const source=id==='apple'?{...original,apple:appleSettingsR314(original)}:original;
+ let variant=String(original.variant||1);
+ if(id==='apple'){
+  stages.forEach(stage=>Object.assign(stage,appleStageR314(stage.age)));
+  const {density,fruit,fruitColor,fruitSize,blossom}=source.apple;
+  const {snowTrees,snowDepth}=atmosphere.effects||{};
+  variant=[variant,density,fruit,fruitColor,fruitSize,blossom,weatherEffectsVisible(atmosphere).snow,snowTrees,snowDepth].join('/');
+ }
+ decorateGrowthCardsR346(THREE,list,stages,id,atmosphere.season,(s)=>growthPreviewR346(id,s,source,atmosphere),variant);
 }
 
 
@@ -2747,6 +2762,10 @@ function rebuild(){
  if(treeLightEnabledR230){for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind))installTreeLightingR230(THREE,group,{species:o.catalogId||o.type,height:o.height||o.width,diameter:o.diameter||o.width});}}
  if(!winterWindOffR246())for(const group of pickables){const ref=selectable(group.userData.key),o=ref?.obj;if(!o)continue;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:null;if(['trees','shrubs','plants'].includes(kind)||(ref.type==='extra'&&/fern|periwinkle|wild-shrub|pine|spruce|fir|thuja|juniper|cedar/i.test(o.type)))windR74.add(group,Number(o.height)||Number(o.width)||2);}
  refreshDraft();updateSun();renderProps();updateModelHealth();if(terrainBrushPreview&&state.tool==='terrain')drawLocalTerrainBrush(terrainBrushPreview.x,terrainBrushPreview.z);renderPhotoFrame();
+ if(appleTestMode){
+  const cards=$('#forma-lineup-panel-r74')?.querySelectorAll('[data-test-age]');
+  if(cards)applyGrowthCardsR346(cards,'apple',doc.objects.find(o=>o.catalogId==='apple'));
+ }
 }
 function buildingGroup(b){
  const model=b.modelKey&&importedHouseModels.get(b.modelKey);

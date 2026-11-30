@@ -3,8 +3,64 @@ const labels=['Молодое','Развитое','Зрелое'];
 const cache=new Map(),pending=new Map();let renderer=null,timer=null;
 const queue=[];let working=false;
 function schedule(fn){if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:1800});else setTimeout(fn,80);}
-function render(T,result,stage){
+function renderApple(T,result,stage){
+ const {object}=result;
+ const bounds=new T.Box3().setFromObject(object);
+ const center=bounds.getCenter(new T.Vector3());
+ const size=bounds.getSize(new T.Vector3());
+ const width=368,height=280,aspect=width/height;
+ const scale=[.67,.86,1][stage.index];
+ const view=Math.max(size.y*1.06,Math.hypot(size.x*.88,size.z*.47)/aspect)/(scale*.91);
+ const scene=new T.Scene();
+ scene.background=new T.Color(0x222a25);
+ scene.add(new T.HemisphereLight(0xf0ebdf,0x686d59,2.0));
+ const key=new T.DirectionalLight(0xffebca,3.1);
+ key.position.set(-3,6,3).multiplyScalar(view);
+ key.castShadow=true;
+ key.shadow.mapSize.set(512,512);
+ Object.assign(key.shadow.camera,{left:-view,right:view,bottom:-view,top:view,near:.1,far:view*10});
+ key.shadow.camera.updateProjectionMatrix();
+ key.shadow.normalBias=view*.0015;
+ key.shadow.bias=-.0001;
+ scene.add(key);
+ const rim=new T.DirectionalLight(0xe2e9d7,1.4);
+ rim.position.set(1,2,-3);
+ scene.add(rim);
+ const ground=new T.Mesh(new T.PlaneGeometry(view*3,view*3),new T.ShadowMaterial({opacity:.29}));
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ scene.add(ground);
+ object.position.sub(new T.Vector3(center.x,bounds.min.y,center.z));
+ scene.add(object);
+ const camera=new T.OrthographicCamera(-view*aspect/2,view*aspect/2,view/2,-view/2,.01,view*12);
+ const target=new T.Vector3(0,view*.39,0);
+ camera.position.copy(target).addScaledVector(new T.Vector3(.47,.20,1),view*3);
+ camera.lookAt(target);
+ renderer.setSize(width,height,false);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=T.PCFShadowMap;
+ try{
+  renderer.render(scene,camera);
+  return renderer.domElement.toDataURL('image/webp',.92);
+ }finally{
+  renderer.shadowMap.enabled=false;
+  key.shadow.dispose();
+  const textures=new Set();
+  scene.traverse(node=>{
+   node.geometry?.dispose();
+   if(!node.material)return;
+   for(const value of Object.values(node.material))if(value?.isTexture)textures.add(value);
+   for(const texture of node.userData.textures||[])textures.add(texture);
+   node.material.dispose();
+   if(node.isInstancedMesh)node.dispose();
+  });
+  for(const texture of textures)texture.dispose();
+ }
+}
+function render(T,result,stage,id){
  if(!result?.object)return null;
+ if(!renderer){renderer=new T.WebGLRenderer({alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;}
+ if(id==='apple')return renderApple(T,result,stage);
  const obj=result.object;const scene=new T.Scene();scene.background=new T.Color(0x30372f);
  scene.add(new T.HemisphereLight(0xe9efe4,0x54584a,1.9));
  const key=new T.DirectionalLight(0xfff0d5,2.3);key.position.set(-3,5,4);scene.add(key);
@@ -16,7 +72,7 @@ function render(T,result,stage){
  obj.position.sub(center);scene.add(obj);
  const cam=new T.OrthographicCamera(-unit*.85,unit*.85,unit*.5,-unit*.5,.01,span*20);
  cam.position.set(span*2,span*.58,span*4);cam.lookAt(0,0,0);
- if(!renderer){renderer=new T.WebGLRenderer({alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.setSize(240,144,false);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;}
+ renderer.setSize(240,144,false);
  renderer.render(scene,cam);
  const out=renderer.domElement.toDataURL('image/webp',.86);
  scene.remove(obj);
@@ -26,7 +82,7 @@ function drain(){
  if(working||!queue.length)return;
  working=true;schedule(()=>{
   const task=queue.shift();let url=null;
-  try{url=render(task.T,task.factory(task.stage),task.stage);}catch(err){console.warn('FORMA growth thumbnail:',err);}
+  try{url=render(task.T,task.factory(task.stage),task.stage,task.id);}catch(err){console.warn('FORMA growth thumbnail:',err);}
   if(url){cache.set(task.key,url);if(cache.size>90)cache.delete(cache.keys().next().value);}
   const listeners=pending.get(task.key)||[];pending.delete(task.key);
   for(const cb of listeners)cb(url);
@@ -34,7 +90,7 @@ function drain(){
   clearTimeout(timer);timer=setTimeout(()=>{if(!working&&!queue.length&&renderer){renderer.dispose();renderer=null;}},1800);
  });
 }
-function request(T,key,factory,stage,callback){if(cache.has(key)){callback(cache.get(key));return;}if(pending.has(key)){pending.get(key).push(callback);return;}pending.set(key,[callback]);queue.push({T,key,factory,stage});drain();}
+function request(T,key,factory,stage,id,callback){if(cache.has(key)){callback(cache.get(key));return;}if(pending.has(key)){pending.get(key).push(callback);return;}pending.set(key,[callback]);queue.push({T,key,factory,stage,id});drain();}
 function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))return;const style=document.createElement('style');style.id='forma-growth-cards-r346';style.textContent=`
 .forma-growth-card-r346{display:flex!important;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px!important;flex:1 1 0!important;min-width:0!important;padding:4px!important;overflow:hidden;border-radius:9px!important;background:#262b2b!important;border:1px solid #565b57!important;color:#e9e7e0!important;font-size:12px!important;line-height:1.15;white-space:nowrap!important}
 .forma-growth-card-r346[aria-pressed=true],.forma-growth-card-r346.active{border-color:#c9ae85!important;box-shadow:inset 0 0 0 1px #c9ae8540;background:#39362e!important}
@@ -109,8 +165,10 @@ function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))retur
 export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,variant='1'){
  ensureCSS();
  buttons.forEach((button,i)=>{
-  if(button.dataset.formaGrowthCard==='1')return;
-  button.dataset.formaGrowthCard='1';button.classList.add('forma-growth-card-r346');
+  const stage=stages[i];
+  const key=[id,season,variant,i,stage.age].join('|');
+  if(button.dataset.formaGrowthCard===key)return;
+  button.dataset.formaGrowthCard=key;button.classList.add('forma-growth-card-r346');
   const span=document.createElement('span');span.className='forma-growth-caption-r346';span.textContent=labels[i];button.replaceChildren(span);button.setAttribute('aria-label',labels[i]);
   const img=document.createElement('img');img.className='forma-growth-image-r346';img.alt='';img.hidden=true;
   if(id==='thuja-smaragd'){
@@ -137,8 +195,27 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
    const dim=document.createElement('span');dim.className='forma-growth-dims-v9';dim.textContent=['0,5 × 0,7 м','1,0 × 1,4 м','1,5 × 2,0 м'][i];button.append(dim);
    return;
   }
-  const key=[id,season,variant,i,stages[i].age].join('|');
-  function load(){request(T,key,factory,stages[i],url=>{if(!url||!button.isConnected)return;img.src=url;img.hidden=false;button.prepend(img);});}
+  if(id==='apple'){
+   button.classList.add('forma-botanical-v9');
+   const dim=document.createElement('span');
+   dim.className='forma-growth-dims-v9';
+   const fmt=n=>n.toFixed(1).replace('.',',');
+   dim.textContent=fmt(stage.height)+' × '+fmt(stage.diameter)+' м';
+   button.setAttribute('aria-label',labels[i]+', '+dim.textContent);
+   img.decoding='async';
+   img.hidden=false;
+   img.style.visibility='hidden';
+   button.prepend(img);
+   button.append(dim);
+  }
+  function load(){
+   if(!button.isConnected||button.dataset.formaGrowthCard!==key)return;
+   request(T,key,factory,stage,id,url=>{
+    if(!url||!button.isConnected||button.dataset.formaGrowthCard!==key)return;
+    img.src=url;img.hidden=false;img.style.visibility='';
+    if(!img.parentNode)button.prepend(img);
+   });
+  }
   if(typeof IntersectionObserver==='function'){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();load();}});observer.observe(button);}else load();
  });
 }
