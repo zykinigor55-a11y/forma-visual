@@ -4,6 +4,28 @@
  */
 const pipelines=new WeakMap();
 let GTAO=null,loading=false,unavailable=false;
+const physicalShadowMaterials=new WeakSet();
+const physicalSunShadow={texel:{value:0},depth:{value:0},angle:{value:0}};
+export function updatePhysicalSunShadow(sun,{softness=2.8,enabled=true}={}){
+ const cam=sun?.shadow?.camera;if(!cam)return;
+ physicalSunShadow.texel.value=enabled?Math.max(cam.right-cam.left,cam.top-cam.bottom)/Math.max(1,sun.shadow.mapSize.x):0;
+ physicalSunShadow.depth.value=Math.max(.01,cam.far-cam.near);
+ // The clear-sky reference is the Sun's approximate 0.53-degree diameter.
+ // User softness/cloud diffusion may enlarge the apparent source.
+ physicalSunShadow.angle.value=.00465*(.7+Math.max(0,Math.min(7,softness)-1)*1.3);
+}
+export function bindPhysicalSunShadows(root){
+ root?.traverse(node=>{
+  if(!node.isMesh||!node.receiveShadow)return;
+  for(const mat of Array.isArray(node.material)?node.material:[node.material]){
+   if(!mat?.isMeshStandardMaterial||physicalShadowMaterials.has(mat))continue;
+   physicalShadowMaterials.add(mat);
+   const prior=mat.onBeforeCompile,key=mat.customProgramCacheKey?.()||'';
+   mat.onBeforeCompile=function(shader,renderer){prior?.call(this,shader,renderer);Object.assign(shader.uniforms,{formaSunShadowTexel:physicalSunShadow.texel,formaSunShadowDepth:physicalSunShadow.depth,formaSunShadowAngle:physicalSunShadow.angle});};
+   mat.customProgramCacheKey=()=>key+'|forma-physical-sun-v1';mat.needsUpdate=true;
+  }
+ });
+}
 export function installSoftPenumbra(T){
  const chunk=T.ShaderChunk.shadowmap_pars_fragment;
  if(!chunk||chunk.includes('formaBlockerCount'))return false;
@@ -22,16 +44,21 @@ export function installSoftPenumbra(T){
   }
   if(formaBlockerCount>0.0){
    float separation=max(0.0,shadowCoord.z-formaBlockerSum/formaBlockerCount);
-   shadowRadius=clamp(1.15+separation*170.0,1.15,shadowRadius*2.3);
+   float spread=separation*170.0;
+   if(formaFilteringSun&&formaSunShadowTexel>0.0){spread=separation*formaSunShadowDepth*formaSunShadowAngle/max(0.0001,formaSunShadowTexel);}
+   shadowRadius=clamp(0.8+spread,0.8,shadowRadius*2.3);
   }
  }
  #endif
  `;
- T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,pos)+code+chunk.slice(pos);
+ T.ShaderChunk.shadowmap_pars_fragment='uniform float formaSunShadowTexel,formaSunShadowDepth,formaSunShadowAngle;\nbool formaFilteringSun=false;\n'+chunk.slice(0,pos)+code+chunk.slice(pos);
+ // Apply world-space solar filtering only to directional lights. Spotlights
+ // retain their authored local-light filter and depth range.
+ if(T.ShaderChunk.lights_fragment_begin)T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace(/^([^\n]*getShadow\s*\(\s*directionalShadowMap[^\n]*;)$/gm,'formaFilteringSun=true;\n$1\nformaFilteringSun=false;');
  return true;
 }
-function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
- const scale=mobile?.35:.5;
+function makePipeline(T,renderer,scene,camera,w,h,mobile,mode,budget={}){
+ const scale=budget.aoScale??(mobile?.35:.5);
  const target=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:true,stencilBuffer:false});
  const lawn=!!scene.userData.formaLawnR86,sakura=!!scene.userData.formaSakuraR225;
  // Avoid multisampled depth resolves for alpha-tested vegetation in postFX.
@@ -69,8 +96,9 @@ function makePipeline(T,renderer,scene,camera,w,h,mobile,mode){
  }
  const ambient=ao?.gtaoMap||ao?.pdRenderTarget?.texture||aoTarget?.texture;
  if(!ambient)throw Error('AO output unavailable');
- const giTarget=new T.WebGLRenderTarget(Math.max(1,Math.round(w*.5)),Math.max(1,Math.round(h*.5)),{type:T.HalfFloatType,depthBuffer:false});
- const giMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,defines:{GI_SAMPLES:mobile?6:10},uniforms:{beauty:{value:target.texture},depth:{value:target.depthTexture},invProjection:{value:camera.projectionMatrixInverse.clone()},pixel:{value:new T.Vector2(1/w,1/h)}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`varying vec2 vUv;uniform sampler2D beauty,depth;uniform mat4 invProjection;uniform vec2 pixel;
+ const giScale=budget.giScale??.5;
+ const giTarget=new T.WebGLRenderTarget(Math.max(1,Math.round(w*giScale)),Math.max(1,Math.round(h*giScale)),{type:T.HalfFloatType,depthBuffer:false});
+ const giMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,defines:{GI_SAMPLES:budget.giSamples??(mobile?6:10)},uniforms:{beauty:{value:target.texture},depth:{value:target.depthTexture},invProjection:{value:camera.projectionMatrixInverse.clone()},pixel:{value:new T.Vector2(1/w,1/h)}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`varying vec2 vUv;uniform sampler2D beauty,depth;uniform mat4 invProjection;uniform vec2 pixel;
  vec3 pos(vec2 uv,float z){vec4 p=invProjection*vec4(uv*2.-1.,z*2.-1.,1.);return p.xyz/p.w;}
  vec3 at(vec2 uv){return pos(uv,texture2D(depth,uv).r);}
  void main(){float z=texture2D(depth,vUv).r;if(z>.99999){gl_FragColor=vec4(0.);return;}vec3 p=pos(vUv,z);vec3 a=at(vUv+vec2(pixel.x,0.))-p,b=p-at(vUv-vec2(pixel.x,0.)),c=at(vUv+vec2(0.,pixel.y))-p,d=p-at(vUv-vec2(0.,pixel.y));vec3 n=normalize(cross(length(a)<length(b)?a:b,length(c)<length(d)?c:d));if(dot(n,-p)<0.)n=-n;
@@ -159,10 +187,11 @@ function makeTemporalR238(T,w,h){
  const quadScene=new T.Scene(),cam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quad.frustumCulled=false;quadScene.add(quad);
  return {current,history,material,output,quadScene,cam,quad,index:0,count:0,key:''};
 }
-export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force=false,onReady=()=>{},mode='auto',gi=false,temporal=false,detailSharp=false,temporalKey=''}={}){
+export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force=false,onReady=()=>{},mode='auto',gi=false,temporal=false,detailSharp=false,temporalKey='',budget={}}={}){
  scene.userData.formaSSGIR70=false;scene.userData.formaPostFXR236='pbr';scene.userData.formaTAAR238=0;
  if(!enabled||!camera?.isPerspectiveCamera||!renderer.extensions.has('EXT_color_buffer_float')){const p=pipelines.get(renderer);if(p?.temporal)p.temporal.count=0;renderer.render(scene,camera);return false;}
- const mobile=typeof window!=='undefined'&&window.innerWidth<=850;
+ const mobile=budget.compact??(typeof window!=='undefined'&&window.innerWidth<=850);
+ const budgetKey=[mobile,budget.aoScale,budget.giScale,budget.giSamples].join(':');
  const preferGTAO=mode==='gtao'||(mode==='auto'&&!mobile);
  if(preferGTAO&&!GTAO&&!loading&&!unavailable){loading=true;import('three/addons/postprocessing/GTAOPass.js').then(mod=>{GTAO=mod.GTAOPass;onReady();}).catch(e=>{unavailable=true;console.warn('FORMA GTAO unavailable; SSAO fallback',e);onReady();});}
  let selected=preferGTAO&&GTAO&&!unavailable?'gtao':'ssao';
@@ -170,11 +199,11 @@ export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force
  let state=pipelines.get(renderer);
  if(state?.failed){renderer.render(scene,camera);return false;}
  // Rebuild on actual target size or tier change; never keep stale depth attachments.
- if(state&&(state.w!==w||state.h!==h||state.mode!==selected)){releasePhotorealPipeline(renderer);state=null;}
+ if(state&&(state.w!==w||state.h!==h||state.mode!==selected||state.budgetKey!==budgetKey)){releasePhotorealPipeline(renderer);state=null;}
  const oldTarget=renderer.getRenderTarget(),oldAuto=renderer.autoClear;
  let projection=null,hiddenGround=null;
  try{
-  if(!state){state=makePipeline(T,renderer,scene,camera,w,h,mobile,selected);pipelines.set(renderer,state);}
+  if(!state){state=makePipeline(T,renderer,scene,camera,w,h,mobile,selected,budget);state.budgetKey=budgetKey;pipelines.set(renderer,state);}
   const u=state.mat.uniforms;u.detailSharp.value=detailSharp?1:0;camera.updateMatrixWorld();const fogVolume=scene.formaGroundFogR268;u.lowFogActive.value=fogVolume?.active?1:0;if(fogVolume?.active){u.lowFogHeightMap.value=fogVolume.heightMap;u.lowFogMask.value=fogVolume.mask;u.lowFogSite.value.copy(fogVolume.site);u.lowFogBounds.value.set(fogVolume.minY,fogVolume.maxY);u.lowFogParams.value.set(fogVolume.height,fogVolume.density,fogVolume.softness,fogVolume.clock);u.lowFogTint.value.copy(fogVolume.tint);if(fogVolume.ground.visible){hiddenGround=fogVolume.ground;hiddenGround.visible=false;}}
   const useTAA=temporal&&!force&&w*h<2500000;
   let taa=state.temporal;
@@ -245,3 +274,4 @@ export function releasePhotorealPipeline(renderer){
  if(p.temporal){const t=p.temporal;for(const x of [t.current,...t.history,t.material,t.output,t.quad.geometry])try{x.dispose()}catch{}}
  for(const scene of [p.quadScene,p.giScene,p.aoScene])scene?.traverse(n=>{if(n.isMesh)n.geometry?.dispose();});
 }
+

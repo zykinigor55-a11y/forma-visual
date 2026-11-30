@@ -8,7 +8,9 @@ export function createFrameGate(){
   allow(now,{cameraMoved=false,walking=false,interval=20}={}){
    if(cameraMoved||walking)dirty=true;
    const stamp=Number(now);
-   if(!dirty||!Number.isFinite(stamp)||stamp-previousFrame<Math.max(0,Number(interval)||0)){
+   // rAF timestamps are rounded; a fractional millisecond must not turn a
+   // 60 Hz target into every-other-frame rendering on a 60 Hz display.
+   if(!dirty||!Number.isFinite(stamp)||stamp-previousFrame<Math.max(0,(Number(interval)||0)-.75)){
     skipped++;return false;
    }
    dirty=false;previousFrame=stamp;rendered++;return true;
@@ -17,3 +19,4 @@ export function createFrameGate(){
   reset(){dirty=true;previousFrame=-Infinity}
  };
 }
+

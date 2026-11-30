@@ -1,0 +1,53 @@
+/* Last in the cascade: retain Atelier navigation, adapt usable panel space. */
+:root{--forma-touch-size:44px}
+@media(pointer:coarse){
+ :is(#right,#left,#sceneClimatePanel,#atelierMoreP47) :is(button,select,input[type=number],input[type=text]){min-height:var(--forma-touch-size)}
+ :is(#right,#sceneClimatePanel) :is(select,input[type=number],input[type=text]){font-size:16px}
+ :is(#right,#left,#sceneClimatePanel,#atelierMoreP47){overscroll-behavior:contain;scrollbar-gutter:stable}
+}
+@media(max-width:600px){
+ body.p47-ready[data-mobile-panel=tools] #left,body.p47-ready[data-mobile-panel=details] #right{
+  max-height:51dvh!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
+ }
+ body.p47-ready #atelierNavP47 button{min-height:48px;font-size:11px}
+ body.p47-ready #right :is(label,summary){font-size:13px;line-height:1.4}
+ body.p47-ready #library .choice.has-preview{min-height:76px}
+ body.p47-ready #library .choice.has-preview:not(.water-choice-r372) img{width:64px;height:64px}
+}
+/* Narrow/portrait tablets keep the existing single-panel navigation but use
+ * a side sheet; the scene stays visible beside it. */
+@media(min-width:601px) and (max-width:850px) and (min-height:600px){
+ body.p47-ready[data-mobile-panel=tools] #left,body.p47-ready[data-mobile-panel=details] #right{
+  top:12px!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;
+  right:12px!important;left:auto!important;width:330px!important;
+  height:auto!important;max-height:none!important;border-radius:14px!important;
+ }
+ body.p47-ready #atelierNavP47{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(580px,calc(100% - 24px))}
+ body.p47-ready #library{max-height:none!important}
+ body.p47-ready #tools{max-height:none!important}
+ body.p47-ready #atelierCameraP47{max-width:calc(100% - 24px)}
+}
+/* Landscape tablets and small laptops retain two collapsible side panels. */
+@media(min-width:851px) and (max-width:1200px){
+ body.p47-ready #left{width:240px!important;left:10px!important}
+ body.p47-ready #right{width:280px!important;right:10px!important;padding:12px!important}
+ body.p47-ready.p47-library-collapsed #left{width:73px!important}
+ body.p47-ready :is(#p47LibraryToggle,#p47InspectorToggle){min-width:44px;min-height:44px}
+ body.p47-ready #atelierCameraP47{max-width:calc(100% - 340px);overflow-x:auto}
+}
+@media(min-width:1600px){
+ body.p47-ready #left{width:300px!important}
+ body.p47-ready #right{width:310px!important}
+ body.p47-ready.p47-library-collapsed #left{width:73px!important}
+ body.p47-ready #right :is(label,summary){font-size:14px}
+}
+/* A landscape phone must leave room for the scene and the bottom toolbar. */
+@media(max-height:540px) and (max-width:950px){
+ body.p47-ready[data-mobile-panel=tools] #left,body.p47-ready[data-mobile-panel=details] #right{
+  top:6px!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;
+  left:auto!important;right:8px!important;width:min(340px,62vw)!important;
+  height:auto!important;max-height:none!important;
+ }
+ body.p47-ready #atelierNavP47 button{min-height:42px}
+ body.p47-ready #atelierNavP47 button svg{width:18px;height:18px}
+}
