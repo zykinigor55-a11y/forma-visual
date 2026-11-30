@@ -19,7 +19,74 @@ function texture(T,p){const [_,w,h,col]=FINISHES[p.kind]||FINISHES.brick;const c
 function projectUV(T,n,group,w,h){const g=n.geometry.clone(),pos=g.attributes.position,uv=new Float32Array(pos.count*2);group.updateMatrixWorld(true);const m=new T.Matrix4().copy(group.matrixWorld).invert().multiply(n.matrixWorld),normal=g.attributes.normal;
  for(let i=0;i<pos.count;i++){const p=new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(m),nn=normal?new T.Vector3().fromBufferAttribute(normal,i).transformDirection(m):new T.Vector3(0,1,0);const horizontal=Math.abs(nn.y)>.45;uv[i*2]=(Math.abs(nn.x)>Math.abs(nn.z)&&!horizontal?p.z:p.x)/w;uv[i*2+1]=(horizontal?p.z/Math.max(.45,Math.abs(nn.y)):p.y)/h;}
  g.setAttribute('uv',new T.BufferAttribute(uv,2));n.geometry=g;}
-export function applyFinish(T,group,n,p){if(!FINISHES[p.kind]||Array.isArray(n.material))return;const {tex,bump,w,h}=texture(T,p);projectUV(T,n,group,w,h);const isMetal=['seam','sheet','tile','metal'].includes(p.kind);n.material=new T.MeshStandardMaterial({map:tex,bumpMap:bump,bumpScale:clamp(p.relief,0,.06,.006),roughness:clamp(p.roughness,.1,1,.7),metalness:isMetal?.45:0,color:'#ffffff'});n.userData.formaWeatherableSurface=true;n.userData.exteriorFinish=p;}
+const ROOF_PROFILES={
+ seam:{u:[0,.035,.065,.10,.96,1],z:[0,1,1,0,0,0],depth:.032,metal:true},
+ sheet:{u:[0,.16,.30,.70,.84,1],z:[0,0,1,1,0,0],depth:.030,metal:true},
+ tile:{u:[0,.125,.25,.375,.5,.625,.75,.875,1],z:[0,.12,.5,.85,1,.85,.5,.12,0],v:[0,.07,.15,.90,1],step:[0,1,1,.12,0],depth:.045,metal:true},
+ ceramic:{u:[0,.125,.25,.375,.5,.625,.75,.875,1],z:[0,.08,.42,.83,1,.83,.42,.08,0],v:[0,.06,.14,.92,1],step:[0,1,1,.15,0],depth:.055,metal:false},
+ concrete:{u:[0,.125,.25,.375,.5,.625,.75,.875,1],z:[0,.12,.48,.87,1,.87,.48,.12,0],v:[0,.08,.16,.9,1],step:[0,1,1,.12,0],depth:.043,metal:false},
+ shingle:{u:[0,.025,.975,1],z:[0,1,1,0],v:[0,.06,.94,1],step:[0,1,.12,0],depth:.012,metal:false,stagger:true}
+};
+function roofProfileSample(knots,values,t){t=Math.max(0,Math.min(1,t));for(let i=1;i<knots.length;i++){if(t<=knots[i]+1e-7){const q=(t-knots[i-1])/(knots[i]-knots[i-1]);return values[i-1]+(values[i]-values[i-1])*q;}}return values[values.length-1];}
+function clipRoofPolygon(poly,axis,limit,greater){
+ if(!poly.length)return poly;const out=[];let a=poly[poly.length-1],fa=(a[axis]-limit)*(greater?1:-1);
+ for(const b of poly){const fb=(b[axis]-limit)*(greater?1:-1);if((fa>=-1e-8)!==(fb>=-1e-8)){const t=fa/(fa-fb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}if(fb>=-1e-8)out.push(b);a=b;fa=fb;}return out;
+}
+function roofProfileMesh(T,group,n,p){
+ const prof=ROOF_PROFILES[p.kind],geo=n.geometry,pos=geo?.attributes?.position;if(!prof||!pos||pos.count<3)return null;
+ group.updateMatrixWorld(true);
+ const worldToGroup=new T.Matrix4().copy(group.matrixWorld).invert(),m=worldToGroup.clone().multiply(n.matrixWorld),back=m.clone().invert();
+ const ix=geo.index;const count=ix?ix.count:pos.count,vertices=[],up=new T.Vector3(0,1,0);
+ const [,defaultW,defaultH]=FINISHES[p.kind],w=clamp(p.w,.08,1.5,defaultW),h=clamp(p.h,.07,2,defaultH);
+ const requested=Number(p.relief),depth=Number.isFinite(requested)&&requested>=.009?clamp(requested,.009,.10,prof.depth):prof.depth;
+ const point=i=>new T.Vector3().fromBufferAttribute(pos,ix?ix.getX(i):i).applyMatrix4(m);
+ let budget=0;
+ for(let i=0;i+2<count;i+=3){
+  const a=point(i),b=point(i+1),c=point(i+2);
+  const normal=b.clone().sub(a).cross(c.clone().sub(a));if(normal.lengthSq()<1e-10)continue;normal.normalize();if(normal.y<.27)continue;
+  let u=up.clone().cross(normal);if(u.lengthSq()<1e-7)u.set(1,0,0);else u.normalize();
+  // Orient all adjacent triangles on the same plane consistently.
+  const v=normal.clone().cross(u).normalize(),plane=normal.dot(a);
+  const poly=[a,b,c].map(q=>[u.dot(q),v.dot(q)]);
+  const minU=Math.min(...poly.map(q=>q[0])),maxU=Math.max(...poly.map(q=>q[0])),minV=Math.min(...poly.map(q=>q[1])),maxV=Math.max(...poly.map(q=>q[1]));
+  if(maxU-minU<1e-7||maxV-minV<1e-7)continue;
+  const row0=prof.v?Math.floor(minV/h):0,row1=prof.v?Math.ceil(maxV/h):1;
+  for(let row=row0;row<row1;row++){
+   const shift=prof.stagger&&Math.abs(row%2)===1?w*.5:0;
+   const vKnots=prof.v||[0,1],baseV=prof.v?row*h:minV,spanV=prof.v?h:maxV-minV;
+   for(let j=0;j<vKnots.length-1;j++){
+    const vlo=baseV+vKnots[j]*spanV,vhi=baseV+vKnots[j+1]*spanV;
+    let rowPoly=clipRoofPolygon(poly,1,vlo,true);rowPoly=clipRoofPolygon(rowPoly,1,vhi,false);if(rowPoly.length<3)continue;
+    const col0=Math.floor((Math.min(...rowPoly.map(q=>q[0]))-shift)/w),col1=Math.ceil((Math.max(...rowPoly.map(q=>q[0]))-shift)/w);
+    for(let col=col0;col<col1;col++)for(let k=0;k<prof.u.length-1;k++){
+     if(++budget>42000)return null;
+     const baseU=col*w+shift,lo=baseU+prof.u[k]*w,hi=baseU+prof.u[k+1]*w;
+     let cell=clipRoofPolygon(rowPoly,0,lo,true);cell=clipRoofPolygon(cell,0,hi,false);if(cell.length<3)continue;
+     const vertex=q=>{const z=roofProfileSample(prof.u,prof.z,(q[0]-baseU)/w),step=prof.v?roofProfileSample(prof.v,prof.step,(q[1]-baseV)/spanV):0;
+      const relief=prof.v?(prof.stagger?z*step: z*.72+step*.28):z;
+      return u.clone().multiplyScalar(q[0]).addScaledVector(v,q[1]).addScaledVector(normal,plane+.002+relief*depth).applyMatrix4(back);};
+     const first=vertex(cell[0]);for(let t=1;t+1<cell.length;t++){const bb=vertex(cell[t]),cc=vertex(cell[t+1]);if(bb.clone().sub(first).cross(cc.clone().sub(first)).lengthSq()<1e-14)continue;vertices.push(first.x,first.y,first.z,bb.x,bb.y,bb.z,cc.x,cc.y,cc.z);}
+    }
+   }
+  }
+ }
+ if(!vertices.length)return null;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.computeVertexNormals();g.computeBoundingSphere();
+ const mat=new T.MeshStandardMaterial({color:p.color||FINISHES[p.kind][3],metalness:prof.metal?.55:0,roughness:clamp(p.roughness,.1,1,prof.metal?.38:.78)});
+ const cover=new T.Mesh(g,mat);cover.name='FORMA 3D roof covering';cover.userData.architecturePart='roof-covering-profile';cover.userData.roofProfile=p.kind;cover.castShadow=cover.receiveShadow=true;cover.raycast=()=>{};return cover;
+}
+export function applyFinish(T,group,n,p){
+ if(!FINISHES[p.kind]||Array.isArray(n.material))return;
+ const isMetal=['seam','sheet','tile','metal'].includes(p.kind);
+ const profile=ROOF_PROFILES[p.kind]?roofProfileMesh(T,group,n,p):null;
+ if(profile){
+  n.material=new T.MeshStandardMaterial({color:p.color||FINISHES[p.kind][3],roughness:clamp(p.roughness,.1,1,isMetal?.38:.78),metalness:isMetal?.55:0});
+  n.add(profile);
+ }else{
+  const {tex,bump,w,h}=texture(T,p);projectUV(T,n,group,w,h);n.material=new T.MeshStandardMaterial({map:tex,bumpMap:bump,bumpScale:clamp(p.relief,0,.06,.006),roughness:clamp(p.roughness,.1,1,.7),metalness:isMetal?.45:0,color:'#ffffff'});
+ }
+ n.userData.formaWeatherableSurface=true;n.userData.exteriorFinish=p;
+}
 function box(T,g,w,h,d,m,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o;}
 function cyl(T,g,r1,r2,h,m,x=0,y=0,z=0){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,24),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o;}
 function strip(T,g,points,width,mat){const shape=new T.Shape();points.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();const o=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}),mat);o.castShadow=o.receiveShadow=true;g.add(o);return o;}
