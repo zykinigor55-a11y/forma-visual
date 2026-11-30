@@ -4665,7 +4665,7 @@ function extInspectorR373(el,ref){
  if(!isRoof&&!sel)note('Нажмите на фасад, цоколь или подшивку.');
  const roofDepth={tile:.045,seam:.032,sheet:.03,shingle:.012,ceramic:.055,concrete:.043},options=Object.entries(EXT_FINISHES).filter(([key])=>isRoof?key in roofDepth||key==='metal':['brick','plaster','wood','stone','soffit','metal'].includes(key)).map(([key,x])=>[key,x[0]]),old=sel?data.finishes[sel.meshId]:null,kind=field('Покрытие','select',v.finish||old?.kind||(isRoof?'tile':'brick'),options),def=EXT_FINISHES[kind.value]||EXT_FINISHES.brick,col=field('Цвет','color',old?.kind===kind.value?old.color||def[3]:def[3]),w=field('Ширина модуля, м','number',def[1]),h=field('Шаг, м','number',def[2]),rel=field(isRoof?'Высота профиля, м':'Рельеф, м','number',roofDepth[kind.value]||.006),rough=field('Шероховатость','number',['tile','seam','sheet','metal'].includes(kind.value)?.38:.78);
  kind.onchange=()=>{const d=EXT_FINISHES[kind.value];col.value=d[3];w.value=d[1];h.value=d[2];rel.value=roofDepth[kind.value]||.006;rough.value=['tile','seam','sheet','metal'].includes(kind.value)?.38:.78;};
- const ids=()=>{if(isRoof&&scope.value==='all')return targets.map(n=>n.userData.extMeshId);if(sel?.meshId!=null&&!Array.isArray(sel.mesh.material)&&(isRoof?targets.includes(sel.mesh):!['roof','window'].includes(sel.category)))return [sel.meshId];return [];};
+ const ids=()=>{if(isRoof&&scope.value==='all')return targets.map(n=>n.userData.extMeshId);if(sel?.meshId!=null&&!Array.isArray(sel.mesh.material)&&(isRoof?targets.includes(sel.mesh):!['roof','window','door','opening'].includes(sel.category)))return [sel.meshId];return [];};
  btn('Применить покрытие',()=>{const list=ids();if(!list.length){status(isRoof&&scope.value==='all'?'Не удалось распознать скаты этой модели. Выберите отдельный скат.':'Сначала выберите подходящую поверхность.');return;}commit(d=>{for(const id of list)d.finishes[id]={kind:kind.value,color:col.value,w:+w.value,h:+h.value,relief:+rel.value,roughness:+rough.value};if(isRoof&&scope.value==='all')for(const p of d.parts)if(p.kind==='ridge'||p.kind==='valley')p.roof=kind.value;});status('Покрытие применено: '+list.length+' поверхностей.');},true);
  btn('Вернуть исходное',()=>{const list=ids();if(list.length)commit(d=>list.forEach(id=>delete d.finishes[id]));});if(isRoof){const r=extRecognitionReportR393(host);if(r)note('Распознано: скаты '+r.slopes+' · карнизы '+r.eaves+' · коньки '+r.ridges+' · ендовы '+r.valleys+'. Доступно для покрытия: '+r.editable+(r.limited?' · превышен лимит анализа':'')+'.');note('Покрытие меняется только на выделенных кровельных сетках. Сложные неразделимые материалы остаются без изменений.');}return;
  }
@@ -4687,7 +4687,8 @@ function extInspectorR373(el,ref){
  note(aperture?'Размеры и пересечения проёма проверяются автоматически. Двери привязываются к уровню пола.':vertical?'Труба вертикальна, фланец повторяет уклон ската.':'На распознанных скатах — магнитная привязка. Если ребро не найдено, используйте две точки.');
 }
 function prepareImportedWindowR375(hit,p,ref){
- if(!Number.isFinite(p.window.width)||!Number.isFinite(p.window.height)||p.window.width<.35||p.window.height<.35||p.window.width>10||p.window.height>10)return 'Задайте размеры окна от 0,35 до 10 м.';
+ if(p.kind==='door'&&(p.window.width<.55||p.window.width>5||p.window.height<1.5||p.window.height>4.5))return 'Размер двери: ширина 0,55–5 м, высота 1,5–4,5 м.';
+ if(!Number.isFinite(p.window.width)||!Number.isFinite(p.window.height)||p.window.width<.35||p.window.height<.35||p.window.width>10||p.window.height>10)return 'Задайте размеры проёма от 0,35 до 10 м.';
  const parts=ref.obj.exterior?.parts||[],old=parts.find(v=>v.id===hit.partId&&v.importWall);
  if(!old&&(['window','door'].includes(hit.category)||hit.partId))return 'Исходный проём импортированной модели распознаётся, но безопасная автоматическая замена пока недоступна.';
  if(!old&&['roof','base','soffit','terrace','column'].includes(hit.category))return 'Выберите стену, а не крышу, цоколь или подшивку.';
@@ -4698,14 +4699,15 @@ function prepareImportedWindowR375(hit,p,ref){
  const width=b.r-b.l,height=b.t-b.b,[sx,sy,sz]=importedWallPoint(THREE,wall,hit.point),x=old?old.importX:sx,y=p.kind==='door'?wall.lo[1]:(old?old.importY+old.window.height/2:sy)-height/2;
  if(!old&&Math.abs(sz-wall.hi[2])>.04)return 'Выберите наружную лицевую сторону стены.';
  if(x-width/2<wall.lo[0]+.12||x+width/2>wall.hi[0]-.12||y<wall.lo[1]+(p.kind==='door'?-.001:.12)||y+height>wall.hi[1]-.12)return 'Проём выходит за границы стены.';
- if(parts.some(v=>v!==old&&v.importWall?.meshId===wall.meshId&&Math.abs(v.importX-x)<(v.window.width+width)/2+.08&&v.importY<y+height+.08&&v.importY+v.window.height>y-.08))return 'Новый проём пересекается с другим окном.';
+ if(parts.some(v=>v!==old&&v.importWall?.meshId===wall.meshId&&Math.abs(v.importX-x)<(v.window.width+width)/2+.08&&v.importY<y+height+.08&&v.importY+v.window.height>y-.08))return 'Новый проём пересекается с другим проёмом.';
  p.window={...p.window,width,height,contour};p.importWall={meshId:wall.meshId,normal:wall.normal,lo:wall.lo,hi:wall.hi};p.importX=x;p.importY=y;Object.assign(p,importedWindowPose(THREE,wall,x,y));return {oldPart:old?.id||null,replaced:!!old};
 }
 function prepareMeasuredWindowR374(hit,p,ref){
+ if(p.kind==='door'&&(p.window.width<.55||p.window.width>5||p.window.height<1.5||p.window.height>4.5))return 'Размер двери: ширина 0,55–5 м, высота 1,5–4,5 м.';
  if(hit.host.userData.archStyle==='custom-glb')return prepareImportedWindowR375(hit,p,ref);
  const g=hit.host,limits=g.userData.measuredFacadeBounds,plan=g.userData.facadeSchedule;
  if(!limits||!plan)return 'Для этой модели автоматические проёмы пока не поддерживаются. Исходная модель не изменена.';
- if(!Number.isFinite(p.window.width)||!Number.isFinite(p.window.height)||p.window.width<.35||p.window.height<.35||p.window.width>10||p.window.height>10)return 'Задайте ширину и высоту окна от 0,35 до 10 м.';
+ if(!Number.isFinite(p.window.width)||!Number.isFinite(p.window.height)||p.window.width<.35||p.window.height<.35||p.window.width>10||p.window.height>10)return 'Задайте ширину и высоту проёма от 0,35 до 10 м.';
  let contour,bounds;try{contour=windowContourR374(windowOutlineR374(p.window.shape,p.window.width,p.window.height));bounds=windowBoundsR374(contour);}catch(e){return e.message;}
  let face=null,original=null,part=null;for(let n=hit.mesh;n&&n!==g;n=n.parent){if(n.userData.architectureOpening){original=n.userData.architectureOpening;face=original.facade;}if(n.userData.exteriorPart)part=n.userData.exteriorPart;if(n.name.startsWith('facade-')){face=n.name.slice(7);break;}}
  if(!face||!plan[face])return 'Выберите окно или вертикальную стену с измеряемым фасадом.';
@@ -4718,7 +4720,7 @@ function prepareMeasuredWindowR374(hit,p,ref){
  if(old&&!compatible(old))return 'Выберите совместимый тип проёма.';
  if(!old&&Math.abs(hit.normal.y)>.2)return 'Выберите вертикальную поверхность стены.';
  const width=bounds.r-bounds.l,height=bounds.t-bounds.b,x=old?old.x:local.x,bottom=p.kind==='door'?limits.bottom:(old?old.bottom+old.height/2:local.y)-height/2,span=['front','rear'].includes(face)?limits.width:limits.depth;
- if(x-width/2< -span/2+.18||x+width/2>span/2-.18||bottom<limits.bottom+(p.kind==='door'?-.001:.12)||bottom+height>limits.top-.1)return 'Окно выходит за границы стены. Уменьшите размер или выберите другое место.';
+ if(x-width/2< -span/2+.18||x+width/2>span/2-.18||bottom<limits.bottom+(p.kind==='door'?-.001:.12)||bottom+height>limits.top-.1)return 'Проём выходит за границы стены. Уменьшите размер или выберите другое место.';
  if(plan[face].some(o=>o!==old&&Math.abs(o.x-x)<(o.width+width)/2+.09&&o.bottom<bottom+height+.09&&o.bottom+o.height>bottom-.09))return 'Новый проём пересекается с соседним окном или дверью.';
  p.window={...p.window,width,height,contour};p.facadeOpening={face,x,bottom,width,height,contour,replaceSlot:old?.originalSlot||null};p.openingAnchor={u:x/(span/2),v:(bottom-limits.bottom)/(limits.top-limits.bottom),floor:p.kind==='door'};
  p.position=g.worldToLocal(facade.localToWorld(new THREE.Vector3(x,bottom,.025))).toArray();p.quaternion=facade.quaternion.toArray();
