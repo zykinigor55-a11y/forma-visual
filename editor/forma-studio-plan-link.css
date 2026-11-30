@@ -132,3 +132,28 @@ body:has(#viewport) #pathTraceR72Button{background:#d0b58b!important;color:#2424
 #formaEngineeringOverlayP38>div{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#24272be8;border:1px solid #a38e6f;border-radius:10px;display:grid;gap:4px;color:#eee5d4;font:11px system-ui,sans-serif;text-align:center;pointer-events:auto}
 #formaEngineeringOverlayP38 button{font-size:11px;color:#27241e;background:#d0b58b;border:0;border-radius:5px;padding:6px}
 body.forma-render-clean-r293 #formaEngineeringOverlayP38{display:none!important}
+
+/* P39 — compact mobile sheet, in-panel sticky header, safe full landscape clear. */
+#faLandscapeMasterplan #lpClearAllToggle,#faLandscapeMasterplan .lp-clear-shortcut{width:100%;min-height:44px;border:1px solid #a98273;border-radius:9px;background:#483631;color:#f3e1d6;font:600 13px system-ui,sans-serif;margin:0 0 10px}
+@media(max-width:760px){
+#faLandscapeMasterplan[data-mobile-sheet] :is(.lp-sidebar,.lp-properties,.lp-path-controls,#lpLayers,#lpMobileMore,#lpMobileDrawMenu):has(>#lpMobileSheetBar:not([hidden])){height:auto!important;max-height:min(57dvh,490px)!important;min-height:0!important;padding:0 10px 12px!important;bottom:calc(69px + env(safe-area-inset-bottom,0px))!important;background:var(--sp,#232527)!important;border-color:var(--sl,#41413e)!important;border-radius:15px!important}
+#faLandscapeMasterplan #lpMobileSheetBar:not([hidden]){position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;z-index:4!important;margin:0 -10px 8px!important;padding:8px 10px!important;height:48px!important;background:var(--sp,#232527)!important;color:var(--st,#e7e2d9)!important;box-shadow:0 3px 8px #0002;border-radius:14px 14px 0 0}
+#faLandscapeMasterplan #lpMobileSheetBar button{width:auto!important;min-width:70px!important;min-height:36px!important;padding:5px 9px!important;font-size:12px!important;color:#28261f!important;background:#d0b58b!important;border:0!important}
+#faLandscapeMasterplan #lpMobileSheetShade:not([hidden]){background:#090a0c35!important;bottom:70px!important;height:auto!important}
+#faLandscapeMasterplan>.lp-mobile-tools{z-index:2102!important}
+#faLandscapeMasterplan .lp-studio-search{padding:0 0 6px!important}
+#faLandscapeMasterplan .lp-studio-search input{min-height:38px!important;font-size:16px!important}
+#faLandscapeMasterplan .lp-groups{display:flex!important;gap:5px!important;overflow-x:auto!important;padding:0 0 8px!important}
+#faLandscapeMasterplan .lp-groups button{flex:0 0 auto!important;min-width:85px!important;min-height:42px!important;height:auto!important;border-radius:8px!important;flex-direction:row!important;gap:5px!important;padding:5px 7px!important}
+#faLandscapeMasterplan .lp-groups .lp-category-icon{width:20px!important;height:20px!important}
+#faLandscapeMasterplan .lp-groups .lp-category-icon :is(svg,img){width:20px!important;height:20px!important}
+#faLandscapeMasterplan .lp-assets{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#faLandscapeMasterplan .lp-assets button{min-height:92px!important;padding:5px!important}
+#faLandscapeMasterplan .lp-assets button img{height:clamp(68px,13dvh,108px)!important}
+#faLandscapeMasterplan .lp-assets button span{font-size:11px!important}
+#faLandscapeMasterplan .lp-zoom-tools{gap:2px!important;padding:3px!important;right:5px!important}
+#faLandscapeMasterplan .lp-zoom-tools button{min-height:32px!important}
+#faLandscapeMasterplan .lp-zoom-tools button[data-zoom=focus]{display:none!important}
+#faLandscapeMasterplan .lp-clear-shortcut{margin:0 0 9px!important}
+#faLandscapeMasterplan .lp-mobile-jump[data-path-state=drawing]{max-height:30dvh!important}
+}
