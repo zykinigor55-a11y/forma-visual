@@ -157,3 +157,24 @@ body.forma-render-clean-r293 #formaEngineeringOverlayP38{display:none!important}
 #faLandscapeMasterplan .lp-clear-shortcut{margin:0 0 9px!important}
 #faLandscapeMasterplan .lp-mobile-jump[data-path-state=drawing]{max-height:30dvh!important}
 }
+
+/* P40 — restrained Atelier plan and immediate edit commands. */
+#faLandscapeMasterplan #lpCommandsP40{display:flex;flex:none;align-items:center;gap:8px;padding:5px 9px;background:var(--sp,#232527);border-bottom:1px solid var(--sl,#41413e);min-height:42px;flex-wrap:wrap}
+#faLandscapeMasterplan #lpCommandsP40 button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 10px;border:1px solid var(--sl,#41413e);border-radius:7px;background:var(--sc,#2b2d2e);color:var(--st,#e7e2d9);font:600 11px system-ui,sans-serif}
+#faLandscapeMasterplan #lpCommandsP40 button[data-clear-landscape]{color:#d8b6a7;border-color:#745d54}
+#faLandscapeMasterplan #lpCommandsP40 button svg{width:18px;height:18px}
+#faLandscapeMasterplan #lpSelectionP40{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
+#faLandscapeMasterplan #lpSelectionP40[hidden],#faLandscapeMasterplan #lpSelectionP40 button[hidden]{display:none!important}
+#faLandscapeMasterplan #lpSelectionNameP40{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px system-ui,sans-serif}
+#faLandscapeMasterplan #lpSelectionP40 [data-delete],#faLandscapeMasterplan #lpClearAllNow{background:#483631!important;color:#f3e1d6!important;border-color:#a98273!important}
+#faLandscapeMasterplan .lp-assets button[data-photo-type=trees] img,#faLandscapeMasterplan .lp-assets button[data-photo-type=shrubs] img{object-fit:contain!important;background:#e7e9dc!important;border:0!important;box-shadow:none!important;padding:4px}
+#faLandscapeMasterplan .lp-assets button{border-radius:8px!important;box-shadow:none!important;background:var(--sc,#2b2d2e)!important}
+#faLandscapeMasterplan .lp-assets button.active{border-color:var(--sg,#d0b58b)!important;box-shadow:0 0 0 1px #d0b58b45!important}
+#faLandscapeMasterplan #lpSvg{border-color:#b7baac!important;filter:none!important}
+#faLandscapeMasterplan .lp-canvas{background:#f5f2ea!important}
+#faLandscapeMasterplan .lp-groups button{box-shadow:none!important;border-radius:7px!important}
+#faLandscapeMasterplan .lp-groups button.active{border-color:var(--sg,#d0b58b)!important;background:#3b372f!important}
+#faLandscapeMasterplan #lpClearOverlay .lp-clear-panel footer{flex-wrap:wrap}
+#faLandscapeMasterplan #lpClearAllNow{min-height:42px;border:1px solid;border-radius:8px;padding:7px 12px;font-weight:650}
+@media(min-width:761px){#faLandscapeMasterplan .lp-selection-settings{display:none!important}}
+@media(max-width:760px){#faLandscapeMasterplan #lpCommandsP40{padding:4px 7px;min-height:39px;gap:5px}#faLandscapeMasterplan #lpCommandsP40 button{min-height:34px;font-size:10px;padding:5px 7px}#faLandscapeMasterplan #lpSelectionP40:not([hidden]){flex-basis:100%}#faLandscapeMasterplan #lpCommandsP40:has(#lpSelectionP40:not([hidden]))>button[data-clear-landscape]{display:none}#faLandscapeMasterplan .lp-zoom-tools{top:5px!important}#faLandscapeMasterplan .lp-assets button[data-photo-type=trees] img,#faLandscapeMasterplan .lp-assets button[data-photo-type=shrubs] img{height:95px!important}#faLandscapeMasterplan .lp-mobile-selection{display:none!important}}
