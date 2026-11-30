@@ -46,3 +46,38 @@ html[data-forma-theme=light] #faLandscapeMasterplan :is(.lp-assets,.lp-groups) b
 html[data-forma-theme=light] #faLandscapeMasterplan .lp-canvas{background:#d8d5ca}
 @media(max-width:760px){#faLandscapeMasterplan .lp-brand>span,#faLandscapeMasterplan #lpSourceState{display:none!important}#faLandscapeMasterplan .lp-head .lp-launch-3d{max-width:none!important;margin:0!important}#faLandscapeMasterplan .lp-mobile-tools{background:var(--sp)!important}#faLandscapeMasterplan .lp-mobile-tools button{background:var(--sc)!important;color:var(--st)!important;border-color:var(--sl)!important}#faLandscapeMasterplan .lp-mobile-tools button[aria-pressed=true]{background:#d0b58b!important;border-color:#d0b58b!important;color:#25241f!important}}
 @media(prefers-reduced-motion:reduce){#faLandscapeMasterplan :is(.lp-assets,.lp-groups) button{transition:none}}
+
+/* P35 — desktop atelier rail and single mobile primary dock. */
+#faLandscapeMasterplan .lp-studio-rail,#faLandscapeMasterplan .lp-studio-panel-buttons{display:none}
+#faLandscapeMasterplan #lpMobileDrawMenu{display:none}
+#faLandscapeMasterplan .lp-studio-search{padding:8px 10px}
+#faLandscapeMasterplan .lp-studio-search input{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--sl,#474744);border-radius:8px;background:var(--sb,#191b1d);color:var(--st,#e7e2d9);font:12px system-ui,sans-serif}
+#faLandscapeMasterplan .lp-assets button[hidden]{display:none!important}
+@media(min-width:761px){
+#faLandscapeMasterplan .lp-layout{grid-template-columns:68px minmax(210px,260px) minmax(0,1fr) minmax(220px,275px)!important}
+#faLandscapeMasterplan .lp-studio-rail{display:flex;flex-direction:column;gap:5px;padding:8px 5px;overflow:auto;background:var(--sp,#232527);border-right:1px solid var(--sl,#41413e)}
+#faLandscapeMasterplan .lp-studio-rail button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;min-height:52px;border:1px solid transparent;border-radius:9px;color:var(--st,#e7e2d9);background:transparent;font:10px/1.2 system-ui,sans-serif}
+#faLandscapeMasterplan .lp-studio-rail button svg{width:25px;height:25px}
+#faLandscapeMasterplan .lp-studio-rail button:hover,#faLandscapeMasterplan .lp-studio-rail button[aria-pressed=true]{background:#39352e;border-color:var(--sg,#d0b58b);color:#f0ddbd}
+#faLandscapeMasterplan .lp-studio-panel-buttons{display:flex;gap:5px}
+#faLandscapeMasterplan .lp-studio-panel-buttons button,#faLandscapeMasterplan .lp-studio-present{min-height:36px;border:1px solid var(--sl,#41413e);border-radius:8px;background:var(--sc,#2b2d2e);color:var(--st,#e7e2d9);padding:6px 10px}
+#faLandscapeMasterplan .lp-studio-present{background:#d0b58b;color:#24241f;font-weight:650}
+#faLandscapeMasterplan.lp-hide-library .lp-sidebar,#faLandscapeMasterplan.lp-hide-inspector .lp-properties{display:none!important}
+#faLandscapeMasterplan.lp-hide-library .lp-layout{grid-template-columns:68px minmax(0,1fr) minmax(220px,275px)!important}
+#faLandscapeMasterplan.lp-hide-inspector .lp-layout{grid-template-columns:68px minmax(210px,260px) minmax(0,1fr)!important}
+#faLandscapeMasterplan.lp-hide-library.lp-hide-inspector .lp-layout{grid-template-columns:68px minmax(0,1fr)!important}
+#faLandscapeMasterplan:not(.lp-show-tools) .lp-tools>button:not([data-undo]):not([data-redo]){display:none}
+#faLandscapeMasterplan:not(.lp-show-tools) .lp-category-shortcuts{display:none!important}
+#faLandscapeMasterplan .lp-tools{padding:5px 9px}
+}
+@media(max-width:760px){
+#faLandscapeMasterplan .lp-studio-present,#faLandscapeMasterplan .lp-studio-panel-buttons{display:none!important}
+#faLandscapeMasterplan>.lp-mobile-tools{position:fixed!important;left:7px!important;right:7px!important;bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;z-index:1098!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;padding:5px!important;border:1px solid var(--sl,#41413e);border-radius:14px!important;box-shadow:0 4px 22px #0004}
+#faLandscapeMasterplan>.lp-mobile-tools button{min-height:48px!important;border:0!important;border-radius:9px!important;font-size:10px!important}
+#faLandscapeMasterplan>.lp-mobile-jump{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+#faLandscapeMasterplan>.lp-mobile-jump[data-path-state="normal"]>[data-lp-jump]{display:none!important}
+#faLandscapeMasterplan>.lp-mobile-jump[data-path-state="normal"]:not([data-mobile-context]):not(:has(#lpMobilePoolSettings:not([hidden]))){display:none!important}
+#faLandscapeMasterplan>.lp-mobile-jump[data-path-state="normal"][data-mobile-context=""]:not(:has(#lpMobilePoolSettings:not([hidden]))){display:none!important}
+#faLandscapeMasterplan[data-mobile-sheet="draw"] #lpMobileDrawMenu{display:block!important}
+#faLandscapeMasterplan:has(.lp-render-overlay:not([hidden]))>.lp-mobile-tools{display:none!important}
+}
