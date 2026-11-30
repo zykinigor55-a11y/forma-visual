@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "asset-upload-pending",
+  "status": "assets-uploaded; wall-template integration review",
   "defaultLogLOD": "LOD1",
   "files": [
     {
@@ -29,5 +29,5 @@
       "sha256": "e59e386b9bcd32ea68d5e61fc5da840d797f9b0a88f9fc1a5c979c4f87a94369"
     }
   ],
-  "note": "Exact uploaded JSON packs, not GLB files. Current review integration is a separate template viewer; procedural house walls are unchanged."
+  "note": "All supplied packs are present; templates generate supported straight wall courses and retain original atlas UVs. Unmatched junctions and narrow piers fall back to existing geometry. Roof, glazing, casing and foundations stay parametric. Partial-crown cut caps and mixed junctions need visual review."
 }
