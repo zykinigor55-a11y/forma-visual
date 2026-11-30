@@ -1331,7 +1331,8 @@ import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
 import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=P56';
-import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior,createPart as createExtPartR392,createExteriorSample} from './forma-exterior-r375.js?v=R392';
+import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior,createPart as createExtPartR392,createExteriorSample} from './forma-exterior-r375.js?v=R393';
+import {recognizeHouse,recognizedCategory} from './forma-house-recognition-r393.js?v=R393';
 import {inspectImportedWall,importedWindowPose,importedWallPoint} from './forma-imported-wall-r375.js?v=375';
 import {outline as windowOutlineR374,normalizeContour as windowContourR374,bounds as windowBoundsR374} from './forma-windows-v5.js?v=5';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
@@ -4574,9 +4575,10 @@ function extHitR373(e){
  const hit=raycaster.intersectObjects(pickables.filter(g=>g.visible),true).find(h=>{let n=h.object;while(n){if(!n.visible||n.userData.editorOnly||n.userData.selectionProxy||n.userData.selectionRing)return false;if(n.userData.key)return true;n=n.parent;}return false;});
  if(!hit)return null;let g=hit.object;while(g&&!g.userData.key)g=g.parent;if(!g||!['house','building'].includes(selectable(g.userData.key)?.type))return null;
  const point=g.worldToLocal(hit.point.clone()),normal=hit.face?.normal?.clone()||new THREE.Vector3(0,1,0);normal.applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).transformDirection(new THREE.Matrix4().copy(g.matrixWorld).invert());
- return {key:g.userData.key,point,normal,mesh:hit.object,host:g,meshId:hit.object.userData.extMeshId,partId:hit.object.userData.exteriorPart,category:extCategory(hit.object)};
+ return {key:g.userData.key,point,normal,mesh:hit.object,host:g,meshId:hit.object.userData.extMeshId,partId:hit.object.userData.exteriorPart,category:recognizedCategory(THREE,g,hit.object,point,normal,extCategory(hit.object))};
 }
-function roofMeshesR391(host){const out=[];host?.traverse(n=>{if(!n.isMesh||n.userData.extMeshId==null||n.userData.exteriorPart||Array.isArray(n.material))return;const tag=(n.userData.architecturePart||'')+' '+n.name;if(/roof-layer|roof-panel|roof-slope|roof-plane|roof.surface|roof.main|roof.cover$/i.test(tag)&&!/soffit|edge|fascia|flashing|rib|seam|trim|window|gutter|snow|ridge|valley|profile/i.test(tag))out.push(n);});return out;}
+function roofMeshesR391(host){if(!host)return [];try{return recognizeHouse(THREE,host).roofMeshes.filter(n=>n.userData.extMeshId!=null&&!Array.isArray(n.material));}catch(e){console.warn('FORMA roof recognition',e);return [];}}
+function extRecognitionReportR393(host){if(!host)return null;try{const a=recognizeHouse(THREE,host);return {slopes:a.patches.length,eaves:a.edges.filter(e=>e.kind==='eave').length,ridges:a.edges.filter(e=>e.kind==='ridge').length,valleys:a.edges.filter(e=>e.kind==='valley').length,editable:a.roofMeshes.length,limited:a.limited};}catch(e){return null;}}
 function clearExtGuideR391(){if(!extGuideR391)return;extGuideR391.parent?.remove(extGuideR391);extDisposeR392(extGuideR391);extGuideR391=null;}
 function extDrainAssemblyR392(host,color,profile,width){
  if(!host||!host.userData.roofDrainagePlan?.length)return null;
@@ -4604,7 +4606,7 @@ function extInspectorR373(el,ref){
  const field=(label,type,value,opts)=>{const l=document.createElement('label');l.className='extFieldR391';l.textContent=label;const f=document.createElement(type==='select'?'select':'input');if(type==='select'){for(const [a,b] of opts)f.add(new Option(b,a));}else{f.type=type;if(type==='number'){f.min='0';f.step='.01';}}f.value=String(value);l.append(f);el.append(l);return f;};
  const commit=fn=>{push();fn(extDataR373(o));save();rebuild();renderProps();renderGate.invalidate();};
  const title=document.createElement('strong');title.className='extTitleR391';title.textContent=part?EXT_PARTS[part.kind]:(extActiveR391||EXT_PARTS[k]||(k==='finishRoof'?'Кровля':'Материалы фасада'));el.append(title);
- btn('‹ К каталогу',()=>{chooseTool('houseparts');renderProps();if(window.innerWidth<=850)activateMobilePanel('tools');});
+ btn('‹ К каталогу',()=>{chooseTool('houseparts');renderProps();if(window.innerWidth<=850)activateMobilePanel('tools');});if(!part&&k!=='finishRoof'){const r=extRecognitionReportR393(pickables.find(g=>g.userData.key===state.selected));if(r&&['ridge','valley','edge','gutter','snow','vent','chimney'].includes(k))note('Геометрия: '+r.slopes+' скатов · '+r.eaves+' карнизов · '+r.ridges+' коньков · '+r.valleys+' ендов'+(r.limited?' · анализ ограничен':'')+'.');}
  if(part){note('Установленный элемент');const col=field('Цвет','color',part.color||'#45494b'),win=part.kind==='window',assembly=part.kind==='drainAssembly';
  const width=field(win?'Ширина окна, м':'Ширина / диаметр, м','number',win?part.window.width:part.width||.15),height=win||['vent','chimney'].includes(part.kind)?field(win?'Высота окна, м':'Высота, м','number',win?part.window.height:part.height||.6):null,length=part.length?field('Длина, м','number',part.length):null;
  const profile=win?field('Профиль окна','select',part.window.profile||'pvc',[['pvc','ПВХ 82 мм'],['alu','Алюминий 90 мм']]):['gutter','pipe','drainAssembly'].includes(part.kind)?field('Профиль','select',part.profile||'round',[['round','Круглый'],['square','Прямоугольный']]):null;
@@ -4617,9 +4619,9 @@ function extInspectorR373(el,ref){
  if(!isRoof&&!sel)note('Нажмите на фасад, цоколь или подшивку.');
  const roofDepth={tile:.045,seam:.032,sheet:.03,shingle:.012,ceramic:.055,concrete:.043},options=Object.entries(EXT_FINISHES).filter(([key])=>isRoof?key in roofDepth||key==='metal':['brick','plaster','wood','stone','soffit','metal'].includes(key)).map(([key,x])=>[key,x[0]]),old=sel?data.finishes[sel.meshId]:null,kind=field('Покрытие','select',v.finish||old?.kind||(isRoof?'tile':'brick'),options),def=EXT_FINISHES[kind.value]||EXT_FINISHES.brick,col=field('Цвет','color',old?.kind===kind.value?old.color||def[3]:def[3]),w=field('Ширина модуля, м','number',def[1]),h=field('Шаг, м','number',def[2]),rel=field(isRoof?'Высота профиля, м':'Рельеф, м','number',roofDepth[kind.value]||.006),rough=field('Шероховатость','number',['tile','seam','sheet','metal'].includes(kind.value)?.38:.78);
  kind.onchange=()=>{const d=EXT_FINISHES[kind.value];col.value=d[3];w.value=d[1];h.value=d[2];rel.value=roofDepth[kind.value]||.006;rough.value=['tile','seam','sheet','metal'].includes(kind.value)?.38:.78;};
- const ids=()=>{if(isRoof&&scope.value==='all')return targets.map(n=>n.userData.extMeshId);if(sel?.meshId!=null&&!Array.isArray(sel.mesh.material)&&(isRoof?sel.category==='roof':!['roof','window'].includes(sel.category)))return [sel.meshId];return [];};
+ const ids=()=>{if(isRoof&&scope.value==='all')return targets.map(n=>n.userData.extMeshId);if(sel?.meshId!=null&&!Array.isArray(sel.mesh.material)&&(isRoof?targets.includes(sel.mesh):!['roof','window'].includes(sel.category)))return [sel.meshId];return [];};
  btn('Применить покрытие',()=>{const list=ids();if(!list.length){status(isRoof&&scope.value==='all'?'Не удалось распознать скаты этой модели. Выберите отдельный скат.':'Сначала выберите подходящую поверхность.');return;}commit(d=>{for(const id of list)d.finishes[id]={kind:kind.value,color:col.value,w:+w.value,h:+h.value,relief:+rel.value,roughness:+rough.value};if(isRoof&&scope.value==='all')for(const p of d.parts)if(p.kind==='ridge'||p.kind==='valley')p.roof=kind.value;});status('Покрытие применено: '+list.length+' поверхностей.');},true);
- btn('Вернуть исходное',()=>{const list=ids();if(list.length)commit(d=>list.forEach(id=>delete d.finishes[id]));});if(isRoof)note('По умолчанию все распознанные скаты дома. На сложном импорте — отдельная поверхность.');return;
+ btn('Вернуть исходное',()=>{const list=ids();if(list.length)commit(d=>list.forEach(id=>delete d.finishes[id]));});if(isRoof){const r=extRecognitionReportR393(host);if(r)note('Распознано: скаты '+r.slopes+' · карнизы '+r.eaves+' · коньки '+r.ridges+' · ендовы '+r.valleys+'. Доступно для покрытия: '+r.editable+(r.limited?' · превышен лимит анализа':'')+'.');note('Покрытие меняется только на выделенных кровельных сетках. Сложные неразделимые материалы остаются без изменений.');}return;
  }
  const isWindow=k==='window',vertical=['vent','chimney'].includes(k),line=!isWindow&&!vertical;
  const col=field(isWindow?'Цвет рамы':'Цвет элемента','color',v.material==='brick'?'#956b55':'#45494b');
@@ -4673,25 +4675,14 @@ function prepareMeasuredWindowR374(hit,p,ref){
  p.position=g.worldToLocal(facade.localToWorld(new THREE.Vector3(x,bottom,.025))).toArray();p.quaternion=facade.quaternion.toArray();
  return {oldPart:old?.custom?.id||selectedCustom?.id||null,replaced:!!old};
 }
-function extEdgesR391(hit){
- const host=hit.host,meshes=roofMeshesR391(host),out=[];host.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(host.matrixWorld).invert();
- for(const n of meshes){const geom=n.geometry,pos=geom?.attributes?.position,ix=geom?.index;if(!pos)continue;const m=inv.clone().multiply(n.matrixWorld),edges=new Map(),count=ix?ix.count:pos.count;if(count>120000)continue;
- const key=p=>[p.x,p.y,p.z].map(x=>Math.round(x*10000)).join(',');
- const pt=i=>new THREE.Vector3().fromBufferAttribute(pos,ix?ix.getX(i):i).applyMatrix4(m);
- for(let i=0;i+2<count;i+=3){const tri=[pt(i),pt(i+1),pt(i+2)],normal=tri[1].clone().sub(tri[0]).cross(tri[2].clone().sub(tri[0])).normalize();if(normal.y<.26)continue;for(let j=0;j<3;j++){const a=tri[j],b=tri[(j+1)%3],ka=key(a),kb=key(b),id=ka<kb?ka+'|'+kb:kb+'|'+ka;const e=edges.get(id);if(e)e.count++;else edges.set(id,{a,b,normal,count:1});}}
- const boundary=[...edges.values()].filter(e=>e.count===1&&e.a.distanceTo(e.b)>.12);if(!boundary.length)continue;
- const lo=Math.min(...boundary.flatMap(e=>[e.a.y,e.b.y])),hi=Math.max(...boundary.flatMap(e=>[e.a.y,e.b.y]));
- for(const e of boundary){const flat=Math.abs(e.a.y-e.b.y)<.09,low=flat&&Math.max(e.a.y,e.b.y)<lo+.12,high=flat&&Math.min(e.a.y,e.b.y)>hi-.12;out.push({...e,low,high,sloped:!flat,roof:n});}
- }return out;
-}
+function extEdgesR391(hit){try{return recognizeHouse(THREE,hit.host).edges;}catch(e){console.warn('FORMA edge recognition',e);return [];}}
 function extLinePoseR391(a,b,normal=null){const z=b.clone().sub(a),len=z.length();if(len<.05)return null;z.normalize();const up=normal?.clone()||new THREE.Vector3(0,1,0),x=up.clone().cross(z);if(x.lengthSq()<1e-6)x.set(1,0,0);x.normalize();const y=z.clone().cross(x).normalize();return {position:a.toArray(),quaternion:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)).toArray(),length:len,a,b};}
 function extAutoPoseR391(hit,p){
  const point=hit.point.clone();
  if(p.kind==='pipe'){
   if(Math.abs(hit.normal.y)>.3)return null;const n=hit.normal.clone();n.y=0;n.normalize();const host=hit.host;const box=new THREE.Box3().setFromObject(host);const base=host.worldToLocal(new THREE.Vector3(box.min.x,box.min.y,box.min.z)).y;const a=point.clone().addScaledVector(n,(p.width||.125)*.8+.04),b=a.clone();b.y=base+.18;if(a.y-b.y<.15)return null;return extLinePoseR391(a,b,n);
  }
- if(p.kind==='valley')return null;
- let edges=extEdgesR391(hit);if(p.kind==='gutter'||p.kind==='snow')edges=edges.filter(e=>e.low);else if(p.kind==='ridge')edges=edges.filter(e=>e.high||e.sloped);else if(p.kind==='edge')edges=edges.filter(e=>e.low||e.sloped);
+ let edges=extEdgesR391(hit);if(p.kind==='gutter'||p.kind==='snow')edges=edges.filter(e=>e.kind==='eave');else if(p.kind==='ridge')edges=edges.filter(e=>e.kind==='ridge');else if(p.kind==='valley')edges=edges.filter(e=>e.kind==='valley');else if(p.kind==='edge')edges=edges.filter(e=>['eave','verge','flat-edge'].includes(e.kind));
  let nearest=null,d=Infinity;for(const e of edges){const q=new THREE.Line3(e.a,e.b).closestPointToPoint(point,true,new THREE.Vector3()),distance=q.distanceTo(point);if(distance<d){nearest=e;d=distance;}}
  if(!nearest||d>Math.max(.8,Math.min(2.5,nearest.a.distanceTo(nearest.b)*.25)))return null;
  let a=nearest.a.clone(),b=nearest.b.clone(),normal=nearest.normal.clone();
