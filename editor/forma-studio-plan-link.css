@@ -178,3 +178,13 @@ body.forma-render-clean-r293 #formaEngineeringOverlayP38{display:none!important}
 #faLandscapeMasterplan #lpClearAllNow{min-height:42px;border:1px solid;border-radius:8px;padding:7px 12px;font-weight:650}
 @media(min-width:761px){#faLandscapeMasterplan .lp-selection-settings{display:none!important}}
 @media(max-width:760px){#faLandscapeMasterplan #lpCommandsP40{padding:4px 7px;min-height:39px;gap:5px}#faLandscapeMasterplan #lpCommandsP40 button{min-height:34px;font-size:10px;padding:5px 7px}#faLandscapeMasterplan #lpSelectionP40:not([hidden]){flex-basis:100%}#faLandscapeMasterplan #lpCommandsP40:has(#lpSelectionP40:not([hidden]))>button[data-clear-landscape]{display:none}#faLandscapeMasterplan .lp-zoom-tools{top:5px!important}#faLandscapeMasterplan .lp-assets button[data-photo-type=trees] img,#faLandscapeMasterplan .lp-assets button[data-photo-type=shrubs] img{height:95px!important}#faLandscapeMasterplan .lp-mobile-selection{display:none!important}}
+
+/* P41 — plot settings and shared import entry. */
+#faLandscapeMasterplan .lp-import-house-p41{width:100%;min-height:42px;background:#d0b58b!important;color:#29261e!important;border:0!important;border-radius:8px;font-weight:650}
+#faLandscapeMasterplan #lpSiteSectionP41{scroll-margin-top:55px}
+#faLandscapeMasterplan .lp-selected{scroll-margin-top:55px}
+#formaHouseImportP41{position:fixed;inset:0;z-index:9000;background:#15181bb5;display:grid;place-items:center;padding:14px}
+#formaHouseImportP41>div{width:min(420px,100%);box-sizing:border-box;background:#26282a;color:#e9e2d6;border:1px solid #a38f70;border-radius:16px;padding:22px;box-shadow:0 12px 40px #0007;font:14px system-ui,sans-serif}
+#formaHouseImportP41 button{width:100%;min-height:44px;margin-top:8px;border-radius:8px;border:1px solid #6c685d;color:#e9e2d6;background:#333638}
+#formaHouseImportP41 #formaPickHouseP41{background:#d0b58b;color:#25241f;font-weight:700}
+@media(max-width:760px){#faLandscapeMasterplan #lpCommandsP40>button{min-height:37px}#faLandscapeMasterplan #lpCommandsP40:has(#lpSelectionP40:not([hidden]))>button:not([data-clear-landscape]){display:none}#faLandscapeMasterplan #lpSelectionP40 button[data-delete]{white-space:nowrap}}

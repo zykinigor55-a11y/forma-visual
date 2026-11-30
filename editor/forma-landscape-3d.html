@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FORMA LANDSCAPE · R368 · Studio</title>
-<link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p38">
+<link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p41">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -7278,7 +7278,7 @@ function animate(now=0){
   if(!sakuraWebGLDemoR222&&!adaptiveSceneEnabledR256()&&phone&&autoReduced&&graphicsChoiceR105==='auto'&&!graphicsAutoLimitR106&&window.FORMA_GRAPHICS_R105!=='eco'&&now-lastCameraMotionR106>450&&!state.painting){graphicsAutoLimitR106=true;applyGraphicsR105();}
  }
 }
-try{initialize();setupMotionR156();setupWalkMoveR164();$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
+try{initialize();setupMotionR156();setupWalkMoveR164();if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 35 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41';};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
 </script>
 <script>
 /* Show an actionable message if the 3D module or its CDN imports never start.
