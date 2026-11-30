@@ -5579,7 +5579,7 @@ async function refreshPlanR347(){
  const modal=$('#formaPlanR347'),token=++planPreviewSerialR347,info=$('#formaPlanStatusR347'),download=$('#formaPlanDownloadR347');
  info.textContent='Подготовка листа…';download.disabled=true;
  try{
-  const {previewLandscapePlan}=await import('./forma-landscape-pdf.js?v=R351');
+  const {previewLandscapePlan}=await import('./forma-landscape-pdf.js?v=R361');
   if(token!==planPreviewSerialR347||!modal.open)return;
   $('#formaPlanPreviewR347').src=previewLandscapePlan(doc,{format:planFormatR347,mode:planModeR347,extras:planExtrasR347(),houseProjections:housePlanProjectionsR351()});
   info.textContent='Готово · '+planFormatR347+' · размеры из проекта';download.disabled=false;
@@ -5602,7 +5602,7 @@ async function export3dPdf(){
   const draft=root.getObjectByName('preview-contour'),old=draft?.visible;let plan=null;
   try{if(draft)draft.visible=false;renderer.render(scene,top);plan=renderer.domElement.toDataURL('image/png');}catch(e){console.warn('Reference plan capture:',e);}
   finally{if(draft)draft.visible=old;renderPhotoFrame();}
-  const {buildLandscapeAlbum}=await import('./forma-landscape-pdf.js?v=R351');
+  const {buildLandscapeAlbum}=await import('./forma-landscape-pdf.js?v=R361');
   const blob=await buildLandscapeAlbum(doc,plan,null,{format:planFormatR347,extras,houseProjections:housePlanProjectionsR351()});
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='FORMA-landscape-album-'+planFormatR347+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
   info.textContent='Альбом сформирован. Проверьте размеры перед передачей заказчику.';status('PDF-альбом готов: генплан, посадочный план и ведомости.');
