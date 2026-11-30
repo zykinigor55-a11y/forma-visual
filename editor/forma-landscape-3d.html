@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R370 · Studio</title>
+<title>FORMA LANDSCAPE · R371 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p46">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -785,7 +785,7 @@ body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R370">FORMA<small>LANDSCAPE STUDIO · R370</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R370</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R371">FORMA<small>LANDSCAPE STUDIO · R371</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R371</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1194,7 +1194,7 @@ html[data-forma-theme=light] .plant-catalog .plant-detail-preview:not(.plant-gro
 <script type="module">
 import * as THREE from 'three';
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=warm-side-light-v2';
-import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362,photoWetFinishR368} from './forma-landscape-project-prompts.js?v=R370';
+import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362,photoWetFinishR368,photoFrameFragmentsR371} from './forma-landscape-project-prompts.js?v=R371';
 import {createDurableRenderClient} from './forma-durable-render-r364.js?v=364';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const FORMA_DURABLE_QUEUE_URL='https://forma-visual-queue.zykinigor55.workers.dev';
@@ -5968,9 +5968,9 @@ document.addEventListener('forma:render-job-status',event=>{
  * mode. Do not send an auto-reduced no-shadow preview to the image provider.
  * Restore the interactive renderer even if capture fails.
  */
-function capturePrecisionGuidesR172(){
+function capturePrecisionGuidesR172(visibilityOnly=false){
  const size=renderer.getDrawingBufferSize(new THREE.Vector2());
- const cap=window.innerWidth<=850?1024:1536,ratio=Math.min(1,cap/Math.max(size.x,size.y));
+ const cap=visibilityOnly?640:window.innerWidth<=850?1024:1536,ratio=Math.min(1,cap/Math.max(size.x,size.y));
  const w=Math.max(1,Math.round(size.x*ratio)),h=Math.max(1,Math.round(size.y*ratio));
  const target=new THREE.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
  const oldTarget=renderer.getRenderTarget(),oldBg=scene.background,oldFog=scene.fog,oldOverride=scene.overrideMaterial,oldTone=renderer.toneMapping,oldClear=renderer.getClearColor(new THREE.Color()),oldAlpha=renderer.getClearAlpha(),oldAuto=renderer.autoClear,oldShadowAuto=renderer.shadowMap.autoUpdate;
@@ -6004,7 +6004,16 @@ function capturePrecisionGuidesR172(){
   scene.background=new THREE.Color(0);scene.fog=null;scene.overrideMaterial=null;renderer.toneMapping=THREE.NoToneMapping;renderer.autoClear=true;renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0,1);
   scene.traverse(n=>{if(exclude(n)||n.isLine||n.isPoints||n.isSprite||(n.isMesh&&(Array.isArray(n.material)?n.material.every(m=>m.colorWrite===false):n.material?.colorWrite===false))){hidden.push([n,n.visible]);n.visible=false;return;}if(n.isMesh&&n.material&&n.visible)changed.push([n,n.material]);});
   function pass(depth){for(const [n,orig] of changed){const get=m=>{const key=keyFor(n),id=depth?m.uuid:m.uuid+'|'+key,store=depth?depthCache:idCache;if(!store.has(id))store.set(id,make(m,key,depth));return store.get(id);};n.material=Array.isArray(orig)?orig.map(get):get(orig);}renderer.setRenderTarget(target);renderer.clear(true,true,true);renderer.render(scene,camera);return read();}
-  const raw=pass(true),objects=pass(false),count=w*h,encoded=new Uint16Array(count),depth=new Uint8Array(count),edges=new Uint8Array(count),hist=new Uint32Array(256);
+  const raw=visibilityOnly?null:pass(true),objects=pass(false),count=w*h;
+  // Derive visible plant envelopes from the existing occlusion-aware ID pass,
+  // never from the full 3D crown box. No extra image is uploaded.
+  const plantCodes=new Map();for(const [key,code] of ids){const ref=selectable(key),o=ref?.obj,group=catalog(o?.catalogId||o?.type)?.group||realModelById(o?.type)?.group; if(o&&['trees','shrubs','plants'].includes(group))plantCodes.set(code,key);}
+  const bounds=new Map();
+  for(let i=0;i<count;i++){const code=objects[i*4]*65536+objects[i*4+1]*256+objects[i*4+2];if(!plantCodes.has(code))continue;const x=i%w,y=h-1-Math.floor(i/w),b=bounds.get(code)||{left:x,right:x,top:y,bottom:y,pixels:0};b.left=Math.min(b.left,x);b.right=Math.max(b.right,x);b.top=Math.min(b.top,y);b.bottom=Math.max(b.bottom,y);b.pixels++;bounds.set(code,b);}
+  const photoVisiblePlantsR371={};for(const [code,b] of bounds){photoVisiblePlantsR371[plantCodes.get(code)]={left:100*b.left/w,right:100*(b.right+1)/w,top:100*b.top/h,bottom:100*(b.bottom+1)/h,pixels:b.pixels};}
+  const photoVisibilityR371={measured:true,plants:photoVisiblePlantsR371};
+  if(visibilityOnly)return {photoVisibilityR371};
+  const encoded=new Uint16Array(count),depth=new Uint8Array(count),edges=new Uint8Array(count),hist=new Uint32Array(256);
   let visible=0,min=65535;
   for(let i=0;i<count;i++){const q=raw[4*i]*256+raw[4*i+1];encoded[i]=q;if(q){visible++;min=Math.min(min,q);hist[q>>8]++;}}
   if(!visible||visible/count<.002)throw Error('Карта глубины пуста. Запрос не отправлен.');
@@ -6016,7 +6025,7 @@ function capturePrecisionGuidesR172(){
   let edgeCount=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if((x+1<w&&boundary(i,i+1))||(y+1<h&&boundary(i,i+w))){edges[i]=255;edgeCount++;}}
   if(!edgeCount||renderer.getContext().isContextLost())throw Error('Технические контуры недоступны. Платный запрос не отправлен.');
-  return {depth:png(depth),edges:png(edges),guideSize:[w,h],depthRangeM:[near+(min-1)/65534*depthSpan,near+(Math.min(max,65535)-1)/65534*depthSpan]};
+  return {photoVisibilityR371,depth:png(depth),edges:png(edges),guideSize:[w,h],depthRangeM:[near+(min-1)/65534*depthSpan,near+(Math.min(max,65535)-1)/65534*depthSpan]};
  }finally{for(const [n,m] of changed)n.material=m;for(const [n,v] of hidden)n.visible=v;scene.background=oldBg;scene.fog=oldFog;scene.overrideMaterial=oldOverride;renderer.toneMapping=oldTone;renderer.autoClear=oldAuto;renderer.shadowMap.autoUpdate=oldShadowAuto;renderer.setClearColor(oldClear,oldAlpha);renderer.setRenderTarget(oldTarget);for(const m of materials)m.dispose();target.dispose();}
 }
 function captureHighQuality3dReference(precision=false){
@@ -6059,7 +6068,7 @@ function captureHighQuality3dReference(precision=false){
 }
 
 // Capture at the requested aspect, without cropping source pixels or changing editor camera.
-function projectedPhotoAnchorsR286(c){
+function projectedPhotoAnchorsR286(c,visibility=null){
  c.updateMatrixWorld(true);root.updateMatrixWorld(true);
  const rows=[];
  const pct=(v,flip=false)=>Math.round((flip?1-v:v+1)*50*10)/10;
@@ -6093,7 +6102,18 @@ function projectedPhotoAnchorsR286(c){
   const centre=box.getCenter(new THREE.Vector3()).project(c);
   const size=box.getSize(new THREE.Vector3());
   const row={id:key,kind,label:cat?.name||creature?.name||imported?.name||o?.model||o?.archStyle||key,x:pct(centre.x),y:pct(centre.y,true),left,top,right,bottom,heightCm:Math.round(size.y*100)};
-  if(['tree','shrub','plant','ornamental-grass'].includes(kind)){row.catalogId=cat?.id||o?.catalogId||o?.type;row.diameterCm=Math.round(Math.max(size.x,size.z)*100);}
+  if(['tree','shrub','plant','ornamental-grass'].includes(kind)){
+   row.catalogId=cat?.id||o?.catalogId||o?.type;row.diameterCm=Math.round(Math.max(size.x,size.z)*100);
+   const base=g.getWorldPosition(new THREE.Vector3()),view=base.clone().applyMatrix4(c.matrixWorldInverse),uv=base.clone().project(c);
+   row.rootX=pct(uv.x);row.rootY=pct(uv.y,true);
+   row.rootInFrame=view.z<-c.near&&uv.z<=1&&Math.abs(uv.x)<=1&&Math.abs(uv.y)<=1;
+   const measured=visibility?.plants?.[key];const group=cat?.group||imported?.group;
+   if(visibility?.measured&&['trees','shrubs','plants'].includes(group)){
+    if(!measured)continue;Object.assign(row,measured);
+    row.x=(row.left+row.right)/2;row.y=(row.top+row.bottom)/2;row.pixelMeasured=true;
+   }
+   row.fragmentOnly=!row.rootInFrame;
+  }
   if(kind==='garden-light'){const s=gardenLightingState(o.catalogId,{time:doc.atmosphere.time,weather:doc.atmosphere.weather,height:o.height,brightness:o.brightness,kelvin:o.kelvin});row.kelvin=s?.kelvin;row.brightnessPercent=Math.round((s?.brightness??1)*100);if(o.catalogId==='globe')row.diameterCm=Math.round((g.userData.sphereDiameter||size.x)*100);}
   if(kind==='wall-light'){const s=wallLightSettings(o);row.kelvin=s.kelvin;row.brightnessPercent=s.brightness;}
   rows.push(row);
@@ -6139,8 +6159,8 @@ function captureFramedR277(precision=false,settings={}){
   if(renderer.domElement.width!==width||renderer.domElement.height!==height){releasePhotorealPipeline(renderer);renderer.setPixelRatio(1);renderer.setSize(width,height,false);renderer.setRenderTarget(null);renderer.render(scene,c);}
   if(renderer.domElement.width!==width||renderer.domElement.height!==height)throw Error('GPU не выдержал выбранный формат. Платный запрос не отправлен.');
   const image=renderer.domElement.toDataURL('image/png');
-  const guides=precision?capturePrecisionGuidesR172():{};
-  const photoAnchors=projectedPhotoAnchorsR286(c);const riverPlantAnchorsR308=[];for(const group of root.children){const layout=group.userData.riverBotanyLayoutR308;if(!layout)continue;const obj=extra.find(o=>'extra:'+o.id===group.userData.key);if(!obj)continue;for(const [kind,plants] of Object.entries(layout)){const bins=new Map();for(const plant of plants){const q=pos(plant.x,plant.y);q.y=kind==='lilies'||(kind==='reeds'&&plant.wet)?normalizeRiver(obj).level+.04:terrainAt(q.x,q.z);const v=q.clone().project(c);if(v.z< -1||v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue;const x=Math.round((v.x+1)*50),y=Math.round((1-v.y)*50),key=Math.floor(x/8)+','+Math.floor(y/8);if(!bins.has(key))bins.set(key,{x,y,count:0,...(kind==='reeds'?{waterRoots:0,bankRoots:0}:{})});const bin=bins.get(key);bin.count++;if(kind==='reeds')bin[plant.wet?'waterRoots':'bankRoots']++;}riverPlantAnchorsR308.push({id:obj.id,kind,projectedRootClusters:[...bins.values()].slice(0,55)});}}
+  let guides;if(precision)guides=capturePrecisionGuidesR172();else{try{guides=capturePrecisionGuidesR172(true);}catch(e){console.warn('Photo visibility fallback',e);guides={};}}
+  const photoAnchors=projectedPhotoAnchorsR286(c,guides.photoVisibilityR371);const riverPlantAnchorsR308=[];for(const group of root.children){const layout=group.userData.riverBotanyLayoutR308;if(!layout)continue;const obj=extra.find(o=>'extra:'+o.id===group.userData.key);if(!obj)continue;for(const [kind,plants] of Object.entries(layout)){const bins=new Map();for(const plant of plants){const q=pos(plant.x,plant.y);q.y=kind==='lilies'||(kind==='reeds'&&plant.wet)?normalizeRiver(obj).level+.04:terrainAt(q.x,q.z);const v=q.clone().project(c);if(v.z< -1||v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue;const x=Math.round((v.x+1)*50),y=Math.round((1-v.y)*50),key=Math.floor(x/8)+','+Math.floor(y/8);if(!bins.has(key))bins.set(key,{x,y,count:0,...(kind==='reeds'?{waterRoots:0,bankRoots:0}:{})});const bin=bins.get(key);bin.count++;if(kind==='reeds')bin[plant.wet?'waterRoots':'bankRoots']++;}riverPlantAnchorsR308.push({id:obj.id,kind,projectedRootClusters:[...bins.values()].slice(0,55)});}}
   return {image,...guides,cameraMeta:{cameraPosition:{x:c.position.x,y:c.position.y,z:c.position.z},cameraFovDegrees:c.isPerspectiveCamera?c.fov:null,cameraQuaternion:c.quaternion.toArray(),cameraAspect:aspect,cameraNear:c.near,cameraFar:c.far,cameraHeightAboveGroundM:eyeHeight,cameraDirection:{x:direction.x,y:direction.y,z:direction.z},groundClose,houseFits,photoAnchors,riverPlantAnchorsR308,sourceCameraFovDegrees:oldCamera.isPerspectiveCamera?oldCamera.fov:null},aspect:ratioText,width,height};
  }finally{
   if(stormU?.stormFlash){stormU.stormFlash.value=oldFlash306;stormU.boltAzimuth.value=oldAz306;}camera=oldCamera;renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;for(const n of hiddenEditor)n.visible=true;if(groundGizmoR171)groundGizmoR171.visible=!!gizmo;renderGate.invalidate();renderPhotoFrame();
@@ -6294,7 +6314,7 @@ async function renderAi(series=null,precision=null,settings=null){
    sunPosition:sunlight?{x:sunlight.x,y:sunlight.y,z:sunlight.z}:null,
    solarAngles:{azimuth:solarSettings.azimuth,elevation:solarSettings.elevation,strength:solarSettings.strength,softness:solarSettings.softness},
    lightingRig,liveAtmosphere:currentLiveAtmosphereR216(),rivers:riverObjectsR219(),basins:basinObjectsR221(),
-   extra3dObjects:extra.slice(0,250).map(o=>({type:o.type,x:o.x,y:o.y,
+   extra3dObjects:extra.slice(0,250).map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,
     width:o.width??null,height:o.height??null,rotation:o.rotation,
     catalogName:creatureById(o.type)?.name||realModelById(o.type)?.name||o.type,
     group:creatureById(o.type)?.group||realModelById(o.type)?.group||'structures',
@@ -6312,8 +6332,15 @@ async function renderAi(series=null,precision=null,settings=null){
    if(!formaAccessTokenR274)requestFormaTokenR300();
    if(!formaAccessTokenR274){fatalR363=true;throw Error('Генерация отменена: пароль не введён. Платный запрос не отправлен.');}
    const p=JSON.parse(payload);
+   if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){
+    const anchors=sceneInfo.photoAnchors||[],whole=new Set(anchors.filter(a=>!a.fragmentOnly).map(a=>a.id));
+    const plantGroup=o=>['trees','shrubs','plants'].includes(catalog(o.catalogId||o.type)?.group||realModelById(o.type)?.group||o.group);
+    sceneInfo.objects=sceneInfo.objects.filter(o=>!plantGroup(o)||whole.has('object:'+o.id));
+    sceneInfo.extra3dObjects=sceneInfo.extra3dObjects.filter(o=>!plantGroup(o)||whole.has('extra:'+o.id));
+    p.landscapeMasterplan=sceneInfo;
+   }
    const winter309=sceneInfo.atmosphere?.season==='winter',effective309=winter309?{...sceneInfo,rivers:sceneInfo.rivers.map(o=>({...o,river:winterEffectiveWaterR308(normalizeRiver(o),'river','winter')})),basins:sceneInfo.basins.map(o=>({...o,basin:winterEffectiveWaterR308(normalizeBasin(o),o.type==='sea'?'sea':'lake','winter')}))}:sceneInfo;const seaLock310=openWinterSeaLockR310(sceneInfo);const priority306=seaLock310+'\n'+photoWeatherWaterPriorityR306(effective309)+'\n'+winterWaterPromptR308(sceneInfo)+'\n'+photoRoofLandscapeLockR309(sceneInfo);p.prompt=priority306+'\n\n'+(precision?photographicReconstructionR276(sceneInfo,{precision,resolution:p.outputResolution||'2K'}):cameraPhotoR278(sceneInfo,{resolution:p.outputResolution||'2K'}))+'\n\n'+photoAtmosphereLockR279(sceneInfo)+'\n\n'+photoTreeLockR280(sceneInfo)+'\n\n'+photoCameraLockR285(sceneInfo)+'\n\n'+photoSceneLockR286(sceneInfo)+'\n\n'+photoConiferWetR289(sceneInfo)+'\n\n'+photoSurfaceDetailR295(sceneInfo)+'\n\n'+photoPathMaterialLockR296(sceneInfo)+'\n\n'+photoWaterLockR299(effective309)+'\n\n'+riverPrompt(effective309.rivers,false)+'\n\n'+basinPrompt(effective309.basins,false)+'\n\n'+priority306+'\n'+seaLock310+'\n\nOUTPUT FRAME: '+(p.outputAspect&&p.outputAspect!=='auto'?p.outputAspect:'same as the supplied image')+'. Match source image aspect and orientation exactly. Never crop or rotate. Source pixels '+sourceCheck.naturalWidth+' × '+sourceCheck.naturalHeight+'.';
-   if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const contract=photoClosedWorldR362(sceneInfo),wetFinish=photoWetFinishR368(sceneInfo);p.prompt=contract+'\n\n'+p.prompt+'\n\n'+wetFinish+'\n\n'+contract;}
+   if(new URLSearchParams(location.search).get('legacyPhoto')!=='1'){const contract=photoClosedWorldR362(sceneInfo),wetFinish=photoWetFinishR368(sceneInfo),fragments=photoFrameFragmentsR371(sceneInfo);p.prompt=fragments+'\n\n'+contract+'\n\n'+p.prompt+'\n\n'+wetFinish+'\n\n'+contract+'\n\n'+fragments;}
    if(series?.isCancelled?.()){fatalR363=true;throw Error('Серия отменена до платного запроса.');}
    dispatchedR363=true;billingUnknownR363=true;
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
