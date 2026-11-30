@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R373 · Studio</title>
+<title>FORMA LANDSCAPE · R374 · Studio</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -826,7 +826,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R373">FORMA<small>LANDSCAPE STUDIO · R373</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R373</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R374">FORMA<small>LANDSCAPE STUDIO · R374</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R373</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1277,9 +1277,10 @@ import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
 import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=P50';
-import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior} from './forma-exterior-r372.js?v=R372';
+import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior} from './forma-exterior-r374.js?v=R374';
+import {outline as windowOutlineR374,normalizeContour as windowContourR374,bounds as windowBoundsR374} from './forma-windows-v5.js?v=5';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings.js?v=R273';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r374.js?v=R374';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalAppleR314,appleStageR314,appleSettingsR314,appleInspectorR314} from './forma-landscape-3d-apple-r314.js?v=R326';
@@ -4422,11 +4423,11 @@ function extHitR373(e){
  const hit=raycaster.intersectObjects(pickables.filter(g=>g.visible),true).find(h=>{let n=h.object;while(n){if(!n.visible||n.userData.editorOnly||n.userData.selectionProxy||n.userData.selectionRing)return false;if(n.userData.key)return true;n=n.parent;}return false;});
  if(!hit)return null;let g=hit.object;while(g&&!g.userData.key)g=g.parent;if(!g||!['house','building'].includes(selectable(g.userData.key)?.type))return null;
  const point=g.worldToLocal(hit.point.clone()),normal=hit.face?.normal?.clone()||new THREE.Vector3(0,1,0);normal.applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).transformDirection(new THREE.Matrix4().copy(g.matrixWorld).invert());
- return {key:g.userData.key,point,normal,mesh:hit.object,meshId:hit.object.userData.extMeshId,partId:hit.object.userData.exteriorPart,category:extCategory(hit.object)};
+ return {key:g.userData.key,point,normal,mesh:hit.object,host:g,meshId:hit.object.userData.extMeshId,partId:hit.object.userData.exteriorPart,category:extCategory(hit.object)};
 }
 function extInspectorR373(el,ref){
  el.classList.remove('pine-inspector-open','forma-shrub-open');document.body.dataset.mobilePine='false';el.replaceChildren();syncSelectedObjectDock(ref,'Экстерьер');const o=ref.obj,data=o.exterior||{finishes:{},parts:[]},sel=extSelectionR373?.key===state.selected?extSelectionR373:null;
- const title=document.createElement('strong');title.textContent='FORMA EXTERIOR · R373';el.append(title);
+ const title=document.createElement('strong');title.textContent='FORMA EXTERIOR · R374';el.append(title);
  const note=s=>{const p=document.createElement('p');p.className='muted';p.textContent=s;el.append(p);};
  const btn=(s,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.style.width='100%';b.style.margin='4px 0';b.onclick=fn;el.append(b);return b;};
  const field=(label,type,value,opts)=>{const l=document.createElement('label');l.textContent=label;const f=document.createElement(type==='select'?'select':'input');if(type==='select'){for(const [k,v] of opts)f.add(new Option(v,k));}else{f.type=type;if(type==='number'){f.min='0';f.step='.01';}}f.value=String(value);l.append(f);el.append(l);return f;};
@@ -4444,19 +4445,39 @@ function extInspectorR373(el,ref){
  const winWidth=field('Окно — ширина, м','number',1.8),winHeight=field('Окно — высота, м','number',1.5),winShape=field('Форма окна','select','rectangle',[['rectangle','Прямоугольник'],['triangle','Треугольник'],['trapezoid','Трапеция'],['arch','Арка'],['semicircle','Полукруг'],['circle','Круг']]),winProfile=field('Профиль окна','select','pvc',[['pvc','ПВХ 82 мм'],['alu','Алюминий 90 мм']]),glass=field('Камер стеклопакета','select','2',[['1','1'],['2','2'],['3','3']]),columns=field('Секций окна','select','2',Array.from({length:6},(_,i)=>[String(i+1),String(i+1)])),trim=field('Обналичка','select','metal',[['none','Без наличника'],['metal','Металлическая планка'],['wood','Плоская доска'],['bead','Доска с выступающим профилем']]),trimWidth=field('Ширина наличника, м','number',.09),trimColor=field('Цвет наличника','color','#434548');
  function visibility(){const k=kind.value;for(const f of [roof,profile,material,cap,winWidth,winHeight,winShape,winProfile,glass,columns,trim,trimWidth,trimColor])f.parentElement.hidden=true;if(k==='ridge'||k==='valley')roof.parentElement.hidden=false;if(k==='gutter')profile.parentElement.hidden=false;if(k==='vent'||k==='chimney'){cap.parentElement.hidden=false;material.parentElement.hidden=k==='vent';}if(k==='window')for(const f of [winWidth,winHeight,winShape,winProfile,glass,columns,trim,trimWidth,trimColor])f.parentElement.hidden=false;}
  kind.onchange=visibility;visibility();
- btn('Разместить на модели',()=>{const k=kind.value;extPendingR373={key:state.selected,first:null,p:{id:'ext-'+Date.now().toString(36),kind:k,color:col.value,width:+width.value,height:+height.value,roof:roof.value,profile:profile.value,material:material.value,cap:cap.value,trim:trim.value,trimWidth:+trimWidth.value,trimColor:trimColor.value,window:{width:+winWidth.value,height:+winHeight.value,shape:winShape.value,profile:winProfile.value,profileDepth:winProfile.value==='alu'?.09:.082,color:col.value,glassChambers:+glass.value,columns:+columns.value,rows:1,sill:true}}};if(window.innerWidth<=850)activateMobilePanel('scene');status(['vent','chimney','window'].includes(k)?'Коснитесь точки установки на доме.':'Укажите начало и конец линии на доме.');});
+ btn('Разместить на модели',()=>{const k=kind.value;extPendingR373={key:state.selected,first:null,p:{id:'ext-'+Date.now().toString(36),kind:k,color:col.value,width:+width.value,height:+height.value,roof:roof.value,profile:profile.value,material:material.value,cap:cap.value,trim:trim.value,trimWidth:+trimWidth.value,trimColor:trimColor.value,window:{width:+winWidth.value,height:+winHeight.value,shape:winShape.value,profile:winProfile.value,profileDepth:winProfile.value==='alu'?.09:.082,color:col.value,glassChambers:+glass.value,columns:+columns.value,rows:1,sill:true}}};if(window.innerWidth<=850)activateMobilePanel('scene');status(k==='window'?'Нажмите на старое окно для замены или на стену для создания проёма.':['vent','chimney'].includes(k)?'Коснитесь точки установки на доме.':'Укажите начало и конец линии на доме.');});
  btn('Отменить размещение',()=>{extPendingR373=null;status('Размещение отменено.');});
  btn('Оконный конструктор V5',()=>window.open('./forma-windows-v5.html?v=5','_blank','noopener'));
- note('Линии задаются двумя точками. Окно размещается поверх модели: старое окно и проём не удаляются автоматически.');
+ note('Линии задаются двумя точками. Для измеряемых фасадов: клик по старому окну заменяет его, клик по стене создаёт сквозной проём. Неподдерживаемые поверхности не изменяются.');
+}
+function prepareMeasuredWindowR374(hit,p,ref){
+ const g=hit.host,limits=g.userData.measuredFacadeBounds,plan=g.userData.facadeSchedule;
+ if(!limits||!plan)return 'Для этой модели автоматические проёмы пока не поддерживаются. Исходная модель не изменена.';
+ if(!Number.isFinite(p.window.width)||!Number.isFinite(p.window.height)||p.window.width<.35||p.window.height<.35||p.window.width>10||p.window.height>10)return 'Задайте ширину и высоту окна от 0,35 до 10 м.';
+ let contour,bounds;try{contour=windowContourR374(windowOutlineR374(p.window.shape,p.window.width,p.window.height));bounds=windowBoundsR374(contour);}catch(e){return e.message;}
+ let face=null,original=null,part=null;for(let n=hit.mesh;n&&n!==g;n=n.parent){if(n.userData.architectureOpening){original=n.userData.architectureOpening;face=original.facade;}if(n.userData.exteriorPart)part=n.userData.exteriorPart;if(n.name.startsWith('facade-')){face=n.name.slice(7);break;}}
+ if(!face||!plan[face])return 'Выберите окно или вертикальную стену с измеряемым фасадом.';
+ const facade=g.getObjectByName('facade-'+face);if(!facade)return 'Не найден фасад.';
+ const local=facade.worldToLocal(g.localToWorld(hit.point.clone()));
+ const selectedCustom=part?(ref.obj.exterior?.parts||[]).find(v=>v.id===part&&v.facadeOpening):null;
+ let old=selectedCustom?plan[face].find(o=>o.custom?.id===part):original?plan[face].find(o=>o.originalSlot===original.originalSlot&&o.kind==='window'):null;
+ if(!old)old=plan[face].find(o=>o.kind==='window'&&Math.abs(o.x-local.x)<=o.width/2+.09&&local.y>=o.bottom-.09&&local.y<=o.bottom+o.height+.09);
+ if(!old&&Math.abs(hit.normal.y)>.2)return 'Выберите вертикальную поверхность стены.';
+ const width=bounds.r-bounds.l,height=bounds.t-bounds.b,x=old?old.x:local.x,bottom=(old?old.bottom+old.height/2:local.y)-height/2,span=['front','rear'].includes(face)?limits.width:limits.depth;
+ if(x-width/2< -span/2+.18||x+width/2>span/2-.18||bottom<limits.bottom+.12||bottom+height>limits.top-.1)return 'Окно выходит за границы стены. Уменьшите размер или выберите другое место.';
+ if(plan[face].some(o=>o!==old&&Math.abs(o.x-x)<(o.width+width)/2+.09&&o.bottom<bottom+height+.09&&o.bottom+o.height>bottom-.09))return 'Новый проём пересекается с соседним окном или дверью.';
+ p.window={...p.window,width,height,contour};p.facadeOpening={face,x,bottom,width,height,contour,replaceSlot:old?.originalSlot||null};
+ p.position=g.worldToLocal(facade.localToWorld(new THREE.Vector3(x,bottom,.025))).toArray();p.quaternion=facade.quaternion.toArray();
+ return {oldPart:old?.custom?.id||selectedCustom?.id||null,replaced:!!old};
 }
 function extClickR373(e){
  if(!exteriorModeR373||state.view==='2d'||document.body.dataset.presentation==='true'||!extDownR373||Math.hypot(e.clientX-extDownR373[0],e.clientY-extDownR373[1])>8)return;
  const hit=extHitR373(e);if(!hit)return;const ref=selectable(hit.key);if(!ref?.obj)return;const pending=extPendingR373;
  if(pending){if(pending.key!==hit.key){status('Выберите поверхность того же дома.');return;}const p=pending.p,point=hit.point.clone(),q=new THREE.Quaternion();
  if(['vent','chimney'].includes(p.kind)){if(Math.abs(hit.normal.y)<.25){status('Выберите поверхность ската.');return;}p.position=point.toArray();}
- else if(p.kind==='window'){if(Math.abs(hit.normal.y)>.2){status('Выберите вертикальную поверхность.');return;}const normal=hit.normal.clone();normal.y=0;normal.normalize();q.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);point.y-=p.window.height/2;point.addScaledVector(normal,.04);p.position=point.toArray();}
+ else if(p.kind==='window'){const prepared=prepareMeasuredWindowR374(hit,p,ref);if(typeof prepared==='string'){status(prepared);return;}q.fromArray(p.quaternion);if(prepared.oldPart)p.replacePartR374=prepared.oldPart;}
  else{if(!pending.first){pending.first=point;status('Теперь укажите конец линии.');return;}const delta=point.clone().sub(pending.first);p.length=delta.length();if(p.length<.05){status('Слишком короткая линия.');return;}const z=delta.normalize(),x=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),z);if(x.lengthSq()<.0001)x.set(1,0,0);x.normalize();const y=new THREE.Vector3().crossVectors(z,x).normalize();q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));p.position=pending.first.toArray();}
- p.quaternion=q.toArray();push();extDataR373(ref.obj).parts.push(p);extPendingR373=null;save();rebuild();extSelectionR373={key:hit.key,partId:p.id};}
+ p.quaternion=q.toArray();push();const data=extDataR373(ref.obj);if(p.replacePartR374){data.parts=data.parts.filter(v=>v.id!==p.replacePartR374);delete p.replacePartR374;}data.parts.push(p);extPendingR373=null;save();rebuild();extSelectionR373={key:hit.key,partId:p.id};}
  else extSelectionR373=hit;
  state.selected=hit.key;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();renderGate.invalidate();
 }
