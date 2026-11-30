@@ -1,3 +1,20 @@
+# Current editor implementation · Timber Studio V3
+
+The shared application entry is `editor/forma-timber-studio-v1.html` (stable URL).
+The V3 scripts now regenerate configurable timber walls, physical window/door openings,
+wooden casings and jamb seats; terrace canopies; complete roof finishes; strip/slab
+foundation geometry with waterproofing and a mitred metal plinth flashing.
+
+Lafet wall section is extracted directly from approved V14 `Wall_0` geometry.
+Approved nominal jamb seats retain 120 mm flats, 25 mm setback and 35 mm transition.
+These dimensions are also checked after changing wall thickness. Casings use the
+board assembly of the approved round-log reference, with selectable graphite or
+natural timber finish. The complete approved original corner joint meshes remain
+separate references; the editor corner option is a regenerated visual half-lap.
+
+See `forma-timber-v2-validation.md` for current checks and implementation limits.
+The following is the original reference archive record, retained for provenance.
+
 # FORMA TIMBER — wooden house section
 
 Approved references: lafet V14, handcrafted round log corner V10 and window V11, glulam V4. Preserve originals.
