@@ -1,0 +1,65 @@
+'use strict';window.FormaTimberLibrary=(function library(){
+ const files={lafet:'FORMA_LAFET_V14_APPROVED_PACK.json',glulam:'FORMA_GLULAM_V4_EDITOR_PACK.json',log:'FORMA_RUBLENOE_V10_V11_EDITOR_PACK_LOD1.json',logLow:'FORMA_RUBLENOE_V10_V11_EDITOR_PACK_LOD2.json'};
+ const state={packs:{},textures:{},revision:0,lod:'LOD1',errors:[]};
+ const eps=1e-7, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ function decode(d){
+  let templates={};const add=(key,vs,uv,fs,tex)=>{let a=templates[key]??=[];if(vs.length!==uv.length||!vs.length||fs.some(f=>f.length!==3||f.some(i=>!Number.isInteger(i)||i<0||i>=vs.length)))throw Error('Invalid template '+key);if(vs.some(v=>v.length!==3||v.some(x=>!Number.isFinite(x)))||uv.some(v=>v.length!==2||v.some(x=>!Number.isFinite(x))))throw Error('Invalid coordinates');if(fs.length)a.push({vs,uv,fs,tex})};
+  if(d.type==='lafet'){for(let k of ['corner','plain','jamb']){let t=d[k];for(let end of [false,true])add(k,t.v,t.uv,t.f.filter((f,i)=>!!t.end[i]===end),end?5:4)}}
+  else for(let [k,parts] of Object.entries(d.templates))for(let t of parts){let f=new Float32Array(b64(t.positionUV).buffer),ids=new Uint32Array(b64(t.indices).buffer),vs=[],uv=[],fs=[];if(f.length!==t.vertices*5||ids.length!==t.triangles*3)throw Error('Invalid packed size');for(let i=0;i<f.length;i+=5){vs.push([f[i],f[i+1],f[i+2]]);uv.push([f[i+3],f[i+4]])}for(let i=0;i<ids.length;i+=3)fs.push([ids[i],ids[i+1],ids[i+2]]);add(k,vs,uv,fs,d.type==='log'?6:7)}
+  for(let [key,parts] of Object.entries(templates)){let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let p of parts)for(let v of p.vs)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}parts.lo=lo;parts.hi=hi;if(!parts.length||hi[0]-lo[0]<eps)throw Error('Empty template '+key)}
+  if(!Number.isFinite(d.width)||!Number.isFinite(d.pitch)||d.width<=0||d.pitch<=0)throw Error('Invalid dimensions');
+  return {type:d.type,width:d.width,pitch:d.pitch,center:d.center,templates,textures:d.type==='lafet'?{4:d.textures.cedar,5:d.textures.endgrain}:d.type==='log'?{6:d.texture}:{7:d.texture}};
+ }
+ function install(d,key=d.type){let p=decode(d);state.packs[key]=p;Object.assign(state.textures,p.textures);state.revision++;return p}
+ async function load(lod='LOD1'){const key=lod==='LOD2'?'logLow':'log';state.lod=lod;let keys=['lafet','glulam',key];state.errors=[];await Promise.all(keys.map(async k=>{if(state.packs[k])return;try{let r=await fetch('assets/timber/editor-library/'+files[k]);if(!r.ok)throw Error('HTTP '+r.status);install(await r.json(),k)}catch(e){state.errors.push(k+': '+e.message)}}));state.revision++;return state}
+ // Clip textured triangles against planes, interpolating UV rather than moving cut vertices.
+ function clip(poly,axis,limit,sign){if(!poly.length)return poly;let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=sign*(a[axis]-limit),db=sign*(b[axis]-limit),ia=da>=-eps,ib=db>=-eps;if(ia)out.push(a);if(ia!==ib){let t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}
+ function wall(params){
+  let {type,width,pitch,L,extA,extB,openings,w,u,m,n,doc}=params,p=state.packs[type==='log'&&state.lod==='LOD2'?'logLow':type];if(!p)return null;
+  // Only matched right-angle, same-section neighbours can use the sampled corner lock.
+  for(let o of doc.walls){if(o===w)continue;let touches=[w.a,w.b].some(a=>[o.a,o.b].some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<.015));if(!touches)continue;let dx=o.b[0]-o.a[0],dz=o.b[1]-o.a[1],len=Math.hypot(dx,dz);if(!len||Math.abs((u[0]*dx+u[1]*dz)/len)>.015||o.type!==type||o.joint==='butt'!== (w.joint==='butt')||Math.abs((o.sectionWidth??p.width)-width)>.001||Math.abs((o.courseHeight??p.pitch)-pitch)>.001||Math.abs(o.base-w.base)>.001)return null}
+  let T=p.templates,axis=Math.abs(u[0])>.5?'X':'Z',plain=T['plain'+axis]||T.plainX||T.plain,corner=T['corner'+axis]||T.cornerX||T.corner,end=T['end'+axis]||T.endX||T.plain,jamb=T.jamb||end;
+  if(!plain||!corner||!end||!jamb)return null;
+  const sx=width/p.width,sy=pitch/p.pitch,lo=-L/2-extA,hi=L/2+extB,base=w.base,top=base+w.height;
+  // Preserve the local scale of joint and jamb pieces. Only straight runs are length-fitted.
+  const interior=type==='lafet'?.32:type==='glulam'?.13:.65;
+  const cornerLen=interior*sx,jambSource=type==='lafet'?-.255:type==='log'?-.36:end.lo[0],jambLen=Math.abs(jambSource)*sx,endLen=type==='lafet'?.18*sx:Math.abs(end.lo[0])*sx;
+  const bins=new Map();let faces=0,cutFaces=0,courses=0;const limit=320000;
+  function emit(t,x0,x1,d0,d1,yc,yl,yh,reverse,role){
+   if(x1-x0<eps||Math.abs(d1-d0)<eps)return;
+   for(let part of t){let g=bins.get(part.tex);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:part.tex,detail:'approved-timber-template',templateRoles:{}};bins.set(part.tex,g)}
+    for(let f of part.fs){let poly=f.map(i=>[...part.vs[i],...part.uv[i]]);poly=clip(clip(poly,0,x0,1),0,x1,-1);if(poly.length<3)continue;
+     poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy,v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
+     // Mirrored pieces retain correct winding. World wall frame has positive determinant.
+     if(reverse)poly.reverse();let start=g.vs.length;for(let v of poly){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push([v[3],v[4]])}
+     for(let i=1;i<poly.length-1;i++){g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
+     g.templateRoles[role]=(g.templateRoles[role]||0)+1;
+    }
+   }
+  }
+  function segment(l,r,left,right,yc,yl,yh){
+   const length=r-l,need=(left==='corner'?extA+cornerLen:left==='jamb'?jambLen:endLen)+(right==='corner'?extB+cornerLen:right==='jamb'?jambLen:endLen);
+   if(length<need+.015)return false;
+   let a=l,b=r;
+   function edge(side,kind){let isLeft=side===0,d=isLeft?a:b,dir=isLeft?1:-1,t,from,to,dist;
+    if(kind==='corner'){t=corner;from=t.lo[0];to=interior;dist=(isLeft?extA:extB)+cornerLen;
+      // Split at the joint axis to preserve the interior shoulder when extension changes.
+      let at=isLeft?-L/2:L/2;emit(t,from,0,d,at,yc,yl,yh,!isLeft,'corner');emit(t,0,to,at,d+dir*dist,yc,yl,yh,!isLeft,'corner');
+    }else if(kind==='jamb'){t=jamb;from=jambSource;to=0;dist=jambLen;emit(t,from,to,d+dir*dist,d,yc,yl,yh,isLeft,'jamb');
+    }else{t=end;dist=endLen;if(type==='lafet'){from=t.hi[0]-dist/sx;to=t.hi[0]}else{from=t.lo[0];to=t.hi[0]}emit(t,from,to,d+dir*dist,d,yc,yl,yh,isLeft,'end')}
+    if(isLeft)a+=dist;else b-=dist;
+   }
+   edge(0,left);edge(1,right);let sourceA=type==='lafet'?.41:plain.lo[0],sourceB=type==='lafet'?1.74:plain.hi[0],nominal=(sourceB-sourceA)*sx;let count=Math.max(1,Math.ceil((b-a)/nominal));for(let i=0;i<count;i++)emit(plain,sourceA,sourceB,a+(b-a)*i/count,a+(b-a)*(i+1)/count,yc,yl,yh,false,'plain');
+   return true
+  }
+  const minY=Math.min(plain.lo[1],corner.lo[1],jamb.lo[1],end.lo[1])*sy,maxY=Math.max(plain.hi[1],corner.hi[1],jamb.hi[1],end.hi[1])*sy;
+  // Every crown is clipped against the exact aperture edges, including partial crowns.
+  try{for(let y=base;y<top-eps;y+=pitch){courses++;let yc=y+(-plain.lo[1]*sy),yl=Math.max(base,yc+minY),yh=Math.min(top,yc+maxY);if(yh<=yl)continue;let cuts=[yl,yh];for(let o of openings)for(let edge of [o.bottom,o.bottom+o.height])if(edge>yl+eps&&edge<yh-eps)cuts.push(edge);cuts=[...new Set(cuts)].sort((a,b)=>a-b);
+    for(let i=0;i<cuts.length-1;i++){let low=cuts[i],high=cuts[i+1],mid=(low+high)/2,holes=openings.filter(o=>mid>o.bottom&&mid<o.bottom+o.height).map(o=>({l:o.x-o.width/2,r:o.x+o.width/2})).sort((a,b)=>a.l-b.l);let at=lo,left=extA>eps?'corner':'end';for(let h of holes){if(h.l-at>eps&&!segment(at,h.l,left,'jamb',yc,low,high))return null;at=Math.max(at,h.r);left='jamb'}if(hi-at>eps&&!segment(at,hi,left,extB>eps?'corner':'end',yc,low,high))return null}
+   }
+  }catch(e){return null}
+  if(!faces)return null;return {parts:[...bins.values()],faces,courses,cutFaces}
+ }
+ return {state,install,load,wall,clip};
+})();
