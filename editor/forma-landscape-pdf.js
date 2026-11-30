@@ -1,3 +1,4 @@
+import {atelierPlant} from './forma-atelier-plan-r361.js?v=361';
 /* Self-contained A4/A3 landscape project album. Measurements come ONLY from the 2D model.
  * Rasterized Cyrillic text ensures reliable browser PDF rendering without a remote font.
  */
@@ -124,13 +125,9 @@ function measuredPlan(c,d,entries,summary,format,mode='technical',extras=[],hous
   if(!['trees','shrubs','boulders','lights','pools'].includes(e.group))continue;
   const [fill,stroke]=palette[e.group];const x=X(o.x),y=Y(o.y),r=Math.max(.6,(Number(o.diameter)||1)*scale/2);
   if(e.group==='pools'&&o.catalogId==='pool-fixed'){poly(corners({...o,width:o.diameter,height:o.width}),fill,stroke);}
+  else if(e.group==='trees'||e.group==='shrubs'){atelierPlant(c,x,y,r,e,o,{shadow:presentation,print:true});}
   else{
-   if(presentation&&(e.group==='trees'||e.group==='shrubs')){c.save();c.fillStyle='#455b4321';c.beginPath();c.ellipse(x+r*.17,y+r*.23,r*1.04,r*.95,.4,0,Math.PI*2);c.fill();c.restore();}
    c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=.65;c.stroke();
-   if(e.group==='trees'||e.group==='shrubs'){
-    if(presentation){const seed=String(o.id).split('').reduce((v,ch)=>((v*31+ch.charCodeAt(0))>>>0),1);const rnd=k=>((Math.sin(seed%100003+k*78.233)*43758.5453)%1+1)%1;c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();for(let k=0;k<26;k++){const a=rnd(k*3)*Math.PI*2,dist=Math.sqrt(rnd(k*3+1))*r*.83,rr=r*(.13+rnd(k*3+2)*.2);c.beginPath();c.arc(x+Math.cos(a)*dist,y+Math.sin(a)*dist,rr,0,Math.PI*2);c.fillStyle=k%3===0?'#708b572f':k%3===1?'#f6f4d644':'#48684926';c.fill();}c.restore();}
-    else{c.beginPath();c.arc(x,y,r*.75,0,2*Math.PI);c.strokeStyle=stroke;c.lineWidth=.35;c.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4;line(x+Math.cos(a)*r*.28,y+Math.sin(a)*r*.28,x+Math.cos(a+.2)*r*.8,y+Math.sin(a+.2)*r*.8,stroke,.32);}}
-    c.fillStyle=stroke;c.beginPath();c.arc(x,y,Math.min(1.3,r*.2),0,Math.PI*2);c.fill();}
    if(e.group==='lights'){line(x-2,y,x+2,y,stroke,1);line(x,y-2,x,y+2,stroke,1);}
   }
   if(!planting||['trees','shrubs'].includes(e.group))mark(o.x,o.y,n);
