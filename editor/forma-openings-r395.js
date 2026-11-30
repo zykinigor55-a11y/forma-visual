@@ -4,7 +4,7 @@ const k2=p=>Math.round(p[0]/EPS)+','+Math.round(p[1]/EPS);
 const area=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1];},0)/2;
 function inside(p,poly){let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
 function bounds(p){return {l:Math.min(...p.map(q=>q[0])),r:Math.max(...p.map(q=>q[0])),b:Math.min(...p.map(q=>q[1])),t:Math.max(...p.map(q=>q[1]))};}
-function simplify(p){return p.filter((a,i)=>{const b=p[(i+p.length-1)%p.length],c=p[(i+1)%p.length],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-a[0],c[1]-a[1]];return Math.abs(u[0]*v[1]-u[1]*v[0])>1e-5||u[0]*v[0]+u[1]*v[1]<0;});}
+function simplify(p){return p.filter((a,i)=>{const b=p[(i+p.length-1)%p.length],c=p[(i+1)%p.length],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-a[0],c[1]-a[1]];return Math.abs(u[0]*v[1]-u[1]*v[0])>1e-5||u[0]*v[0]+u[1]*v[1]>0;});}
 export function boundaryLoops(tris){
  const edges=new Map();for(const t of tris){for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],x=k2(a),y=k2(b);if(x===y)continue;const key=x<y?x+'|'+y:y+'|'+x;const e=edges.get(key);if(e)e.n++;else edges.set(key,{a,b,x,y,n:1});}}
  const adj=new Map(),boundary=[...edges.values()].filter(e=>e.n===1);for(const e of boundary)for(const k of [e.x,e.y]){if(!adj.has(k))adj.set(k,[]);adj.get(k).push(e);}
