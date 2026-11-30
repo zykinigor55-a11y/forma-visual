@@ -188,3 +188,22 @@ body.forma-render-clean-r293 #formaEngineeringOverlayP38{display:none!important}
 #formaHouseImportP41 button{width:100%;min-height:44px;margin-top:8px;border-radius:8px;border:1px solid #6c685d;color:#e9e2d6;background:#333638}
 #formaHouseImportP41 #formaPickHouseP41{background:#d0b58b;color:#25241f;font-weight:700}
 @media(max-width:760px){#faLandscapeMasterplan #lpCommandsP40>button{min-height:37px}#faLandscapeMasterplan #lpCommandsP40:has(#lpSelectionP40:not([hidden]))>button:not([data-clear-landscape]){display:none}#faLandscapeMasterplan #lpSelectionP40 button[data-delete]{white-space:nowrap}}
+
+/* P42 — context-only settings, stable status and touch targets; Atelier graphics untouched. */
+#faLandscapeMasterplan #lpMobileStatusP42{display:none}
+@media(max-width:760px){
+#faLandscapeMasterplan #lpMobileStatusP42{display:block;order:3;flex:none;padding:5px 9px;min-height:22px;max-height:42px;overflow:hidden;color:var(--st,#e7e2d9);background:var(--sp,#232527);font:11px/1.35 system-ui,sans-serif}
+#faLandscapeMasterplan[data-inspector-context=site] #lpInspector>section:not([data-inspector-scope=site]),
+#faLandscapeMasterplan[data-inspector-context=house] #lpInspector>section:not([data-inspector-scope=house]):not(.lp-selection-actions),
+#faLandscapeMasterplan[data-inspector-context=object] #lpInspector>section:not(.lp-selected):not(.lp-selection-actions),
+#faLandscapeMasterplan:is([data-inspector-context=site],[data-inspector-context=house],[data-inspector-context=object]) .lp-properties .lp-outputs{display:none!important}
+#faLandscapeMasterplan:is([data-inspector-context=site],[data-inspector-context=house],[data-inspector-context=object]) #lpInspector>h3{display:none}
+#faLandscapeMasterplan[data-inspector-context=object] #lpInspector{display:flex;flex-direction:column}
+#faLandscapeMasterplan[data-inspector-context=object] #lpInspector>.lp-selected{order:-1}
+#faLandscapeMasterplan[data-mobile-sheet=settings] .lp-properties :is(input[type=number],select){font-size:16px!important;min-height:43px}
+#faLandscapeMasterplan[data-mobile-sheet=settings] .lp-properties button{min-height:40px}
+#faLandscapeMasterplan[data-mobile-sheet=settings] .lp-properties section{padding:10px 6px}
+#faLandscapeMasterplan #lpCommandsP40 button{min-height:40px}
+#faLandscapeMasterplan #lpMobileSheetBar button{min-height:40px!important}
+#faLandscapeMasterplan .lp-assets button{touch-action:manipulation}
+}
