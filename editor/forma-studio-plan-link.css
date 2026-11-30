@@ -211,3 +211,8 @@ body.forma-render-clean-r293 #formaEngineeringOverlayP38{display:none!important}
 /* P43 precision controls. */
 #faLandscapeMasterplan [data-auto-chains-p43][aria-pressed=true]{background:#d0b58b!important;color:#25241f!important;border-color:#d0b58b!important}
 @media(max-width:760px){#faLandscapeMasterplan #lpCommandsP40{column-gap:4px;row-gap:4px}#faLandscapeMasterplan #lpCommandsP40>button{flex:1;white-space:nowrap;padding:4px 5px!important}}
+
+/* P44 — point-to-point paving saves on second point. */
+#faLandscapeMasterplan #lpMobilePathDone[hidden],#faLandscapeMasterplan #lpPathFinishNow[hidden]{display:none!important}
+#faLandscapeMasterplan #lpPathFinishDock[data-path-input=points] .lp-path-finish-actions{grid-template-columns:1fr 1fr}
+@media(max-width:760px){#faLandscapeMasterplan .lp-mobile-jump[data-path-state=drawing][data-path-input=points]{grid-template-columns:1fr 1fr!important}#faLandscapeMasterplan .lp-mobile-jump[data-path-state=drawing][data-path-input=points]>#lpMobilePathBack{grid-column:1}#faLandscapeMasterplan .lp-mobile-jump[data-path-state=drawing][data-path-input=points]>#lpMobilePathCancel{grid-column:2}}
