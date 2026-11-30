@@ -4580,10 +4580,23 @@ function extHitR373(e){
 function roofMeshesR391(host){if(!host)return [];try{return recognizeHouse(THREE,host).roofMeshes.filter(n=>n.userData.extMeshId!=null&&!Array.isArray(n.material));}catch(e){console.warn('FORMA roof recognition',e);return [];}}
 function extRecognitionReportR393(host){if(!host)return null;try{const a=recognizeHouse(THREE,host);return {slopes:a.patches.length,eaves:a.edges.filter(e=>e.kind==='eave').length,ridges:a.edges.filter(e=>e.kind==='ridge').length,valleys:a.edges.filter(e=>e.kind==='valley').length,editable:a.roofMeshes.length,limited:a.limited};}catch(e){return null;}}
 function clearExtGuideR391(){if(!extGuideR391)return;extGuideR391.parent?.remove(extGuideR391);extDisposeR392(extGuideR391);extGuideR391=null;}
+function extRecognizedDrainSitesR393(host,edges,width){
+ if(host.userData.archStyle!=='custom-glb')return [];
+ host.updateMatrixWorld(true);const analysis=recognizeHouse(THREE,host);if(analysis.limited)return [];
+ const base=analysis.bounds.min.y,ray=new THREE.Raycaster(),sites=[],inv=new THREE.Matrix4().copy(host.matrixWorld).invert();
+ const wallAt=(point,dir,y)=>{const origin=point.clone();origin.y=y;origin.addScaledVector(dir,1.5);const world=host.localToWorld(origin.clone()),worldDir=dir.clone().negate().transformDirection(host.matrixWorld);ray.set(world,worldDir);ray.far=3.5;
+  for(const h of ray.intersectObject(host,true)){const n=h.object;if(!n.isMesh||!h.face||n.userData.exteriorPart||n.userData.editorOnly||n.userData.selectionProxy||!n.visible)continue;const normal=h.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(n.matrixWorld)).transformDirection(inv);if(Math.abs(normal.y)>.18||normal.dot(dir)<.65||extCategory(n)==='window'||(Array.isArray(n.material)?n.material:[n.material]).some(m=>m?.transmission>.2||m?.transparent&&m.opacity<.65))continue;return host.worldToLocal(h.point.clone());}return null;};
+ for(const e of edges){const outward=e.normal.clone();outward.y=0;if(outward.lengthSq()<1e-5)continue;outward.normalize();const length=e.a.distanceTo(e.b);if(length<.9)continue;
+  for(const t of [.13,.87,.28,.72]){const p=e.a.clone().lerp(e.b,t);if(p.y-base<1.6)continue;const top=wallAt(p,outward,p.y-.55),bottom=wallAt(p,outward,base+.75);if(!top||!bottom||Math.hypot(top.x-bottom.x,top.z-bottom.z)>.18)continue;
+   const pipe=top.clone().addScaledVector(outward,width*.5+.055);sites.push({pipeX:pipe.x,pipeZ:pipe.z,outletX:p.x,outletZ:p.z,pipeBottom:base+.45});break;}
+ }
+ // Do not generate an incomplete system when suitable wall locations were not found.
+ return sites.length===edges.length?sites:[];
+}
 function extDrainAssemblyR392(host,color,profile,width){
- if(!host||!host.userData.roofDrainagePlan?.length)return null;
- const sites=host.userData.roofDrainagePlan,edges=extEdgesR391({host}).filter(e=>e.low&&e.a.distanceTo(e.b)>.6&&Math.hypot(e.normal.x,e.normal.z)>.15);
- if(!edges.length)return null;
+ if(!host)return null;
+ const edges=extEdgesR391({host}).filter(e=>e.kind==='eave'&&e.a.distanceTo(e.b)>.6&&Math.hypot(e.normal.x,e.normal.z)>.15);
+ if(!edges.length)return null;const sites=host.userData.roofDrainagePlan?.length?host.userData.roofDrainagePlan:extRecognizedDrainSitesR393(host,edges,width);if(!sites.length)return null;
  const gutters=[],paths=[],outlets=[],clamps=[],used=new Set(),usedSites=new Set();
  for(const site of sites){let edge=null,score=Infinity;const aim=new THREE.Vector3(site.outletX,0,site.outletZ);for(const e of edges){const mid=e.a.clone().lerp(e.b,.5);const a=e.a.clone();a.y=0;const b=e.b.clone();b.y=0;const d=new THREE.Line3(a,b).closestPointToPoint(aim,true,new THREE.Vector3()).distanceTo(aim);if(d<score){score=d;edge=e;}}if(!edge||score>1.5)continue;
  const outward=edge.normal.clone();outward.y=0;outward.normalize();let a=edge.a.clone().addScaledVector(outward,width*.44),b=edge.b.clone().addScaledVector(outward,width*.44);a.y-=.055;b.y-=.055;
@@ -4593,7 +4606,7 @@ function extDrainAssemblyR392(host,color,profile,width){
  const x=site.pipeX,z=site.pipeZ;outlets.push(o.toArray());paths.push([[o.x,o.y-.10,o.z],[o.x,o.y-.18,o.z],[x,top,z],[x,bottom,z],[x+outward.x*.17,bottom-.14,z+outward.z*.17]]);for(let y=bottom+.3;y<top-.12;y+=.85)clamps.push([x,y,z]);
  }
  if(gutters.length!==edges.length&&edges.length>gutters.length){for(const e of edges){let a=e.a.clone(),b=e.b.clone(),n=e.normal.clone();n.y=0;if(n.lengthSq()<1e-6)continue;n.normalize();a.addScaledVector(n,width*.44);b.addScaledVector(n,width*.44);a.y-=.055;b.y-=.055;const id=[a.toArray().map(x=>x.toFixed(2)).join(','),b.toArray().map(x=>x.toFixed(2)).join(',')].sort().join('|');if(used.has(id))continue;const pose=extLinePoseR391(a,b);if(pose){gutters.push({position:pose.position,quaternion:pose.quaternion,length:pose.length});used.add(id);}}}
- if(!gutters.length||!paths.length)return null;
+ if(!gutters.length||!paths.length||host.userData.archStyle==='custom-glb'&&paths.length<edges.length)return null;
  return {id:'drain-'+Date.now().toString(36),kind:'drainAssembly',position:[0,0,0],quaternion:[0,0,0,1],color,profile,width,gutters,paths,outlets,clamps};
 }
 function extWindowHitR392(part){const host=pickables.find(g=>g.userData.key===state.selected);if(!host)return null;let mesh=null;host.traverse(n=>{if(n.isMesh&&n.userData.exteriorPart===part.id&&!mesh)mesh=n;});if(!mesh)return null;const pos=new THREE.Vector3().fromArray(part.position);pos.y+=(part.window?.height||1.5)/2;return {key:state.selected,host,mesh,point:pos,partId:part.id,meshId:mesh.userData.extMeshId,category:'window',normal:new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion().fromArray(part.quaternion||[0,0,0,1]))};}
