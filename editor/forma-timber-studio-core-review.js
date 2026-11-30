@@ -89,15 +89,17 @@ let approved=window.FormaTimberLibrary?.wall({type:w.type,width,pitch,L,extA,ext
 for(let o of openings){
  let x=o.x,y=o.bottom+o.height/2,b=o.width,h=o.height,buck=Math.min(.08,b*.12),fw=b-2*buck,fh=h-.12,frameSize=Math.min(.056,fw*.18),seat=w.type==='lafet'?width/2-.025:w.type==='log'?width*.145/.626:width/2-.015,casingWidth=o.casingWidth??(w.type==='lafet'||w.type==='log'?.14:.18),casingThick=.035,casingGroup=o.casingFinish==='cedar'?'wood_casing_cedar':'wood_casing_graphite';
  function part(group,xx,yy,zz,ww,hh,dd,role,vertical=false){if(ww<=E||hh<=E||dd<=E)return;box(w,group,xx,yy,zz,ww,hh,dd,o.id);let p=parts.at(-1);p.detail=role;if(group.startsWith('wood_'))p.uv=p.vs.map(v=>{let axis=(v[0]-m[0])*u[0]+(v[2]-m[1])*u[1];return vertical?[v[1]/1.8,axis/.42]:[axis/1.8,v[1]/.42]})}
+ let libraryWindow=null;if(o.kind==='window'&&window.FormaTimberWindowBridge){try{libraryWindow=window.FormaTimberWindowBridge.build({width:fw,height:fh,columns:fw>1.1?2:1,profile:o.profile||'pvc',color:o.frameColor||'#34383b'});if(!libraryWindow.length)libraryWindow=null;}catch(e){warnings.push('Окно: '+e.message)}}
  // Buck and recessed frame are independent from the external wooden casing.
  for(let side of [-1,1]){
  part('wood_buck',x+side*(b/2-buck/2),y,0,buck,h,Math.min(.17,width*.8),'window-buck',true);
- part('steel',x+side*(fw/2-frameSize/2),y,0,frameSize,fh,.074,'window-frame',true);
- part('steel',x,y+side*(fh/2-frameSize/2),0,fw,frameSize,.074,'window-frame');
+ if(!libraryWindow){part('steel',x+side*(fw/2-frameSize/2),y,0,frameSize,fh,.074,'window-frame',true);
+ part('steel',x,y+side*(fh/2-frameSize/2),0,fw,frameSize,.074,'window-frame');}
  if(side===1||o.kind==='window')part('wood_buck',x,y+side*(h/2-.03),0,fw,.06,Math.min(.17,width*.8),'window-buck');
  }
  if(o.kind==='door'){
  part('wood_casing_graphite',x,y,0,fw-2*frameSize,fh-2*frameSize,.06,'door-leaf',true);part('steel',x+fw*.32,y,.065,.025,.17,.025,'door-handle',true);
+ }else if(libraryWindow){for(let p of libraryWindow){let vs=p.vs.map(v=>{let q=add(m,add(mul(u,x+v[0]),mul(n,v[2])));return [q[0],y-fh/2+v[1],q[1]]});parts.push({...p,id:o.id,vs});}
  }else{
  let lightWidth=fw-2*frameSize,lightHeight=fh-2*frameSize;part('glass',x,y,.015,lightWidth,lightHeight,.024,'window-glazing');
  if(fw>1.1){part('steel',x,y,.025,.056,lightHeight,.07,'window-mullion',true);part('seal',x+.037,y,.059,.012,lightHeight,.008,'window-seal',true)}
