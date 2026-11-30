@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R353</title>
+<title>FORMA LANDSCAPE · R361</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
@@ -15,6 +15,11 @@ button,.btn{background:#27322f;color:#e0e9e4;border:1px solid #465951;border-rad
 button:hover,.btn:hover{background:#384840}.primary{background:#d9dfca;color:#17251e;border-color:#d9dfca;font-weight:700}
 header a{color:#c3cec7;text-decoration:none;font-size:12px}
 main{position:relative;min-height:0}#viewport{width:100%;height:100%;display:block;touch-action:none}
+#formaPlanModeR361{display:none;position:absolute;top:12px;right:12px;z-index:11;gap:5px}
+body[data-atelier-plan=true] #formaPlanModeR361{display:flex}
+#formaPlanModeR361 button{background:#f5f2eaf2!important;color:#535c51!important;border:1px solid #b8bbae!important;border-radius:7px;padding:7px 11px;font-size:12px;box-shadow:0 1px 4px #343c3214}
+body[data-atelier-plan=true] :is(#formaAppearanceR253,#sceneClimateButton,#sceneCameraCycle,#mobileWalkToggle,#mobileMotionR172,#openComposition,#formaPresentationOpen){display:none!important}
+@media(max-width:850px){#formaPlanModeR361{top:65px;right:8px}#formaPlanModeR361 button{min-height:36px;font-size:11px;padding:6px 9px}}
 .panel{position:absolute;top:15px;bottom:18px;background:rgba(23,31,29,.95);backdrop-filter:blur(24px);border:1px solid #415249;border-radius:15px;overflow:auto;scrollbar-width:thin}
 #left{left:15px;width:260px;display:flex;flex-direction:column}#right{right:15px;width:245px;padding:16px}
 .heading{padding:15px 16px 6px;font-size:11px;font-weight:750;color:#b8c5bd;letter-spacing:.12em}
@@ -779,7 +784,7 @@ body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R353">FORMA<small>LANDSCAPE STUDIO · R353</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R351</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · сборка R361">FORMA<small>LANDSCAPE STUDIO · R361</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R361</span>
  <input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -791,7 +796,7 @@ body[data-presentation=true] #forma-lineup-panel-r74{display:none!important}
  </div>
 </header>
 <main>
-<canvas id="viewport"></canvas>
+<canvas id="viewport"></canvas><div id="formaPlanModeR361" role="group" aria-label="Режим генплана"><button type="button" id="atelierFitR361">Весь участок</button><button type="button" id="atelier3dR361">3D →</button></div>
 <div id="formaAppearanceR253" role="group" aria-label="Окружение"><button id="formaEnvironmentR253" type="button" aria-controls="sceneClimatePanel" aria-expanded="false">Окружение</button><button id="liveAtmosphereOpenR267" type="button" aria-controls="liveAtmospherePanelR267" aria-expanded="false">Живая атмосфера</button></div><section id="liveAtmospherePanelR267" role="region" aria-label="Живая атмосфера" hidden><div class="live-head"><strong>ЖИВАЯ АТМОСФЕРА</strong><button type="button" id="liveAtmosphereCloseR267" aria-label="Закрыть">✕</button></div><section id="liveFogQuickR216" class="weather-strength-section"></section></section>
 <div id="mobileTerrainDock" hidden role="toolbar" aria-label="Кисть рельефа">
  <div class="mt-modes"><button type="button" data-mt-mode="raise">＋ Поднять</button><button type="button" data-mt-mode="lower">− Опустить</button><button type="button" data-mt-mode="smooth">Сгладить</button><button type="button" data-mt-mode="flatten">Ровно</button></div>
@@ -2169,7 +2174,7 @@ function initialize(){
   doc.house.roofRise=Math.max(4.2,Math.min(8,(Number(doc.house.width)||8)*.79));
   save();
  }
- state.housePreset=doc.house.archStyle||'barn';drawTools();applyGraphicsR105(false);rebuild();resize();addEvents();setView('3d');animate();
+ state.housePreset=doc.house.archStyle||'barn';drawTools();applyGraphicsR105(false);rebuild();resize();addEvents();setView(!treeLineupMode&&new URLSearchParams(location.search).get('view')==='2d'?'2d':'3d');$('#atelierFitR361').onclick=()=>setView('2d');$('#atelier3dR361').onclick=()=>{setView('3d');activateMobilePanel(window.innerWidth<=850?'scene':'tools')};animate();
  // On a narrow device an already saved ALFA must also open with the
  // building visible, even if the URL has no explicit ?house=alpha.
  const openAlphaScene=!treeLineupMode&&(deepLinkAlpha||
@@ -4922,15 +4927,15 @@ function walkStructureObstacles(){
  });
 }
 function setView(view){
- renderGate.invalidate();
+ renderGate.invalidate();if(view!=='2d')hideAtelierR361();
  if(state.view==='walk'&&view!=='walk'&&document.pointerLockElement===canvas)document.exitPointerLock?.();
  heldWalkKeys.clear();lastWalkFrame=0;walkDrag=null;walkLookDirty=false;walkLookEnabled=false;syncWalkLook();
  state.view=view;if(liveFogVisualR217)tickLiveFogR217(performance.now());if(lawnIntegratedR90){root?.children.forEach(n=>{if(n.userData.formaAutoLawnR90)n.visible=view==='2d';});if(view==='2d'&&lawnPanelR90)lawnPanelR90.style.display='none';}if(view==='walk')hideLocalTerrainBrush();if(atmosphereSky)atmosphereSky.visible=false;if(cloudLayer)cloudLayer.visible=view!=='2d';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
  $('#mobileWalkDock').hidden=view!=='walk';$('#mobileWalkToggle').textContent=view==='walk'?'Выйти из прогулки':'Прогулка';syncMobileTerrainDock();
  $('#walkInstructions').hidden=view!=='walk';$('#cameraElevationPanel').hidden=view!=='3d';syncSelectedObjectDock(state.selected?selectable(state.selected):null,$('#selectedObjectName')?.textContent);
  const W=doc.site.width,H=doc.site.height;
- controls.enabled=view!=='walk';
- if(view==='2d'){const size=Math.max(W,H)*.75;camera=new THREE.OrthographicCamera(-size,size,size/Math.max(1,canvas.clientWidth/canvas.clientHeight),-size/Math.max(1,canvas.clientWidth/canvas.clientHeight),.1,600);camera.position.set(0,125,.01);camera.up.set(0,0,-1);camera.lookAt(0,0,0);controls.object=camera;controls.target.set(0,0,0);controls.enableRotate=false}
+ controls.enabled=view!=='walk';controls.mouseButtons.RIGHT=view==='2d'?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+ if(view==='2d'){const size=Math.max(W,H)*.75;camera=new THREE.OrthographicCamera(-size,size,size/Math.max(1,canvas.clientWidth/canvas.clientHeight),-size/Math.max(1,canvas.clientWidth/canvas.clientHeight),.1,600);camera.position.set(0,125,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);controls.object=camera;controls.target.set(0,0,0);controls.enableRotate=false}
  else if(view==='walk'){camera=new THREE.PerspectiveCamera(70,1,.1,600);
   const obstacles=walkStructureObstacles(),candidateZ=Math.max(-H/2+1,Math.min(H/2-1,8));
   const candidates=[[0,candidateZ],[-W*.34,H*.34],[W*.34,H*.34],[-W*.34,-H*.34],[W*.34,-H*.34],[0,-H*.40]];
@@ -4951,7 +4956,7 @@ function setView(view){
   camera.up.set(0,1,0);controls.object=camera;
   if(!treeLineupMode)controls.target.set(0,aimY,0);controls.enableRotate=true;
  }
- updateSun();resize();if(view==='3d')syncCameraHeight();
+ updateSun();resize();if(view==='3d')syncCameraHeight();if(view==='2d')ensureAtelierR361();
  status(view==='walk'?'Прогулка: WASD — движение · клик ЛКМ — выбор · удержание ЛКМ — обзор · Delete — удалить.':'Режим '+view.toUpperCase()+' активен.');
 }
 function focusSelectedPlant(){
@@ -5246,7 +5251,7 @@ function setupComposition(){
 }
 
 function mousePosition(e){const rect=canvas.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1)}
-function hitGround(e){mousePosition(e);camera.updateMatrixWorld();raycaster.setFromCamera(mouse,camera);if(state.tool==='terrain')return hitTerrainHeightfield(raycaster.ray);const hit=raycaster.intersectObject(terrainMesh,false)[0];return hit?.point||(desktopPondR139()?hitTerrainHeightfield(raycaster.ray):null)}
+function hitGround(e){mousePosition(e);camera.updateMatrixWorld();raycaster.setFromCamera(mouse,camera);if(atelierPlanR361?.visible&&state.view==='2d'){const ray=raycaster.ray,t=-ray.origin.y/ray.direction.y;if(!Number.isFinite(t)||t<0)return null;const v=ray.at(t,new THREE.Vector3());if(v.x<-doc.site.width/2||v.x>doc.site.width/2||v.z<-doc.site.height/2||v.z>doc.site.height/2)return null;v.y=terrainAt(v.x,v.z);return v;}if(state.tool==='terrain')return hitTerrainHeightfield(raycaster.ray);const hit=raycaster.intersectObject(terrainMesh,false)[0];return hit?.point||(desktopPondR139()?hitTerrainHeightfield(raycaster.ray):null)}
 function hitTerrainHeightfield(ray){
  const side=squareTerrainSide(doc.site),half=side/2,box=new THREE.Box3(new THREE.Vector3(-half,-4.02,-half),new THREE.Vector3(half,5.02,half));
  const first=ray.intersectBox(box,new THREE.Vector3());if(!first)return null;
@@ -5265,7 +5270,7 @@ function hitPrimitivePlacementR194(e){
  for(const hit of hits){if(!hit.face)continue;const n=hit.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld));if(n.y>.90&&inParcel(fromWorld(hit.point),doc.site))return hit.point;}
  return hitGround(e);
 }
-function hitObj(e){mousePosition(e);raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(pickables.filter(g=>g.visible),true).find(h=>{let n=h.object;while(n){if(!n.visible)return false;if(n.userData.key)break;n=n.parent;}return true;});if(!hit)return null;let obj=hit.object;while(obj&&!obj.userData.key)obj=obj.parent;const key=obj?.userData.key||null,ref=selectable(key);if(ref?.obj?.type==='fence'){let best=Infinity;const pts=ref.obj.points||[];for(let i=1;i<pts.length;i++){const a=pos(pts[i-1].x,pts[i-1].y),b=pos(pts[i].x,pts[i].y),d=b.clone().sub(a),t=Math.max(0,Math.min(1,((hit.point.x-a.x)*d.x+(hit.point.z-a.z)*d.z)/Math.max(.0001,d.lengthSq()))),x=a.x+d.x*t,z=a.z+d.z*t,dist=(hit.point.x-x)**2+(hit.point.z-z)**2;if(dist<best){best=dist;selectedFenceSideR208=i-1;}}}return key}
+function hitObj(e){if(atelierPlanR361?.visible&&state.view==='2d'){const key=atelierPlanR361.hit(e)||null,ref=selectable(key);if(ref?.obj?.type==='fence'){const p=hitGround(e),pts=ref.obj.points||[];if(p){const q=fromWorld(p);let best=Infinity;for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/Math.max(.00001,dx*dx+dy*dy))),d=Math.hypot(q.x-a.x-t*dx,q.y-a.y-t*dy);if(d<best){best=d;selectedFenceSideR208=i-1}}}}return key;}mousePosition(e);raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(pickables.filter(g=>g.visible),true).find(h=>{let n=h.object;while(n){if(!n.visible)return false;if(n.userData.key)break;n=n.parent;}return true;});if(!hit)return null;let obj=hit.object;while(obj&&!obj.userData.key)obj=obj.parent;const key=obj?.userData.key||null,ref=selectable(key);if(ref?.obj?.type==='fence'){let best=Infinity;const pts=ref.obj.points||[];for(let i=1;i<pts.length;i++){const a=pos(pts[i-1].x,pts[i-1].y),b=pos(pts[i].x,pts[i].y),d=b.clone().sub(a),t=Math.max(0,Math.min(1,((hit.point.x-a.x)*d.x+(hit.point.z-a.z)*d.z)/Math.max(.0001,d.lengthSq()))),x=a.x+d.x*t,z=a.z+d.z*t,dist=(hit.point.x-x)**2+(hit.point.z-z)**2;if(dist<best){best=dist;selectedFenceSideR208=i-1;}}}return key}
 
 // The turf instances intentionally have no raycast. Pick the actual ground
 // and compare the nearest visible object against that ground intersection.
@@ -5287,6 +5292,7 @@ function hitLawnR92(e){
 }
 
 function hitTreeOnMobile(e){
+ if(atelierPlanR361?.visible&&state.view==='2d'){const key=hitObj(e),group=catalog(selectable(key)?.obj?.catalogId)?.group;if(state.tool!=='select'&&['lawns','fills','pavers','ponds'].includes(group))return null;return key;}
  // Branch/needle GLB alpha cards can miss a geometric raycast on BOTH mouse
  // and touch. Pick from the projected crown volume, not a fake 3D billboard.
  const direct=hitObj(e);
@@ -6809,11 +6815,30 @@ installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEv
  for(const id of ['#sakuraQualityAOStatusR222','#forma-r71-render-status']){const el=$(id);const shown=label+(scene.userData.formaTAAR238?' · TAA '+scene.userData.formaTAAR238+'/4':'');if(el&&el.textContent!==shown)el.textContent=shown;}
 }
 
-function resize(){if(gpuLostR75||pathTraceR72?.active)return;renderGate.invalidate();const rect=canvas.getBoundingClientRect();if(!renderer||!camera)return;renderer.setSize(rect.width,rect.height,false);if(camera.isPerspectiveCamera){camera.aspect=rect.width/Math.max(1,rect.height);if(state.view==='walk'&&window.innerWidth>850)applyWalkLens();else camera.updateProjectionMatrix()}else if(camera.isOrthographicCamera){const half=Math.max(doc.site.width,doc.site.height)*.73;camera.left=-half*rect.width/Math.max(1,rect.height);camera.right=-camera.left;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}}
+function resize(){if(gpuLostR75||pathTraceR72?.active)return;renderGate.invalidate();const rect=canvas.getBoundingClientRect();if(!renderer||!camera)return;renderer.setSize(rect.width,rect.height,false);if(camera.isPerspectiveCamera){camera.aspect=rect.width/Math.max(1,rect.height);if(state.view==='walk'&&window.innerWidth>850)applyWalkLens();else camera.updateProjectionMatrix()}else if(camera.isOrthographicCamera){const ratio=rect.width/Math.max(1,rect.height),half=Math.max(doc.site.height,doc.site.width/Math.max(.15,ratio))*.66;camera.left=-half*ratio;camera.right=-camera.left;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}}
+/* ATELIER working view. The document and input handlers remain authoritative. */
+let atelierPlanR361=null,atelierLoadingR361=false,atelierFailedR361=false,atelierLastR361=0,atelierMetaRevR361=-1,atelierMetaR361=[],atelierProjectionsR361=[];
+function ensureAtelierR361(){if(treeLineupMode||atelierPlanR361||atelierLoadingR361||atelierFailedR361)return;atelierLoadingR361=true;import('./forma-atelier-plan-r361.js?v=361').then(m=>{atelierPlanR361=m.createAtelierPlan(canvas);atelierLoadingR361=false;renderGate.invalidate();}).catch(e=>{atelierLoadingR361=false;atelierFailedR361=true;console.warn('FORMA 2D fallback',e);status('Чертёж не загрузился. Доступен вид сверху.');});}
+function hideAtelierR361(){if(atelierPlanR361?.visible)atelierPlanR361.hide();if(document.body.dataset.atelierPlan==='true')delete document.body.dataset.atelierPlan;}
+function tickAtelierR361(now){
+ if(state.view!=='2d'||!atelierPlanR361||treeLineupMode||state.tool==='terrain'||state.tool==='primitives'||shoreBrushR305||fencePlaceR211||fenceEditR211||motionR156.active||pathTraceR72?.active||document.body.classList.contains('forma-render-clean-r293')||document.body.dataset.presentation==='true'){hideAtelierR361();return false;}
+ if(now-atelierLastR361<32&&atelierPlanR361.visible)return true;
+ atelierLastR361=now;
+ try{
+ if(controls?.enabled)controls.update();camera.updateMatrixWorld(true);
+ const moving=Boolean(state.drag||state.painting||directTreeGestureR171?.active||pondGestureR139||riverGestureR219);
+ if(atelierMetaRevR361!==temporalRevisionR238||moving){atelierMetaR361=planExtrasR347();atelierProjectionsR361=housePlanProjectionsR351();atelierMetaRevR361=temporalRevisionR238;}
+ const W=canvas.clientWidth,H=canvas.clientHeight,project=(x,y)=>{const v=new THREE.Vector3(x-doc.site.width/2,0,y-doc.site.height/2).project(camera);return{x:(v.x+1)*W/2,y:(1-v.y)*H/2}};
+ const shown=atelierPlanR361.draw({doc,project,catalog,pavingSegments,poolFootprint,extras:extra,extraMeta:atelierMetaR361,draft:pointMode,selected:state.selected,revision:temporalRevisionR238,theme:document.documentElement.dataset.formaTheme,houses:[doc.house,...doc.buildings].filter(Boolean),projections:atelierProjectionsR361,tool:state.tool,force:moving});
+ if(shown){if(document.body.dataset.atelierPlan!=='true')document.body.dataset.atelierPlan='true';return true;}
+ }catch(e){console.warn('FORMA ATELIER frame fallback',e);atelierFailedR361=true;hideAtelierR361();atelierPlanR361=null;status('Включён резервный вид сверху.');}
+ return false;
+}
 let lastRenderMs=0,lastRenderCost=0,lastShadowBudgetAt=0,lastTurfDetailAt=0,shadowBudgetDirty=true;
 function animate(now=0){
  requestAnimationFrame(animate);updateFenceOverlayR211();tickFencePreviewR211(now);
- if(webgpuFrameR162)return;if(gpuLostR75||pathTraceR72?.active){if(motionR156.active)stopMotionR156();return;}
+ if(webgpuFrameR162){hideAtelierR361();return;}if(gpuLostR75||pathTraceR72?.active){hideAtelierR361();if(motionR156.active)stopMotionR156();return;}
+ if(tickAtelierR361(now))return;
  // On hardware-accelerated browsers retain 50fps/30fps. When WebGL falls
  // back to a software renderer, yield the main thread rather than starving
  // taps and tool selection with an unbroken loop of costly draw calls.
