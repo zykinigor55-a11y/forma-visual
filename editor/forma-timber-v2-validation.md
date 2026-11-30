@@ -42,3 +42,17 @@ Manufacturer assembly references (visual topology, not structural sizing):
 Foundation depth and widths are user-specified visualization dimensions. No bearing,
 soil/frost or reinforcement analysis is performed. Original full corner joinery is
 not yet the configurable editor joint. OBJ exports geometry without texture files.
+
+
+## V4 editing and interface verification — 2026-11-30
+
+- Shared wall endpoints move together; local orthogonal constraints preserve rectangular contours, including rotated rectangles. Numeric wall length and endpoint dragging use the same operation.
+- Automatic roof volumes follow wall edits; explicitly attached secondary volumes scale with house bounds. Moving a roof manually detaches its footprint. Arbitrary manual roofs remain independent.
+- Complementary corner notches now use wall directions instead of a world-X threshold. This is a half-lap approximation, not a verified proprietary Norwegian lock.
+- New checks identify loose endpoints, unsupported non-right corners, mismatched crown pitch/base and narrow opening piers. Existing roof warnings appear in the same panel. These checks do not establish structural safety.
+- Numeric changes survive object selection and are applied before JSON/OBJ download; invalid projects restore the complete previous document.
+- Picking compares barycentric depth at the actual pointer location, matching raster occlusion.
+- UI has three focused tool groups, searchable objects, explicit wall length, advanced coordinates and a mobile inspector sheet.
+- Automated geometry regressions passed: all four wood families, three sections each, exact approved jamb dimensions at 250/400 mm, roof/accessory/foundation fixtures at three sizes, rotated shared-wall editing, roof resizing and crossing-triangle picking.
+- Browser checks passed: 10→11 m resize and opposite-wall propagation; Undo; rejection and rollback of a 0.3 m wall containing windows; pending changes applied when selecting another wall; tool filtering; 390 px iframe without horizontal overflow; mobile inspector open/close.
+- Tested cloud browser uses software rendering. Hardware WebGL and physical Samsung tablet performance remain unverified. Complex roof height steps still require checking; roof warnings are retained.

@@ -1,5 +1,5 @@
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const window={},context=vm.createContext({window,console});for(const f of ['roof-core-v3.js','forma-timber-roof-kit-v2.js','forma-construction-core-v1.js','forma-timber-details-v3.js','forma-timber-studio-core-v2.js'])vm.runInContext(readFileSync(path.join(__dirname,'../editor',f),'utf8'),context,{filename:f});
+const window={},context=vm.createContext({window,console});for(const f of ['forma-timber-edit-v4.js','roof-core-v3.js','forma-timber-roof-kit-v2.js','forma-construction-core-v1.js','forma-timber-details-v3.js','forma-timber-studio-core-v2.js'])vm.runInContext(readFileSync(path.join(__dirname,'../editor',f),'utf8'),context,{filename:f});
 const C=window.FormaTimberStudio;
 function fixture(type='lafet',width=.25,pitch=.333){let walls=[[0,0],[10,0],[10,12],[0,12]].map((a,i,ps)=>({id:'w'+i,a,b:ps[(i+1)%4],type,sectionWidth:width,courseHeight:pitch,joint:'lap',extension:.25,base:.48,height:3.1}));return {walls,openings:[{id:'win',wallId:'w0',offset:3,width:1.6,height:1.45,bottom:.85,kind:'window'}],roofs:[],beams:[],columns:[],decks:[],stairs:[],rails:[],roofCover:'tile',showFrame:true}}
 function finite(m){assert(m.parts.length>0);for(let p of m.parts){assert(p.vs.every(v=>v.every(Number.isFinite)));for(let f of p.fs)assert(f.every(i=>Number.isInteger(i)&&i>=0&&i<p.vs.length))}}
@@ -27,3 +27,19 @@ for(let [W,D] of [[10,12],[8,9],[14,7]]){
 
 // Exact approved lafet jamb dimensions at nominal and resized wall thicknesses.
 for(let width of [.25,.4]){let d=fixture('lafet',width,.333),m=C.build(d),points=m.parts.filter(p=>p.id==='w0'&&['cedar','timber_cut'].includes(p.group)).flatMap(p=>p.vs),edge=3-.8,flat=width/2-.025;assert(points.some(v=>Math.abs(v[0]-(edge-.120))<1e-6&&Math.abs(Math.abs(v[2])-flat)<1e-6&&v[1]>1.33&&v[1]<2.78),'120mm flat / 25mm setback');assert(points.some(v=>Math.abs(v[0]-(edge-.155))<1e-6&&Math.abs(Math.abs(v[2])-width/2)<1e-6&&v[1]>1.33&&v[1]<2.78),'35mm shoulder transition');console.log('PASS approved jamb dimensions',width)}
+
+// Editing topology must survive dimensions, rotation and automatic roof regeneration.
+const E=window.FormaTimberEdit;
+for(let angle of [0,Math.PI/4,Math.PI*.7]){
+ let d=fixture(),rotate=p=>[p[0]*Math.cos(angle)-p[1]*Math.sin(angle),p[0]*Math.sin(angle)+p[1]*Math.cos(angle)];
+ d.walls.forEach(w=>{w.a=rotate(w.a);w.b=rotate(w.b)});d.roofs=C.autoRoof(d.walls,{kind:'gable'});
+ E.resize(d,'w0',11,{roofCore:C});
+ assert(Math.abs(Math.hypot(...d.walls[0].b.map((v,i)=>v-d.walls[0].a[i]))-11)<1e-7);
+ for(let i=0;i<4;i++)assert.deepEqual(d.walls[i].b,d.walls[(i+1)%4].a);
+ assert.equal(d.openings[0].width,1.6);assert.equal(d.openings[0].offset,3);finite(C.build(d));
+ assert.equal(E.diagnose(d).filter(c=>c.level==='warning').length,0);
+ let u=[Math.cos(angle),Math.sin(angle)],v=[-u[1],u[0]];assert.notEqual(E.upperNotch(u,v),E.upperNotch(v,u));assert.equal(E.upperNotch(u,v),E.upperNotch(u.map(x=>-x),v));
+}
+let edited=fixture();edited.roofs=C.autoRoof(edited.walls,{kind:'gable'});edited.roofs.push({id:'cross',x:2,y:3,w:6,h:6,followBounds:true});E.resize(edited,'w0',12,{roofCore:C});assert(Math.abs(edited.roofs.find(r=>r.id==='cross').w-7.2)<1e-8);assert(edited.roofs.some(r=>r.followWalls));assert.throws(()=>E.resize(fixture(),'w0',.1),/Длина/);
+assert(window.FormaTimberPickDepth(red.p,1,1)<window.FormaTimberPickDepth(blue.p,1,1));assert(window.FormaTimberPickDepth(red.p,7,1)>window.FormaTimberPickDepth(blue.p,7,1));assert.equal(window.FormaTimberPickDepth(red.p,12,12),null);
+console.log('PASS connected wall editing, rotated corners, linked roofs and precise picking');
