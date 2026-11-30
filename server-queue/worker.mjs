@@ -1,4 +1,4 @@
-// FORMA queue R364. Durable job per client-generated UUID, private R2 storage.
+// FORMA queue R365. Durable job per client-generated UUID, private SQLite storage; no R2.
 // Existing CoreInfra Worker remains unchanged. No blind retry of paid requests.
 import { DurableObject } from 'cloudflare:workers';
 const ORIGIN='https://zykinigor55-a11y.github.io';
@@ -9,25 +9,50 @@ const json=(value,status=200)=>new Response(JSON.stringify(value),{status,header
 const validId=id=>/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id);
 const auth=(req,env)=>!!env.FORMA_ACCESS_TOKEN&&req.headers.get('Authorization')==='Bearer '+env.FORMA_ACCESS_TOKEN;
 const now=()=>Date.now();
+// SQLite chunks remain below even the older 2 MB row limit. An atomic transaction
+// makes a blob visible only when all chunks are present.
+function localBlobStore(storage){
+ const sql=storage.sql, CHUNK=512*1024;
+ sql.exec('CREATE TABLE IF NOT EXISTS render_blobs (name TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(name,part))');
+ return {
+  async put(name,value){
+   const bytes=typeof value==='string'?new TextEncoder().encode(value):new Uint8Array(value);
+   if(!bytes.length||bytes.length>40*1024*1024)throw Error('Stored render exceeds 40 MiB safety limit');
+   storage.transactionSync(()=>{
+    sql.exec('DELETE FROM render_blobs WHERE name=?',name);
+    for(let i=0,p=0;i<bytes.length;i+=CHUNK,p++)sql.exec('INSERT INTO render_blobs(name,part,data) VALUES(?,?,?)',name,p,bytes.slice(i,i+CHUNK).buffer);
+   });
+  },
+  async head(name){return sql.exec('SELECT 1 AS present FROM render_blobs WHERE name=? LIMIT 1',name).toArray().length?{name}:null;},
+  async get(name){
+   const rows=sql.exec('SELECT data FROM render_blobs WHERE name=? ORDER BY part',name).toArray();
+   if(!rows.length)return null;
+   const size=rows.reduce((n,r)=>n+r.data.byteLength,0),bytes=new Uint8Array(size);let offset=0;
+   for(const row of rows){const part=new Uint8Array(row.data);bytes.set(part,offset);offset+=part.length;}
+   return {body:bytes.buffer,arrayBuffer:async()=>bytes.buffer};
+  },
+  async delete(names){storage.transactionSync(()=>{for(const name of Array.isArray(names)?names:[names])sql.exec('DELETE FROM render_blobs WHERE name=?',name);});}
+ };
+}
 const publicJob=j=>({jobId:j.id,status:j.status,created:j.created,updated:j.updated,error:j.error||null,billing:j.billing||'not_dispatched',pollAfterMs:3000});
 export default {async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  const url=new URL(req.url);
- if(url.pathname==='/api/queue/status'&&req.method==='GET')return json({ready:!!(env.JOBS&&env.RENDER_STORE&&env.FORMA_ACCESS_TOKEN),revision:'R364',provider:'CoreInfra'});
+ if(url.pathname==='/api/queue/status'&&req.method==='GET')return json({ready:!!(env.JOBS&&env.FORMA_ACCESS_TOKEN),revision:'R365',provider:'CoreInfra'});
  if(!auth(req,env))return json({error:'Unauthorized'},401);
  const match=url.pathname.match(/^\/api\/queue\/jobs\/([^/]+)(\/result)?$/);
  if(!match||!validId(match[1]))return json({error:'Not found'},404);
- if(!env.JOBS||!env.RENDER_STORE)return json({error:'Queue storage not configured'},503);
+ if(!env.JOBS)return json({error:'Queue storage not configured'},503);
  if(match[2]&&req.method!=='GET'||!match[2]&&!['GET','POST'].includes(req.method))return json({error:'Method not allowed'},405);
  const stub=env.JOBS.get(env.JOBS.idFromName(match[1].toLowerCase()));
  try{return await stub.fetch(req);}catch{return json({error:'Queue temporarily unavailable. Check the same job ID; do not generate again.'},503);}
 }};
 export class FormaRenderJob extends DurableObject{
- constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;}
+ constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.blobs=localBlobStore(ctx.storage);}
  async fetch(req){
   const url=new URL(req.url),match=url.pathname.match(/^\/api\/queue\/jobs\/([^/]+)(\/result)?$/),id=match?.[1]?.toLowerCase();
   if(!validId(id||''))return json({error:'Invalid job ID'},400);
-  const s=this.ctx.storage, bucket=this.env.RENDER_STORE;
+  const s=this.ctx.storage, bucket=this.blobs;
   let job=await s.get('job');
   if(req.method==='GET'){
    if(!job)return json({error:'Job not found'},404);
@@ -59,7 +84,7 @@ export class FormaRenderJob extends DurableObject{
   return json(publicJob(job),202);
  }
  async alarm(){
-  const s=this.ctx.storage,bucket=this.env.RENDER_STORE;
+  const s=this.ctx.storage,bucket=this.blobs;
   let job=await s.get('job');if(!job)return;
   const update=async patch=>{job={...job,...patch,updated:now()};await s.put('job',job);};
   if(['completed','failed','unknown','expired'].includes(job.status)){
@@ -87,6 +112,7 @@ export class FormaRenderJob extends DurableObject{
    if(!response.ok||!data.images?.[0])throw Error(String(data.error||'HTTP '+response.status+' · no image').slice(0,500));
    await bucket.put(job.id+'/result.json',JSON.stringify(data));
    await update({status:'completed',billing:'provider_reported'});
+   await bucket.delete(job.id+'/input.json');
   }catch(e){
    // If result was saved before a metadata failure, recover it on the same ID.
    const saved=await bucket.head(job.id+'/result.json');
