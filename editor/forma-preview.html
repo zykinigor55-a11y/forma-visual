@@ -179,30 +179,152 @@ html.forma-intro-pending{overflow:hidden!important}
 @media(max-height:480px){#formaLaunchComposition{transform:scale(.78)!important}}
 @media(prefers-reduced-motion:reduce){#formaLaunchWord span,#formaLaunchSymbol .formaLaunchF,#formaLaunchSymbol .formaLaunchA{transition:none!important;transform:none!important}#formaLaunchProgress>span{animation:none!important}}
 </style>
+<style id="forma-signature-26">
+#forma-intro.forma-launch-r180{background:radial-gradient(ellipse at 35% 15%,#303234,#202123 42%,#141516 83%)!important;color-scheme:dark!important}
+#forma-intro #fs26stage{position:absolute;inset:0;transition:opacity .8s}
+#forma-intro #fs26title,#forma-intro #fs26hint{position:absolute;left:0;right:0;text-align:center;font:400 11px/1.4 Arial,sans-serif;color:#bcbebc;letter-spacing:.8px;pointer-events:none}
+#forma-intro #fs26title{top:calc(50% - 132px);font-size:11.88px;letter-spacing:4.488px;color:#a7a9a8}
+#forma-intro #fs26hint{top:calc(50% + 105.6px);font-size:14.52px}
+#forma-intro #fs26track{position:absolute;left:12%;right:12%;max-width:398.64px;height:110.88px;top:calc(50% - 55.44px);margin:auto;touch-action:none}
+#fs26rail{position:absolute;left:55.44px;right:55.44px;top:52.8px;height:3px;border-radius:3px;background:linear-gradient(#050505 10%,#17120f 50%,#775637 90%);box-shadow:inset 0 1px 2px #000,0 1px 0 #aa896122;overflow:hidden}
+#fs26beam{position:absolute;top:1px;left:0;height:1px;width:55%;background:linear-gradient(90deg,transparent,#846041,#c4a17c,transparent);animation:fs26flow 5s ease-in-out infinite}
+@keyframes fs26flow{0%,100%{transform:translateX(-40%);opacity:.3}50%{transform:translateX(110%);opacity:.85}}
+#fs26hole{position:absolute;right:0;top:0;width:110.88px;height:110.88px}
+#forma-intro #fs26key{position:absolute;left:0;top:0;width:110.88px!important;height:110.88px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;cursor:grab;touch-action:none;z-index:3}
+#fs26key:active{cursor:grabbing}#fs26key:focus-visible{outline:1px solid #a99b87;outline-offset:4px;border-radius:50%}
+#fs26surface{width:100%;height:100%;filter:drop-shadow(3px 8px 5px #000d);transition:filter .48s;overflow:visible}
+#fs26top{transition:transform .48s cubic-bezier(.2,.75,.3,1)}#fs26side{transition:opacity .48s}
+#forma-intro.fs26-seated #fs26top{transform:translateY(3px)}
+#forma-intro.fs26-seated #fs26side{opacity:0}
+#forma-intro.fs26-seated #fs26surface{filter:drop-shadow(0 1px 1px #000c)}
+#fs26glint{transform-origin:50px 47px;animation:fs26spin 9s linear infinite}@keyframes fs26spin{to{transform:rotate(360deg)}}
+#fs26led{fill:#bd2f25;filter:drop-shadow(0 0 2px #ec4430);transition:fill .25s,filter .25s}
+#forma-intro.fs26-seated #fs26led{fill:#ffd238;filter:drop-shadow(0 0 4px #ffc726) drop-shadow(0 0 1px #fff4c1)}
+#forma-intro.fs26-seated #fs26core{fill:#fffbe0}
+#fs26bounce{opacity:0;transition:opacity .4s}#forma-intro.fs26-seated #fs26bounce{opacity:.7}
+#fs26canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s;pointer-events:none}
+#forma-intro.fs26-finish #fs26stage{opacity:0;pointer-events:none}#forma-intro.fs26-finish #fs26canvas{opacity:1}
+#forma-intro #fs26wait{position:absolute;bottom:max(72px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#a7a9a8;font:400 11px Arial;pointer-events:none}
+#fs26wait[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#fs26glint,#fs26beam{animation:none}#fs26stage,#fs26canvas,#fs26top{transition:none}}
+
+/* R386: eliminate native and global button chrome, including Android tap highlight. */
+#forma-intro #fs26key,#forma-intro #fs26key:hover,#forma-intro #fs26key:active{appearance:none!important;-webkit-appearance:none!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:50%!important;outline:none!important;overflow:visible!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;display:block!important;margin:0!important;min-width:0!important;max-width:none!important;transform-origin:center}
+#forma-intro #fs26key::before,#forma-intro #fs26key::after{content:none!important;display:none!important}
+#forma-intro #fs26key:focus-visible{outline:1px solid #a99b87!important;outline-offset:4px!important}
+#forma-intro #fs26key svg{display:block;background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
+@media(max-width:420px){#forma-intro #fs26track{left:6%;right:6%}}
+</style><style>#forma-intro.fs26-seated #fs26led,#forma-intro.fs26-seated #fs26core{transition-delay:.45s}@media(prefers-reduced-motion:reduce){#forma-intro.fs26-seated #fs26led,#forma-intro.fs26-seated #fs26core{transition-delay:0s}}</style>
 </head>
 <body>
-<div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Загрузка студии FORMA" aria-hidden="false">
- <div id="formaLaunchComposition">
-  <svg id="formaLaunchSymbol" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-   <g id="formaLaunchGrid" fill="none" stroke="#53565a" stroke-width=".9" stroke-linecap="butt" stroke-linejoin="miter">
-    <rect x="22" y="22" width="156" height="156" vector-effect="non-scaling-stroke"/>
-    <path d="M61 22V178M100 2V198M139 22V178M22 61H178M1 100H199M22 139H178" vector-effect="non-scaling-stroke"/>
-   </g>
-   <g transform="translate(34 32) scale(.53)">
-    <path class="formaLaunchF" d="M24 80 78 46H222L201 66H85L51 93v126H24Z M51 116h101l-20 19H51Z" fill="#f8f8f7"/>
-    <path class="formaLaunchA" d="m102 219 64-108h18l61 108h-32l-38-68-41 68Z" fill="#d4b690"/>
-   </g>
-  </svg>
-  <div id="formaLaunchWord" aria-label="FORMA"><span aria-hidden="true" style="--i:0">F</span><span aria-hidden="true" style="--i:1">O</span><span aria-hidden="true" style="--i:2">R</span><span aria-hidden="true" style="--i:3">M</span><span aria-hidden="true" style="--i:4">A</span></div>
-  <div id="formaLaunchCaption">АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</div>
-  <div id="formaLaunchProgress" role="progressbar" aria-label="Инициализация студии" aria-valuetext="Загрузка"><span></span></div>
-  <span id="formaIntroProgressStatus" class="formaLaunchSr">Загружаем инструменты</span>
-  <div id="formaIntroWait" aria-live="polite">Завершаем подготовку студии</div>
- </div>
- <div id="formaLaunchTapHint" hidden aria-live="polite"></div>
- <button id="formaIntroRecover" type="button" hidden>Открыть студию</button>
-</div>
-<script src="forma-intro-signature.js?v=R255-single-wood"></script>
+<div id="forma-intro" class="forma-launch-r180" role="dialog" aria-modal="true" aria-label="Запуск архитектурной лаборатории FORMA" aria-hidden="true" hidden>
+<div id="fs26stage"><div id="fs26title">ВХОД В ЛАБОРАТОРИЮ</div><div id="fs26track"><div id="fs26rail"><div id="fs26beam"></div></div>
+<svg id="fs26hole" viewBox="0 0 100 100" aria-hidden="true"><defs>
+<linearGradient id="fs26bronze" x1="10%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#20150e"/><stop offset="0.25" stop-color="#503824"/><stop offset="0.42" stop-color="#71523a"/><stop offset="0.62" stop-color="#493423"/><stop offset="0.83" stop-color="#ac8966"/><stop offset="1" stop-color="#654b37"/></linearGradient>
+<radialGradient id="fs26floor" cx="48%" cy="64%" r="66%"><stop offset="0" stop-color="#262728"/><stop offset="0.46" stop-color="#181919"/><stop offset="0.7" stop-color="#101111"/><stop offset="0.86" stop-color="#050505"/><stop offset="1" stop-color="#000"/></radialGradient>
+<linearGradient id="fs26ao" x2="0%" y2="100%"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".45" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<radialGradient id="fs26warm" ><stop offset="0" stop-color="#ce9b4f" stop-opacity="0.3"/><stop offset="1" stop-color="#ce9b4f" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="50" r="46" fill="#101111" stroke="#51514e" stroke-width=".55"/><circle cx="50" cy="50" r="44.6" fill="url(#fs26bronze)" />
+<circle cx="50" cy="50" r="40" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="40.2" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="40.4" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="40.6" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="40.8" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="41" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="41.2" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="41.4" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="41.6" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="41.8" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="42" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="42.2" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="42.4" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="42.6" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="42.8" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="43" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="43.2" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="43.4" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="43.6" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="43.8" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="44" fill="none" stroke="#25190f" stroke-width=".13" opacity=".25"/><circle cx="50" cy="50" r="44.2" fill="none" stroke="#c1a181" stroke-width=".13" opacity=".25"/>
+<circle cx="50" cy="52" r="40.6" fill="url(#fs26floor)" /><circle cx="50" cy="50" r="44" fill="url(#fs26ao)" opacity=".32"/>
+<path d="M10 67A43 43 0 0 0 89 68" fill="none" stroke="#c1a083" stroke-width=".5" opacity=".75"/><path d="M11 30A43 43 0 0 1 89 30" fill="none" stroke="#080605" stroke-width="1.4"/><ellipse id="fs26bounce" cx="50" cy="88" rx="21" ry="7" fill="url(#fs26warm)"/></svg>
+<button id="fs26key" type="button" aria-label="Перетащите переключатель вправо или нажмите Enter" style="background:transparent!important;background-image:none!important;border:0!important;border-radius:50%!important;box-shadow:none!important;appearance:none!important;-webkit-appearance:none!important;-webkit-tap-highlight-color:transparent!important">
+<svg id="fs26surface" viewBox="0 0 100 100" aria-hidden="true"><defs>
+<linearGradient id="fs26stone" x1="10%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#3c4042"/><stop offset="0.17" stop-color="#202325"/><stop offset="0.39" stop-color="#0b0c0d"/><stop offset="0.65" stop-color="#101112"/><stop offset="0.87" stop-color="#1a1c1d"/><stop offset="1" stop-color="#242729"/></linearGradient>
+<linearGradient id="fs26wall" x2="100%" y2="20%"><stop offset="0" stop-color="#080909"/><stop offset="0.2" stop-color="#282b2c"/><stop offset="0.36" stop-color="#46494a"/><stop offset="0.48" stop-color="#242628"/><stop offset="0.75" stop-color="#101112"/><stop offset="1" stop-color="#050606"/></linearGradient>
+<linearGradient id="fs26cut" x1="10%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#f1f3f2"/><stop offset="0.11" stop-color="#a5abad"/><stop offset="0.25" stop-color="#60676a"/><stop offset="0.39" stop-color="#181b1d"/><stop offset="0.51" stop-color="#343a3d"/><stop offset="0.63" stop-color="#d3d9d8"/><stop offset="0.73" stop-color="#eef0ef"/><stop offset="0.86" stop-color="#777d80"/><stop offset="1" stop-color="#34383a"/></linearGradient>
+<linearGradient id="fs26letter" x1="10%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#c3a88c"/><stop offset="0.23" stop-color="#ad9072"/><stop offset="0.47" stop-color="#7b5d44"/><stop offset="0.68" stop-color="#a58a6d"/><stop offset="0.82" stop-color="#b49d82"/><stop offset="1" stop-color="#84674f"/></linearGradient>
+<linearGradient id="fs26soft" x1="5%" y1="5%" x2="85%" y2="85%"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".19" stop-color="#dce6eb" stop-opacity=".19"/><stop offset=".29" stop-color="#e4edf1" stop-opacity=".12"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="fs26depth" cx="28%" cy="15%" r="89%"><stop offset="0" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/></radialGradient>
+<linearGradient id="fs26spec"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".43" stop-color="#e6ecee" stop-opacity=".4"/><stop offset=".53" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="fs26clip"><circle cx="50" cy="47" r="41.1"/></clipPath><filter id="fs26micro"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="2" seed="57"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs>
+<circle cx="50" cy="51" r="43" fill="url(#fs26wall)" id="fs26side" stroke="#090a0a" stroke-width=".5"/>
+<g id="fs26top"><circle cx="50" cy="47" r="43" fill="url(#fs26cut)" /><circle cx="50" cy="47" r="41.6" fill="#060708" /><circle cx="50" cy="47" r="41.1" fill="url(#fs26stone)" />
+<g clip-path="url(#fs26clip)"><rect width="100" height="100" filter="url(#fs26micro)" opacity=".045" style="mix-blend-mode:soft-light"/><g id="fs26reflect"><rect x="-20" y="-15" width="140" height="130" fill="url(#fs26soft)"/></g><path d="M-15 13Q30 1 105 35L105 43Q35 11-15 23Z" fill="#d8e2e5" opacity=".035"/><circle cx="50" cy="47" r="41.1" fill="url(#fs26depth)" /></g>
+<circle cx="50" cy="47" r="42.7" fill="none" stroke="#edf1ef" stroke-width=".23" opacity=".65"/><path id="fs26glint" d="M7.6 47A42.4 42.4 0 0 1 72 10.7" stroke="url(#fs26spec)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+<g transform="translate(25 18) scale(.19)"><path d="m102 219 64-108h18l61 108h-32l-38-68-41 68Z" fill="#565859" transform="translate(1 3)"/><path d="m102 219 64-108h18l61 108h-32l-38-68-41 68Z" fill="#080909" stroke="#252627"/><path d="M24 80 78 46H222L201 66H85L51 93v126H24Z M51 116h101l-20 19H51Z" fill="#040505" transform="translate(0 3)"/><path d="M24 80 78 46H222L201 66H85L51 93v126H24Z M51 116h101l-20 19H51Z" fill="url(#fs26letter)" stroke="#ab937c" stroke-width=".6"/></g><circle cx="50" cy="77" r="2.9" fill="#050606" stroke="#686966" stroke-width=".4"/><circle cx="50" cy="77" r="1.7" fill="#bd2f25" id="fs26led"/><circle cx="49.6" cy="76.6" r="0.55" fill="#ff9381" id="fs26core"/></g></svg></button></div><div id="fs26hint" aria-live="polite">Перетащите вправо для запуска →</div></div>
+<canvas id="fs26canvas" aria-hidden="true"></canvas><div id="fs26wait" role="status" hidden>Завершаем подготовку лаборатории</div><button id="formaIntroRecover" type="button" hidden>Открыть без звука</button></div>
+
+<script>/* FORMA Signature 26 — independent entrance, genuine editor readiness. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),root=document.documentElement,screen=$('forma-intro'),key=$('fs26key'),track=$('fs26track'),beam=$('fs26beam'),reflect=$('fs26reflect'),hint=$('fs26hint'),wait=$('fs26wait'),recover=$('formaIntroRecover'),canvas=$('fs26canvas');
+if(!screen||!key)return;
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,preview=new URLSearchParams(location.search).get('previewIntro')==='1';
+const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)};
+const F=new Path2D('M24 80 78 46H222L201 66H85L51 93v126H24Z M51 116h101l-20 19H51Z'),A=new Path2D('m102 219 64-108h18l61 108h-32l-38-68-41 68Z');
+let active=false,closing=false,phase='idle',p=0,goal=0,v=0,drag=false,origin=0,initial=0,last=0,stamp=0,raf=0,serial=0,oldFocus=null,minimum=false,readyQueued=false,closeTimer=0,waitTimer=0,recoverTimer=0;
+let audio=null,audioError='',played=0;const sounds=new Set(),buffers=new Map();
+const soundProfile='FORMA Mechanical ASMR — silent branding';
+function unlock(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state!=='running')audio.resume().catch(e=>{audioError=String(e)})}catch(e){audioError=String(e)}}
+function stopAudio(){for(const node of sounds){try{node.stop()}catch{}}sounds.clear()}
+function buildSound(kind){
+if(buffers.has(kind))return buffers.get(kind);
+const rate=audio.sampleRate,steel=kind==='seat',dur=steel?.57:2.35,b=audio.createBuffer(2,Math.ceil(rate*dur),rate);
+// Rounded, thick glass: irregularly spaced contacts rather than a melody.
+const glass=[[.04,1289,.14,.095,-.32],[.20,1763,.13,.080,.22],[.39,1061,.19,.072,-.12],[.60,1527,.15,.055,.38],[.85,1217,.20,.044,-.26]];
+let peak=0;
+for(let ch=0;ch<2;ch++){
+const d=b.getChannelData(ch);let seed=137+ch*71,lp=0,slow=0,filtered=0;
+for(let i=0;i<d.length;i++){
+const t=i/rate;seed=(Math.imul(1664525,seed)+1013904223)>>>0;const n=seed/4294967296*2-1;lp+=.16*(n-lp);slow+=.018*(n-slow);let y=0;
+if(steel){
+// Soft friction accompanies the actual 480 ms downward movement.
+const u=Math.max(0,Math.min(1,t/.46));y+=.021*(lp-slow)*Math.pow(Math.sin(Math.PI*u),2);
+// Initial contact with the bronze guide.
+const q=t-.028;if(q>=0){const at=Math.min(1,q/.001);y+=at*(.095*Math.sin(2*Math.PI*2671*q)*Math.exp(-q/.007)+.055*Math.sin(2*Math.PI*3827*q)*Math.exp(-q/.004)+.065*(lp-slow)*Math.exp(-q/.003))}
+ // Final contact of a massive stone disk with its solid mechanical stop.
+const h=t-.465;if(h>=0){const at=Math.min(1,h/.0008);y+=at*(.30*Math.sin(2*Math.PI*2573*h)*Math.exp(-h/.006)+.17*Math.sin(2*Math.PI*3791*h)*Math.exp(-h/.004)+.105*Math.sin(2*Math.PI*1327*h)*Math.exp(-h/.012)+.045*Math.sin(2*Math.PI*4793*h)*Math.exp(-h/.0028)+.12*(lp-slow)*Math.exp(-h/.003)+.052*Math.sin(2*Math.PI*426*h)*Math.exp(-h/.015))}
+}else{
+for(const [at,hz,decay,amp,pan] of glass){const q=t-at-(ch?Math.max(0,-pan):Math.max(0,pan))*.0016;if(q<0||q>1.1)continue;
+const balance=ch?1+pan*.28:1-pan*.28;
+const tone=x=>x<0?0:(1-Math.exp(-x/.008))*Math.exp(-x/decay)*(Math.sin(2*Math.PI*hz*x)+.13*Math.sin(2*Math.PI*hz*1.49*x)*Math.exp(-x/.047));
+y+=amp*balance*(tone(q)+.07*tone(q-.037)+.035*tone(q-.081));
+}
+}
+const cutoff=steel?4700:2050;filtered+=(1-Math.exp(-2*Math.PI*cutoff/rate))*(y-filtered);
+d[i]=filtered*Math.min(1,(dur-t)/.04);peak=Math.max(peak,Math.abs(d[i]));
+}}
+const scale=(steel?.33:.078)/Math.max(.001,peak);
+for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=scale}
+buffers.set(kind,b);return b
+}
+function sound(kind){if(kind!=='seat'||!audio||audio.state!=='running')return;try{const b=buildSound(kind),src=audio.createBufferSource(),gain=audio.createGain();src.buffer=b;gain.gain.value=.85;src.connect(gain);gain.connect(audio.destination);sounds.add(src);src.onended=()=>{sounds.delete(src);src.disconnect();gain.disconnect()};src.start(audio.currentTime+.008);played++}catch(e){audioError=String(e)}}
+const distance=()=>Math.max(1,track.clientWidth-key.offsetWidth);
+function update(){key.style.transform='translateX('+(p*distance())+'px)';reflect.setAttribute('transform','translate('+(p*11)+' '+(-p*3)+')');if(drag||phase==='lock'){beam.style.animation='none';beam.style.transform='translateX('+(p*150-35)+'%)';beam.style.opacity='.85'}}
+function resetBeam(){beam.style.transition='';beam.style.animation='';beam.style.transform='';beam.style.opacity=''}
+function workspace(lock){const shell=$('app');if(!shell)return;if(lock){if(!shell.hasAttribute('inert')){shell.setAttribute('inert','');shell.dataset.formaOpeningLock='1'}}else if(shell.dataset.formaOpeningLock==='1'){shell.removeAttribute('inert');delete shell.dataset.formaOpeningLock}}
+function ready(){return window.FORMA_APP_READY===true&&window.FORMA_STUDIO_READY===true&&!!$('formaStudioHome')&&document.body.classList.contains('fa-unified-studio')}
+function close(force=false){if(!active||closing||(!force&&(!minimum||!ready()||preview)))return;closing=true;cancelAnimationFrame(raf);clearTimeout(waitTimer);clearTimeout(recoverTimer);clearTimeout(closeTimer);screen.classList.add('is-leaving');const id=serial;closeTimer=setTimeout(()=>{if(id!==serial)return;active=false;closing=false;screen.hidden=true;screen.setAttribute('aria-hidden','true');root.classList.remove('forma-intro-pending','forma-studio-booting');workspace(false);if(screen.contains(document.activeElement)){if(oldFocus?.isConnected&&oldFocus!==document.body)oldFocus.focus({preventScroll:true});else document.querySelector('.forma-hero-primary, #formaStudioHome button')?.focus({preventScroll:true})}},650)}
+function check(){if(!active||closing||!minimum||preview)return;if(ready()){wait.hidden=true;recover.hidden=true;if(!readyQueued){readyQueued=true;closeTimer=setTimeout(()=>close(),260)}}else{wait.hidden=false}}
+function lock(){if(phase!=='idle')return;drag=false;goal=1;phase='lock';recover.hidden=true;if(reduced){p=1;v=0}}
+function tick(now){if(!active||closing)return;const dt=Math.min(.018,(now-(last||now))/1000);last=now;
+if(phase==='idle'||phase==='lock'){const force=drag?620:phase==='lock'?200:165,damp=drag?49:phase==='lock'?31:26;v+=(force*(goal-p)-damp*v)*dt;p=clamp(p+v*dt);update();if(phase==='lock'&&p>.997&&Math.abs(v)<.045){p=1;v=0;update();phase='seat';stamp=now;screen.classList.add('fs26-seated');hint.textContent='Лаборатория активирована';beam.style.transition='opacity .6s';beam.style.opacity='.2';sound('seat')}}
+if(phase==='seat'&&now-stamp>(reduced?650:900)){phase='logo';screen.classList.add('fs26-finish');key.disabled=true;showLogo();return}
+raf=requestAnimationFrame(tick)}
+function showLogo(){const ctx=canvas.getContext('2d'),id=serial;let w=0,h=0,cx=0,cy=0,r=0,dots=[];const start=performance.now();
+function size(){w=canvas.clientWidth;h=canvas.clientHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);cx=w/2;cy=h*.43;r=Math.min(w*.48,h*.46,343.2);dots=[];for(let y=-r;y<r;y+=7)for(let x=-r;x<r;x+=7){const n=Math.hypot(x,y)/r;if(n<1)dots.push({x,y,a:Math.pow(1-n*n,3.2)})}}
+function draw(now){if(!active||closing||id!==serial)return;if(canvas.clientWidth!==w||canvas.clientHeight!==h)size();const t=reduced?4.6:(now-start)/1000,q=sm((t-1.1)/2.05),lx=r*(-1.15+2.3*sm(t/3.5));
+ctx.clearRect(0,0,w,h);for(const z of dots){const light=Math.exp(-((z.x-lx)*(z.x-lx)+z.y*z.y)/Math.pow(r*.73,2));const a=z.a*(.045+.4*light)*sm(t/.8)*(1-.75*q);ctx.beginPath();ctx.arc(cx+z.x,cy+z.y-light*z.a*3,.55+light*z.a*1.1,0,Math.PI*2);ctx.fillStyle='rgba(211,214,208,'+a+')';ctx.fill()}
+const scale=Math.min(165,w*.4224)/240;ctx.save();ctx.translate(cx-134.5*scale,cy-46.2-132.5*scale);ctx.scale(scale,scale);ctx.globalAlpha=q;ctx.shadowColor='#0009';ctx.shadowBlur=12;ctx.shadowOffsetY=4;const k=sm((t-1.1)/2.3),g=ctx.createLinearGradient(-45+k*85,20,190+k*70,240);g.addColorStop(0,'#888c88');g.addColorStop(.36,'#c7cbc7');g.addColorStop(.57,'#eeede8');g.addColorStop(.76,'#c4c8c5');g.addColorStop(1,'#959a97');ctx.fillStyle=g;ctx.fill(F);ctx.fill(A);ctx.restore();
+function lettering(str,y,sz,gap,color,alpha){ctx.save();ctx.font='400 '+sz+'px Arial';ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.textBaseline='middle';const ws=Array.from(str).map(a=>ctx.measureText(a).width);let x=cx-(ws.reduce((a,b)=>a+b,0)+(str.length-1)*gap)/2;Array.from(str).forEach((a,i)=>{ctx.fillText(a,x,y);x+=ws[i]+gap});ctx.restore()}
+lettering('FORMA',cy+56.76,Math.min(43.56,w*.1122),Math.min(13.2,w*.02904),'#e0e1dc',sm((t-1.65)/1.85));lettering('АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ',cy+96.36,Math.min(13.2,w*.02772),Math.min(2.904,w*.00594),'#aaa9a3',sm((t-2.1)/1.65));
+if(t<4.6)raf=requestAnimationFrame(draw);else{phase='done';minimum=true;check();if(!preview&&!ready())waitTimer=setTimeout(()=>{if(active&&!closing&&!ready()){recover.textContent='Открыть главное меню';recover.hidden=false}},10000)}}
+size();raf=requestAnimationFrame(draw)}
+function begin(){serial++;cancelAnimationFrame(raf);clearTimeout(closeTimer);clearTimeout(waitTimer);clearTimeout(recoverTimer);stopAudio();active=true;closing=false;minimum=false;readyQueued=false;phase='idle';p=0;goal=0;v=0;drag=false;last=0;played=0;oldFocus=document.activeElement;screen.hidden=false;screen.setAttribute('aria-hidden','false');screen.classList.remove('is-leaving','fs26-seated','fs26-finish');root.classList.add('forma-intro-pending');key.disabled=false;wait.hidden=true;recover.hidden=true;resetBeam();hint.textContent='Перетащите вправо для запуска →';workspace(true);update();raf=requestAnimationFrame(tick);recoverTimer=setTimeout(()=>{if(active&&phase==='idle'){recover.textContent='Запустить без звука';recover.hidden=false}},12000)}
+key.addEventListener('pointerdown',e=>{if(phase!=='idle')return;unlock();drag=true;origin=e.clientX;initial=p;key.setPointerCapture(e.pointerId)});
+key.addEventListener('pointermove',e=>{if(!drag)return;goal=clamp(initial+(e.clientX-origin)/distance());if(goal>.93)lock()});
+key.addEventListener('pointerup',()=>{if(phase==='idle'||phase==='lock')unlock();if(!drag)return;if(goal>.85)lock();else{drag=false;goal=0;resetBeam()}});
+key.addEventListener('pointercancel',()=>{if(drag){drag=false;goal=0;resetBeam()}});
+key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();lock()}});
+key.addEventListener('click',e=>{if(e.detail===0&&phase==='idle'){unlock();lock()}});
+recover.addEventListener('click',()=>{if(phase==='idle')lock();else if(minimum)close(true)});
+document.addEventListener('forma:app-ready',check);document.addEventListener('forma:studio-ready',check);document.addEventListener('DOMContentLoaded',()=>{if(active)workspace(true)},{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)begin()});
+window.FORMA_INTRO={replay:begin,enter:()=>close(true),get active(){return active},get stage(){return phase},get audioDiagnostics(){return {state:audio?.state||'unavailable',source:soundProfile,sourceDuration:null,played:!!played,error:audioError}}};begin();
+})();</script>
 
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M3 9l9 6 9-6M12 15v6M8 21v-7"/></symbol>
