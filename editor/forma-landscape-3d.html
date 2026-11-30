@@ -4629,15 +4629,47 @@ function prepareMeasuredWindowR374(hit,p,ref){
  p.position=g.worldToLocal(facade.localToWorld(new THREE.Vector3(x,bottom,.025))).toArray();p.quaternion=facade.quaternion.toArray();
  return {oldPart:old?.custom?.id||selectedCustom?.id||null,replaced:!!old};
 }
+function extEdgesR391(hit){
+ const host=hit.host,meshes=roofMeshesR391(host),out=[];host.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(host.matrixWorld).invert();
+ for(const n of meshes){const geom=n.geometry,pos=geom?.attributes?.position,ix=geom?.index;if(!pos)continue;const m=inv.clone().multiply(n.matrixWorld),edges=new Map(),count=ix?ix.count:pos.count;if(count>120000)continue;
+ const key=p=>[p.x,p.y,p.z].map(x=>Math.round(x*10000)).join(',');
+ const pt=i=>new THREE.Vector3().fromBufferAttribute(pos,ix?ix.getX(i):i).applyMatrix4(m);
+ for(let i=0;i+2<count;i+=3){const tri=[pt(i),pt(i+1),pt(i+2)],normal=tri[1].clone().sub(tri[0]).cross(tri[2].clone().sub(tri[0])).normalize();if(normal.y<.26)continue;for(let j=0;j<3;j++){const a=tri[j],b=tri[(j+1)%3],ka=key(a),kb=key(b),id=ka<kb?ka+'|'+kb:kb+'|'+ka;const e=edges.get(id);if(e)e.count++;else edges.set(id,{a,b,normal,count:1});}}
+ const boundary=[...edges.values()].filter(e=>e.count===1&&e.a.distanceTo(e.b)>.12);if(!boundary.length)continue;
+ const lo=Math.min(...boundary.flatMap(e=>[e.a.y,e.b.y])),hi=Math.max(...boundary.flatMap(e=>[e.a.y,e.b.y]));
+ for(const e of boundary){const flat=Math.abs(e.a.y-e.b.y)<.09,low=flat&&Math.max(e.a.y,e.b.y)<lo+.12,high=flat&&Math.min(e.a.y,e.b.y)>hi-.12;out.push({...e,low,high,sloped:!flat,roof:n});}
+ }return out;
+}
+function extLinePoseR391(a,b,normal=null){const z=b.clone().sub(a),len=z.length();if(len<.05)return null;z.normalize();const up=normal?.clone()||new THREE.Vector3(0,1,0),x=up.clone().cross(z);if(x.lengthSq()<1e-6)x.set(1,0,0);x.normalize();const y=z.clone().cross(x).normalize();return {position:a.toArray(),quaternion:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)).toArray(),length:len,a,b};}
+function extAutoPoseR391(hit,p){
+ const point=hit.point.clone();
+ if(p.kind==='pipe'){
+  if(Math.abs(hit.normal.y)>.3)return null;const n=hit.normal.clone();n.y=0;n.normalize();const host=hit.host;const box=new THREE.Box3().setFromObject(host);const base=host.worldToLocal(new THREE.Vector3(box.min.x,box.min.y,box.min.z)).y;const a=point.clone().addScaledVector(n,(p.width||.125)*.8+.04),b=a.clone();b.y=base+.18;if(a.y-b.y<.15)return null;return extLinePoseR391(a,b,n);
+ }
+ if(p.kind==='valley')return null;
+ let edges=extEdgesR391(hit);if(p.kind==='gutter'||p.kind==='snow')edges=edges.filter(e=>e.low);else if(p.kind==='ridge')edges=edges.filter(e=>e.high||e.sloped);else if(p.kind==='edge')edges=edges.filter(e=>e.low||e.sloped);
+ let nearest=null,d=Infinity;for(const e of edges){const q=new THREE.Line3(e.a,e.b).closestPointToPoint(point,true,new THREE.Vector3()),distance=q.distanceTo(point);if(distance<d){nearest=e;d=distance;}}
+ if(!nearest||d>Math.max(.8,Math.min(2.5,nearest.a.distanceTo(nearest.b)*.25)))return null;
+ let a=nearest.a.clone(),b=nearest.b.clone(),normal=nearest.normal.clone();
+ if(p.kind==='snow'){let uphill=new THREE.Vector3(0,1,0).addScaledVector(normal,-normal.y);if(uphill.lengthSq()<1e-5)return null;uphill.normalize();const offset=Math.max(.12,Math.min(2,Number(p.offset)||.45));a.addScaledVector(uphill,offset).addScaledVector(normal,.045);b.addScaledVector(uphill,offset).addScaledVector(normal,.045);if(normal.clone().cross(b.clone().sub(a)).dot(uphill)<0)[a,b]=[b,a];return extLinePoseR391(a,b,normal);}
+ if(p.kind==='gutter'){const outward=normal.clone();outward.y=0;if(outward.lengthSq()>1e-5){outward.normalize();a.addScaledVector(outward,(p.width||.125)*.45);b.addScaledVector(outward,(p.width||.125)*.45);}a.y-=.045;b.y-=.045;}
+ else{a.y+=.025;b.y+=.025;}
+ return extLinePoseR391(a,b);
+}
+function extShowGuideR391(hit,pose){
+ clearExtGuideR391();if(!pose)return;const a=hit.host.localToWorld(pose.a.clone()),b=hit.host.localToWorld(pose.b.clone());const g=new THREE.BufferGeometry().setFromPoints([a,b]);extGuideR391=new THREE.Line(g,new THREE.LineBasicMaterial({color:'#efc992',depthTest:false,transparent:true,opacity:.95}));extGuideR391.renderOrder=80;extGuideR391.userData.editorOnly=true;extGuideR391.raycast=()=>{};scene.add(extGuideR391);renderGate.invalidate();
+}
+let extHoverAtR391=0;
+function extHoverR391(e){if(!exteriorModeR373||!extPendingR373?.auto||e.buttons||e.pointerType==='touch'||performance.now()-extHoverAtR391<90)return;extHoverAtR391=performance.now();const p=extPendingR373.p;if(['window','vent','chimney'].includes(p.kind))return;const hit=extHitR373(e);if(!hit||hit.key!==extPendingR373.key){clearExtGuideR391();renderGate.invalidate();return;}extShowGuideR391(hit,extAutoPoseR391(hit,p));}
 function extClickR373(e){
  if(!exteriorModeR373||state.view==='2d'||document.body.dataset.presentation==='true'||!extDownR373||Math.hypot(e.clientX-extDownR373[0],e.clientY-extDownR373[1])>8)return;
  const hit=extHitR373(e);if(!hit)return;const ref=selectable(hit.key);if(!ref?.obj)return;const pending=extPendingR373;
  if(pending){if(pending.key!==hit.key){status('Выберите поверхность того же дома.');return;}const p=pending.p,point=hit.point.clone(),q=new THREE.Quaternion();
- if(['vent','chimney'].includes(p.kind)){if(Math.abs(hit.normal.y)<.25){status('Выберите поверхность ската.');return;}p.position=point.toArray();}
- else if(p.kind==='window'){const prepared=prepareMeasuredWindowR374(hit,p,ref);if(typeof prepared==='string'){status(prepared);return;}q.fromArray(p.quaternion);if(prepared.oldPart)p.replacePartR374=prepared.oldPart;}
- else{if(!pending.first){pending.first=point;status('Теперь укажите конец линии.');return;}const delta=point.clone().sub(pending.first);p.length=delta.length();if(p.length<.05){status('Слишком короткая линия.');return;}const z=delta.normalize(),x=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),z);if(x.lengthSq()<.0001)x.set(1,0,0);x.normalize();const y=new THREE.Vector3().crossVectors(z,x).normalize();q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));p.position=pending.first.toArray();}
- p.quaternion=q.toArray();push();const data=extDataR373(ref.obj);if(p.replacePartR374){data.parts=data.parts.filter(v=>v.id!==p.replacePartR374);delete p.replacePartR374;}data.parts.push(p);extPendingR373=null;save();rebuild();extSelectionR373={key:hit.key,partId:p.id};}
- else extSelectionR373=hit;
+ if(['vent','chimney'].includes(p.kind)){if(hit.category!=='roof'||hit.normal.y<.25){status('Выберите поверхность ската.');return;}p.position=point.toArray();p.surfaceNormal=hit.normal.toArray();p.quaternion=q.toArray();}
+ else if(p.kind==='window'){const prepared=prepareMeasuredWindowR374(hit,p,ref);if(typeof prepared==='string'){status(prepared);return;}if(prepared.oldPart)p.replacePartR374=prepared.oldPart;}
+ else{let pose=pending.auto&&!pending.first?extAutoPoseR391(hit,p):null;if(!pose){if(!pending.first){pending.first=point;status('Автопривязка недоступна здесь. Укажите конец линии.');return;}pose=extLinePoseR391(pending.first,point);if(!pose){status('Слишком короткая линия.');return;}}p.position=pose.position;p.quaternion=pose.quaternion;p.length=pose.length;}
+ clearExtGuideR391();push();const data=extDataR373(ref.obj);if(p.replacePartR374){data.parts=data.parts.filter(v=>v.id!==p.replacePartR374);delete p.replacePartR374;}data.parts.push(p);extPendingR373=null;save();rebuild();extSelectionR373={key:hit.key,partId:p.id};status('Элемент установлен.');
+ }else extSelectionR373=hit;
  state.selected=hit.key;state.mobileObjectCollapsed=false;renderProps();revealSelectedInspector();renderGate.invalidate();
 }
 function extPassportR373(){const rows=[];for(const g of pickables){const key=g.userData.key;if(!['house','building'].includes(selectable(key)?.type))continue;const data=selectable(key)?.obj?.exterior;if(!data)continue;const finishes=[];g.traverse(n=>{if(n.userData.exteriorFinish)finishes.push({surface:n.name||n.userData.extMeshId,...n.userData.exteriorFinish});});rows.push({building:key,finishes,parts:data.parts||[]});}return rows;}
@@ -7292,7 +7324,7 @@ const up=e=>{
  }
  state.down=null;
 };
-installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointerdown',e=>{extDownR373=[e.clientX,e.clientY];});canvas.addEventListener('pointerup',extClickR373);
+installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointerdown',e=>{extDownR373=[e.clientX,e.clientY];});canvas.addEventListener('pointerup',extClickR373);canvas.addEventListener('pointermove',extHoverR391);canvas.addEventListener('pointerleave',()=>{clearExtGuideR391();renderGate.invalidate();});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&extPendingR373){extPendingR373=null;clearExtGuideR391();status('Установка отменена.');renderGate.invalidate();}});
  canvas.addEventListener('dblclick',e=>{if(desktopPondR139()&&pondModeR139==='polygon'&&pointMode.length>=3){e.preventDefault();finishContour();}});
  canvas.addEventListener('lostpointercapture',e=>{if(directTreeGestureR171?.id===e.pointerId){endDirectTreeR171(e);touchPointers.delete(e.pointerId);}if(state.view==='walk'&&e.pointerType==='mouse'&&walkDrag?.id===e.pointerId){walkDrag=null;state.down=null;}});
  canvas.addEventListener('pointercancel',e=>{if(endDirectTreeR171(e)){touchPointers.delete(e.pointerId);return;}if(state.view==='walk'&&walkDrag?.id===e.pointerId)walkDrag=null;if(pondGestureR139?.id===e.pointerId)cancelPondGestureR139();touchPointers.delete(e.pointerId);tapCancelled=true;if(e.pointerId!==state.activePointer)return;stopTerrainHold();state.down=null;if(state.painting){if(brushStroke)finishBrush();else{state.painting=false;commitTerrainStroke()}}terrainStrokeLast=null;if(state.drag&&state.draggingMoved)save();state.drag=false;state.draggingMoved=false;state.painting=false;state.dragAnchor=null;state.dragPoints=null;state.dragOriginal=null;state.r74ScreenDrag=false;state.mobileMoveMode=false;window.FORMA_FINISH_TREE_MOVE_R74?.();controls.touches.ONE=state.tool==='terrain'?null:THREE.TOUCH.ROTATE;controls.enabled=state.view!=='walk';syncSelectedObjectDock(selectable(state.selected),$('#selectedObjectName')?.textContent||'Объект')});
