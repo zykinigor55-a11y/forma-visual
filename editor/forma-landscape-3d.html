@@ -1331,14 +1331,15 @@ import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
 import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=P56';
-import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior,createPart as createExtPartR392,createExteriorSample} from './forma-exterior-r375.js?v=R396';
+import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior,createPart as createExtPartR392,createExteriorSample} from './forma-exterior-r375.js?v=R397';
 import {recognizeHouse,recognizedCategory,recognizeArchitecture,makeEdgeAnchor,resolveEdgeAnchor,makeRoofPointAnchor,resolveRoofPointAnchor} from './forma-house-recognition-r393.js?v=R396';
 import {recognizeOpenings,findOpening,openingOverlap} from './forma-openings-r395.js?v=R396';
-import {importedOpeningOptions,prepareExistingImportedOpening} from './forma-imported-opening-r396.js?v=R396';
+import {importedOpeningOptions,prepareExistingImportedOpening} from './forma-imported-opening-r396.js?v=R397';
+import {fitImportedClone,isolateImportedShells} from './forma-import-normalize-r397.js?v=R397';
 import {inspectImportedWall,importedWindowPose,importedWallPoint} from './forma-imported-wall-r375.js?v=R396';
 import {outline as windowOutlineR374,normalizeContour as windowContourR374,bounds as windowBoundsR374} from './forma-windows-v5.js?v=5';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r374.js?v=R396';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r374.js?v=R397';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createNaturalAppleR314,appleStageR314,appleSettingsR314,appleInspectorR314} from './forma-landscape-3d-apple-r314.js?v=R326';
@@ -2988,14 +2989,11 @@ function buildingGroup(b){
  // scene resources without destroying the locally stored source asset.
  const content=model.clone(true);
  content.traverse(n=>{if(n.isMesh){n.geometry=n.geometry?.clone();n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material?.clone();n.castShadow=true;n.receiveShadow=true}});
- const bounds=new THREE.Box3().setFromObject(content),size=new THREE.Vector3(),center=new THREE.Vector3();
- bounds.getSize(size);bounds.getCenter(center);
  const margin=String(b.modelKey||'').startsWith('import-')?1:.96;
- const ratio=Math.min((Number(b.width)||8)*margin/Math.max(.01,size.x),(Number(b.height)||7)*margin/Math.max(.01,size.z));
- const scale=Math.min(100,Math.max(.001,ratio)),group=new THREE.Group();
- content.scale.multiplyScalar(scale);
- content.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
- group.add(content);group.userData.archStyle='custom-glb';group.userData.footprint={width:b.width,height:b.height};
+ const group=fitImportedClone(THREE,content,Number(b.width)||8,Number(b.height)||7,margin);
+ group.userData.archStyle='custom-glb';group.userData.footprint={width:b.width,height:b.height};
+ if(b.importSplit===true){try{group.userData.importShellReport=isolateImportedShells(THREE,group);}catch(e){console.warn('FORMA shell isolation',e);}}
+
  return group;
 }
 function buildBuilding(b,key){const g=buildingGroup(b),p=pos(b.x,b.y);applyExterior(THREE,g,b.exterior,extResolvePartsR394);g.position.set(p.x,terrainAt(p.x,p.z),p.z);g.rotation.y=-(b.rotation||0)*Math.PI/180;g.traverse(n=>{if(!n.isMesh||!n.material)return;const mats=Array.isArray(n.material)?n.material:[n.material];n.receiveShadow=!/aframe-panoramic-glass/i.test(n.userData.architecturePart||'');if(mats.every(m=>m&&m.colorWrite!==false&&!m.transmission&&!(m.transparent&&m.opacity<.95))&&!/glass|glazing|pane|rooflight/i.test(n.userData.architecturePart||n.name||''))n.castShadow=true;});mark(g,key);root.add(g)}
@@ -3884,7 +3882,7 @@ async function importHouseGlb(file){
   if(!confirm('Импорт: '+file.name+'\n'+(target===doc.house?'Заменить главный дом':'Заменить выбранную постройку')+'?\nШирина × глубина × высота: '+[size.x,size.z,size.y].map(v=>v.toFixed(2)).join(' × ')+' м.\nГабариты генплана обновятся. Положение и поворот сохранятся.')){importedHouseModels.delete(key);status('Импорт отменён.');return;}
   await storeGlb(key,stored);
   if(target!==doc.house&&!doc.buildings.includes(target))throw Error('Выбранная постройка изменилась. Повторите импорт.');
-  push();target.width=size.x;target.height=size.z;target.modelKey=key;target.exterior=null;save();rebuild();renderHouseLibrary();renderProps();
+  push();target.width=size.x;target.height=size.z;target.modelKey=key;target.importSplit=true;target.exterior=null;save();rebuild();renderHouseLibrary();renderProps();
   status('Импорт '+ext.toUpperCase()+': '+meshes+' элементов · '+size.x.toFixed(2)+' × '+size.z.toFixed(2)+' м. Размеры генплана обновлены.');
  }catch(error){importedHouseModels.delete(key);status('Не удалось загрузить модель: '+String(error?.message||error).slice(0,180))}
  finally{was.disabled=false;was.value='';if(quick)quick.disabled=false;}
@@ -4601,6 +4599,7 @@ function updateRecognitionOverlayR394(){
 }
 function extRecognitionInspectorR394(el,ref,sel,btn,field,note,commit){
  const host=pickables.find(g=>g.userData.key===state.selected);if(!host){note('Выберите дом.');return;}const r=recognizeArchitecture(THREE,host);
+ if(host.userData.archStyle==='custom-glb'){const fit=host.userData.importFit;if(fit){note('Фактические габариты: '+[fit.actual[0],fit.actual[2],fit.actual[1]].map(x=>x.toFixed(2)).join(' × ')+' м. Пропорции исходной модели сохранены.');if(Math.abs(fit.actual[0]-fit.requested[0])>.03||Math.abs(fit.actual[2]-fit.requested[1])>.03)note('Заданный прямоугольник больше фактического дома: масштабирование равномерное.');}const shell=host.userData.importShellReport;if(shell)note('Разделено объединённых сеток: '+shell.split+' · выделено оболочек: '+shell.added+' · пропущено по ограничениям: '+shell.skipped+'.');const edited=Object.keys(ref.obj.exterior?.finishes||{}).length||Object.keys(ref.obj.exterior?.surfaceOverrides||{}).length||ref.obj.exterior?.parts?.length;if(!edited){btn(ref.obj.importSplit?'Отключить разделение сеток':'Разделить независимые оболочки',()=>{push();ref.obj.importSplit=!ref.obj.importSplit;extSelectionR373=null;save();rebuild();renderProps();});}else note('Разделение сеток зафиксировано, чтобы не нарушить сохранённые правки.');}
  const grid=document.createElement('div');grid.className='extRecognitionGridR394';for(const [name,value] of [['Скаты',r.patches.length],['Коньки',r.edges.filter(e=>e.kind==='ridge').length],['Ендовы',r.edges.filter(e=>e.kind==='valley').length],['Карнизы',r.edges.filter(e=>e.kind==='eave').length]]){const item=document.createElement('div');const b=document.createElement('strong');b.textContent=value;item.append(b,document.createTextNode(name));grid.append(item);}el.append(grid);
  btn(extRecognitionViewR394?'Скрыть подсветку':'Показать геометрию',()=>{extRecognitionViewR394=!extRecognitionViewR394;updateRecognitionOverlayR394();renderProps();},true);
  const legend=document.createElement('div');legend.className='extRecognitionLegendR394';for(const [k,[label,color]] of Object.entries(EXT_SEMANTIC_R394)){if(k==='unknown')continue;const row=document.createElement('div');const dot=document.createElement('i');dot.style.background=color;row.append(dot,document.createTextNode(label+' · '+(r.categories[k]||0)));legend.append(row);}el.append(legend);
@@ -4701,7 +4700,7 @@ function prepareImportedWindowR375(hit,p,ref){
  if(!old&&hit.partId)return 'Выберите стену либо существующий подтверждённый проём.';
  if(!old&&['roof','base','soffit','terrace','column'].includes(hit.category))return 'Выберите стену, а не крышу, цоколь или подшивку.';
  const prev=old||parts.find(v=>v.importWall?.meshId===hit.meshId),wall=prev?.importWall||inspectImportedWall(THREE,hit.host,hit.mesh,hit.normal);
- if(!wall)return 'Нужна отдельная замкнутая прямоугольная стена с одним материалом. Объединённая или сложная сетка не изменена.';
+ if(!wall)return 'Нужна замкнутая прямоугольная стена с совместимой UV-развёрткой и материалами. Для объединённых сеток попробуйте разделение оболочек.';
  if(!old&&Math.abs(hit.normal.y)>.15)return 'Выберите лицевую вертикальную плоскость стены.';
  let contour,b;try{contour=windowContourR374(windowOutlineR374(p.window.shape,p.window.width,p.window.height));b=windowBoundsR374(contour);}catch(e){return e.message;}
  const width=b.r-b.l,height=b.t-b.b,[sx,sy,sz]=importedWallPoint(THREE,wall,hit.point),x=old?old.importX:sx,y=p.kind==='door'?wall.lo[1]:(old?old.importY+old.window.height/2:sy)-height/2;
