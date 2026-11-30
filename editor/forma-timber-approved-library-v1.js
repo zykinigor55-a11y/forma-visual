@@ -16,25 +16,27 @@
  // Clip textured triangles against planes, interpolating UV rather than moving cut vertices.
  function clip(poly,axis,limit,sign){if(!poly.length)return poly;let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=sign*(a[axis]-limit),db=sign*(b[axis]-limit),ia=da>=-eps,ib=db>=-eps;if(ia)out.push(a);if(ia!==ib){let t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}
  function wall(params){
-  let {type,width,pitch,L,extA,extB,openings,w,u,m,n,doc}=params,p=state.packs[type==='log'&&state.lod==='LOD2'?'logLow':type];if(!p)return null;
+  let {type,width,pitch,L,extA,extB,openings,w,u,m,n,doc,roofCuts,clipBottom}=params,p=state.packs[type==='log'&&state.lod==='LOD2'?'logLow':type];if(!p)return null;
   // Only matched right-angle, same-section neighbours can use the sampled corner lock.
-  for(let o of doc.walls){if(o===w)continue;let touches=[w.a,w.b].some(a=>[o.a,o.b].some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<.015));if(!touches)continue;let dx=o.b[0]-o.a[0],dz=o.b[1]-o.a[1],len=Math.hypot(dx,dz);if(!len||Math.abs((u[0]*dx+u[1]*dz)/len)>.015||o.type!==type||o.joint==='butt'!== (w.joint==='butt')||Math.abs((o.sectionWidth??p.width)-width)>.001||Math.abs((o.courseHeight??p.pitch)-pitch)>.001||Math.abs(o.base-w.base)>.001)return null}
+  for(let o of (roofCuts?[]:doc.walls)){if(o===w)continue;let touches=[w.a,w.b].some(a=>[o.a,o.b].some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<.015));if(!touches)continue;let dx=o.b[0]-o.a[0],dz=o.b[1]-o.a[1],len=Math.hypot(dx,dz);if(!len||Math.abs((u[0]*dx+u[1]*dz)/len)>.015||o.type!==type||o.joint==='butt'!== (w.joint==='butt')||Math.abs((o.sectionWidth??p.width)-width)>.001||Math.abs((o.courseHeight??p.pitch)-pitch)>.001||Math.abs(o.base-w.base)>.001)return null}
   let T=p.templates,axis=Math.abs(u[0])>.5?'X':'Z',plain=T['plain'+axis]||T.plainX||T.plain,corner=T['corner'+axis]||T.cornerX||T.corner,end=T['end'+axis]||T.endX||T.plain,jamb=T.jamb||end;
   if(!plain||!corner||!end||!jamb)return null;
   const sx=width/p.width,sy=pitch/p.pitch,lo=-L/2-extA,hi=L/2+extB,base=w.base,top=base+w.height;
   // Preserve the local scale of joint and jamb pieces. Only straight runs are length-fitted.
   const interior=type==='lafet'?.32:type==='glulam'?.13:.65;
   const cornerLen=interior*sx,jambSource=type==='lafet'?-.255:type==='log'?-.36:end.lo[0],jambLen=Math.abs(jambSource)*sx,endLen=type==='lafet'?.18*sx:Math.abs(end.lo[0])*sx;
-  const bins=new Map();let faces=0,cutFaces=0,courses=0;const limit=320000;
+  const bins=new Map();function cutPlane(poly,fn){if(!poly.length)return poly;let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=fn(a),db=fn(b),ia=da>=-eps,ib=db>=-eps;if(ia)out.push(a);if(ia!==ib){let t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}let faces=0,cutFaces=0,courses=0;const limit=320000;
   function emit(t,x0,x1,d0,d1,yc,yl,yh,reverse,role){
    if(x1-x0<eps||Math.abs(d1-d0)<eps)return;
-   for(let part of t){let g=bins.get(part.tex);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:part.tex,detail:'approved-timber-template',templateRoles:{}};bins.set(part.tex,g)}
-    for(let f of part.fs){let poly=f.map(i=>[...part.vs[i],...part.uv[i]]);poly=clip(clip(poly,0,x0,1),0,x1,-1);if(poly.length<3)continue;
+   for(let part of t){
+    for(let f of part.fs){let source=f.map(i=>[...part.vs[i],...part.uv[i]]),poly=clip(clip(source,0,x0,1),0,x1,-1);if(poly.length<3)continue;
+     let shade=1;if(type==='lafet'&&part.tex===4&&(role==='jamb'||role==='corner')){let [a,b,c]=source,v=b.map((x,i)=>x-a[i]),q=c.map((x,i)=>x-a[i]),no=[v[1]*q[2]-v[2]*q[1],v[2]*q[0]-v[0]*q[2],v[0]*q[1]-v[1]*q[0]],len=Math.hypot(...no)||1,cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3,cz=(a[2]+b[2]+c[2])/3,nx=Math.abs(no[0])/len,nz=Math.abs(no[2])/len; if(role==='jamb'&&cx>-.156&&Math.abs(cz)>.094&&Math.abs(cz)<.125&&nz>.6&&nx<.99||role==='corner'&&Math.abs(cx)<.345&&Math.abs(cy)>.065&&nx>.12&&nx<.995)shade=.82;}
      poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy,v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
-     // Mirrored pieces retain correct winding. World wall frame has positive determinant.
-     if(reverse)poly.reverse();let start=g.vs.length;for(let v of poly){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push([v[3],v[4]])}
-     for(let i=1;i<poly.length-1;i++){g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
-     g.templateRoles[role]=(g.templateRoles[role]||0)+1;
+     const pieces=roofCuts?roofCuts.map(s=>cutPlane(clip(clip(poly,0,s.a,1),0,s.b,-1),v=>s.ha+(s.hb-s.ha)*(v[0]-s.a)/(s.b-s.a)+s.cross*v[2]-s.clearance-v[1])):[poly];
+     for(let polygon of pieces){if(polygon.length<3)continue;let key=part.tex+'|'+shade,g=bins.get(key);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:part.tex,atlasShade:shade,detail:'approved-timber-template',templateRoles:{}};bins.set(key,g)}
+     if(reverse)polygon.reverse();let start=g.vs.length;for(let v of polygon){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push([v[3],v[4]])}
+     for(let i=1;i<polygon.length-1;i++){let a=polygon[0],b=polygon[i],c=polygon[i+1],d=b.map((x,j)=>x-a[j]),e=c.map((x,j)=>x-a[j]);if(Math.hypot(d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0])<1e-10)continue;g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
+     g.templateRoles[role]=(g.templateRoles[role]||0)+1;}
     }
    }
   }
@@ -55,11 +57,12 @@
   }
   const minY=Math.min(plain.lo[1],corner.lo[1],jamb.lo[1],end.lo[1])*sy,maxY=Math.max(plain.hi[1],corner.hi[1],jamb.hi[1],end.hi[1])*sy;
   // Every crown is clipped against the exact aperture edges, including partial crowns.
-  try{for(let y=base;y<top-eps;y+=pitch){courses++;let yc=y+(-plain.lo[1]*sy),yl=Math.max(base,yc+minY),yh=Math.min(top,yc+maxY);if(yh<=yl)continue;let cuts=[yl,yh];for(let o of openings)for(let edge of [o.bottom,o.bottom+o.height])if(edge>yl+eps&&edge<yh-eps)cuts.push(edge);cuts=[...new Set(cuts)].sort((a,b)=>a-b);
+  try{for(let y=base;y<top-eps;y+=pitch){courses++;let yc=y+(-plain.lo[1]*sy),yl=Math.max(base,clipBottom??base,yc+minY),yh=Math.min(top,yc+maxY);if(yh<=yl)continue;let cuts=[yl,yh];for(let o of openings)for(let edge of [o.bottom,o.bottom+o.height])if(edge>yl+eps&&edge<yh-eps)cuts.push(edge);cuts=[...new Set(cuts)].sort((a,b)=>a-b);
     for(let i=0;i<cuts.length-1;i++){let low=cuts[i],high=cuts[i+1],mid=(low+high)/2,holes=openings.filter(o=>mid>o.bottom&&mid<o.bottom+o.height).map(o=>({l:o.x-o.width/2,r:o.x+o.width/2})).sort((a,b)=>a.l-b.l);let at=lo,left=extA>eps?'corner':'end';for(let h of holes){if(h.l-at>eps&&!segment(at,h.l,left,'jamb',yc,low,high))return null;at=Math.max(at,h.r);left='jamb'}if(hi-at>eps&&!segment(at,hi,left,extB>eps?'corner':'end',yc,low,high))return null}
    }
   }catch(e){return null}
   if(!faces)return null;return {parts:[...bins.values()],faces,courses,cutFaces}
  }
- return {state,install,load,wall,clip};
+ function gable(w,roof,doc){const X=window.FormaRoofExtras,C=window.FormaRoofCore,L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);if(L<.25)return null;let u=w.b.map((v,i)=>(v-w.a[i])/L),n=[-u[1],u[0]],m=w.a.map((v,i)=>(v+w.b[i])/2),p=state.packs[w.type==='log'&&state.lod==='LOD2'?'logLow':w.type];if(!p)return null;let width=w.sectionWidth??p.width,pitch=w.courseHeight??p.pitch,base=w.base+w.height,segments=X.segments(roof,w.a,w.b),cuts=segments.map(s=>{let at=q=>(q[0]-m[0])*u[0]+(q[1]-m[1])*u[1],q=s.a.map((v,i)=>(v+s.b[i])/2),f=roof.faces.filter(f=>{let signs=f.poly.map((a,i)=>{let b=f.poly[(i+1)%f.poly.length];return (b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])});return signs.every(x=>x>=-1e-7)||signs.every(x=>x<=1e-7)}).sort((a,b)=>C.val(b.p,...q)-C.val(a.p,...q))[0],cross=f?(C.val(f.p,q[0]+n[0],q[1]+n[1])-C.val(f.p,...q)):0;return {a:at(s.a),b:at(s.b),ha:s.ha,hb:s.hb,cross,clearance:.035}}).filter(s=>s.b-s.a>eps);let top=Math.max(base,...cuts.flatMap(s=>[s.ha+Math.abs(s.cross)*width/2,s.hb+Math.abs(s.cross)*width/2]))-.035;if(top<=base+.012)return {parts:[]};let start=w.base+Math.floor((w.height+eps)/pitch)*pitch,fw={...w,base:start,height:top-start};let result=wall({type:w.type,width,pitch,L,extA:0,extB:0,openings:[],w:fw,u,m,n,doc,roofCuts:cuts,clipBottom:base});if(!result)return null;for(let part of result.parts){part.id='roof_system';part.detail='approved-gable-template'}return result}
+ return {state,install,load,wall,clip,gable};
 })();

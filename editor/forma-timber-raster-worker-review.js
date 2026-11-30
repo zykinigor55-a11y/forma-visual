@@ -1,6 +1,6 @@
 /* Software 3D stays off the UI thread. Same depth-tested rasterizer as the viewer. */
 self.window=self;
-importScripts('forma-timber-view-review.js?v=1');
+importScripts('forma-timber-view-review.js?v=2');
 let textures=[];
 self.onmessage=event=>{
  const m=event.data;
