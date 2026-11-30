@@ -4,6 +4,21 @@ const cache=new Map(),pending=new Map();let renderer=null,timer=null;
 const queue=[];let working=false;
 function schedule(fn){if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:1800});else setTimeout(fn,80);}
 const botanicalModelCards=new Set(['apple','sakura','willow-nana']);
+function addShadowFloor(T,scene,key,view,floorY=0){
+ key.castShadow=true;
+ key.shadow.mapSize.set(512,512);
+ Object.assign(key.shadow.camera,{left:-view,right:view,bottom:-view,top:view,near:.1,far:view*10});
+ key.shadow.camera.updateProjectionMatrix();
+ key.shadow.normalBias=view*.0015;
+ key.shadow.bias=-.0001;
+ key.shadow.radius=2;
+ const ground=new T.Mesh(new T.PlaneGeometry(view*3,view*3),new T.ShadowMaterial({opacity:.26}));
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=floorY;
+ ground.receiveShadow=true;
+ scene.add(ground);
+ return ground;
+}
 function renderBotanical(T,result,stage){
  const {object}=result;
  const bounds=new T.Box3().setFromObject(object);
@@ -13,24 +28,14 @@ function renderBotanical(T,result,stage){
  const scale=[.67,.86,1][stage.index];
  const view=Math.max(size.y*1.06,Math.hypot(size.x*.88,size.z*.47)/aspect)/(scale*.91);
  const scene=new T.Scene();
- scene.background=new T.Color(0x222a25);
  scene.add(new T.HemisphereLight(0xf0ebdf,0x686d59,2.0));
  const key=new T.DirectionalLight(0xffebca,3.1);
- key.position.set(-3,6,3).multiplyScalar(view);
- key.castShadow=true;
- key.shadow.mapSize.set(512,512);
- Object.assign(key.shadow.camera,{left:-view,right:view,bottom:-view,top:view,near:.1,far:view*10});
- key.shadow.camera.updateProjectionMatrix();
- key.shadow.normalBias=view*.0015;
- key.shadow.bias=-.0001;
+ key.position.set(-2.6,7.5,3).multiplyScalar(view);
  scene.add(key);
+ addShadowFloor(T,scene,key,view);
  const rim=new T.DirectionalLight(0xe2e9d7,1.4);
  rim.position.set(1,2,-3);
  scene.add(rim);
- const ground=new T.Mesh(new T.PlaneGeometry(view*3,view*3),new T.ShadowMaterial({opacity:.29}));
- ground.rotation.x=-Math.PI/2;
- ground.receiveShadow=true;
- scene.add(ground);
  object.position.sub(new T.Vector3(center.x,bounds.min.y,center.z));
  scene.add(object);
  const camera=new T.OrthographicCamera(-view*aspect/2,view*aspect/2,view/2,-view/2,.01,view*12);
@@ -38,13 +43,10 @@ function renderBotanical(T,result,stage){
  camera.position.copy(target).addScaledVector(new T.Vector3(.47,.20,1),view*3);
  camera.lookAt(target);
  renderer.setSize(width,height,false);
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=T.PCFShadowMap;
  try{
   renderer.render(scene,camera);
   return renderer.domElement.toDataURL('image/webp',.92);
  }finally{
-  renderer.shadowMap.enabled=false;
   key.shadow.dispose();
   const textures=new Set();
   scene.traverse(node=>{
@@ -60,9 +62,17 @@ function renderBotanical(T,result,stage){
 }
 function render(T,result,stage,id){
  if(!result?.object)return null;
- if(!renderer){renderer=new T.WebGLRenderer({alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;}
+ if(!renderer){
+  renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+  renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(1);
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.08;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+ }
  if(botanicalModelCards.has(id))return renderBotanical(T,result,stage);
- const obj=result.object;const scene=new T.Scene();scene.background=new T.Color(0x30372f);
+ const obj=result.object;const scene=new T.Scene();
  scene.add(new T.HemisphereLight(0xe9efe4,0x54584a,1.9));
  const key=new T.DirectionalLight(0xfff0d5,2.3);key.position.set(-3,5,4);scene.add(key);
  const fill=new T.DirectionalLight(0xc8d8db,.6);fill.position.set(3,2,-2);scene.add(fill);
@@ -71,13 +81,21 @@ function render(T,result,stage,id){
  // Consistent visual scale across the 3 stages; no cropping and clear silhouette.
  const scale=[.67,.85,1][stage.index];const unit=span/(scale*.78);
  obj.position.sub(center);scene.add(obj);
+ obj.traverse(node=>{if(node.isMesh)node.castShadow=true;});
+ key.position.normalize().multiplyScalar(unit*3);
+ const ground=addShadowFloor(T,scene,key,unit,-size.y/2);
  const cam=new T.OrthographicCamera(-unit*.85,unit*.85,unit*.5,-unit*.5,.01,span*20);
  cam.position.set(span*2,span*.58,span*4);cam.lookAt(0,0,0);
  renderer.setSize(240,144,false);
- renderer.render(scene,cam);
- const out=renderer.domElement.toDataURL('image/webp',.86);
- scene.remove(obj);
- return out;
+ try{
+  renderer.render(scene,cam);
+  return renderer.domElement.toDataURL('image/webp',.86);
+ }finally{
+  key.shadow.dispose();
+  ground.geometry.dispose();
+  ground.material.dispose();
+  scene.remove(obj);
+ }
 }
 function drain(){
  if(working||!queue.length)return;
@@ -107,6 +125,12 @@ function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))retur
 .forma-botanical-v9 .forma-growth-dims-v9{font-size:10px;line-height:1.3;text-align:center;color:#aab5a9;padding:0 0 3px;transition:color .35s ease}
 .forma-botanical-v9[aria-pressed=true] .forma-growth-dims-v9,.forma-botanical-v9.active .forma-growth-dims-v9{color:#d9c39d}
 @media(max-width:850px){.forma-botanical-v9 .forma-growth-image-r346{max-height:82px}.forma-botanical-v9 .forma-growth-dims-v9{font-size:9px}}
+html[data-forma-theme=light] button.forma-growth-card-r346{background:#eeeae4!important;border-color:#cfc8bd!important;color:#343437!important}
+html[data-forma-theme=light] .forma-growth-card-r346 .forma-growth-image-r346{background:linear-gradient(160deg,#faf8f3,#e9e3d8)}
+html[data-forma-theme=light] #shell #forma-lineup-panel-r74{background:#f4f0e9!important;border-color:#d3cec6!important;color:#343437!important}
+html[data-forma-theme=light] body:has(#shell #viewport) #shell :is(button.forma-growth-card-r346[aria-pressed=true],button.forma-growth-card-r346.active){border-color:#ad864d!important;box-shadow:inset 0 0 0 1px #b48a5055,0 0 7px #b48a5030}
+html[data-forma-theme=light] .forma-growth-card-r346 .forma-growth-dims-v9{color:#625d53}
+html[data-forma-theme=light] .forma-growth-card-r346[aria-pressed=true] .forma-growth-dims-v9,html[data-forma-theme=light] .forma-growth-card-r346.active .forma-growth-dims-v9{color:#715631}
 @media(prefers-reduced-motion:reduce){.forma-botanical-v9,.forma-botanical-v9 *{transition:none!important}}
 `;document.head.append(style);}
 
@@ -116,7 +140,6 @@ function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))retur
   if(thujaArtworkCache.has(index))return thujaArtworkCache.get(index);
   const c=document.createElement('canvas');c.width=460;c.height=350;
   const g=c.getContext('2d'),cx=230,base=333,H=[99,221,308][index],W=[60,124,184][index];
-  g.fillStyle='#222a25';g.fillRect(0,0,c.width,c.height);
   let seed=942+index*19;
   const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   g.save();g.translate(cx,base);g.scale(1,.085);
