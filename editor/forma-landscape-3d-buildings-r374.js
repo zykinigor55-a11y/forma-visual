@@ -1,4 +1,5 @@
-import {createPart as makeExteriorWindowP374} from './forma-exterior-r372.js?v=R372';
+import {createPart as makeExteriorWindowP374} from './forma-exterior-r375.js?v=R395';
+import {reflowOpening,openingOverlap} from './forma-openings-r395.js?v=R395';
 /* FORMA architectural houses: metrically correct footprints, distinct facade
  * systems and real roof planes. These are editable, procedural Three.js models.
  * Presets do not infer unknown details from a user's architectural photograph. */
@@ -316,7 +317,8 @@ function addWindowFinishing(facade,T,o,style){
 function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,night,interiorConfig,exterior}){
  const plan=facadeOpeningSchedule({width:w,depth:d,height:h,style,type});
  for(const [face,openings] of Object.entries(plan))openings.forEach((o,i)=>{o.originalSlot=face+':'+i;});
- for(const p of exterior?.parts||[]){const f=p.facadeOpening;if(p.kind!=='window'||!f||!plan[f.face]||!Array.isArray(f.contour))continue;const v={kind:'window',x:f.x,bottom:f.bottom,width:f.width,height:f.height,custom:p,originalSlot:f.replaceSlot||null};const i=f.replaceSlot?plan[f.face].findIndex(o=>o.originalSlot===f.replaceSlot):-1;if(i>=0)plan[f.face].splice(i,1,v);else plan[f.face].push(v);}
+ g.userData.openingConflicts=[];
+ for(const p of exterior?.parts||[]){const f=p.facadeOpening;if(!['window','door','opening'].includes(p.kind)||!f||!plan[f.face]||!Array.isArray(f.contour))continue;const v={kind:p.kind,x:f.x,bottom:f.bottom,width:f.width,height:f.height,contour:f.contour,custom:p,originalSlot:f.replaceSlot||null};const items=plan[f.face],i=f.replaceSlot?items.findIndex(o=>o.originalSlot===f.replaceSlot):-1,span=['front','rear'].includes(f.face)?w:d,others=items.filter((_,j)=>j!==i),next=reflowOpening(v,span,.48,h-.09,others);if(!next){g.userData.openingConflicts.push(p.id);continue;}if(i>=0)items.splice(i,1,next);else items.push(next);}
  g.userData.measuredFacadeBounds={bottom:.48,top:h-.09,width:w,depth:d};
 
  const walls=[
@@ -353,7 +355,7 @@ function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,ni
     // Real closed wall geometry: four-sided infill with an exact polygonal aperture.
     const outer=new T.Shape();outer.moveTo(-ww/2-pad,-pad);outer.lineTo(ww/2+pad,-pad);outer.lineTo(ww/2+pad,hh+pad);outer.lineTo(-ww/2-pad,hh+pad);outer.closePath();const hole=new T.Path();[...contour].reverse().forEach((v,i)=>i?hole.lineTo(v[0],v[1]):hole.moveTo(v[0],v[1]));hole.closePath();outer.holes.push(hole);
     const geom=new T.ExtrudeGeometry(outer,{depth:.19,bevelEnabled:false,curveSegments:1});geom.translate(0,0,-.095);const infill=new T.Mesh(geom,material);infill.position.set(opening.x,opening.bottom,0);infill.castShadow=infill.receiveShadow=true;infill.userData.architecturePart='solid-wall';infill.userData.facade=name;facade.add(infill);
-    const window=makeExteriorWindowP374(T,p);window.position.set(opening.x,opening.bottom,.025);window.userData.architecturePart='window';window.userData.architectureOpening={facade:name,width:ww,height:hh,bottom:opening.bottom,x:opening.x,originalSlot:opening.originalSlot};facade.add(window);continue;
+    const window=makeExteriorWindowP374(T,p);window.position.set(opening.x,opening.bottom,.025);window.userData.architecturePart=p.kind;window.userData.architectureOpening={facade:name,width:ww,height:hh,bottom:opening.bottom,x:opening.x,originalSlot:opening.originalSlot,kind:p.kind,contour};facade.add(window);continue;
    }
    let part;
    if(opening.kind==='garage'){
@@ -382,7 +384,7 @@ function addMeasuredFacades(g,T,{width:w,depth:d,height:h,style,type,material,ni
     part.userData.reveals=true;
    }
    part.userData.architectureOpening={
-    facade:name,width:opening.width,height:opening.height,bottom:opening.bottom,x:opening.x,originalSlot:opening.originalSlot
+    facade:name,width:opening.width,height:opening.height,bottom:opening.bottom,x:opening.x,originalSlot:opening.originalSlot,kind:opening.kind
    };
    facade.add(part);
    if(opening.kind==='window')addWindowFinishing(facade,T,opening,style);
