@@ -1,5 +1,5 @@
 import {prepareRecognizedRoof,invalidateRecognition} from './forma-house-recognition-r393.js?v=R394';
-import {cutImportedWalls} from './forma-imported-wall-r375.js?v=375';
+import {cutImportedWalls} from './forma-imported-wall-r375.js?v=R395';
 import {buildWindow} from './forma-windows-v5.js?v=5';
 export const FINISHES={
  brick:['Кирпич',.25,.065,'#8b6e5b'],plaster:['Штукатурка',.4,.4,'#d4cfc3'],wood:['Доска / планкен',.14,.8,'#907557'],stone:['Камень / цоколь',.35,.18,'#777b79'],
