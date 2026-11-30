@@ -3,7 +3,6 @@ const labels=['Молодое','Развитое','Зрелое'];
 const cache=new Map(),pending=new Map();let renderer=null,timer=null;
 const queue=[];let working=false;
 function schedule(fn){if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:1800});else setTimeout(fn,80);}
-const botanicalModelCards=new Set(['apple','sakura','willow-nana']);
 function addShadowFloor(T,scene,key,view,floorY=0){
  key.castShadow=true;
  key.shadow.mapSize.set(512,512);
@@ -22,6 +21,7 @@ function addShadowFloor(T,scene,key,view,floorY=0){
 function renderBotanical(T,result,stage){
  const {object}=result;
  const bounds=new T.Box3().setFromObject(object);
+ if(bounds.isEmpty())return null;
  const center=bounds.getCenter(new T.Vector3());
  const size=bounds.getSize(new T.Vector3());
  const width=368,height=280,aspect=width/height;
@@ -48,19 +48,25 @@ function renderBotanical(T,result,stage){
   return renderer.domElement.toDataURL('image/webp',.92);
  }finally{
   key.shadow.dispose();
-  const textures=new Set();
+  const geometries=new Set(),materials=new Set(),textures=new Set();
   scene.traverse(node=>{
-   node.geometry?.dispose();
+   if(node.geometry&&!node.userData.bundledSharedGeometry)geometries.add(node.geometry);
    if(!node.material)return;
-   for(const value of Object.values(node.material))if(value?.isTexture)textures.add(value);
-   for(const texture of node.userData.textures||[])textures.add(texture);
-   node.material.dispose();
+   for(const material of (Array.isArray(node.material)?node.material:[node.material])){
+    if(material)materials.add(material);
+   }
+   if(!result.sharedTextures)for(const texture of node.userData.textures||[])textures.add(texture);
    if(node.isInstancedMesh)node.dispose();
   });
+  for(const material of materials){
+   if(!result.sharedTextures)for(const value of Object.values(material))if(value?.isTexture)textures.add(value);
+   material.dispose();
+  }
+  for(const geometry of geometries)geometry.dispose();
   for(const texture of textures)texture.dispose();
  }
 }
-function render(T,result,stage,id){
+function render(T,result,stage){
  if(!result?.object)return null;
  if(!renderer){
   renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
@@ -71,7 +77,7 @@ function render(T,result,stage,id){
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
  }
- if(botanicalModelCards.has(id))return renderBotanical(T,result,stage);
+ if(Number.isFinite(stage.height)&&Number.isFinite(stage.diameter))return renderBotanical(T,result,stage);
  const obj=result.object;const scene=new T.Scene();
  scene.add(new T.HemisphereLight(0xe9efe4,0x54584a,1.9));
  const key=new T.DirectionalLight(0xfff0d5,2.3);key.position.set(-3,5,4);scene.add(key);
@@ -101,7 +107,7 @@ function drain(){
  if(working||!queue.length)return;
  working=true;schedule(()=>{
   const task=queue.shift();let url=null;
-  try{url=render(task.T,task.factory(task.stage),task.stage,task.id);}catch(err){console.warn('FORMA growth thumbnail:',err);}
+  try{url=render(task.T,task.factory(task.stage),task.stage);}catch(err){console.warn('FORMA growth thumbnail:',err);}
   if(url){cache.set(task.key,url);if(cache.size>90)cache.delete(cache.keys().next().value);}
   const listeners=pending.get(task.key)||[];pending.delete(task.key);
   for(const cb of listeners)cb(url);
@@ -109,8 +115,9 @@ function drain(){
   clearTimeout(timer);timer=setTimeout(()=>{if(!working&&!queue.length&&renderer){renderer.dispose();renderer=null;}},1800);
  });
 }
-function request(T,key,factory,stage,id,callback){if(cache.has(key)){callback(cache.get(key));return;}if(pending.has(key)){pending.get(key).push(callback);return;}pending.set(key,[callback]);queue.push({T,key,factory,stage,id});drain();}
+function request(T,key,factory,stage,callback){if(cache.has(key)){callback(cache.get(key));return;}if(pending.has(key)){pending.get(key).push(callback);return;}pending.set(key,[callback]);queue.push({T,key,factory,stage});drain();}
 function ensureCSS(){if(document.getElementById('forma-growth-cards-r346'))return;const style=document.createElement('style');style.id='forma-growth-cards-r346';style.textContent=`
+.forma-growth-grid-r346{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
 .forma-growth-card-r346{display:flex!important;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px!important;flex:1 1 0!important;min-width:0!important;padding:4px!important;overflow:hidden;border-radius:9px!important;background:#262b2b!important;border:1px solid #565b57!important;color:#e9e7e0!important;font-size:12px!important;line-height:1.15;white-space:nowrap!important}
 .forma-growth-card-r346[aria-pressed=true],.forma-growth-card-r346.active{border-color:#c9ae85!important;box-shadow:inset 0 0 0 1px #c9ae8540;background:#39362e!important}
 .forma-growth-image-r346{height:clamp(46px,7vw,78px);width:100%;object-fit:contain;border-radius:5px;display:block;background:#30372f}
@@ -212,7 +219,7 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
    }else schedule(load);
    return;
   }
-  if(botanicalModelCards.has(id)){
+  if(Number.isFinite(stage.height)&&Number.isFinite(stage.diameter)){
    button.classList.add('forma-botanical-v9');
    const dim=document.createElement('span');
    dim.className='forma-growth-dims-v9';
@@ -227,7 +234,7 @@ export function decorateGrowthCardsR346(T,buttons,stages,id,season,factory,varia
   }
   function load(){
    if(!button.isConnected||button.dataset.formaGrowthCard!==key)return;
-   request(T,key,factory,stage,id,url=>{
+   request(T,key,factory,stage,url=>{
     if(!button.isConnected||button.dataset.formaGrowthCard!==key)return;
     const fallback=id==='willow-nana'?new URL('./assets/botanical/nana-v9-'+(i+1)+'.webp',import.meta.url).href:null;
     if(!url&&!fallback)return;

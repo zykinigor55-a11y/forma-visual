@@ -1175,7 +1175,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <script defer src="./forma-render-queue-client.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=light-plant-studio';
+import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=all-plant-growth-cards';
 import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362} from './forma-landscape-project-prompts.js?v=R362';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
 const formaTokenKeyR300='forma-render-device-token-r300';
@@ -1235,7 +1235,7 @@ import {SHRUB_HEIGHT_M,vegetationQuality,bundledPlantIsTrueScale} from './forma-
 import {BOTANICAL_QUALITY,normalizeBotanicalQuality,updateBotanicalLod,setFoliageTier} from './forma-landscape-3d-foliage-lod.js?v=R142';
 import {makeRealVegetation,makeRealProp} from './forma-landscape-3d-models.js?v=R29';
 import {pineGrowthMarkup,mountPineGrowth,normalizePineGrowth,pineGrowthEquals,pineDimensions} from './forma-landscape-pine-growth.js';
-import {spruceGrowthMarkup,mountSpruceGrowth,normalizeSpruceGrowth,spruceDimensions} from './forma-landscape-spruce-growth.js';
+import {SPRUCE_STAGES,spruceGrowthMarkup,mountSpruceGrowth,normalizeSpruceGrowth,spruceDimensions} from './forma-landscape-spruce-growth.js';
 import {MATURE_TREE_MODELS,TREE_MODEL_SOURCE_LINKS} from './forma-landscape-3d-mature-trees.js?v=visual-R19';
 import {POLY_HAVEN_TREE_MODELS} from './forma-landscape-3d-polyhaven-trees.js?v=visual-R19';
 import {SHRUB_3D_MODELS} from './forma-landscape-3d-shrub-models.js';
@@ -1732,57 +1732,90 @@ function setupSakuraQualityR222(){
 }
 // R346: use the same model factories as the scene, not generic tree pictograms.
 const NANA_GROWTH_SIZES={young:{height:.5,diameter:.7},normal:{height:1,diameter:1.4},adult:{height:1.5,diameter:2}};
-function growthPreviewR346(id,stage,original,atmosphere){
- const i=stage.index, age=stage.age, opt={season:atmosphere.season,mobile:true};
- let obj={...original,id:'growth-thumbnail-'+id,catalogId:id,rotation:0,variant:original.variant||1},p;
- const build=(factory,profile,key)=>{p=profile(age);Object.assign(obj,{height:p.height,diameter:p.diameter,[key]:{...original[key],age:p.age??age}});return {object:factory(THREE,obj,opt),height:p.height,diameter:p.diameter};};
+const NATIVE_GROWTH_CARD_PROFILES={
+ apple:appleStageR314,sakura:sakuraStage,rowan:rowanStage,birch:birchStage,oak:oakStage,
+ 'ph-fir-sapling':firStage,'thuja-smaragd':thujaStageR327,
+ willow:age=>willowDimensions({age}),maple:age=>mapleDimensions({age})
+};
+const SHRUB_GROWTH_CARD_SIZES=['young','normal','adult'];
+const PINE_GROWTH_CARD_PRESETS=[{age:12,height:5},{age:40,height:14},{age:100,height:26}];
+function shrubGrowthCardSize(id,size){
+ return id==='willow-nana'?NANA_GROWTH_SIZES[size]:shrubSizePreset(SHRUB_HEIGHT_M[id]||.85,catalog(id)?.diameter||1.2,size);
+}
+function growthPreviewR346(id,stage,original,atmosphere,model){
+ const opt={season:atmosphere.season,mobile:true};
+ const {height,diameter,age,pine,spruce}=stage;
+ const obj={...original,id:'growth-thumbnail-'+id,catalogId:id,rotation:0,variant:original.variant||1,height,diameter};
+ if(model)return {object:makeRealVegetation(THREE,model,obj,{shareGeometry:!importedPlantModels.has(id),canopyCopies:0,pineGrowth:pine,spruceGrowth:spruce}),sharedTextures:true};
+ const build=(factory,key)=>{
+  obj[key]={...original[key],age};
+  return {object:factory(THREE,obj,opt),sharedTextures:!['apple','sakura'].includes(id)};
+ };
  switch(id){
-  case 'willow-nana':{
-   const {height,diameter}=stage;
-   Object.assign(obj,{height,diameter});
-   return {object:createNanaR345(THREE,obj,opt),height,diameter};
-  }
-  case 'thuja-smaragd':return build(createNaturalThujaR327,thujaStageR327,'thuja');
+  case 'willow-nana':return {object:createNanaR345(THREE,obj,opt)};
   case 'apple':{
    const preview=build((T,plant,options)=>createNaturalAppleR314(T,{
     ...plant,apple:{...plant.apple,fruitSize:Math.min(.11,plant.apple.fruitSize*1.3)}
-   },options),appleStageR314,'apple');
+   },options),'apple');
    if(opt.season==='winter')attachObjectSnowPreview(THREE,preview.object,'trees',atmosphere,{mobile:true});
    return preview;
   }
-  case 'sakura':return build(createNaturalSakura,sakuraStage,'sakura');
-  case 'rowan':return build(createNaturalRowan,rowanStage,'rowan');
-  case 'birch':return build(createNaturalBirch,birchStage,'birch');
-  case 'oak':return build(createNaturalOak,oakStage,'oak');
-  case 'ph-fir-sapling':return build(createDetailedFir,firStage,'fir');
-  case 'willow':return build(createNaturalWillow,a=>({...willowDimensions({age:a}),age:a}),'willow');
-  case 'maple':return build(createNaturalMaple,a=>({...mapleDimensions({age:a}),age:a}),'maple');
+  case 'sakura':return build(createNaturalSakura,'sakura');
+  case 'rowan':return build(createNaturalRowan,'rowan');
+  case 'birch':return build(createNaturalBirch,'birch');
+  case 'oak':return build(createNaturalOak,'oak');
+  case 'ph-fir-sapling':return build(createDetailedFir,'fir');
+  case 'willow':return build(createNaturalWillow,'willow');
+  case 'maple':return build(createNaturalMaple,'maple');
  }
- if(catalog(id)?.group==='shrubs'){
-  const dims=shrubSizePreset(SHRUB_HEIGHT_M[id]||.85,catalog(id)?.diameter||1.2,['young','normal','adult'][i]);if(!dims)return null;Object.assign(obj,dims);
-  const src=importedPlantModels.get(id)||((opt.season==='summer'||['thuja-globe','boxwood'].includes(id))?bundledModelSources.get(id):null);
-  const object=src?makeRealVegetation(THREE,src,obj,{shareGeometry:false,canopyCopies:0}):VEGETATION_SPECIES[id]?createVegetation(THREE,obj,{season:opt.season,quality:.40,mode:'premium'}):null;
-  return object?{object,...dims}:null;
- }
+ const fallbackId=/^fern-0[2-4]$/.test(id)?'fern':id;
+ if(VEGETATION_SPECIES[fallbackId])return {object:createVegetation(THREE,{...obj,catalogId:fallbackId},{season:opt.season,quality:.40,mode:'premium'}),sharedTextures:true};
  return null;
 }
-const GROWTH_CARD_SPECIES_R349=new Set(['willow-nana','thuja-smaragd','apple','sakura','rowan','birch','oak','ph-fir-sapling','willow','maple']);
-function applyGrowthCardsR346(buttons,id,original={}){
+function applyGrowthCardsR346(buttons,id,original={},presets){
  const list=Array.from(buttons);if(list.length!==3)return;
- if(!GROWTH_CARD_SPECIES_R349.has(id)){list.forEach((b,i)=>b.textContent=['Молодое','Развитое','Зрелое'][i]);return;}
- const stages=list.map((b,index)=>({index,age:Number(b.getAttribute('data-test-age')||Array.from(b.attributes).find(a=>/^data-.*-age$/.test(a.name))?.value)||[10,35,75][index]}));
- if(id==='willow-nana')stages.forEach((stage,i)=>Object.assign(stage,NANA_GROWTH_SIZES[['young','normal','adult'][i]],{age:[10,35,75][i]}));
  const atmosphere={...doc.atmosphere};
- if(id==='sakura')stages.forEach(stage=>Object.assign(stage,sakuraStage(stage.age)));
+ const isShrub=catalog(id)?.group==='shrubs';
+ const profile=Object.hasOwn(NATIVE_GROWTH_CARD_PROFILES,id)?NATIVE_GROWTH_CARD_PROFILES[id]:null;
+ if(!profile&&!isShrub&&!presets){list.forEach((b,i)=>b.textContent=['Молодое','Развитое','Зрелое'][i]);return;}
+ const model=importedPlantModels.get(id)||((presets||isShrub&&id!=='spirea'&&(atmosphere.season==='summer'||['thuja-globe','boxwood'].includes(id)))?bundledModelSources.get(id):null);
+ const stages=list.map((button,index)=>{
+  if(presets)return {index,...presets[index]};
+  const age=Number(button.getAttribute('data-test-age')||Array.from(button.attributes).find(a=>/^data-.*-age$/.test(a.name))?.value)||[10,35,75][index];
+  return {index,age,...(profile?profile(age):shrubGrowthCardSize(id,SHRUB_GROWTH_CARD_SIZES[index]))};
+ });
  const source=id==='apple'?{...original,apple:appleSettingsR314(original)}:original;
- let variant=String(original.variant||1);
+ let variant=[original.variant||1,model?.uuid||'native',presets?.[0]?.pine?.pineType].join('/');
  if(id==='apple'){
-  stages.forEach(stage=>Object.assign(stage,appleStageR314(stage.age)));
   const {density,fruit,fruitColor,fruitSize,blossom}=source.apple;
   const {snowTrees,snowDepth}=atmosphere.effects||{};
   variant=[variant,density,fruit,fruitColor,fruitSize,blossom,weatherEffectsVisible(atmosphere).snow,snowTrees,snowDepth].join('/');
  }
- decorateGrowthCardsR346(THREE,list,stages,id,atmosphere.season,(s)=>growthPreviewR346(id,s,source,atmosphere),variant);
+ decorateGrowthCardsR346(THREE,list,stages,id,atmosphere.season,(stage)=>{
+  if(presets&&!model&&!bundledModelFailures.has(id))return null;
+  return growthPreviewR346(id,stage,source,atmosphere,model);
+ },variant);
+}
+function mountConiferGrowthCards(el,object){
+ const id=object.catalogId,isPine=id==='pine';
+ const current=isPine?normalizePineGrowth(object.pine):normalizeSpruceGrowth(object.spruce);
+ const stages=isPine?PINE_GROWTH_CARD_PRESETS.map(({age,height})=>({
+  age,...pineDimensions(height,age,current.pineType),pine:{...current,age}
+ })):SPRUCE_STAGES.map(({id:type,age,height})=>({age,...spruceDimensions(height,type),spruce:{type,age}}));
+ const section=el.querySelector(isPine?'.pine-growth-editor':'.spruce-native-editor');
+ if(!section)return;
+ const row=document.createElement('div');
+ row.className='forma-growth-grid-r346';
+ const active=isPine?stages.findIndex(stage=>stage.age===current.age&&stage.height===Number(object.height)):SPRUCE_STAGES.findIndex(stage=>stage.id===current.type);
+ stages.forEach((stage,index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.setAttribute('aria-pressed',String(index===active));
+  button.onclick=()=>isPine?commitSelectedPineGrowth(object,stage):commitSelectedSpruceGrowth(object,stage);
+  row.append(button);
+ });
+ section.before(row);
+ applyGrowthCardsR346(row.children,id,object,stages);
 }
 
 
@@ -4274,8 +4307,12 @@ function renderProps(){
  });}
  if(isApple){const ageInput=el.querySelector('[data-apple="age"]');const ageLabel=ageInput?.closest('label');if(ageLabel){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0';const current=appleSettingsR314(o).age;for(const age of [5,18,50]){const b=document.createElement('button');b.type='button';b.dataset.appleAge=String(age);b.setAttribute('aria-pressed',String(current===age));b.onclick=()=>{const p=appleStageR314(age);push();o.apple={...appleSettingsR314(o),age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();};row.append(b);}ageLabel.replaceWith(row);applyGrowthCardsR346(row.children,'apple',o);}}
  if(ref.type==='object'&&o.catalogId==='ph-fir-sapling'&&!importedPlantModels.has(o.catalogId)){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0';const current=firStage(o.fir?.age??(o.height<6?10:45)).age;for(const age of [10,45,100]){const b=document.createElement('button');b.type='button';b.dataset.firAge=String(age);b.setAttribute('aria-pressed',String(current===age));b.onclick=()=>{const p=firStage(age);push();o.fir={age:p.age};o.height=p.height;o.diameter=p.diameter;save();rebuild();renderProps();};row.append(b);}el.prepend(row);applyGrowthCardsR346(row.children,o.catalogId,o);}
- if(isShrub&&o.catalogId==='willow-nana'){const index=o.height<.75?0:o.height>1.25?2:1;el.querySelectorAll('[data-shrub-size]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));}
+ if(isShrub)el.querySelectorAll('[data-shrub-size]').forEach(b=>{
+  const dims=shrubGrowthCardSize(o.catalogId,b.dataset.shrubSize);
+  b.setAttribute('aria-pressed',String(Boolean(dims&&Math.abs(o.height-dims.height)<.001&&Math.abs(o.diameter-dims.diameter)<.001)));
+ });
  if(isShrub||isTreeEditor){const ageButtons=el.querySelectorAll('[data-willow-age],[data-maple-age],[data-oak-age],[data-sakura-age],[data-thuja-age],[data-rowan-age],[data-birch-age],[data-shrub-size]');applyGrowthCardsR346(ageButtons,o.catalogId,o);}
+ if(isPine||isSpruce)mountConiferGrowthCards(el,o);
  if(isPine)mountPineGrowth(el,o,{onCommit:value=>commitSelectedPineGrowth(o,value)});
  if(isSpruce)mountSpruceGrowth(el,o,{onCommit:value=>commitSelectedSpruceGrowth(o,value)});
  if(isMaple)mountMapleGrowth(el,o,value=>commitSelectedMapleGrowth(o,value));
@@ -4332,7 +4369,7 @@ function renderProps(){
    status('Вариант куста '+choice+' сохранён.');
   });
   el.querySelectorAll('[data-shrub-size]').forEach(button=>button.onclick=()=>{
-   const dims=o.catalogId==='willow-nana'?NANA_GROWTH_SIZES[button.dataset.shrubSize]:shrubSizePreset(SHRUB_HEIGHT_M[o.catalogId]||.85,catalog(o.catalogId)?.diameter||1.2,button.dataset.shrubSize);
+   const dims=shrubGrowthCardSize(o.catalogId,button.dataset.shrubSize);
    if(!dims)return;
    if(Math.abs(o.height-dims.height)<.001&&Math.abs(o.diameter-dims.diameter)<.001)return;
    push();Object.assign(o,dims);save();rebuild();renderProps();revealSelectedInspector();
