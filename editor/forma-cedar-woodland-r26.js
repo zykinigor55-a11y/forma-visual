@@ -67,3 +67,41 @@ export function cedarCamerasR26(doc,key,defaults){
  if(raw)localStorage.setItem(ck+':backup-before-r26',raw);
  localStorage.setItem(ck,JSON.stringify([...out,...old.filter(o=>!/^cedar-editorial-/.test(o.id||''))]));localStorage.setItem(rev,'1');return true;
 }
+
+/* R26: safe scene-specific visibility, no deletion of saved trees. */
+export function clearanceR26(T,root,doc,cam,shot){
+ const strict=/cedar-editorial-0[567]$/.test(shot||'');
+ const a=cam.position,b=cam.getWorldDirection(new T.Vector3()),house=new T.Vector3(doc.house.x-doc.site.width/2,0,doc.house.y-doc.site.height/2);
+ const length=Math.max(1,Math.hypot(house.x-a.x,house.z-a.z)),end=a.clone().addScaledVector(b,length*.8);
+ for(const g of root.children){
+  const key=g.userData?.key||'';if(!key.startsWith('object:'))continue;
+  const o=doc.objects.find(v=>v.id===key.slice(7));if(o?.type!=='trees')continue;
+  const p=g.position,r=o.catalogId==='oak'?1.3:Math.max(.3,Math.min(.9,(o.diameter||4)*.10));
+  const inside=Math.hypot(p.x-a.x,p.z-a.z)<r+.65&&a.y<(o.height||10)+.5;
+  const crossed=strict&&shot!=='cedar-editorial-05'&&distance(p.x,p.z,{x:a.x,y:a.z},{x:end.x,y:end.z})<Math.max(r+.6,(o.diameter||3)*.28)&&Math.hypot(p.x-a.x,p.z-a.z)<length;
+  if(inside||crossed){if(g.visible){g.visible=false;g.userData.cedarBlockedR26=true;}}
+  else if(g.userData.cedarBlockedR26){g.visible=true;delete g.userData.cedarBlockedR26;}
+ }
+}
+export function wildlifeR26(doc,extra,key,cameras){
+ const rev=key+':wildlife-placement-r26';if(localStorage.getItem(rev)==='1')return false;
+ let changed=false;const raw=localStorage.getItem(key);
+ const placements={
+ 'cedar-r21-robin-01':[1.95,.55,.95],
+ 'cedar-r21-sparrow-02':[2.25,-.8,.82],
+ 'cedar-r21-swallowtail-04':[.95,-.30,.88],
+ 'cedar-r21-peacock-04':[1.25,.38,.74],
+ 'cedar-r21-sparrow-10':[2.5,.85,.85]};
+ for(const o of extra){const v=placements[o.id];if(!v)continue;const c=cameras.find(a=>a.id===o.shot);if(!c)continue;const [d,side,lift]=v,dx=c.target[0]-c.position[0],dy=c.target[2]-c.position[2],L=Math.hypot(dx,dy)||1,fx=dx/L,fy=dy/L;
+ o.x=clamp(c.position[0]+doc.site.width/2+fx*d-fy*side,.3,doc.site.width-.3);o.y=clamp(c.position[2]+doc.site.height/2+fy*d+fx*side,.3,doc.site.height-.3);o.lift=lift;o.perch=!o.type.includes('swallowtail')&&!o.type.includes('peacock');changed=true;}
+ if(changed){if(raw)localStorage.setItem(key+':backup-before-wildlife-r26',raw);localStorage.setItem(key,JSON.stringify(extra));}localStorage.setItem(rev,'1');return changed;
+}
+export function woodlandGradeR26(amount){
+ const t=clamp(Number(amount)||0,0,100)/100;
+ return t===0?'none':'sepia('+(.19*t).toFixed(3)+') saturate('+(1-.28*t).toFixed(3)+') contrast('+(1+.16*t).toFixed(3)+') brightness('+(1-.075*t).toFixed(3)+')';
+}
+export function gradedImageR26(src,amount,mime='image/png',quality=.9){
+ if(!amount)return src.toDataURL(mime,quality);
+ const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const ctx=c.getContext('2d');if(!ctx)return src.toDataURL(mime,quality);
+ ctx.filter=woodlandGradeR26(amount);ctx.drawImage(src,0,0);return c.toDataURL(mime,quality);
+}
