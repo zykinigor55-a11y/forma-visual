@@ -1380,7 +1380,7 @@ import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './for
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
 import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=7';
-import {NATURE_TYPES,normalizeNature,naturePrompt,installNature} from './forma-nature-environment-r8.js?v=8';
+import {NATURE_TYPES,normalizeNature,naturePrompt,installNature} from './forma-nature-environment-r8.js?v=9';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
 const SAKURA_DAY_R257=Object.freeze({azimuth:300,elevation:42,strength:1,softness:2.8});
 function solarPreset(time){return time==='day'&&!treeLineupMode?{...SAKURA_DAY_R257}:baseSolarPreset(time);}
