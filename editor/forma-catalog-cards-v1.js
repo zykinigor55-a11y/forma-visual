@@ -1,0 +1,120 @@
+/* FORMA INTERIOR — unified studio thumbnails, based on the editor geometry. */
+(() => {
+'use strict';
+const VERSION='1.0.0';
+if(window.FORMA_CATALOG_CARDS)return;
+const state=window.FORMA_CATALOG_CARDS={version:VERSION,rendered:0,errors:0};
+const style=document.createElement('style');
+style.textContent='.fc-thumb{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative;background:#e9e5dd;color:#665e52;border-radius:8px;overflow:hidden;font:11px system-ui;text-align:center;min-height:70px}.fc-thumb img{width:100%;height:100%;object-fit:contain;display:block}.fc-stamp{position:absolute;bottom:5px;left:5px;max-width:calc(100% - 10px);background:#f5f2e9e8;color:#62594b;border-radius:4px;padding:3px 5px;font-size:10px;line-height:1.2}.fc-picker{margin:8px 0;border:1px solid #68645d;border-radius:8px;padding:7px}.fc-picker summary{cursor:pointer;font-size:13px;font-weight:600}.fc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;max-height:255px;overflow:auto;padding:8px 0}.fc-choice{display:flex!important;flex-direction:column!important;gap:5px;padding:5px!important;text-align:left!important;min-width:0}.fc-choice small{font-size:11px;line-height:1.2}.fc-choice .fc-thumb{width:100%}.sanCard .fc-thumb{width:100%}.sanCard .fc-thumb+.sanIcon{display:none}.fc-picker[open]{max-width:100%}';
+document.head.append(style);
+const cache=new Map(),jobs=[],seen=new WeakSet();
+let running=false,studio=null,libs=null;
+const sleep=()=>new Promise(r=>setTimeout(r,35));
+function getLibs(){return libs||=(Promise.all([import('https://esm.sh/three@0.180.0'),import('https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js'),import('https://esm.sh/three@0.180.0/examples/jsm/environments/RoomEnvironment.js'),import('https://esm.sh/three@0.180.0/examples/jsm/geometries/RoundedBoxGeometry.js')]).catch(e=>{libs=null;throw e}))}
+async function makeStudio(){
+ const [T,L,E,R]=await getLibs();
+ const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});
+ renderer.setPixelRatio(1);renderer.setSize(480,360,false);
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const pm=new T.PMREMGenerator(renderer),room=new E.RoomEnvironment(),env=pm.fromScene(room,.04);
+ room.dispose();pm.dispose();
+ return {T,L,R,renderer,env};
+}
+function release(){if(!studio)return;studio.env.dispose();studio.renderer.dispose();studio.renderer.forceContextLoss();studio=null}
+function finish(el,url,label){
+ if(!el.isConnected)return;
+ el.replaceChildren();
+ if(url){const img=new Image();img.alt=el.dataset.name||'Модель';img.src=url;el.append(img)}
+ else el.append(document.createTextNode('3D-модель не загружена'));
+ if(label){const b=document.createElement('span');b.className='fc-stamp';b.textContent=label;el.append(b)}
+}
+function dispose(root,ownedTextures=false){
+ const gg=new Set(),mm=new Set(),tt=new Set();
+ root.traverse(o=>{if(!o.isMesh)return;if(o.geometry)gg.add(o.geometry);for(const m of [].concat(o.material||[])){mm.add(m);if(ownedTextures)for(const v of Object.values(m))if(v?.isTexture)tt.add(v)}});
+ gg.forEach(g=>g.dispose());mm.forEach(m=>m.dispose());tt.forEach(t=>t.dispose());
+}
+async function capture(job){
+ const {T,L,R,renderer,env}=studio||=await makeStudio();
+ const result=await job.build(T,new L.GLTFLoader(),R.RoundedBoxGeometry);
+ if(!result?.model)return {url:null,label:'Ожидает GLB'};
+ const model=result.model,scene=new T.Scene();scene.background=new T.Color(0xe9e5dd);scene.environment=env.texture;
+ const wrapper=new T.Group();wrapper.add(model);model.updateMatrixWorld(true);
+ const bb=new T.Box3().setFromObject(model);
+ if(bb.isEmpty())throw Error('Пустая модель');
+ const center=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),d=Math.max(sz.x,sz.y,sz.z);
+ if(!Number.isFinite(d)||d<.0001)throw Error('Некорректные габариты');
+ wrapper.scale.setScalar(1/d);wrapper.position.set(-center.x/d,-bb.min.y/d,-center.z/d);
+ wrapper.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ scene.add(wrapper);
+ const ground=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0xe1ddd4,roughness:.88}));
+ ground.rotation.x=-Math.PI/2;ground.position.y=-.003;ground.receiveShadow=true;scene.add(ground);
+ scene.add(new T.HemisphereLight(0xffffff,0xb4a38d,.9));
+ const key=new T.DirectionalLight(0xfff4e6,2.5);key.position.set(-3,5,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+ key.shadow.camera.left=key.shadow.camera.bottom=-2;key.shadow.camera.right=key.shadow.camera.top=2;key.shadow.camera.near=.1;key.shadow.camera.far=15;key.shadow.normalBias=.009;key.shadow.bias=-.0001;key.shadow.radius=3;scene.add(key);
+ const fill=new T.DirectionalLight(0xeaf1ff,.85);fill.position.set(4,3,-3);scene.add(fill);
+ const back=new T.DirectionalLight(0xffffff,.55);back.position.set(0,4,-4);scene.add(back);
+ const h=sz.y/d,aspect=480/360;
+ const cam=new T.OrthographicCamera(-aspect*.72,aspect*.72,.72,-.72,.01,20);
+ cam.position.set(2.5,1.7+h*.5,3.8*(job.reverse?-1:1));cam.lookAt(0,h*.48,0);
+ cam.updateMatrixWorld(true);
+ wrapper.updateMatrixWorld(true);
+ const wb=new T.Box3().setFromObject(wrapper),p=wb.min,q=wb.max;
+ let halfW=0,halfH=0;
+ for(const x of [p.x,q.x])for(const y of [p.y,q.y])for(const z of [p.z,q.z]){let v=new T.Vector3(x,y,z).applyMatrix4(cam.matrixWorldInverse);halfW=Math.max(halfW,Math.abs(v.x));halfH=Math.max(halfH,Math.abs(v.y))}
+ const half=Math.max(halfH,halfW/aspect,.05)*1.2;
+ cam.left=-half*aspect;cam.right=half*aspect;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
+ try{renderer.render(scene,cam);return {url:renderer.domElement.toDataURL('image/jpeg',.88),label:result.label||''}}
+ finally{dispose(model,result.ownedTextures);ground.geometry.dispose();ground.material.dispose();key.shadow.dispose()}
+}
+async function pump(){
+ if(running)return;running=true;
+ try{while(jobs.length){const j=jobs.shift();if(!j.el.isConnected||!j.el.getClientRects().length)continue;
+ try{let result=cache.get(j.key);if(!result){result=await capture(j);if(result.url&&result.label!=='Схема · GLB отсутствует'){cache.set(j.key,result);if(cache.size>120)cache.delete(cache.keys().next().value)}}
+ finish(j.el,result.url,result.label);state.rendered+=Boolean(result.url)}
+ catch(e){state.errors++;console.warn('FORMA cards:',j.key,e);finish(j.el,null,'Превью недоступно');}
+ await sleep();
+ }}finally{release();running=false;if(jobs.length)pump()}
+}
+const pending=new WeakMap();
+const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;observer.unobserve(e.target);let j=pending.get(e.target);if(j){jobs.push(j);pump()}}},{rootMargin:'0px',threshold:.05});
+function thumb(name,key,build,reverse=false){
+ const el=document.createElement('div');el.className='fc-thumb';el.dataset.name=name;el.textContent='Загрузка 3D-превью…';
+ pending.set(el,{el,key,build,reverse});observer.observe(el);return el;
+}
+function visibleSan(){let f=$('sanFilter').value;return SAN.filter(a=>f==='all'?!['dining','mbb','mbb-built','mbb-preset'].includes(a.type):f==='mbb'?a.type==='mbb-preset':a.type===f||f==='mixer'&&a.type==='wallmixer')}
+function scanSan(){
+ const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
+ for(const [i,c] of [...grid.children].entries()){
+  if(seen.has(c)||!c.classList.contains('sanCard'))continue;
+  const a=assets[i];if(!a||c.querySelector('h4')?.textContent!==a.name)continue;seen.add(c);
+  const build=async(T,loader)=>{
+   if(a.type==='vanity')return {model:await vanityThree(T,a),label:'Параметрическая 3D'};
+   if(a.type==='mbb-preset')return {model:await mbbPresetScene(T,loader,a),label:'3D · комплектация',ownedTextures:true};
+   const b=await sanGet(a.file).catch(()=>null);
+   if(b instanceof ArrayBuffer){const gltf=await loader.parseAsync(b,'');return {model:gltf.scene,label:'3D · GLB',ownedTextures:true}}
+   if(r29SanPlan(a))return {model:r29SanProxy(T,a),label:'Схема · GLB отсутствует'};
+   return null;
+  };
+  const t=thumb(a.name,'san:'+a.key+':'+(sanReady.has(a.key)?'ready':'pending'),build,true);
+  const old=c.querySelector('.sanIcon,.mbbPreview');if(old)old.replaceWith(t);else c.prepend(t);
+ }
+}
+const grid=$('sanGrid');if(grid){new MutationObserver(scanSan).observe(grid,{childList:true});scanSan()}
+function picker(select,entries,build){
+ if(!select)return;
+ const d=document.createElement('details');d.className='fc-picker';const s=document.createElement('summary');s.textContent='Коллекция · 3D-карточки';const g=document.createElement('div');g.className='fc-grid';d.append(s,g);
+ const target=select.closest('label')||select;target.insertAdjacentElement('afterend',d);
+ let initialized=false;d.addEventListener('toggle',()=>{if(!d.open||initialized)return;initialized=true;
+  for(const [k,name] of entries){
+   const b=document.createElement('button');b.type='button';b.className='fc-choice';
+   const t=thumb(name,select.id+':'+k,(T,L,R)=>build(k,T,L,R),false);
+   const n=document.createElement('small');n.textContent=name;b.append(t,n);
+   b.onclick=()=>{select.value=String(k);select.dispatchEvent(new Event('change',{bubbles:true}));d.open=false;if(select.id==='kitchenPreset')$('kitchenEditPreset').click()};
+   g.append(b);
+  }
+ });
+}
+picker($('ward_preset'),WARD_PRESETS,async(k,T,L,R)=>{let v={...wardDefault(),preset:k};if(k==='edge')v.handle='edgeblack';if(k==='open')v.open=100;if(['glass','hall','open','niche'].includes(k))v.led=true;if(k==='glass')v.handle='black';return {model:wardGroup(T,v,R),label:'Параметрическая 3D'}});
+if(K)picker($('kitchenPreset'),K.presetNames.map((n,i)=>[i,n]),async(k,T,L,R)=>({model:K.makeGroup(T,K.preset(Number(k)),R),label:'Параметрическая 3D'}));
+})();
