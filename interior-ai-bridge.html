@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>FORMA Interior AI bridge</title><script>
+'use strict';
+const allowed='https://zykinigor55-a11y.github.io';
+let busy=false;
+function reply(id,ok,data){parent.postMessage({type:'forma-interior-reply',id,ok,data},allowed)}
+addEventListener('message',async e=>{
+ if(e.origin!==allowed||e.source!==parent||parent===self)return;
+ const m=e.data;if(!m||m.type!=='forma-interior-request'||typeof m.id!=='string'||m.id.length>100)return;
+ if(m.action==='status'){try{const r=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(15000)});const d=await r.json();reply(m.id,r.ok,{ready:!!d.ready,model:d.model||null,dailyRemaining:d.dailyRemaining});}catch{reply(m.id,false,{error:'Сервер недоступен'})}return;}
+ if(m.action!=='render')return;
+ const p=m.payload;
+ if(busy||!p||p.quantity!==1||p.brief?.sceneType!=='interior'||typeof p.image!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(p.image)||p.image.length>18000000||!['medium','high'].includes(p.quality)){reply(m.id,false,{error:'Недопустимый или повторный запрос'});return;}
+ busy=true;
+ try{const r=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.timeout(240000)});const d=await r.json();reply(m.id,r.ok,d)}catch(e){reply(m.id,false,{error:'Ответ сервера не получен. Проверьте баланс перед повтором.'})}finally{busy=false}
+});
+</script>
