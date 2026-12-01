@@ -25,7 +25,7 @@
   // Preserve the local scale of joint and jamb pieces. Only straight runs are length-fitted.
   const interior=type==='lafet'?.32:type==='glulam'?.13:.65;
   const cornerLen=interior*sx,jambSource=type==='lafet'?-.255:type==='log'?-.36:end.lo[0],jambLen=Math.abs(jambSource)*sx,endLen=type==='lafet'?.18*sx:Math.abs(end.lo[0])*sx;
-  const bins=new Map();function cutPlane(poly,fn){if(!poly.length)return poly;let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=fn(a),db=fn(b),ia=da>=-eps,ib=db>=-eps;if(ia)out.push(a);if(ia!==ib){let t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}let faces=0,cutFaces=0,courses=0,activeNotches=[];const limit=320000;
+  const bins=new Map(),faceKeys=new Set();function cutPlane(poly,fn){if(!poly.length)return poly;let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=fn(a),db=fn(b),ia=da>=-eps,ib=db>=-eps;if(ia)out.push(a);if(ia!==ib){let t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}let faces=0,cutFaces=0,courses=0,activeNotches=[];const limit=320000;
   function emit(t,x0,x1,d0,d1,yc,yl,yh,reverse,role){
    if(x1-x0<eps||Math.abs(d1-d0)<eps)return;
    for(let part of t){
@@ -59,8 +59,8 @@
      // Continuous metric grain on the assembled crown; separate end grain.
      if(role==='plain'&&nx>.999&&source.every(q=>Math.abs(q[0]-x0)<eps||Math.abs(q[0]-x1)<eps))continue;
      for(let polygon of pieces){if(polygon.length<3)continue;let key=tex+'|'+shade,g=bins.get(key);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:tex,atlasShade:shade,detail:'approved-timber-template',templateRoles:{}};bins.set(key,g)}
-     if(reverse)polygon.reverse();let start=g.vs.length;for(let v of polygon){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push(isEnd?[.5+v[2]/width,.5+(v[1]-yc)/(maxY-minY||pitch)]:[(v[0]+L/2)/1.8+courses*.173,v[1]/.42+courses*.127])}
-     for(let i=1;i<polygon.length-1;i++){let a=polygon[0],b=polygon[i],c=polygon[i+1],d=b.map((x,j)=>x-a[j]),e=c.map((x,j)=>x-a[j]);if(Math.hypot(d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0])<1e-10)continue;g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
+     if(reverse)polygon.reverse();let start=g.vs.length;for(let v of polygon){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push(type==='lafet'&&part.tex===5?[clamp(v[3],.001,.999),clamp(v[4],.001,.999)]:isEnd?[.5+v[2]/width,.5+(v[1]-yc)/(maxY-minY||pitch)]:[(v[0]+L/2)/1.8+courses*.173,v[1]/.42+courses*.127])}
+     for(let i=1;i<polygon.length-1;i++){let a=polygon[0],b=polygon[i],c=polygon[i+1],d=b.map((x,j)=>x-a[j]),e=c.map((x,j)=>x-a[j]);if(Math.hypot(d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0])<1e-10)continue;let key=[a,b,c].map(v=>v.slice(0,3).map(x=>Math.round(x*1e6)).join(',')).sort().join('|');if(faceKeys.has(key))continue;faceKeys.add(key);g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
      g.templateRoles[role]=(g.templateRoles[role]||0)+1;}
     }
    }
