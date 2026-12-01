@@ -97,6 +97,7 @@ if(top<base-.002)return base;if(top>h(v)-.10||top-base>.12){misses++;return base
  return {seats,maxCut,misses};
 }
 function gableDecorBeams(doc,details,warnings){
+ const unit=v=>mul(v,1/(Math.hypot(...v)||1));
  const cfg=doc.gableDecor;if(!cfg||cfg.style==='off')return [];
  if(!['king','brace','fan','truss'].includes(cfg.style)||!['near','far','both'].includes(cfg.side)||!Number.isFinite(cfg.section)||cfg.section<.12||cfg.section>.40)throw Error('Проверьте параметры декоративного фронтона');
  const candidates=(details.parts||[]).filter(p=>p.memberAxis&&p.vs?.length&&/timber-(ridge|intermediate|wall)/.test(p.detail||''));
