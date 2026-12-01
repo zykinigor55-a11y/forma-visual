@@ -16,8 +16,9 @@ const presets={
 const palettes=Object.freeze({"boucle":["#eee7d9","#ddd2bd","#c9bda8","#b2a697","#a49c8c","#8e8c7c","#77736b","#4e4c47"],"chenille":["#dfd3c0","#c5b29a","#b6a08a","#a88e7c","#938878","#858674","#70675d","#4b4946"],"linen":["#eee6d8","#d8cbb4","#c2b69e","#b2a795","#a0988b","#8f907d","#7c8482","#565a58"],"velvet":["#d3c2a7","#a99882","#929177","#72775d","#59695d","#536370","#855b58","#424448"],"wool":["#e6e1d8","#c9c4bc","#aaa69e","#93918b","#827f79","#6f7472","#56595a","#3f4142"],"leather":["#c39b70","#b47d4e","#9d5936","#8d492e","#724b39","#5a3d31","#493831","#292929"],"herringbone":["#e0d7c7","#cbbfab","#b8ad9a","#a79b8c","#97918a","#878779","#727775","#505253"],"corduroy":["#e8ddcd","#d2bfa5","#b29a7e","#a17e5f","#9a8b74","#777c63","#68615b","#494c4b"],"basket":["#e1d8c9","#c9baa4","#b4a58f","#a69c8f","#958e82","#828775","#6e716c","#4d4c49"]});
 const sofa=a=>['mbb','mbb-built','mbb-preset'].includes(a?.type);
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
-function defaults(id){const p=presets[id]||presets.linen;return {id,color:hex(p[3]),tile:p[4],angle:0}}
-function normalized(c){if(!c||!presets[c.id])return null;return {...defaults(c.id),...c,tile:Math.max(10,Math.min(2000,Number(c.tile)||64)),angle:((Number(c.angle)||0)%360+360)%360}}
+const fabricTileMM=Object.freeze({boucle:128,chenille:128,linen:128,velvet:128,wool:128,leather:64,herringbone:160,corduroy:128,basket:128,custom:100});
+function defaults(id){const p=presets[id]||presets.linen;return {id,color:hex(p[3]),tile:fabricTileMM[id]||p[4],angle:0,textureRevision:9}}
+function normalized(c){if(!c||!presets[c.id])return null;const base=defaults(c.id);return {...base,...c,tile:Math.max(10,Math.min(2000,(!c.textureRevision&&c.id!=='custom'&&Number(c.tile)===64)?base.tile:Number(c.tile)||base.tile)),angle:((Number(c.angle)||0)%360+360)%360,textureRevision:9}}
 const explicitMaterials=Object.freeze({
 'forte/forte-04.glb':['Материал.001'],'forte/forte-02.glb':['Материал.001'],'forte/forte-06.glb':['Материал.001'],'forte/forte-14.glb':['Материал.001'],
 'brioni/brioni-01.glb':['brown_brick_02'],'brioni/brioni-12.glb':['brown_brick_02'],
@@ -59,26 +60,63 @@ function uvDensity(mesh,slot){
 const tiles=new Map();
 function swatch(id,N=512){
  const cacheKey=id+':'+N;if(tiles.has(cacheKey))return tiles.get(cacheKey);
- const c=document.createElement('canvas');c.width=c.height=N;let ctx=c.getContext('2d'),img=ctx.createImageData(N,N);
- const height=document.createElement('canvas');height.width=height.height=N;let hc=height.getContext('2d'),hi=hc.createImageData(N,N);
- const rough=document.createElement('canvas');rough.width=rough.height=N;const rc=rough.getContext('2d'),ri=rc.createImageData(N,N);
- const tau=Math.PI*2,hash=(x,y)=>{let k=Math.imul((x+N)%N+1,374761393)^Math.imul((y+N)%N+1,668265263);k=Math.imul(k^(k>>>13),1274126177);return ((k^(k>>>16))>>>0)/4294967295};
+ const make=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c};
+ const c=make(),height=make(),rough=make(),normal=make(),ctx=c.getContext('2d'),hc=height.getContext('2d'),rc=rough.getContext('2d'),nc=normal.getContext('2d');
+ const img=ctx.createImageData(N,N),hi=hc.createImageData(N,N),ri=rc.createImageData(N,N),ni=nc.createImageData(N,N),heights=new Float32Array(N*N);
+ const tau=Math.PI*2,fract=x=>x-Math.floor(x),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+ function hash(x,y,period){x=((x%period)+period)%period;y=((y%period)+period)%period;let k=Math.imul(x+1,374761393)^Math.imul(y+1,668265263);k=Math.imul(k^(k>>>13),1274126177);return ((k^(k>>>16))>>>0)/4294967295}
+ function noise(u,v,k){const X=u*k,Y=v*k,x=Math.floor(X),y=Math.floor(Y);let a=fract(X),b=fract(Y);a=a*a*(3-2*a);b=b*b*(3-2*b);return mix(mix(hash(x,y,k),hash(x+1,y,k),a),mix(hash(x,y+1,k),hash(x+1,y+1,k),a),b)}
+ function weave(u,v,k){const U=u*k,V=v*k,a=Math.cos(tau*U),b=Math.cos(tau*V),over=Math.cos(Math.PI*U)*Math.cos(Math.PI*V);return mix(a,b,.5+.45*over)}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
- const u=x/N,v=y/N,n=hash(x,y)-.5;let h=0;
- const weave=(count)=>Math.sin(tau*u*count)*(.72+.28*Math.cos(tau*v*count))+Math.sin(tau*v*count)*(.72-.28*Math.cos(tau*u*count));
- if(id==='boucle')h=.35*Math.sin(tau*(u*17+Math.sin(tau*v*13)*.23))+.35*Math.cos(tau*(v*19+Math.sin(tau*u*15)*.28))+.55*n;
- else if(id==='chenille')h=.48*weave(32)+.65*n;
- else if(id==='linen')h=.48*weave(40)+.28*n+.12*Math.sin(tau*u*7);
- else if(id==='velvet')h=.13*Math.sin(tau*u*54)+.14*n;
- else if(id==='wool')h=.36*weave(32)+.5*n;
- else if(id==='leather')h=.24*Math.sin(tau*(u*19+Math.sin(tau*v*13)*.5))+.24*Math.cos(tau*(v*17+Math.sin(tau*u*11)*.5))+.4*n;
- else if(id==='herringbone')h=.48*Math.cos(tau*(v*32+Math.abs((u*8)%1-.5)*4))+.20*weave(40)+.3*n;
- else if(id==='corduroy')h=.70*Math.cos(tau*u*16)+.15*Math.cos(tau*v*48)+.35*n;
- else h=.45*weave(24)+.26*weave(48)+.35*n;
- let gray=Math.max(0,Math.min(255,Math.round(218+h*(id==='velvet'?30:id==='leather'?27:47)))),bump=Math.max(0,Math.min(255,Math.round(128+h*65))),i=(y*N+x)*4;
- img.data.set([gray,gray,gray,255],i);hi.data.set([bump,bump,bump,255],i);const roughness=Math.max(0,Math.min(255,Math.round(244-h*(id==='leather'?32:id==='velvet'?17:8))));ri.data.set([roughness,roughness,roughness,255],i);
+ const u=x/N,v=y/N,n=noise(u,v,48)-.5,f=hash(x,y,N)-.5,m=noise(u,v,8)-.5;let h=0,l=0;
+ if(id==='herringbone'){
+  // alternating twill direction; 8 columns = 20 mm per chevron at 160 mm tile width.
+  const col=Math.floor(u*8),t=fract(u*8),dir=col%2===0?1:-1;
+  const phase=v*28+(dir>0?t:1-t)*1.75;
+  const rib=Math.tanh(2.1*Math.sin(tau*phase));
+  const yarn=weave(u,v,64);
+  h=.54*rib+.16*yarn+.16*n+.06*f;
+  l=.28*rib+.08*yarn+.045*n+.035*m;
+ }else if(id==='boucle'){
+  const X=u*32,Y=v*32,ix=Math.floor(X),iy=Math.floor(Y),a=fract(X)-.5,b=fract(Y)-.5;
+  const angle=hash(ix,iy,32)*tau,ca=Math.cos(angle),sa=Math.sin(angle);
+  const R=Math.hypot((a*ca-b*sa)*1.16,(a*sa+b*ca)*.84);
+  const ring=Math.exp(-Math.pow((R-.29)/.115,2)),strand=.22*weave(u,v,80);
+  h=.76*ring+strand+.16*n+.09*f-.35;l=.24*ring+.075*strand+.07*n+.05*m-.08;
+ }else if(id==='chenille'){
+  const yarn=weave(u,v,36),nap=noise(u,v,72)-.5;
+  h=.45*yarn+.38*nap+.13*f;l=.15*yarn+.12*nap+.07*m;
+ }else if(id==='linen'){
+  const yarn=weave(u,v,56),slub=noise(u,0,32)-.5,slub2=noise(0,v,32)-.5;
+  h=.45*yarn+.21*(slub+slub2)+.14*n;l=.19*yarn+.075*(slub+slub2)+.04*m;
+ }else if(id==='velvet'){
+  const nap=noise(u,v,24)-.5,grain=noise(u,v,96)-.5;
+  h=.28*nap+.18*grain+.06*f;l=.20*nap+.07*grain+.055*m;
+ }else if(id==='wool'){
+  const yarn=weave(u,v,42),fib=noise(u,v,64)-.5;
+  h=.43*yarn+.23*fib+.08*f;l=.16*yarn+.10*fib+.055*m;
+ }else if(id==='leather'){
+  const ridge=Math.cos(tau*(u*22+noise(u,v,12)*1.8))*Math.cos(tau*(v*22+noise(v,u,12)*1.8));
+  h=.29*ridge+.25*n+.05*f;l=.105*ridge+.075*n+.04*m;
+ }else if(id==='corduroy'){
+  const rib=Math.pow(Math.max(0,.5+.5*Math.cos(tau*u*24)),.65);
+  h=.8*rib+.12*weave(u,v,64)+.12*n-.4;l=.30*rib+.035*n-.12;
+ }else{
+  const U=u*24,V=v*24,over=(Math.floor(U)+Math.floor(V))%2===0;
+  const yarn=Math.cos(tau*(over?U:V)),threads=Math.cos(tau*(over?V*3:U*3));
+  h=.50*yarn+.13*threads+.13*n;l=.22*yarn+.04*threads+.05*n;
  }
- ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);const out={color:c,height,rough};tiles.set(cacheKey,out);return out;
+ const i=(y*N+x)*4;heights[y*N+x]=h;
+ // A visibly structured diffuse map, not a nearly white image multiplied by the tint.
+ const gray=clamp(Math.round(220+170*l),48,255),bump=clamp(Math.round(128+h*110),0,255),rv=clamp(Math.round(244-h*(id==='leather'?42:22)),100,255);
+ img.data[i]=img.data[i+1]=img.data[i+2]=gray;img.data[i+3]=255;
+ hi.data[i]=hi.data[i+1]=hi.data[i+2]=bump;hi.data[i+3]=255;
+ ri.data[i]=ri.data[i+1]=ri.data[i+2]=rv;ri.data[i+3]=255;
+ }
+ const power={boucle:4.2,chenille:3,linen:2.8,velvet:1.15,wool:2.8,leather:1.9,herringbone:3.2,corduroy:4.2,basket:3.8}[id]||2.5;
+ const at=(x,y)=>heights[((y+N)%N)*N+((x+N)%N)];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=(at(x+1,y)-at(x-1,y))*power,dy=(at(x,y+1)-at(x,y-1))*power,d=Math.hypot(dx,dy,1),i=(y*N+x)*4;ni.data[i]=Math.round(127.5-127.5*dx/d);ni.data[i+1]=Math.round(127.5+127.5*dy/d);ni.data[i+2]=Math.round(127.5+127.5/d);ni.data[i+3]=255}
+ ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);nc.putImageData(ni,0,0);const out={color:c,height,rough,normal};tiles.set(cacheKey,out);return out;
 }
 async function customCanvas(key,get){
  const bytes=await get(key);if(!bytes)throw Error('Файл ткани не найден на этом устройстве');
@@ -127,7 +165,7 @@ async function apply(T,model,raw,get){
  // Use one WebGL shader path for every upholstery, including leather, to avoid optional sheen shader variants on mobile GPUs.
  const m=new T.MeshStandardMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],side:original.side,opacity:original.opacity,transparent:original.transparent});m.userData.formaFabricId=c.id;
  if(d){m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
- if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00105:c.id==='velvet'?.00022:.00065}}
+ if(maps.normal){m.normalMap=texture(maps.normal,d,false);m.normalScale.set(c.id==='velvet'?.60:.88,c.id==='velvet'?.60:.88)}else if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=.001}}
  // Never retain an old upholstery normal map: it can override the new bump map and keep the leather appearance.
  materials[i]=m;applied++;
  }
@@ -177,5 +215,5 @@ function fields(root,a,api){
  if(c&&c.id!=='custom'){const sample=document.createElement('canvas');sample.width=256;sample.height=96;sample.style.cssText='width:100%;height:72px;border-radius:6px;object-fit:cover';const ctx=sample.getContext('2d');ctx.fillStyle=c.color;ctx.fillRect(0,0,256,96);ctx.globalCompositeOperation='multiply';ctx.drawImage(swatch(c.id).color,0,0,256,256);wrap.append(sample)}
  const note=document.createElement('small');note.textContent='Карточки — визуальные референсы (Poly Haven, Meshy, ProcTexture); шенилл и мохер — близкие аналоги. На 3D-модели пока используются процедурные карты. При отсутствии сети показан локальный образец. Для своей ткани загрузите бесшовную карту.';wrap.append(note);root.append(wrap)
 }
-window.FormaSofaFabrics={presets,palettes,fabricPreviewSources,explicitMaterials,classify,inferFabric,sofa,defaults,normalized,uvDensity,apply,fields};
+window.FormaSofaFabrics={presets,palettes,swatch,fabricTileMM,fabricPreviewSources,explicitMaterials,classify,inferFabric,sofa,defaults,normalized,uvDensity,apply,fields};
 })();
