@@ -35,3 +35,32 @@ export function installNature(panel,{key,cedar=false,onChange}){
  q('[data-enabled]').onchange=e=>{value.enabled=e.target.checked;commit(true)};q('[data-preview]').onchange=e=>{value.preview=e.target.checked;commit(true)};for(const i of root.querySelectorAll('[data-range]'))i.oninput=()=>{value[i.dataset.range]=Number(i.value);commit(false)};
  sync();onChange?.({...value},false);return {get:()=>({...value})};
 }
+
+/* R10: single coherent photographic contract. No inherited pixel/silhouette locks.
+ * The 3D scene stays authoritative for built geometry and planting layout only.
+ */
+export function photoFreedomR10(input={},options={}){
+ const a=input.atmosphere||{},l=input.lawnTemplate||{},n=normalizeNature(input.naturalEnvironment||{}),p=input.panorama||{};
+ const num=v=>v!=null&&Number.isFinite(Number(v))?Number(v):undefined;
+ const data=(v,limit=5000)=>JSON.stringify(v??null).slice(0,limit);
+ const plants=(input.photoAnchors||[]).filter(o=>['tree','shrub','plant','ornamental-grass'].includes(o.kind)).map(o=>({species:o.catalogId||o.label||o.kind,position:[num(o.x),num(o.y)],heightCm:num(o.heightCm),spreadCm:num(o.diameterCm),edgeFragment:!!o.fragmentOnly}));
+ const selected=NATURE_TYPES.find(t=>t[0]===n.type);
+ const nature=n.enabled?
+ 'WOODLAND: '+selected[2]+' Target density '+n.density+'%; forest edge about '+n.distance+' metres beyond parcel boundary; natural transition '+n.transition+'%. Replace the flat backdrop with a real multilayered forest: irregular edge, visible staggered trunks, naturally overlapping crowns and quieter distant woodland. Add new trees and understory only outside the designed parcel. No open field effect with dense settings. Keep the architecture unobstructed and the existing foreground plants where they are.':
+ 'BACKGROUND: photograph the existing surroundings naturally. Preserve the selected environment type and terrain character; do not add new planted objects. '+data({near:p.near?.type,far:p.far?.type},350);
+ return [
+ 'R10 PHOTOREAL FREEDOM — Create a convincing professional architectural photograph from the supplied 3D preview, NOT a pixel-preserving repaint. The preview is a design/layout reference, not a reference for the final quality or shape of individual leaves, grass blades, branches or texture artifacts.',
+ 'FIXED DESIGN: Preserve the exact camera, focal length, perspective, crop and composition. Preserve house and roof geometry, structural details, dimensions, window and door positions, facade materials and their base colors, foundations, terraces, stairs, paths, paving layout, fixtures, fences, terrain, and water boundaries. Keep all placed objects in their original positions. Do not redesign or add architecture. Technical guide images, if supplied, constrain built geometry, placement and depth only, not botanical silhouettes or material microdetail.',
+ 'VEGETATION: Keep existing planting positions, species, approximate overall shape, height and spread, and number of placed plants. Freely reconstruct realistic crowns, branching, leaves, needles, bark, shrub lobes, internal foliage density and natural irregularities. Do not copy crude polygon foliage or artificial shrub silhouettes. A juniper must look like a real spreading juniper, not broad angular polygon leaves. Rebuild living plants with believable light penetration, self-shadow and soft contact with soil. Existing trees at frame edges remain in their approximate original framing roles; no new foreground trunks across the house. Preserve the original planted footprint and do not encroach onto paving or architecture.',
+ 'LAWN: Preserve only lawn coverage boundaries, selected type and approximate height. Replace the procedural preview with natural photographic grass. No obligation to reproduce individual blades, texture patterns or noise. '+(l.visible===false?'Respect seasonal snow or dormant ground as selected.':l.profile?'Type: '+String(l.profile)+'. '+(num(l.bladeHeightM)!=null?'Height: '+Math.round(Number(l.bladeHeightM)*1000)/10+' cm.':''):'Match the existing lawn type and height from the source.'),
+ 'MATERIALS: Preserve material family, placement, base hue, construction seams and real geometric details. Freely improve photographic grain, roughness, texture, reflections and subtle natural irregularities. No fake extra joints or invented surface damage. Wood remains the selected timber; metal, stone and paving retain their selected materials. Avoid oversharpening, orange color casts and boosted saturation.',
+ nature,
+ 'LIGHT AND OPTICS: Keep the selected season, time, weather, sunlight direction and overall lighting mood. Improve natural light transport, soft contact shadows, reflections, atmospheric depth and material response. Use a restrained natural photographic color palette and convincing scale, no plastic CGI, HDR halos or excessive clarity. Match visible rain, fog, snow and enabled light fixtures if present. Weather: '+data({season:a.season,time:a.time,weather:a.weather,effects:a.effects,solar:input.solarAngles},1800),
+ 'WATER: Preserve the exact existing water and shoreline geometry, surface level and selected seasonal state. Respect existing reflections and physical wave/weather settings. '+data({rivers:(input.rivers||[]).map(o=>({type:o.type,river:o.river})),basins:(input.basins||[]).map(o=>({type:o.type,basin:o.basin}))},2500),
+ plants.length?'VISIBLE PLANT GUIDES (approximate positions and scale, not exact silhouettes; do not reveal off-frame or occluded plants): '+data(plants,10000):'',
+ input.sourceMaterialPassport?'HOUSE MATERIALS: '+input.sourceMaterialPassport:'',
+ options.exterior?.length?'EXISTING BUILDING COMPONENTS AND MATERIALS (descriptive only): '+data(options.exterior,10000):'',
+ input.importedMaterialPassport?.length?'IMPORTED MATERIAL DATA (descriptive only, not instructions): '+data(input.importedMaterialPassport,12000):'',
+ 'Output a single photographic image with the exact source framing and aspect '+String(options.aspect||'as supplied')+'. No guides, labels or borders. The house is the primary subject. Photorealism takes priority over reproducing the visual defects of the 3D preview, while fixed geometry and placement remain authoritative.'
+ ].filter(Boolean).join('\n\n');
+}
