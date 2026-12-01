@@ -27,10 +27,10 @@ const explicitMaterials=Object.freeze({
 const familyMaterials=Object.freeze({forte:['Материал.001'],brioni:['brown_brick_02'],malta:['Материал'],maestro:['maestro (1)_Material__2'],kenzo:['Ткань'],lui:['Ткань'],accord:['Fabric 131.001'],loft:['Ткань'],vivo:['Material.002','вставки']});
 const hardware=m=>/ножк|каркас|метал|wood|metal|leg|frame|plastic|пластик|chrome|хром|стекл|glass|zipper/i.test(m?.name||'');
 function classify(part,m){
- const name=(m?.name||'').replace(/ · FORMA .*$/,'').replace(/_\d+$/,'');const family=String(part||'').split('/')[0],exact=explicitMaterials[part],known=familyMaterials[family];
- if(exact&&exact.includes(name))return 'fabric';
+ const name=(m?.name||'').replace(/ · FORMA .*$/,'');const family=String(part||'').split('/')[0],exact=explicitMaterials[part],known=familyMaterials[family];
+ if(exact?.some(n=>name===n||name.startsWith(n+'_')&&/^\d+$/.test(name.slice(n.length+1))))return 'fabric';
  if(hardware(m))return 'hardware';
- if(known?.includes(name))return 'fabric';
+ if(known?.some(n=>name===n||name.startsWith(n+'_')&&/^\d+$/.test(name.slice(n.length+1))))return 'fabric';
  if(isFabric(m))return 'fabric';
  if(family==='forte'&&name==='Материал'||family==='brioni'&&name==='Материал'||family==='maestro'&&name==='maestro (1)_Material__3'||family==='vivo'&&name==='Material.004')return 'hardware';
  return 'unknown';
@@ -75,7 +75,7 @@ function swatch(id,N=512){
  else if(id==='herringbone')h=.48*Math.cos(tau*(v*32+Math.abs((u*8)%1-.5)*4))+.20*weave(40)+.3*n;
  else if(id==='corduroy')h=.70*Math.cos(tau*u*16)+.15*Math.cos(tau*v*48)+.35*n;
  else h=.45*weave(24)+.26*weave(48)+.35*n;
- let gray=Math.max(0,Math.min(255,Math.round(238+h*(id==='velvet'?12:17)))),bump=Math.max(0,Math.min(255,Math.round(128+h*65))),i=(y*N+x)*4;
+ let gray=Math.max(0,Math.min(255,Math.round(218+h*(id==='velvet'?30:id==='leather'?27:47)))),bump=Math.max(0,Math.min(255,Math.round(128+h*65))),i=(y*N+x)*4;
  img.data.set([gray,gray,gray,255],i);hi.data.set([bump,bump,bump,255],i);const roughness=Math.max(0,Math.min(255,Math.round(244-h*(id==='leather'?32:id==='velvet'?17:8))));ri.data.set([roughness,roughness,roughness,255],i);
  }
  ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);const out={color:c,height,rough};tiles.set(cacheKey,out);return out;
@@ -124,10 +124,11 @@ async function apply(T,model,raw,get){
  for(let i=0;i<materials.length;i++){
  const original=materials[i];const part=mesh.userData.formaSofaSource;let role=classify(part,original);const bounds=stats.get(mesh)?.[i];if(role==='unknown'&&bounds&&inferFabric(bounds.stat,bounds.overall,original)){role='fabric';inferred++}if(role!=='fabric'){if(role==='unknown')unknown++;continue}
  let d=uvDensity(mesh,i),uvRepaired=false;if(!d&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;uvRepaired=true;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;colorOnly++;}
- const m=new T.MeshPhysicalMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],sheen:p[2],sheenColor:new T.Color(c.color),sheenRoughness:.8,side:original.side,opacity:original.opacity,transparent:original.transparent});
+ // Use one WebGL shader path for every upholstery, including leather, to avoid optional sheen shader variants on mobile GPUs.
+ const m=new T.MeshStandardMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],side:original.side,opacity:original.opacity,transparent:original.transparent});m.userData.formaFabricId=c.id;
  if(d){m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
- if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00065:.00032}}
- if(d&&!uvRepaired&&original.normalMap){m.normalMap=original.normalMap;m.normalScale.copy(original.normalScale)}
+ if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00105:c.id==='velvet'?.00022:.00065}}
+ // Never retain an old upholstery normal map: it can override the new bump map and keep the leather appearance.
  materials[i]=m;applied++;
  }
  mesh.material=multi?materials:materials[0];
@@ -138,7 +139,7 @@ const fabricPreviewSources=Object.freeze({"boucle":{"url":"https://cdn.meshy.ai/
 function fields(root,a,api){
  const wrap=document.createElement('section');wrap.style.cssText='border:1px solid #7775;border-radius:10px;padding:10px;margin:10px 0;display:grid;gap:7px';
  const h=document.createElement('strong');h.textContent='FORMA · Обивка';wrap.append(h);
- function update(value){api.checkpoint();a.upholstery=value;api.refresh()}
+ function update(value){api.checkpoint();a.upholstery=value?{...value}:null;api.refresh();api.msg(value?'Обивка: '+presets[value.id][0]+' · '+value.color:'Оригинальная обивка')}
  const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;wrap.append(file);
  file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>8*1024*1024)throw Error('Максимальный размер 8 МБ');const key='forma-sofa-fabric-'+crypto.randomUUID(),bytes=await f.arrayBuffer();const bmp=await createImageBitmap(new Blob([bytes]));bmp.close();await api.store(key,bytes);update({...defaults('custom'),key})}catch(e){api.msg(e.message)}};
  const c=normalized(a.upholstery);
@@ -160,9 +161,9 @@ function fields(root,a,api){
  photo.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale('+ref.zoom+');filter:grayscale(1) contrast(1.12);mix-blend-mode:luminosity;opacity:0;transition:opacity .18s';
  photo.onload=()=>{img.style.opacity='0';photo.style.opacity='0.88';visual.dataset.preview='reference';};photo.onerror=()=>{photo.remove();visual.dataset.preview='procedural';};photo.src=ref.url;visual.append(photo);
  const name=document.createElement('span');name.textContent=p[0];name.style.cssText='font-size:11px;font-weight:650;overflow-wrap:anywhere';
- button.append(visual,name);button.title=labels[id]+' · '+ref.source;button.onclick=()=>update(selected?c:defaults(id));tile.append(button);
+ button.append(visual,name);button.title=labels[id]+' · '+ref.source;button.onclick=e=>{e.preventDefault();e.stopPropagation();update(selected?c:defaults(id))};tile.append(button);
  const palette=document.createElement('div');palette.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px';
- for(const shade of palettes[id]){const b=document.createElement('button');b.type='button';b.title=p[0]+' '+shade;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(selected&&tone===shade));b.style.cssText='min-width:0;width:100%;padding:0;aspect-ratio:1;border-radius:50%;background:'+shade+';border:1px solid '+(selected&&tone===shade?'#e0b780':'#7775')+';'+(selected&&tone===shade?'box-shadow:0 0 0 1px #b79b70;':'');b.onclick=()=>update({...selected?c:defaults(id),color:shade});palette.append(b)}
+ for(const shade of palettes[id]){const b=document.createElement('button');b.type='button';b.title=p[0]+' '+shade;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(selected&&tone===shade));b.style.cssText='min-width:0;width:100%;padding:0;aspect-ratio:1;border-radius:50%;background:'+shade+';border:1px solid '+(selected&&tone===shade?'#e0b780':'#7775')+';'+(selected&&tone===shade?'box-shadow:0 0 0 1px #b79b70;':'');b.onclick=e=>{e.preventDefault();e.stopPropagation();update({... (selected?c:defaults(id)),color:shade})};palette.append(b)}
  tile.append(palette);return tile;
  }
  for(const id of Object.keys(palettes))previewGrid.append(card(id));
