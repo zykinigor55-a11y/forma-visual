@@ -31,7 +31,7 @@
    for(let part of t){
     for(let f of part.fs){let source=f.map(i=>[...part.vs[i],...part.uv[i]]),poly=clip(clip(source,0,x0,1),0,x1,-1);if(poly.length<3)continue;
      let shade=1;if(type==='lafet'&&part.tex===4&&(role==='jamb'||role==='corner')){let [a,b,c]=source,v=b.map((x,i)=>x-a[i]),q=c.map((x,i)=>x-a[i]),no=[v[1]*q[2]-v[2]*q[1],v[2]*q[0]-v[0]*q[2],v[0]*q[1]-v[1]*q[0]],len=Math.hypot(...no)||1,cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3,cz=(a[2]+b[2]+c[2])/3,nx=Math.abs(no[0])/len,nz=Math.abs(no[2])/len; if(role==='jamb'&&cx>-.156&&Math.abs(cz)>.094&&Math.abs(cz)<.125&&nz>.6&&nx<.99||role==='corner'&&Math.abs(cx)<.345&&Math.abs(cy)>.065&&nx>.12&&nx<.995)shade=.82;}
-     poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy,v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
+     poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy+(type==='lafet'&&role==='corner'?0.004*sy*clamp((.17-Math.abs(v[0]))/.045,0,1)*clamp((.13-v[1])/.05,0,1):0),v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
      let pieces=roofCuts?roofCuts.map(s=>cutPlane(clip(clip(poly,0,s.a,1),0,s.b,-1),v=>s.ha+(s.hb-s.ha)*(v[0]-s.a)/(s.b-s.a)+s.cross*v[2]-s.clearance-v[1])):[poly];
      for(let notch of (type==='lafet'&&role==='corner'?[]:activeNotches))pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
      // Mill the horizontal casing seats into the existing approved lafet surface.
