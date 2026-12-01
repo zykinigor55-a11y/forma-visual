@@ -18,7 +18,7 @@ const sofa=a=>['mbb','mbb-built','mbb-preset'].includes(a?.type);
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function defaults(id){const p=presets[id]||presets.linen;return {id,color:hex(p[3]),tile:p[4],angle:0}}
 function normalized(c){if(!c||!presets[c.id])return null;return {...defaults(c.id),...c,tile:Math.max(10,Math.min(2000,Number(c.tile)||64)),angle:((Number(c.angle)||0)%360+360)%360}}
-const explicitMaterials=Object.freeze({'forte/forte-06.glb':['Материал.001'],'brioni/brioni-01.glb':['brown_brick_02'],'malta/malta-08.glb':['Материал'],'maestro/maestro-04-01.glb':['maestro (1)_Material__2'],'maestro/maestro-03-01.glb':['maestro (1)_Material__2']});
+const explicitMaterials=Object.freeze({'forte/forte-06.glb':['Материал.001'],'brioni/brioni-01.glb':['brown_brick_02'],'malta/malta-08.glb':['Материал'],'maestro/maestro-04-01.glb':['maestro (1)_Material__2']});
 const isFabric=m=>/ткан|обив|кож|велюр|шенилл|букле|fabric|upholster|textile|leather|velvet|linen|cloth|chenille|boucl/i.test(m?.name||'')&&!/ножк|каркас|металл|wood|metal|leg|frame/i.test(m?.name||'');
 function uvDensity(mesh,slot){
  const g=mesh.geometry,p=g.attributes.position,uv=g.attributes.uv,ix=g.index;
