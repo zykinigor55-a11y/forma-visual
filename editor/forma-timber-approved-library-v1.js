@@ -60,6 +60,27 @@
       }
       // V10/V11 log corners already contain the carved shoulder and saddle. Never mill a second continuous seat over the approved template.
      }
+     // Local corner shoulder V44: mill the exposed shoulders, not the original saddle or end face.
+     if(type==='log'&&!roofCuts&&role==='corner'){
+      const cap=width*.145/.626,guard=cap+.025*sx,land=.115*sx,fade=.085*sx,endGuard=.045*sx;
+      for(let [axis,ext] of [[-L/2,extA],[L/2,extB]]){
+       if(ext<=eps)continue;
+       for(let sign of [-1,1]){
+        // Both sides of each crossing, with a protected untouched saddle at the centre.
+        const available=sign<0?axis-lo:hi-axis;
+        const a=guard,b=a+Math.min(.045*sx,fade*.5),c=b+land,d=c+fade;
+        if(available<d+endGuard)continue;
+        const planes=[a,b,c,d].map(q=>axis+sign*q);
+        pieces=pieces.flatMap(poly=>{
+         const distances=poly.map(v=>sign*(v[0]-axis));
+         if(Math.max(...distances)<=a+eps||Math.min(...distances)>=d-eps)return [poly];
+         let cells=[poly];
+         for(let k of planes)cells=cells.flatMap(q=>{let values=q.map(v=>v[0]);return Math.min(...values)>=k-eps||Math.max(...values)<=k+eps?[q]:[clip(q,0,k,1),clip(q,0,k,-1)].filter(p=>p.length>=3)});
+         return cells.map(q=>q.map(v=>{let t=sign*(v[0]-axis),weight=clamp(Math.min((t-a)/(b-a),(d-t)/(d-c)),0,1),z=Math.abs(v[2]);return [v[0],v[1],Math.sign(v[2])*(z-weight*Math.max(0,z-cap)),v[3],v[4]]}));
+        });
+       }
+      }
+     }
      const va=source[1].map((v,i)=>v-source[0][i]),vb=source[2].map((v,i)=>v-source[0][i]),normal=[va[1]*vb[2]-va[2]*vb[1],va[2]*vb[0]-va[0]*vb[2],va[0]*vb[1]-va[1]*vb[0]],nx=Math.abs(normal[0])/(Math.hypot(...normal)||1);
      const axial=nx>.985;const realEndPlanes=[lo,hi,...openings.flatMap(o=>[o.x-o.width/2,o.x+o.width/2])];
      // Continuous metric grain on the assembled crown; separate end grain.
