@@ -18,7 +18,7 @@ const sofa=a=>['mbb','mbb-built','mbb-preset'].includes(a?.type);
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function defaults(id){const p=presets[id]||presets.linen;return {id,color:hex(p[3]),tile:p[4],angle:0}}
 function normalized(c){if(!c||!presets[c.id])return null;return {...defaults(c.id),...c,tile:Math.max(10,Math.min(2000,Number(c.tile)||64)),angle:((Number(c.angle)||0)%360+360)%360}}
-const explicitMaterials=Object.freeze({'forte/forte-06.glb':['Материал.001'],'brioni/brioni-01.glb':['brown_brick_02'],'malta/malta-08.glb':['Материал'],'maestro/maestro-04-01.glb':['maestro (1)_Material__2']});
+const explicitMaterials=Object.freeze({'forte/forte-06.glb':['Материал.001'],'brioni/brioni-01.glb':['brown_brick_02'],'malta/malta-08.glb':['Материал'],'maestro/maestro-04-01.glb':['maestro (1)_Material__2'],'maestro/maestro-03-01.glb':['maestro (1)_Material__2']});
 const isFabric=m=>/ткан|обив|кож|велюр|шенилл|букле|fabric|upholster|textile|leather|velvet|linen|cloth|chenille|boucl/i.test(m?.name||'')&&!/ножк|каркас|металл|wood|metal|leg|frame/i.test(m?.name||'');
 function uvDensity(mesh,slot){
  const g=mesh.geometry,p=g.attributes.position,uv=g.attributes.uv,ix=g.index;
@@ -71,7 +71,7 @@ async function customCanvas(key,get){
 async function apply(T,model,raw,get){
  const c=normalized(raw);if(!c)return {applied:0,skipped:0};
  const p=presets[c.id],maps=c.id==='custom'?{color:await customCanvas(c.key,get)}:swatch(c.id);
- model.updateMatrixWorld(true);let applied=0,skipped=0,unknown=0;
+ model.updateMatrixWorld(true);let applied=0,skipped=0,unknown=0,repaired=0;
  function texture(image,d,isColor){
  let t=new T.CanvasTexture(image);t.wrapS=t.wrapT=T.RepeatWrapping;t.flipY=false;t.colorSpace=isColor?T.SRGBColorSpace:T.NoColorSpace;
  const width=c.tile/1000,height=width*image.height/image.width;
@@ -81,7 +81,7 @@ async function apply(T,model,raw,get){
  if(!mesh.isMesh)return;const multi=Array.isArray(mesh.material),materials=multi?mesh.material.slice():[mesh.material];
  for(let i=0;i<materials.length;i++){
  const original=materials[i];const part=mesh.userData.formaSofaSource;const exact=explicitMaterials[part];if(!(exact?exact.includes(original.name):isFabric(original))){if(!exact&&!/ножк|каркас|металл|метал|wood|metal|leg|frame/i.test(original.name||''))unknown++;continue}
- const d=uvDensity(mesh,i);if(!d){skipped++;continue}
+ let d=uvDensity(mesh,i);if(!d&&part==='maestro/maestro-04-01.glb'&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;continue}
  const m=new T.MeshPhysicalMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],sheen:p[2],sheenColor:new T.Color(c.color),sheenRoughness:.8,side:original.side,opacity:original.opacity,transparent:original.transparent});
  m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
  if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00065:.00032}
@@ -90,7 +90,7 @@ async function apply(T,model,raw,get){
  }
  mesh.material=multi?materials:materials[0];
  });
- return {applied,skipped,unknown};
+ return {applied,skipped,unknown,repaired};
 }
 function fields(root,a,api){
  const wrap=document.createElement('section');wrap.style.cssText='border:1px solid #7775;border-radius:10px;padding:10px;margin:10px 0;display:grid;gap:7px';
