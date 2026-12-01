@@ -84,3 +84,63 @@ export function seedCedar(){
  localStorage.setItem(panoramaKey,JSON.stringify(next));
  localStorage.setItem(rev,'1');return true;
 }
+
+export const cedarForestId='cedar-forest-r15';
+const forestSolar={azimuth:235,elevation:37,strength:1.6,softness:2.5};
+const forestAmbient={...ambient,globalFill:62,clouds:25,cloudDensity:25,haze:14};
+export function cedarForestCameras(doc){
+ const w=doc.site.width,h=doc.site.height,cx=doc.house.x,cf=h-doc.house.y;
+ const pos=[Math.max(2,cx-14),Math.max(1,cf-20)],target=[cx,cf];
+ return [{id:'cedar-forest-hero',name:'01 · Лесная рамка / главный кадр',position:[pos[0]-w/2,1.65,h/2-pos[1]],target:[target[0]-w/2,3.5,h/2-target[1]],lens:29,aspect:'16:9',zoom:1}];
+}
+export function seedCedarForest(){
+ const key='forma-landscape-masterplan-v1-'+cedarForestId;
+ if(localStorage.getItem(key))return true;
+ const source=localStorage.getItem('forma-landscape-masterplan-v1-'+cedarId);
+ if(!source)return false;
+ let doc;try{doc=JSON.parse(source)}catch{return false}
+ if(!doc?.house||!doc.site||!Array.isArray(doc.objects))return false;
+ const W=doc.site.width,H=doc.site.height,cx=doc.house.x,cf=H-doc.house.y,front=cf-doc.house.height/2;
+ const pt=(x,f)=>({x,y:H-f}),objects=[];
+ const cam=cedarForestCameras(doc)[0],px=cam.position[0]+W/2,pf=H/2-cam.position[2];
+ const vx=cx-px,vf=cf-pf,len=Math.hypot(vx,vf),fx=vx/len,ff=vf/len,rx=ff,rf=-fx;
+ function tree(id,species,x,f,height,diameter,variant=1){
+  if(x<.5||x>W-.5||f<.5||f>H-.5)return;
+  objects.push({id:'forest-r15-'+id,catalogId:species,type:['juniper','willow-nana'].includes(species)?'shrubs':'trees',...pt(x,f),height,diameter,rotation:variant*79%360,variant});
+ }
+ // A mature trunk at each edge, not in front of the building.
+ for(const [i,sign] of [-1,1].entries()){
+  const d=5.7,side=sign*3.5;
+  tree('frame-'+i,'pine',px+fx*d+rx*side,pf+ff*d+rf*side,24,9.0,i+1);
+  const d2=9.4,s2=sign*6.7;
+  tree('canopy-'+i,'spruce',px+fx*d2+rx*s2,pf+ff*d2+rf*s2,19,7.2,i+1);
+ }
+ // Use approved species; irregular perimeter planting without covering facade.
+ const oldTrees=doc.objects.filter(o=>['pine','birch','spruce'].includes(o.catalogId)&&((H-o.y)>cf+doc.house.height/2+1||Math.abs(o.x-cx)>doc.house.width/2+2));
+ for(const o of oldTrees)objects.push({...o,id:'forest-r15-'+o.id});
+ for(const [i,[dx,df,sp,ht,dm]] of [[-16,3,'pine',17,5],[-15,9,'spruce',15,4.9],[16,4,'pine',18,5],[15,10,'spruce',16,5.2],[-13,16,'spruce',18,6],[1,18,'pine',18,5.4],[12,16,'pine',17,5.5]].entries())tree('depth-'+i,sp,cx+dx,cf+df,ht,dm,i%3+1);
+ for(const [i,[dx,df,sp,ht,dm]] of [[-8,-.8,'juniper',.58,2.8],[-5.8,-1.1,'juniper',.75,2.5],[-3.5,-1.8,'willow-nana',1.1,2.0],[3.7,-1.1,'willow-nana',1.15,2.1],[6,-1.4,'juniper',.62,2.5],[8,-1.1,'juniper',.55,2.8],[-11,1,'juniper',.6,2.7],[11,1,'willow-nana',1,1.9]].entries())tree('border-'+i,sp,cx+dx,front+df,ht,dm,i%3+1);
+ for(const [i,sign] of [-1,1].entries())for(let j=0;j<3;j++){
+  const d=7+j*1.5,side=sign*(4.4+j*.5);
+  tree('foreground-'+i+'-'+j,'juniper',px+fx*d+rx*side,pf+ff*d+rf*side,.5,2.1,(j+i)%3+1);
+ }
+ // Individual slabs, grass joints. Straight sightline then subtle bend to entry.
+ const start=[px+fx*2,pf+ff*2],mid=[cx-4,front-3.5],end=[cx-1.6,front-.25];
+ let seq=0;
+ for(const [a,b] of [[start,mid],[mid,end]]){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  for(let t=.32;t<L-.15;t+=.88){
+   const u=dx/L,v=dy/L,x=a[0]+u*t,y=a[1]+v*t;
+   objects.push({id:'forest-r15-slab-'+seq++,catalogId:'concrete-pavers',type:'pavers',width:1.48,points:[pt(x-u*.32,y-v*.32),pt(x+u*.32,y+v*.32)]});
+  }
+ }
+ doc={...doc,title:'Сосновая усадьба · Лесная рамка',style:'natural',objects,plantLines:[],buildings:[],atmosphere:{...doc.atmosphere,time:'day',season:'summer',weather:'sunny'}};
+ localStorage.setItem(key,JSON.stringify(doc));
+ localStorage.setItem(key+':media-v1',JSON.stringify(cedarForestCameras(doc).map(c=>({...c,atmosphere:doc.atmosphere,solar:forestSolar,ambient:forestAmbient}))));
+ localStorage.setItem('forma-landscape-3d-sun-v1-'+cedarForestId,JSON.stringify({time:'day',settings:forestSolar}));
+ localStorage.setItem('forma-landscape-3d-sun-v1-'+cedarForestId+'-sakura-light-r257','1');
+ localStorage.setItem('forma-landscape-3d-atmosphere-v1-'+cedarForestId,JSON.stringify(forestAmbient));
+ localStorage.setItem('forma-panorama-r198-'+cedarForestId,JSON.stringify({near:{type:'mixed',distance:55,height:23,rotation:0},far:{type:'hills',distance:700,height:90,rotation:0},haze:10,blur:2,season:'summer'}));
+ localStorage.setItem(key+':nature-r8',JSON.stringify({enabled:true,type:'mixed',density:95,distance:4,transition:90,preview:true}));
+ return true;
+}
