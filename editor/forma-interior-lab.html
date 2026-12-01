@@ -452,7 +452,14 @@ window.addEventListener('message',async e=>{
   }catch(err){e.source.postMessage({type:'forma-mbb-result',ok:false,error:String(err.message)},e.origin)}
 });
 
-async function sanHas(key){let db=sanDB||=await sanOpenDB();return new Promise((resolve,reject)=>{let req=db.transaction('assets').objectStore('assets').count(key);req.onsuccess=()=>resolve(req.result>0);req.onerror=()=>reject(req.error)})}
+const FORMA_ONLINE_SANITARY_V1=new Set(["01-toto-sp.glb","02-geberit-icon-square.glb","03-duravit-vero-air.glb","04-laufen-kartell.glb","05-vb-subway.glb","01-square-black.glb","02-square-bronze.glb","03-soft-graphite.glb","04-square-chrome.glb","05-round-brass.glb","06-round-steel.glb"]);
+const formaOnlinePending=new Map();
+async function formaOnlineSanitary(key){
+ if(formaOnlinePending.has(key))return formaOnlinePending.get(key);
+ const job=(async()=>{const r=await fetch('./assets/interior-approved-v1/'+encodeURIComponent(key));if(!r.ok)throw Error('GLB HTTP '+r.status);const b=await r.arrayBuffer(),v=new DataView(b);if(b.byteLength<20||v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==b.byteLength)throw Error('Некорректный GLB');await sanStore(key,b).catch(()=>{});return b;})();
+ formaOnlinePending.set(key,job);try{return await job}finally{formaOnlinePending.delete(key)}
+}
+async function sanHas(key){if(FORMA_ONLINE_SANITARY_V1.has(key))return true;let db=sanDB||=await sanOpenDB();return new Promise((resolve,reject)=>{let req=db.transaction('assets').objectStore('assets').count(key);req.onsuccess=()=>resolve(req.result>0);req.onerror=()=>reject(req.error)})}
 async function mbbDimensions(buf){
   if(buf.byteLength>30*1024*1024)throw Error('Модель МББ больше 30 МБ: оптимизируйте GLB.');
   const [T,L]=await Promise.all([import('https://esm.sh/three@0.180.0'),import('https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js')]);
@@ -467,7 +474,7 @@ async function mbbDimensions(buf){
 let sanDB=null,sanReady=new Set(),sanRenderer=null,sanFrame=0,sanGeneration=0,sanCleanup=null;
 function sanOpenDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open('forma-approved-sanitary-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('assets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function sanStore(key,bytes){let db=sanDB||=await sanOpenDB();return new Promise((resolve,reject)=>{let tx=db.transaction('assets','readwrite');tx.objectStore('assets').put(bytes,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-async function sanGet(key){let db=sanDB||=await sanOpenDB();return new Promise((resolve,reject)=>{let req=db.transaction('assets').objectStore('assets').get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function sanGet(key){let local;try{let db=sanDB||=await sanOpenDB();local=await new Promise((resolve,reject)=>{let req=db.transaction('assets').objectStore('assets').get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}catch(e){if(!FORMA_ONLINE_SANITARY_V1.has(key))throw e}if(local!=null)return local;if(FORMA_ONLINE_SANITARY_V1.has(key))return formaOnlineSanitary(key);return local}
 async function sanSync(){await mbbLoadAssemblies().catch(()=>{});for(let a of SAN){if(a.type==='mbb-preset'){continue}else if(a.type==='mbb'){const m=await sanGet(a.key+'-metadata');if(m&&await sanHas(a.file)){Object.assign(a,m);sanReady.add(a.key)}else sanReady.delete(a.key)}else if(a.type==='vanity'||await sanHas(a.file))sanReady.add(a.key)}sanCards()}
 function sanCards(){let g=$('sanGrid');g.replaceChildren();let f=$('sanFilter').value;$('sanImport').hidden=f==='mbb';let visible=SAN.filter(a=>f==='all'?!['dining','mbb','mbb-built','mbb-preset'].includes(a.type):f==='mbb'?a.type==='mbb-preset':a.type===f||f==='mixer'&&a.type==='wallmixer');$('assetCatalogTitle').textContent=f==='mbb'?'FORMA · МЕБЕЛЬ БРАТЬЕВ БАЖЕНОВЫХ':f==='dining'?'FORMA · DINING V03':'FORMA · САНТЕХНИКА';$('sanStatus').textContent=f==='mbb'?'МББ · 20 готовых комплектаций · выберите диван и установите на план.':'Доступно: '+visible.filter(a=>sanReady.has(a.key)).length+' / '+visible.length+(f==='dining'?' · Импортируйте архив FORMA_DINING_COLLECTION_V03.zip один раз.':' точных GLB. Сантехнику можно расставлять по габаритам без импорта; точные модели заменят схемы после импорта.');for(let a of visible){let c=document.createElement('article');c.className='sanCard';if(a.type==='mbb-preset'){mbbPresetCard(c,a);g.append(c);continue}if(a.type==='mbb'){mbbCard(c,a);g.append(c);continue}let icon=document.createElement('div');icon.className='sanIcon';icon.textContent=a.type==='dining'?'▰':a.type==='vanity'?'▤':a.type==='shower'?'♒':a.type==='wc'?'◉':a.type==='basin'?'▱':a.type==='bidet'?'⌁':'╭';let h=document.createElement('h4');h.textContent=a.name;let p=document.createElement('small');p.textContent=({wc:'WC V4',bidet:'BIDET V3',basin:'BASINS V3',mixer:'MIXERS V2',wallmixer:'MIXERS V2 · настенный',shower:'SHOWERS V2',vanity:'VANITY V3 · параметрическая',dining:'DINING V03 · GLB'}[a.type])+' · '+Math.round(a.width*1000)+' × '+Math.round(a.length*1000)+' мм';let ready=sanReady.has(a.key)||a.type==='vanity',proxy=!ready&&r29SanPlan(a);if(proxy)p.textContent+=' · схема (GLB не загружен)';let view=document.createElement('button');view.textContent=ready?'Проверить 3D':'Проверить схему 3D';view.disabled=!ready&&!proxy;view.onclick=()=>sanShow(a);let place=document.createElement('button');place.textContent='Установить на план';place.disabled=!ready&&!proxy;place.onclick=()=>{$('sanDialog').close();sanActive=a;choose('sanitary');msg(a.type==='shower'?'Нажмите на стену со стороны душевой: '+a.name:'Укажите положение: '+a.name)};c.append(icon,h,p,view,place);g.append(c)}}
 
@@ -1273,4 +1280,4 @@ function r33Init(){$('r33Chain').onclick=()=>{r33Chain=!r33Chain;$('r33Chain').c
 
 r29Init();r33Init();
 refresh();
-</script><script src="./forma-catalog-cards-v1.js?v=1"></script></body></html>
+</script><script src="./forma-catalog-cards-v1.js?v=2"></script></body></html>
