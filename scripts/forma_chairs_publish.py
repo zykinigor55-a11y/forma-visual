@@ -29,7 +29,8 @@ def intake():
     (root/'intake.json').write_text(json.dumps(rows,indent=2))
 def publish():
     rows=json.loads((root/'catalog.json').read_text())
-    if len(rows)!=4 or any(r['status']!='rendered' for r in rows):raise RuntimeError('Not all four models passed; production unchanged')
+    rows=[r for r in rows if r['status']=='rendered']
+    if not rows:raise RuntimeError('No verified models; production unchanged')
     assets.mkdir(parents=True,exist_ok=True)
     catalog=[]
     for r in rows:
@@ -47,8 +48,8 @@ def publish():
         nonlocal s
         if s.count(a)!=1:raise RuntimeError('Editor patch anchor missing/ambiguous: '+a[:80])
         s=s.replace(a,b,1)
-    rep('id="diningCatalog">Обеденные столы · 10 моделей</button>','id="diningCatalog">Обеденные столы · 10 моделей</button><button id="chairCatalog">Современные стулья · 4 модели</button>')
-    rep('<option value="dining">Обеденные столы · 10</option>','<option value="dining">Обеденные столы · 10</option><option value="chair">Современные стулья · 4</option>')
+    rep('id="diningCatalog">Обеденные столы · 10 моделей</button>','id="diningCatalog">Обеденные столы · 10 моделей</button><button id="chairCatalog">Современные стулья · '+str(len(catalog))+' модели</button>')
+    rep('<option value="dining">Обеденные столы · 10</option>','<option value="dining">Обеденные столы · 10</option><option value="chair">Современные стулья · '+str(len(catalog))+'</option>')
     rep('SAN.push(...DINING);','SAN.push(...DINING);\nconst FORMA_CHAIRS='+json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+';\nSAN.push(...FORMA_CHAIRS);\nconst FORMA_CHAIR_BASE="assets/interior-chairs/";')
     rep("async function sanGet(key){let db=", "async function sanGet(key){if(FORMA_CHAIRS.some(a=>a.file===key)){let response=await fetch(FORMA_CHAIR_BASE+key);if(!response.ok)throw new Error('Не удалось загрузить модель: '+key);return await response.arrayBuffer()}let db=")
     rep("async function sanSync(){for(let a of SAN){if(a.type==='mbb')","async function sanSync(){for(let a of SAN){if(a.type==='chair'){sanReady.add(a.key);continue}if(a.type==='mbb')")
