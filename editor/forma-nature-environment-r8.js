@@ -64,3 +64,32 @@ export function photoFreedomR10(input={},options={}){
  'Output a single photographic image with the exact source framing and aspect '+String(options.aspect||'as supplied')+'. No guides, labels or borders. The house is the primary subject. Photorealism takes priority over reproducing the visual defects of the 3D preview, while fixed geometry and placement remain authoritative.'
  ].filter(Boolean).join('\n\n');
 }
+
+/* R12 ordinary Photo: concise photographer brief, no per-plant coordinates,
+ * shader dumps, dormant climate parameters, or exact preview-silhouette locks.
+ */
+export function photoFreedomR12(input={},options={}){
+ const a=input.atmosphere||{},l=input.lawnTemplate||{},n=normalizeNature(input.naturalEnvironment||{});
+ const season={summer:'summer',winter:'winter',autumn:'autumn',spring:'spring'}[a.season]||'the source season';
+ const weather=({'sunny':'sunny daylight conditions','overcast':'soft overcast conditions','after-rain':'after rain, naturally wet surfaces','rain':'rain and realistic wet surfaces','fog':'natural fog','snow':'snowfall and snow-covered surfaces'})[a.weather]||'the selected weather';
+ const time=({day:'daytime',morning:'morning',evening:'evening',night:'night',dawn:'dawn',dusk:'dusk'})[a.time]||'the source time of day';
+ const plantNames={pine:'Scots pines',birch:'silver birches',oak:'oaks',juniper:'low spreading junipers with fine dense evergreen needle/scale foliage', 'willow-nana':'rounded dwarf willows with small narrow leaves','thuja-smaragd':'upright Smaragd thujas',spruce:'spruce trees'};
+ const species=[...new Set((input.photoAnchors||[]).filter(o=>['tree','shrub','plant','ornamental-grass'].includes(o.kind)).map(o=>plantNames[o.catalogId]||String(o.label||o.catalogId||'')).filter(Boolean))];
+ const lawnNames={universal:'natural everyday garden lawn',forest:'natural forest lawn',clover:'lawn with clover',dandelion:'lawn with dandelions',wheat:'field grasses'};
+ const grassHeight=Number(l.bladeHeightM);
+ const grass=l.visible===false?'Respect the existing seasonal ground cover.':'Rebuild the existing lawn as real '+(lawnNames[l.profile]||String(l.profile||'garden grass'))+(Number.isFinite(grassHeight)&&grassHeight>0?', about '+Math.round(grassHeight*1000)/10+' cm tall':'')+', with natural density and tonal variation.';
+ const preset=NATURE_TYPES.find(t=>t[0]===n.type);
+ const forest=n.enabled?'Beyond the plot, create '+preset[2]+' '+(n.density>=75?'Dense':'Moderately open')+' layered woodland, density '+n.density+'%, starting about '+n.distance+' m outside the plot, with '+(n.transition>=65?'a soft irregular natural edge':'a defined natural edge')+'.':'Reconstruct the existing background naturally, preserving its selected character.';
+ const cedar=String(input.sourceMaterialPassport||'').includes('CEDARHOUSE V14')?'Materials: honey-amber natural cedar lafet with hewn corner notches and timber posts; dark graphite metal tile roof, black trim and rainwater hardware, dark natural slate plinth and steps, dark timber decking, black window frames. Make all material surfaces genuinely photographic.':'Keep the visible material types, locations and base colors. Reconstruct real wood grain, stone texture, metal roughness and glass reflections as appropriate.';
+ const hasWater=(input.rivers||[]).length||(input.basins||[]).length;
+ return [
+ 'R12 — Convert this 3D architectural preview into a genuine professional photograph of a real completed property. Reconstruct the image photographically, not a CGI repaint.',
+ 'Keep exactly the same camera, crop, building geometry and construction details, paths, lights, terrain and positions of all planted groups. Keep the material types and base colors. Do not redesign the house.',
+ 'Replace all artificial trees and shrubs with convincing real specimens of the same species, approximately the same height, spread and overall habit, rooted in the same places. Freely rebuild crowns, branches, fine foliage, bark and natural density. '+(species.length?'Plants visible: '+species.join('; ')+'. ':'')+'Use natural contact shadows and realistic plant structure rather than copying polygon shapes.',
+ grass+' '+forest,
+ cedar,
+ 'Lighting: '+season+', '+time+', '+weather+'. Respect the selected sun direction. Use natural exposure, believable indirect light, subtle atmospheric depth and restrained colors. No excessive saturation, HDR or sharpening.',
+ hasWater?'Keep existing water boundaries, seasonal state and natural reflections.':'',
+ 'The final image should look like a photograph taken on a real camera, while the original architecture and layout remain recognizable and unchanged.'
+ ].filter(Boolean).join('\n\n');
+}
