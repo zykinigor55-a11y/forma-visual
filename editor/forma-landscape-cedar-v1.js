@@ -144,3 +144,44 @@ export function seedCedarForest(){
  localStorage.setItem(key+':nature-r8',JSON.stringify({enabled:true,type:'mixed',density:95,distance:4,transition:90,preview:true}));
  return true;
 }
+
+/* R16 editorial shot list. Only camera storage is migrated, never scene geometry. */
+export function cedarEditorialCamerasR16(doc){
+ const w=doc.site.width,h=doc.site.height,cx=doc.house.x,cf=h-doc.house.y,hw=doc.house.width/2,hd=doc.house.height/2;
+ const front=cf-hd, left=cx-hw,right=cx+hw;
+ const clamp=(v,max)=>Math.min(max-.6,Math.max(.6,v));
+ const pos=(x,f,y)=>[clamp(x,w)-w/2,y,h/2-clamp(f,h)];
+ const aim=(x,f,y)=>[x-w/2,y,h/2-f];
+ const base={...doc.atmosphere?.effects};
+ const make=(id,name,x,f,y,tx,tf,ty,lens,season='summer',weather='sunny',time='day',az=310,el=37)=>{
+  const winter=season==='winter',wet=weather==='after-rain',blue=time==='blue-hour';
+  const effects={...base,...(winter?{snowTrees:76,snowShrubs:86,snowRoofs:94,snowObjects:80,snowGround:100,snowDepth:26,snowRelief:70,snowDrifts:65,pathClear:95,pathDust:15,pathBanks:75,pathBankHeight:18,snowfall:0,winterHaze:25}:{}),...(wet?{rainIntensity:0,surfaceWetness:92,puddles:38,rainMist:16}:{})};
+  return {id:'cedar-editorial-'+id,name,position:pos(x,f,y),target:aim(tx,tf,ty),lens,aspect:'16:9',zoom:1,
+   atmosphere:{...doc.atmosphere,time,season,weather,effects,interior:{...doc.atmosphere?.interior,lightsEnabled:blue,autoWeather:false,visibility:'partial',brightness:blue?180:65,temperature:'warm',windowGlow:blue?78:45}},
+   solar:{azimuth:az,elevation:el,strength:blue?1:weather==='sunny'?1.45:.85,softness:weather==='sunny'?2.8:4.7},
+   ambient:{...forestAmbient,globalFill:blue?60:weather==='sunny'?70:85,clouds:weather==='sunny'?25:82,cloudDensity:weather==='sunny'?22:80,haze:winter?23:wet?18:12}};
+ };
+ const hero=cedarForestCameras(doc)[0];
+ const hx=hero.position[0]+w/2,hf=h/2-hero.position[2];
+ return [
+ make('01','01 · Главный фасад / обложка',cx+2.5,front-18,1.65,cx,cf-2,3.5,25),
+ make('02','02 · Три четверти / терраса',right+10,front-14,1.72,cx,cf-1,3.6,28,'summer','sunny','day',55,36),
+ make('03','03 · Лесная рамка / глубина',hx,hf,1.65,cx,cf,3.5,29),
+ make('04','04 · Сад / боковой фасад',right+11,cf+6,1.7,cx,cf,3.2,30,'summer','sunny','day',70,34),
+ make('05','05 · Дрон / лесная усадьба',left-9,front-13,14,cx,cf,1.5,24),
+ make('06','06 · Крупно / вход и столбы',cx-3,front-7,1.55,cx-1.2,front+.5,2.5,45),
+ make('07','07 · Крупно / рубленый угол',left-4,front-5.8,1.68,left+.6,front+.9,2.3,48,'summer','sunny','day',300,35),
+ make('08','08 · Синий час / тёплые окна',hx,hf,1.65,cx,cf,3.5,29,'summer','overcast','blue-hour',285,-6),
+ make('09','09 · Зима / главный фасад',cx+2.5,front-18,1.65,cx,cf-2,3.5,25,'winter','overcast','day',315,24),
+ make('10','10 · Зима / лес и объём',right+10,front-14,1.72,cx,cf-1,3.6,28,'winter','sunny','day',55,23),
+ make('11','11 · Осень / холодный день после дождя',hx+1.6,hf+1.2,1.65,cx,cf,3.4,28,'autumn','after-rain','day',310,26)
+ ];
+}
+export function installCedarEditorialR16(doc){
+ const key='forma-landscape-masterplan-v1-'+cedarForestId+':media-v1',rev=key+':editorial-r16';
+ if(localStorage.getItem(rev)==='1')return false;
+ const old=localStorage.getItem(key);
+ if(old)localStorage.setItem(key+':backup-before-editorial-r16',old);
+ localStorage.setItem(key,JSON.stringify(cedarEditorialCamerasR16(doc)));
+ localStorage.setItem(rev,'1');return true;
+}
