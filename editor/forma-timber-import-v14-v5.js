@@ -28,7 +28,7 @@ function rebuild(project,pack){
     q=clip(q,p=>{let h=roofY(p[0],p[2]);return Number.isFinite(h)?h-p[1]:100});if(q.length<3)continue;
     if((b<a)!==(axis===2))q.reverse();
     if(project.meta?.customWoodTextures&&endFace)q=q.map(p=>[...p.slice(0,3),clamp(.5+(p[side]-center)/width*.9,.01,.99),clamp(.5+(p[1]-cy)/(spec.pitch*1.14)*.9,.01,.99)]);
-    for(let j=1;j<q.length-1;j++){let tri=[q[0],q[j],q[j+1]],a=tri[1].map((v,i)=>v-tri[0][i]),b=tri[2].map((v,i)=>v-tri[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=Math.hypot(...n)||1,cut=!!project.meta?.customWoodTextures&&!endFace&&['corner','jamb'].includes(role)&&Math.abs(n[axis])/L>.16&&Math.abs(n[axis])/L<.985;addTri(id,endFace,tri,cut)}
+    for(let j=1;j<q.length-1;j++){let tri=[q[0],q[j],q[j+1]],a=tri[1].map((v,i)=>v-tri[0][i]),b=tri[2].map((v,i)=>v-tri[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=Math.hypot(...n)||1,cut=!!project.meta?.customWoodTextures&&!endFace&&['corner','jamb'].includes(role)&&Math.abs(n[axis])/L>.16&&Math.abs(n[axis])/L<.985;if(cut){let angle=Math.atan2(n[side],n[axis]),k=Math.abs(Math.cos(angle)),z0=tri.reduce((t,v)=>t+v[side],0)/3,ax0=tri.reduce((t,v)=>t+v[axis],0)/3;tri=tri.map(v=>[...v.slice(0,3),clamp(.5+(v[side]-center)/width*.78+(v[axis]-ax0)*Math.sin(angle)/width*.35,.01,.99),clamp(.5+(v[1]-cy)/(spec.pitch*1.14)*.9,.01,.99)])}addTri(id,endFace,tri,cut)}
    }
   }
   function edge(e,d,start,sign){let role=e[0];if(role==='corner'){let ext=d*e[1]/(e[1]+.32*sx),mid=start+sign*ext;emit('corner',-.43,0,start,mid);emit('corner',0,.32,mid,start+sign*d)}
@@ -49,7 +49,7 @@ function textures(project){let t=project.meta?.customWoodTextures||project.meta?
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let v of p.vs)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}
  let a=hi[0]-lo[0]>=hi[2]-lo[2]?0:2,side=2-a,center=(lo[side]+hi[side])/2,pitch=project.meta.repairV14?.pitch||.4;
  if(p.group==='timber_end'||p.textureKind===5){p.textureKind=5;continue}
- p.textureKind=p.group==='timber_cut'?7:4;
+ if(p.group==='timber_cut'){p.textureKind=7;p.atlasShade=.98;continue}p.textureKind=4;
  if(isPost){let x=(lo[0]+hi[0])/2,z=(lo[2]+hi[2])/2,R=(hi[0]-lo[0]+hi[2]-lo[2])/4;p.uv=p.vs.map(v=>[(v[1]-lo[1])/2.4,Math.atan2(v[2]-z,v[0]-x)*R/.8]);}
  else if(isWall){p.uv=p.vs.map(v=>[v[a]/2.4+v[1]*.19+(Number(p.id.split('-').at(-1))||0)*.173,v[1]/.8]);}
  else if(!p.uv||p.uv.length!==p.vs.length)p.uv=p.vs.map(v=>[v[a]/2.4,v[1]/.8+v[side]/.8]);
