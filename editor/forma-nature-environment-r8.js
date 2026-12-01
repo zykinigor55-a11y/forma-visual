@@ -93,3 +93,26 @@ export function photoFreedomR12(input={},options={}){
  'The final image should look like a photograph taken on a real camera, while the original architecture and layout remain recognizable and unchanged.'
  ].filter(Boolean).join('\n\n');
 }
+
+/* R13: retain R12's successful botanical freedom and compact photographic
+ * brief; improve built-material response and physically coherent light.
+ * No raw shader data, per-plant coordinates or new 3D scene geometry.
+ */
+export function photoFreedomR13(input={},options={}){
+ const a=input.atmosphere||{};
+ const cedar=String(input.sourceMaterialPassport||'').includes('CEDARHOUSE V14');
+ const materialDetail=cedar?
+ 'Photograph the actual cedar lafet: tactile longitudinal wood fibers, subtle natural grain and tonal variation, matte honey-amber finish; real end grain only on exposed ends, with existing hewn corner cuts and joinery intact. Dark graphite metal tiles have realistic restrained metallic reflections and shadowed overlaps. Dark slate plinth and steps show layered mineral texture, natural relief and physically grounded edges. Black frames and glazing show credible exterior reflections and interior depth. Preserve the existing trim, decking and construction details; no invented seams, damage or artificial aging.':
+ 'Photograph each existing building material according to its real physical character: true-scale grain and matte wood fibers, mineral relief for stone, realistic metal reflections, believable glass transparency and interior depth where present. Preserve the selected finish, base color and construction joints. Do not add materials, damage or artificial aging.';
+ const sky= a.weather==='sunny'?
+ 'Use coherent sunlight from the selected direction, with readable shadow penumbra and soft sky fill, not harsh black shadows.':
+ a.weather==='overcast'?
+ 'Use broad soft skylight, subtle directional modeling, and natural low-contrast shadows without inventing direct sunshine.':
+ 'Respect the selected weather, sky and time; model soft or directional shadows only as physically appropriate.';
+ const lightDetail= 'LIGHT AS REAL PHOTOGRAPHY: '+sky+' Natural contact shadows beneath eaves, at beam and post joints, in window recesses, along the plinth and beneath plants. Subtle reflected light from the ground and surrounding vegetation, credible surface reflections, realistic exposure with retained highlight and shadow detail. Natural white balance, gentle tonal rolloff and restrained contrast; no flat ambient illumination, artificial AO outlines, cinematic color cast, excessive saturation or HDR halos. Keep the whole architectural subject naturally sharp without invented depth-of-field blur.';
+ return photoFreedomR12(input,options)
+  .replace(/^R12 —/,'R13 —')
+  .split('\n\n')
+  .map(line=>line.startsWith('Materials:')||line.startsWith('Keep the visible material types,')?line+' '+materialDetail:line.startsWith('Lighting:')?line+' '+lightDetail:line)
+  .join('\n\n');
+}
