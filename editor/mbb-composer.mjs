@@ -24,30 +24,26 @@ function fit(top=false){let b=bounds();if(b.isEmpty())b=new T.Box3(new T.Vector3
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}new ResizeObserver(resize).observe(canvas);resize();
 renderer.setAnimationLoop(()=>{controls.update();helper?.update();renderer.render(scene,camera)});
 const status=t=>$('status').textContent=t;
+let restoreToken=0;
+const dbP=new Promise((resolve,reject)=>{const q=indexedDB.open('forma-mbb-packs-v2',1);q.onupgradeneeded=()=>q.result.createObjectStore('packs');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+async function stored(key,bytes){const db=await dbP;return new Promise((resolve,reject)=>{const tx=db.transaction('packs',bytes?'readwrite':'readonly'),s=tx.objectStore('packs'),r=bytes?s.put(bytes,key):s.get(key);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);r.onerror=()=>reject(r.error)})}
+async function parsePack(bytes,Zip){const z=await Zip.loadAsync(bytes),entry=z.file('manifest.json');if(!entry)throw Error('Нет manifest.json');const m=JSON.parse(await entry.async('string'));if(m.version!==1||!families.includes(m.collection)||!Array.isArray(m.modules)||!m.modules.length||m.modules.length>100)throw Error('Некорректный паспорт коллекции');const ids=new Set();for(const a of m.modules){if(!/^[a-z0-9-]+$/.test(a.id)||ids.has(a.id)||a.file!==a.id+'.glb'||!z.file(a.file)||![a.width,a.depth,a.height,a.triangles].every(Number.isFinite)||Math.min(a.width,a.depth,a.height)<=0||a.triangles<1||a.triangles>32000)throw Error('Некорректная секция');ids.add(a.id)}return {z,m}}
+async function restore(){const token=++restoreToken,key=$('family').value;manifest=zip=null;$('modules').textContent='Загрузка локальной библиотеки…';try{const bytes=await stored(key);if(token!==restoreToken)return;if(!bytes){$('modules').textContent='Нет архива этой коллекции. Импортируйте общий ZIP один раз.';status('Модели этой коллекции пока не импортированы.');return}const {default:Zip}=await import('https://esm.sh/jszip@3.10.1');const {z,m}=await parsePack(bytes,Zip);if(token!==restoreToken)return;zip=z;manifest=m;$('modules').replaceChildren();for(const a of m.modules){const b=document.createElement('button'),label=document.createElement('span'),d=document.createElement('small');label.textContent=a.sourceObject;d.textContent=(a.role==='configuration'?'Готовая комплектация · ':'')+[a.width,a.depth,a.height].map(n=>Math.round(n*1000)).join(' × ')+' мм';b.append(label,d);b.onclick=()=>add(a);$('modules').append(b)}status('Загружено '+m.modules.length+' 3D-объектов. '+(m.missingTextures?.length?'Есть недостающие текстуры.':'Выберите секцию.'))}catch(e){if(token===restoreToken){$('modules').textContent='Ошибка загрузки';status(e.message)}}}
+
 function dispose(o){o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}}})}
 function clear(){if(helper){scene.remove(helper);helper.geometry.dispose();helper.material.dispose();helper=null}for(const a of items){group.remove(a.node);dispose(a.node)}items=[];selected=null;refresh()}
 function refresh(){
   $('placed').replaceChildren();for(const a of items){const b=document.createElement('button');b.textContent=a.sourceObject+' · '+Math.round(a.width*1000)+' мм';b.classList.toggle('active',a===selected);b.onclick=()=>select(a);$('placed').append(b)}
   const tris=items.reduce((n,a)=>n+a.triangles,0),collision=items.some((a,i)=>items.slice(i+1).some(b=>overlaps(a,b)));
-  $('save').disabled=$('download').disabled=loading||!items.length||tris>180000;
+  $('save').disabled=$('download').disabled=loading||!items.length||tris>180000;$('capture').disabled=loading||!items.length;
   for(const k of ['x','z','rotation','turn','remove'])$(k).disabled=!selected;
   if(selected){$('x').value=Math.round(selected.x*1000);$('z').value=Math.round(selected.z*1000);$('rotation').value=selected.angle}
   status(items.length?items.length+' секц. · '+Math.round(tris).toLocaleString('ru-RU')+' треугольников'+(tris>180000?' · превышен бюджет':collision?' · проверьте возможное пересечение':' · габаритные стыки'):'Выберите секцию из списка.');
 }
 function select(a){selected=a;if(helper){scene.remove(helper);helper.geometry.dispose();helper.material.dispose();helper=null}if(a){helper=new T.BoxHelper(a.node,0xba9863);scene.add(helper)}refresh()}
 function apply(a){a.node.position.set(a.x,0,a.z);a.node.rotation.y=-a.angle*Math.PI/180;a.node.updateMatrixWorld(true);refresh()}
-$('family').onchange=()=>{if(items.length&&!confirm('Очистить текущую комплектацию?')){$('family').value=manifest.collection;return}clear();manifest=zip=null;$('modules').textContent='Импортируйте архив выбранной коллекции';source()};
-$('pack').onchange=async e=>{try{
-  const file=e.target.files[0];if(!file)return;if(file.size>500*1024*1024)throw Error('Архив превышает 500 МБ');
-  if(items.length&&!confirm('Заменить текущий набор секций?'))return;
-  const {default:JSZip}=await import('https://esm.sh/jszip@3.10.1');
-  const z=await JSZip.loadAsync(await file.arrayBuffer());const m=JSON.parse(await z.file('manifest.json').async('string'));
-  if(m.version!==1||m.collection!==$('family').value||!Array.isArray(m.modules)||!m.modules.length||m.modules.length>100)throw Error('Архив не соответствует выбранной коллекции');
-  const ids=new Set();for(const a of m.modules){if(!/^[a-z0-9-]+$/.test(a.id)||ids.has(a.id)||a.file!==a.id+'.glb'||!z.file(a.file)||![a.width,a.depth,a.height,a.triangles].every(Number.isFinite)||Math.min(a.width,a.depth,a.height)<=0||a.triangles>32000)throw Error('Некорректный модуль');ids.add(a.id)}
-  clear();manifest=m;zip=z;$('modules').replaceChildren();
-  for(const a of m.modules){const b=document.createElement('button'),label=document.createElement('span'),d=document.createElement('small');label.textContent=a.sourceObject;d.textContent=[a.width,a.depth,a.height].map(n=>Math.round(n*1000)).join(' × ')+' мм';b.append(label,d);b.onclick=()=>add(a);$('modules').append(b)}
-  status('Доступно '+m.modules.length+' секций-кандидатов. '+(m.missingTextures?.length?'Проверьте недостающие текстуры.':'Выберите секцию.'));
-}catch(err){status('Ошибка импорта: '+err.message)}finally{e.target.value=''}};
+$('family').onchange=()=>{if(items.length&&!confirm('Очистить текущую комплектацию?')){$('family').value=manifest.collection;return}clear();source();restore()};
+$('pack').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>500*1024*1024)throw Error('Архив слишком большой');if(items.length&&!confirm('Заменить текущую комплектацию?'))return;status('Сохранение библиотеки…');const {default:Zip}=await import('https://esm.sh/jszip@3.10.1'),bytes=await file.arrayBuffer(),z=await Zip.loadAsync(bytes),accepted=[];if(z.file('manifest.json')){const {m}=await parsePack(bytes,Zip);await stored(m.collection,bytes);accepted.push(m.collection)}else{const files=Object.values(z.files).filter(x=>!x.dir&&/^MBB_[A-Z]+_MODULES\.zip$/.test(x.name));if(!files.length||files.length>10)throw Error('Нет коллекций');for(const p of files){const bytes=await p.async('arraybuffer'),{m}=await parsePack(bytes,Zip);await stored(m.collection,bytes);accepted.push(m.collection)}}clear();if(!accepted.includes($('family').value))$('family').value=accepted[0];source();await restore()}catch(err){status('Ошибка импорта: '+err.message)}finally{e.target.value=''}};
 async function add(a){
  if(loading)return;loading=true;try{
   status('Загрузка '+a.sourceObject+'…');const buf=await zip.file(a.file).async('arraybuffer');if(buf.byteLength>30*1024*1024)throw Error('Секция слишком тяжёлая');
@@ -58,7 +54,7 @@ async function add(a){
   if(tris>32000){dispose(node);throw Error('Превышен лимит полигонов')}
   node.position.set(-c.x,-b.min.y,-c.z);const pivot=new T.Group();pivot.add(node);group.add(pivot);
   const entry={...a,triangles:tris,uid:++serial,node:pivot,angle:0};Object.assign(entry,snapPosition(selected||items.at(-1),entry,$('snap').value));items.push(entry);apply(entry);select(entry);fit();
- }catch(err){status('Ошибка секции: '+err.message)}finally{loading=false;$('save').disabled=$('download').disabled=!items.length||items.reduce((n,a)=>n+a.triangles,0)>180000}
+ }catch(err){status('Ошибка секции: '+err.message)}finally{loading=false;$('save').disabled=$('download').disabled=!items.length||items.reduce((n,a)=>n+a.triangles,0)>180000;$('capture').disabled=!items.length}
 }
 for(const k of ['x','z','rotation'])$(k).onchange=()=>{if(!selected)return;const value=Number($(k).value);if(!Number.isFinite(value))return;if(k==='rotation')selected.angle=value;else selected[k]=value/1000;apply(selected)};
 $('turn').onclick=()=>{if(selected){selected.angle=(selected.angle+90)%360;apply(selected)}};
@@ -69,4 +65,5 @@ async function exportBuffer(){if(!items.length)throw Error('Нет секций'
 $('download').onclick=async()=>{try{const buf=await exportBuffer(),url=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=url;a.download='mbb-'+$('family').value+'-assembly.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){status(e.message)}};
 $('save').onclick=async()=>{try{if(!window.opener)throw Error('Откройте конструктор из редактора FORMA или скачайте GLB.');const buf=await exportBuffer();$('save').disabled=true;status('Передача комплектации в редактор…');window.opener.postMessage({type:'forma-mbb-assembly',collection:$('family').value,name:$('name').value,buffer:buf},location.origin,[buf])}catch(e){status(e.message)}};
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.opener||e.data?.type!=='forma-mbb-result')return;if(e.data.ok){status('Готово. Перейдите в редактор и укажите место установки.');window.close()}else{status(e.data.error);$('save').disabled=false}});
-fit();
+$('capture').onclick=()=>{if(!items.length)return;const old=helper?.visible;try{if(helper)helper.visible=false;renderer.render(scene,camera);canvas.toBlob(blob=>{if(!blob){status('Ошибка PNG');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FORMA-MBB-'+$('family').value+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},'image/png')}finally{if(helper)helper.visible=old}};
+fit();refresh();restore();
