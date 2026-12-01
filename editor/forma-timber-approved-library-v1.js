@@ -38,10 +38,10 @@
      if(type==='lafet'&&role==='jamb')poly=poly.map(v=>snapSection(v,joinSections[reverse?0:1],clamp(1-(v[0]-x0)/.085,0,1)));if(type==='lafet'&&role==='corner'&&Math.abs(x1-interior)<eps)poly=poly.map(v=>snapSection(v,joinSections[reverse?1:0],clamp(1-(x1-v[0])/.075,0,1)));if(type==='lafet'&&role==='end')poly=poly.map(v=>snapSection(v,joinSections[reverse?0:1],clamp(1-(v[0]-x0)/.075,0,1)));
      poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy+(type==='lafet'&&role==='corner'?0.004*sy*clamp((.17-Math.abs(v[0]))/.045,0,1)*clamp((.13-v[1])/.05,0,1):0),v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
      let pieces=roofCuts?roofCuts.map(s=>cutPlane(clip(clip(poly,0,s.a,1),0,s.b,-1),v=>s.ha+(s.hb-s.ha)*(v[0]-s.a)/(s.b-s.a)+s.cross*v[2]-s.clearance-v[1])):[poly];
-     for(let notch of (type==='lafet'&&role==='corner'?[]:activeNotches))pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
+     for(let notch of (role==='corner'&&(type==='lafet'||type==='log')?[]:activeNotches))pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
      // Mill the horizontal casing seats into the existing approved lafet surface.
      // Split at every transition boundary before moving vertices; keep the original UV and aperture.
-     if((type==='lafet'||type==='log')&&!roofCuts&&(openings.length||extA>eps||extB>eps)){
+     if((type==='lafet'||type==='log')&&!roofCuts&&openings.length){
       const fade=(type==='log'?.065:.035)*sx,cap=type==='log'?width*.145/.626:.40*width;
       for(let o of openings){
        const board=o.casingWidth??.14,extra=type==='log'?.08:.035,l=o.x-o.width/2-board-extra,r=o.x+o.width/2+board+extra;
@@ -58,7 +58,7 @@
         });
        }
       }
-     if(type==='log')for(let [axis,ext] of [[-L/2,extA],[L/2,extB]]){if(ext<=eps)continue;let land=Math.max(.18,width*.34),l=axis-land,r=axis+land;pieces=pieces.flatMap(poly=>{let xx=poly.map(v=>v[0]);if(Math.max(...xx)<l-fade||Math.min(...xx)>r+fade)return [poly];let cells=[poly];for(let k of [l-fade,l,r,r+fade])cells=cells.flatMap(q=>{let values=q.map(v=>v[0]);return Math.min(...values)>=k-eps||Math.max(...values)<=k+eps?[q]:[clip(q,0,k,1),clip(q,0,k,-1)].filter(p=>p.length>=3)});return cells.map(q=>q.map(v=>{let a=clamp(Math.min((v[0]-l+fade)/fade,(r+fade-v[0])/fade),0,1),z=Math.abs(v[2]);return [v[0],v[1],Math.sign(v[2])*(z-a*Math.max(0,z-cap)),v[3],v[4]]}))})}
+      // V10/V11 log corners already contain the carved shoulder and saddle. Never mill a second continuous seat over the approved template.
      }
      const va=source[1].map((v,i)=>v-source[0][i]),vb=source[2].map((v,i)=>v-source[0][i]),normal=[va[1]*vb[2]-va[2]*vb[1],va[2]*vb[0]-va[0]*vb[2],va[0]*vb[1]-va[1]*vb[0]],nx=Math.abs(normal[0])/(Math.hypot(...normal)||1);
      const axial=nx>.985;const realEndPlanes=[lo,hi,...openings.flatMap(o=>[o.x-o.width/2,o.x+o.width/2])];
