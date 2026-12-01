@@ -26,11 +26,16 @@
   const interior=type==='lafet'?.32:type==='glulam'?.13:.65;
   const cornerLen=interior*sx,jambSource=type==='lafet'?-.255:type==='log'?-.36:end.lo[0],jambLen=Math.abs(jambSource)*sx,endLen=type==='lafet'?.18*sx:Math.abs(end.lo[0])*sx;
   const bins=new Map(),faceKeys=new Set();function cutPlane(poly,fn){if(!poly.length)return poly;let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=fn(a),db=fn(b),ia=da>=-eps,ib=db>=-eps;if(ia)out.push(a);if(ia!==ib){let t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}let faces=0,cutFaces=0,courses=0,activeNotches=[];const limit=320000;
+  // Match the actual profile at each visible splice; the original carved opening and cup stay untouched.
+  function sectionAt(t,x){let segments=[];for(let part of t)for(let f of part.fs){let q=f.map(i=>part.vs[i]),hits=[];for(let i=0;i<3;i++){let a=q[i],b=q[(i+1)%3];if((a[0]<x)!==(b[0]<x)){let k=(x-a[0])/(b[0]-a[0]);hits.push([a[1]+k*(b[1]-a[1]),a[2]+k*(b[2]-a[2])])}}if(hits.length===2&&Math.hypot(hits[0][0]-hits[1][0],hits[0][1]-hits[1][1])>eps)segments.push(hits)}return segments}
+  const joinSections=type==='lafet'?[sectionAt(plain,.41),sectionAt(plain,1.74)]:[];
+  function snapSection(v,segments,w){if(w<=0)return v;let best=null,min=Infinity;for(let [a,b] of segments){let dy=b[0]-a[0],dz=b[1]-a[1],t=clamp(((v[1]-a[0])*dy+(v[2]-a[1])*dz)/(dy*dy+dz*dz),0,1),q=[a[0]+t*dy,a[1]+t*dz],d=Math.hypot(v[1]-q[0],v[2]-q[1]);if(d<min){min=d;best=q}}return best&&min<.025?[v[0],v[1]+(best[0]-v[1])*w,v[2]+(best[1]-v[2])*w,v[3],v[4]]:v}
   function emit(t,x0,x1,d0,d1,yc,yl,yh,reverse,role){
    if(x1-x0<eps||Math.abs(d1-d0)<eps)return;
    for(let part of t){
     for(let f of part.fs){let source=f.map(i=>[...part.vs[i],...part.uv[i]]),poly=clip(clip(source,0,x0,1),0,x1,-1);if(poly.length<3)continue;
      let shade=1;if(type==='lafet'&&part.tex===4&&(role==='jamb'||role==='corner')){let [a,b,c]=source,v=b.map((x,i)=>x-a[i]),q=c.map((x,i)=>x-a[i]),no=[v[1]*q[2]-v[2]*q[1],v[2]*q[0]-v[0]*q[2],v[0]*q[1]-v[1]*q[0]],len=Math.hypot(...no)||1,cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3,cz=(a[2]+b[2]+c[2])/3,nx=Math.abs(no[0])/len,nz=Math.abs(no[2])/len; if(role==='jamb'&&cx>-.156&&Math.abs(cz)>.094&&Math.abs(cz)<.125&&nz>.6&&nx<.99||role==='corner'&&Math.abs(cx)<.345&&Math.abs(cy)>.065&&nx>.12&&nx<.995)shade=.82;}
+     if(type==='lafet'&&role==='jamb')poly=poly.map(v=>snapSection(v,joinSections[reverse?0:1],clamp(1-(v[0]-x0)/.045,0,1)));if(type==='lafet'&&role==='corner'&&Math.abs(x1-interior)<eps)poly=poly.map(v=>snapSection(v,joinSections[reverse?1:0],clamp(1-(x1-v[0])/.045,0,1)));
      poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy+(type==='lafet'&&role==='corner'?0.004*sy*clamp((.17-Math.abs(v[0]))/.045,0,1)*clamp((.13-v[1])/.05,0,1):0),v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
      let pieces=roofCuts?roofCuts.map(s=>cutPlane(clip(clip(poly,0,s.a,1),0,s.b,-1),v=>s.ha+(s.hb-s.ha)*(v[0]-s.a)/(s.b-s.a)+s.cross*v[2]-s.clearance-v[1])):[poly];
      for(let notch of (type==='lafet'&&role==='corner'?[]:activeNotches))pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
