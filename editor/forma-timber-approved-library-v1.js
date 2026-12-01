@@ -41,13 +41,13 @@
      for(let notch of (type==='lafet'&&role==='corner'?[]:activeNotches))pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
      // Mill the horizontal casing seats into the existing approved lafet surface.
      // Split at every transition boundary before moving vertices; keep the original UV and aperture.
-     if(type==='lafet'&&!roofCuts&&openings.length){
-      const fade=.035*sx,cap=.40*width;
+     if((type==='lafet'||type==='log')&&!roofCuts&&(openings.length||extA>eps||extB>eps)){
+      const fade=(type==='log'?.065:.035)*sx,cap=type==='log'?width*.145/.626:.40*width;
       for(let o of openings){
-       const board=o.casingWidth??.14,l=o.x-o.width/2-board-.015,r=o.x+o.width/2+board+.015;
-       const bands=[[o.bottom+o.height,o.bottom+o.height+board+.015]];
-       if(o.kind!=='door')bands.push([o.bottom-board-.015,o.bottom]);
-       for(let [low,high] of bands){
+       const board=o.casingWidth??.14,extra=type==='log'?.055:.015,l=o.x-o.width/2-board-extra,r=o.x+o.width/2+board+extra;
+       const bands=[[o.bottom+o.height,o.bottom+o.height+board+extra,l,r]];
+       if(o.kind!=='door')bands.push([o.bottom-board-extra,o.bottom,l,r]);if(type==='log'){bands.push([o.bottom,o.bottom+o.height,l,o.x-o.width/2],[o.bottom,o.bottom+o.height,o.x+o.width/2,r]);}
+       for(let [low,high,bl,br] of bands){let l=bl,r=br;
         const limits=[[0,l-fade],[0,l],[0,r],[0,r+fade],[1,low-fade],[1,low],[1,high],[1,high+fade]];
         pieces=pieces.flatMap(poly=>{
          let xx=poly.map(v=>v[0]),yy=poly.map(v=>v[1]);
@@ -58,12 +58,13 @@
         });
        }
       }
+     if(type==='log')for(let [axis,ext] of [[-L/2,extA],[L/2,extB]]){if(ext<=eps)continue;let land=Math.max(.18,width*.34),l=axis-land,r=axis+land;pieces=pieces.flatMap(poly=>{let xx=poly.map(v=>v[0]);if(Math.max(...xx)<l-fade||Math.min(...xx)>r+fade)return [poly];let cells=[poly];for(let k of [l-fade,l,r,r+fade])cells=cells.flatMap(q=>{let values=q.map(v=>v[0]);return Math.min(...values)>=k-eps||Math.max(...values)<=k+eps?[q]:[clip(q,0,k,1),clip(q,0,k,-1)].filter(p=>p.length>=3)});return cells.map(q=>q.map(v=>{let a=clamp(Math.min((v[0]-l+fade)/fade,(r+fade-v[0])/fade),0,1),z=Math.abs(v[2]);return [v[0],v[1],Math.sign(v[2])*(z-a*Math.max(0,z-cap)),v[3],v[4]]}))})}
      }
      const va=source[1].map((v,i)=>v-source[0][i]),vb=source[2].map((v,i)=>v-source[0][i]),normal=[va[1]*vb[2]-va[2]*vb[1],va[2]*vb[0]-va[0]*vb[2],va[0]*vb[1]-va[1]*vb[0]],nx=Math.abs(normal[0])/(Math.hypot(...normal)||1);
-     const isEnd=type==='lafet'?part.tex===5:part.tex===5||nx>.94&&role!=='plain',tex=isEnd?(type==='lafet'?5:2):(type==='lafet'?1:type==='log'?3:7);
+     const isEnd=type==='lafet'?part.tex===5:part.tex===5||nx>.985&&role!=='plain',tex=isEnd?(type==='lafet'?5:2):(type==='lafet'?1:type==='log'?3:7);
      // Continuous metric grain on the assembled crown; separate end grain.
-     if(role==='plain'&&nx>.999&&source.every(q=>Math.abs(q[0]-x0)<eps||Math.abs(q[0]-x1)<eps))continue;if(type==='lafet'&&nx>.999&&((['jamb','end'].includes(role)&&source.every(q=>Math.abs(q[0]-x0)<eps))||(role==='corner'&&x1===interior&&source.every(q=>Math.abs(q[0]-x1)<eps))))continue;
-     for(let polygon of pieces){if(polygon.length<3)continue;let surfaceShade=shade;if(type==='lafet'&&!isEnd&&!roofCuts&&openings.length){let x=polygon.reduce((s,v)=>s+v[0],0)/polygon.length,y=polygon.reduce((s,v)=>s+v[1],0)/polygon.length,z=Math.abs(polygon.reduce((s,v)=>s+v[2],0)/polygon.length);for(let o of openings){let B=o.casingWidth??.14,L=o.x-o.width/2,R=o.x+o.width/2,side=(y>=o.bottom-eps&&y<=o.bottom+o.height+eps&&((x>=L-B-.015&&x<=L+eps)||(x>=R-eps&&x<=R+B+.015))),band=(x>=L-B-.015&&x<=R+B+.015&&((y>=o.bottom+o.height&&y<=o.bottom+o.height+B+.015)||(o.kind!=='door'&&y>=o.bottom-B-.015&&y<=o.bottom)));if((side||band)&&z>=width*.30&&z<=width*.49)surfaceShade=Math.min(surfaceShade,.76);}}let key=tex+'|'+surfaceShade,g=bins.get(key);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:tex,atlasShade:surfaceShade,detail:'approved-timber-template',templateRoles:{},crownCenters:[]};bins.set(key,g)}
+     if(role==='plain'&&nx>.985)continue;if(type==='lafet'&&nx>.999&&((['jamb','end'].includes(role)&&source.every(q=>Math.abs(q[0]-x0)<eps))||(role==='corner'&&x1===interior&&source.every(q=>Math.abs(q[0]-x1)<eps))))continue;
+     for(let polygon of pieces){if(polygon.length<3)continue;let surfaceShade=shade;if(type==='log'&&!isEnd&&!roofCuts){let x=polygon.reduce((s,v)=>s+v[0],0)/polygon.length,y=polygon.reduce((s,v)=>s+v[1],0)/polygon.length,z=Math.abs(polygon.reduce((s,v)=>s+v[2],0)/polygon.length),cap=width*.145/.626;let nearCorner=(extA>eps&&Math.abs(x+L/2)<width*.34)||(extB>eps&&Math.abs(x-L/2)<width*.34),nearOpening=openings.some(o=>{let b=(o.casingWidth??.14)+.055,l=o.x-o.width/2,r=o.x+o.width/2;return x>=l-b&&x<=r+b&&y>=o.bottom-b&&y<=o.bottom+o.height+b&&(x<=l||x>=r||y<=o.bottom||y>=o.bottom+o.height)});if((nearCorner||nearOpening)&&z<=cap+.008&&z>=cap-.025)surfaceShade=Math.min(surfaceShade,.87)}if(type==='lafet'&&!isEnd&&!roofCuts&&openings.length){let x=polygon.reduce((s,v)=>s+v[0],0)/polygon.length,y=polygon.reduce((s,v)=>s+v[1],0)/polygon.length,z=Math.abs(polygon.reduce((s,v)=>s+v[2],0)/polygon.length);for(let o of openings){let B=o.casingWidth??.14,L=o.x-o.width/2,R=o.x+o.width/2,side=(y>=o.bottom-eps&&y<=o.bottom+o.height+eps&&((x>=L-B-.015&&x<=L+eps)||(x>=R-eps&&x<=R+B+.015))),band=(x>=L-B-.015&&x<=R+B+.015&&((y>=o.bottom+o.height&&y<=o.bottom+o.height+B+.015)||(o.kind!=='door'&&y>=o.bottom-B-.015&&y<=o.bottom)));if((side||band)&&z>=width*.30&&z<=width*.49)surfaceShade=Math.min(surfaceShade,.76);}}let key=tex+'|'+surfaceShade,g=bins.get(key);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:tex,atlasShade:surfaceShade,detail:'approved-timber-template',templateRoles:{},crownCenters:[]};bins.set(key,g)}
      if(reverse)polygon.reverse();let start=g.vs.length;for(let v of polygon){g.crownCenters.push(yc);g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push(isEnd?(()=>{let a=Math.sin(yc*17.43)*.12,b=Math.cos(yc*11.37)*.045,xx=v[2]/width*.88,yy=(v[1]-yc)/(maxY-minY||pitch)*.88;return [clamp(.5+xx*Math.cos(a)-yy*Math.sin(a)+b,.005,.995),clamp(.5+xx*Math.sin(a)+yy*Math.cos(a)+a*.25,.005,.995)]})():[(v[0]+L/2)/1.8+(type==='lafet'?Math.round(yc/pitch*2)*.0865:courses*.173),v[1]/.42+(type==='lafet'?Math.round(yc/pitch*2)*.0635:courses*.127)])}
      for(let i=1;i<polygon.length-1;i++){let a=polygon[0],b=polygon[i],c=polygon[i+1],d=b.map((x,j)=>x-a[j]),e=c.map((x,j)=>x-a[j]);if(Math.hypot(d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0])<1e-10)continue;let key=[a,b,c].map(v=>v.slice(0,3).map(x=>Math.round(x*1e6)).join(',')).sort().join('|');if(faceKeys.has(key))continue;faceKeys.add(key);g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
      g.templateRoles[role]=(g.templateRoles[role]||0)+1;}
