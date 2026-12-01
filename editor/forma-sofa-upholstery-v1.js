@@ -27,7 +27,7 @@ const explicitMaterials=Object.freeze({
 const familyMaterials=Object.freeze({forte:['Материал.001'],brioni:['brown_brick_02'],malta:['Материал'],maestro:['maestro (1)_Material__2'],kenzo:['Ткань'],lui:['Ткань'],accord:['Fabric 131.001'],loft:['Ткань'],vivo:['Material.002','вставки']});
 const hardware=m=>/ножк|каркас|метал|wood|metal|leg|frame|plastic|пластик|chrome|хром|стекл|glass|zipper/i.test(m?.name||'');
 function classify(part,m){
- const name=m?.name||'',family=String(part||'').split('/')[0],exact=explicitMaterials[part],known=familyMaterials[family];
+ const name=(m?.name||'').replace(/ · FORMA .*$/,'').replace(/_\d+$/,'');const family=String(part||'').split('/')[0],exact=explicitMaterials[part],known=familyMaterials[family];
  if(exact&&exact.includes(name))return 'fabric';
  if(hardware(m))return 'hardware';
  if(known?.includes(name))return 'fabric';
@@ -97,10 +97,10 @@ function geometryStats(T,model){
  function empty(){return {minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity,tris:0}}
  function add(q,p){q.minX=Math.min(q.minX,p.x);q.minY=Math.min(q.minY,p.y);q.minZ=Math.min(q.minZ,p.z);q.maxX=Math.max(q.maxX,p.x);q.maxY=Math.max(q.maxY,p.y);q.maxZ=Math.max(q.maxZ,p.z)}
  model.traverse(mesh=>{
- if(!mesh.isMesh)return;const source=mesh.userData.formaSofaSource;if(!source||!/^franco\//.test(source))return;
+ if(!mesh.isMesh)return;const source=mesh.userData.formaSofaSource;if(source&&!/^(franco|loft|vivo|maestro|forte|brioni|malta|kenzo|lui|accord)\//.test(source))return;
  const g=mesh.geometry,attrs=g.attributes.position,ix=g.index;if(!attrs)return;
  // Each wrapper is a separate physical module, including repeated instances of the same file.
- let root=mesh;while(root.parent&&root.parent!==model)root=root.parent;
+ let root=mesh;while(root.parent&&root.parent!==model)root=root.parent;if(!source)root=model;
  const key=root.uuid||root;let overall=modules.get(key);if(!overall){overall=empty();modules.set(key,overall)}
  const list=Array.isArray(mesh.material)?mesh.material:[mesh.material],records=[];
  for(let i=0;i<list.length;i++){
