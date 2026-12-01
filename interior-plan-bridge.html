@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>FORMA Plan Vision bridge</title><script>
+'use strict';
+const origin='https://zykinigor55-a11y.github.io';
+let busy=false;
+function send(id,ok,data){parent.postMessage({type:'forma-plan-v24-reply',id,ok,data},origin)}
+addEventListener('message',async e=>{
+ if(e.origin!==origin||e.source!==parent||parent===self)return;
+ const m=e.data;if(!m||m.type!=='forma-plan-v24'||typeof m.id!=='string'||m.id.length>100)return;
+ if(m.action==='status'){try{let r=await fetch('/api/plan/status',{cache:'no-store',signal:AbortSignal.timeout(12000)}),d=await r.json();send(m.id,r.ok,{ready:!!d.ready,quotaRemaining:d.quotaRemaining,model:d.model||null});}catch{send(m.id,false,{error:'Vision недоступен'})}return}
+ if(m.action!=='recognize'||busy||typeof m.image!=='string'||m.image.length>5800000||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(m.image)){send(m.id,false,{error:'Недопустимый запрос'});return}
+ busy=true;try{let r=await fetch('/api/plan/recognize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:m.image,schema:'interior-v24'}),signal:AbortSignal.timeout(95000)}),d=await r.json();send(m.id,r.ok,d)}catch{send(m.id,false,{error:'Ответ Vision не получен. Проверьте списания перед повтором.'})}finally{busy=false}
+});
+</script>
