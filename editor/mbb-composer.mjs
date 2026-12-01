@@ -24,13 +24,36 @@ function fit(top=false){let b=bounds();if(b.isEmpty())b=new T.Box3(new T.Vector3
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}new ResizeObserver(resize).observe(canvas);resize();
 renderer.setAnimationLoop(()=>{controls.update();helper?.update();renderer.render(scene,camera)});
 const status=t=>$('status').textContent=t;
-let restoreToken=0;
+let restoreToken=0,remoteFolder=null;
+const ASSET_BASE="https://raw.githubusercontent.com/zykinigor55-a11y/forma-blender-lab/mbb-assets-v1/";
+let catalogPromise=null;
+async function remoteJSON(path){const r=await fetch(ASSET_BASE+path,{cache:'default',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status+' · '+path);return r.json()}
+function onlineCatalog(){return catalogPromise||=(remoteJSON('index.json').catch(e=>{catalogPromise=null;throw e}))}
+function validateRemote(m,key){if(m.version!==1||m.collection!==key||!Array.isArray(m.modules)||!m.modules.length||m.modules.length>100)throw Error('Некорректный паспорт коллекции');const ids=new Set();for(const a of m.modules){if(!/^[a-z0-9-]+$/.test(a.id)||ids.has(a.id)||a.file!==a.id+'.glb'||![a.width,a.depth,a.height,a.triangles,a.bytes].every(Number.isFinite)||Math.min(a.width,a.depth,a.height)<=0||a.triangles<1||a.triangles>32000||a.bytes>30*1024*1024||!(/^[a-f0-9]{64}$/.test(a.sha256)))throw Error('Некорректная секция');ids.add(a.id)}return m}
+async function remoteModel(a,folder){const url=ASSET_BASE+folder+'/'+a.file;const r=await fetch(url,{cache:'default',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('Не удалось загрузить GLB: HTTP '+r.status);const buf=await r.arrayBuffer();if(buf.byteLength!==a.bytes)throw Error('Неполная загрузка GLB');const h=new DataView(buf);if(buf.byteLength<20||h.getUint32(0,true)!==0x46546c67||h.getUint32(4,true)!==2||h.getUint32(8,true)!==buf.byteLength)throw Error('Некорректный GLB');const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==a.sha256)throw Error('Контрольная сумма модели не совпадает');return buf}
+
 const dbP=new Promise((resolve,reject)=>{const q=indexedDB.open('forma-mbb-packs-v2',1);q.onupgradeneeded=()=>q.result.createObjectStore('packs');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
 async function stored(key,bytes){const db=await dbP;return new Promise((resolve,reject)=>{const tx=db.transaction('packs',bytes?'readwrite':'readonly'),s=tx.objectStore('packs'),r=bytes?s.put(bytes,key):s.get(key);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);r.onerror=()=>reject(r.error)})}
 async function parsePack(bytes,Zip){const z=await Zip.loadAsync(bytes),entry=z.file('manifest.json');if(!entry)throw Error('Нет manifest.json');const m=JSON.parse(await entry.async('string'));if(m.version!==1||!families.includes(m.collection)||!Array.isArray(m.modules)||!m.modules.length||m.modules.length>100)throw Error('Некорректный паспорт коллекции');const ids=new Set();for(const a of m.modules){if(!/^[a-z0-9-]+$/.test(a.id)||ids.has(a.id)||a.file!==a.id+'.glb'||!z.file(a.file)||![a.width,a.depth,a.height,a.triangles].every(Number.isFinite)||Math.min(a.width,a.depth,a.height)<=0||a.triangles<1||a.triangles>32000)throw Error('Некорректная секция');ids.add(a.id)}return {z,m}}
-async function refreshFamilyCards(){for(const card of document.querySelectorAll('[data-family]')){card.classList.toggle('active',card.dataset.family===$('family').value);try{const db=await dbP;const present=await new Promise((resolve,reject)=>{const req=db.transaction('packs').objectStore('packs').count(card.dataset.family);req.onsuccess=()=>resolve(req.result>0);req.onerror=()=>reject(req.error)});card.dataset.ready=String(present);card.querySelector('[data-state]').textContent=present?'3D доступно':'Не импортировано'}catch(e){card.querySelector('[data-state]').textContent='Хранилище недоступно'}}}
-async function restore(){refreshFamilyCards();const token=++restoreToken,key=$('family').value;manifest=zip=null;$('modules').textContent='Загрузка локальной библиотеки…';try{const bytes=await stored(key);if(token!==restoreToken)return;if(!bytes){$('modules').textContent='Нет архива этой коллекции. Импортируйте общий ZIP один раз.';status('Модели этой коллекции пока не импортированы.');return}const {default:Zip}=await import('https://esm.sh/jszip@3.10.1');const {z,m}=await parsePack(bytes,Zip);if(token!==restoreToken)return;zip=z;manifest=m;$('modules').replaceChildren();for(const a of m.modules){const b=document.createElement('button'),label=document.createElement('span'),d=document.createElement('small');label.textContent=a.sourceObject;d.textContent=(a.role==='configuration'?'Готовая комплектация · ':'')+[a.width,a.depth,a.height].map(n=>Math.round(n*1000)).join(' × ')+' мм';b.append(label,d);b.onclick=()=>add(a);$('modules').append(b)}status('Загружено '+m.modules.length+' 3D-объектов. '+(m.missingTextures?.length?'Есть недостающие текстуры.':'Выберите секцию.'));if(!items.length&&!loading){const first=m.modules.find(a=>a.role==='configuration')||m.modules[0];await add(first)}}catch(e){if(token===restoreToken){$('modules').textContent='Ошибка загрузки';status(e.message)}}}
-
+async function refreshFamilyCards(){
+ let idx=null;try{idx=await onlineCatalog()}catch{}
+ for(const card of document.querySelectorAll('[data-family]')){
+  const key=card.dataset.family,entry=idx?.collections?.find(c=>c.key===key);card.classList.toggle('active',key===$('family').value);
+  if(entry){card.dataset.ready='true';card.querySelector('[data-state]').textContent='3D онлайн';if(entry.card===key+'/card.webp'&&!card.querySelector('img')){const img=document.createElement('img');img.src=ASSET_BASE+entry.card;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();card.prepend(img)}}
+  else{try{const db=await dbP;const present=await new Promise((resolve,reject)=>{const req=db.transaction('packs').objectStore('packs').count(key);req.onsuccess=()=>resolve(req.result>0);req.onerror=()=>reject(req.error)});card.dataset.ready=String(present);card.querySelector('[data-state]').textContent=present?'3D локально':'Сервер недоступен'}catch{card.querySelector('[data-state]').textContent='Сервер недоступен'}}
+ }
+}
+async function restore(){
+ const token=++restoreToken,key=$('family').value;manifest=zip=remoteFolder=null;$('modules').textContent='Загрузка коллекции…';status('Подключение к библиотеке МББ…');refreshFamilyCards();
+ try{
+ let m,z=null,remote=null;
+ try{const idx=await onlineCatalog();const c=idx.collections.find(x=>x.key===key);if(!c||c.manifest!==key+'/manifest.json')throw Error('Коллекция отсутствует на сервере');m=validateRemote(await remoteJSON(c.manifest),key);remote=key}
+ catch(net){const bytes=await stored(key).catch(()=>null);if(!bytes)throw Error('Библиотека пока недоступна: '+net.message+'. Можно повторить загрузку или импортировать ZIP.');const {default:Zip}=await import('https://esm.sh/jszip@3.10.1');const p=await parsePack(bytes,Zip);m=p.m;z=p.z}
+ if(token!==restoreToken)return;zip=z;manifest=m;remoteFolder=remote;$('modules').replaceChildren();
+ for(const a of m.modules){const b=document.createElement('button'),label=document.createElement('span'),d=document.createElement('small');label.textContent=a.sourceObject;d.textContent=(a.role==='configuration'?'Готовая комплектация · ':'')+[a.width,a.depth,a.height].map(n=>Math.round(n*1000)).join(' × ')+' мм';b.append(label,d);b.onclick=()=>add(a);$('modules').append(b)}
+ status((remote?'Онлайн · ':'Локально · ')+m.modules.length+' объектов. Выберите секцию.');if(!items.length&&!loading){const first=m.modules.find(a=>a.role==='configuration')||m.modules[0];await add(first)}
+ }catch(e){if(token===restoreToken){$('modules').textContent='Не удалось загрузить коллекцию';status(e.message)}}
+}
 function dispose(o){o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}}})}
 function clear(){if(helper){scene.remove(helper);helper.geometry.dispose();helper.material.dispose();helper=null}for(const a of items){group.remove(a.node);dispose(a.node)}items=[];selected=null;refresh()}
 function refresh(){
@@ -43,11 +66,12 @@ function refresh(){
 }
 function select(a){selected=a;if(helper){scene.remove(helper);helper.geometry.dispose();helper.material.dispose();helper=null}if(a){helper=new T.BoxHelper(a.node,0xba9863);scene.add(helper)}refresh()}
 function apply(a){a.node.position.set(a.x,0,a.z);a.node.rotation.y=-a.angle*Math.PI/180;a.node.updateMatrixWorld(true);refresh()}
+$('retry').onclick=()=>{if(!loading){clear();restore()}};
 $('family').onchange=()=>{if(loading){$('family').value=manifest?.collection||'kenzo';return}if(items.length&&!confirm('Очистить текущую комплектацию?')){$('family').value=manifest.collection;return}clear();source();restore()};
 $('pack').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>500*1024*1024)throw Error('Архив слишком большой');if(items.length&&!confirm('Заменить текущую комплектацию?'))return;status('Сохранение библиотеки…');const {default:Zip}=await import('https://esm.sh/jszip@3.10.1'),bytes=await file.arrayBuffer(),z=await Zip.loadAsync(bytes),accepted=[];if(z.file('manifest.json')){const {m}=await parsePack(bytes,Zip);await stored(m.collection,bytes);accepted.push(m.collection)}else{const files=Object.values(z.files).filter(x=>!x.dir&&/^MBB_[A-Z]+_MODULES\.zip$/.test(x.name));if(!files.length||files.length>10)throw Error('Нет коллекций');for(const p of files){status('Импорт '+(accepted.length+1)+' из '+files.length+' · '+p.name);const bytes=await p.async('arraybuffer'),{m}=await parsePack(bytes,Zip);await stored(m.collection,bytes);accepted.push(m.collection)}}clear();if(!accepted.includes($('family').value))$('family').value=accepted[0];source();await restore()}catch(err){status('Ошибка импорта: '+err.message)}finally{e.target.value=''}};
 async function add(a){
  if(loading)return;loading=true;try{
-  status('Загрузка '+a.sourceObject+'…');const buf=await zip.file(a.file).async('arraybuffer');if(buf.byteLength>30*1024*1024)throw Error('Секция слишком тяжёлая');
+  status('Загрузка '+a.sourceObject+'…');const buf=remoteFolder?await remoteModel(a,remoteFolder):await zip.file(a.file).async('arraybuffer');if(buf.byteLength>30*1024*1024)throw Error('Секция слишком тяжёлая');
   const gltf=await new GLTFLoader().parseAsync(buf,'');const node=gltf.scene;
   const b=new T.Box3().setFromObject(node),d=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
   if(![d.x,d.y,d.z].every(Number.isFinite)||Math.abs(d.x-a.width)>.06||Math.abs(d.z-a.depth)>.06||Math.abs(d.y-a.height)>.06){dispose(node);throw Error('Размеры GLB не совпадают с паспортом секции')}
