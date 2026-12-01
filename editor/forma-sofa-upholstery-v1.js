@@ -108,6 +108,7 @@ async function apply(T,model,raw,get){
  });
  return {applied,skipped,unknown,repaired};
 }
+const fabricPreviewSources=Object.freeze({"boucle":{"url":"https://cdn.meshy.ai/landing-assets/textures/fabric/cream-boucle/cream-boucle-preview.webp","source":"Meshy · CC0 · AI","zoom":1.7},"chenille":{"url":"https://cdn.polyhaven.com/asset_img/renders/caban/reference.jpg?height=440&quality=95&v=60d6ce4d","source":"Poly Haven · аналог ворса","zoom":1.15,"approx":true},"linen":{"url":"https://cdn.polyhaven.com/asset_img/renders/rough_linen/reference.jpg?height=440&quality=95&v=e0220d40","source":"Poly Haven · CC0","zoom":1.15},"velvet":{"url":"https://cdn.polyhaven.com/asset_img/renders/velour_velvet/reference.JPG?height=440&quality=95&v=78f4b9e4","source":"Poly Haven · аналог велюра","zoom":1.15,"approx":true},"wool":{"url":"https://cdn.meshy.ai/landing-assets/textures/fabric/grey-wool-weave/grey-wool-weave-color.webp","source":"ambientCG / Meshy · CC0","zoom":3},"leather":{"url":"https://cdn.polyhaven.com/asset_img/primary/brown_leather.png?height=440&quality=95&v=12e0f851","source":"Poly Haven · CC0","zoom":1.3},"herringbone":{"url":"https://cdn.polyhaven.com/asset_img/renders/poly_wool_herringbone/reference.jpg?height=440&quality=95&v=21be4e99","source":"Poly Haven · CC0","zoom":1.3},"corduroy":{"url":"https://cdn.polyhaven.com/asset_img/renders/ribbed_corduroy/reference.jpg?height=440&quality=95&v=1122e267","source":"Poly Haven · CC0","zoom":1.25},"basket":{"url":"https://proctexture.com/preview-gallery/fabric/basket-weave/3d-plane.webp","source":"ProcTexture · CC0 · рендер","zoom":2.2}});
 function fields(root,a,api){
  const wrap=document.createElement('section');wrap.style.cssText='border:1px solid #7775;border-radius:10px;padding:10px;margin:10px 0;display:grid;gap:7px';
  const h=document.createElement('strong');h.textContent='FORMA · Обивка';wrap.append(h);
@@ -126,8 +127,14 @@ function fields(root,a,api){
  const rgb=[parseInt(tone.slice(1,3),16),parseInt(tone.slice(3,5),16),parseInt(tone.slice(5,7),16)];
  for(let y=0;y<88;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,h=height[i],dx=height[(y*128+(x+1)%128)*4]-height[(y*128+(x+127)%128)*4],dy=height[(((y+1)%128)*128+x)*4]-height[(((y+127)%128)*128+x)*4];const relief=1+(h-128)*.0022+(dx+dy)*.003;for(let k=0;k<3;k++)out.data[i+k]=Math.max(0,Math.min(255,rgb[k]*relief));out.data[i+3]=255}
  ctx.putImageData(out,0,0);
+ const visual=document.createElement('div');visual.style.cssText='position:relative;isolation:isolate;overflow:hidden;display:block;aspect-ratio:1.3;border-radius:6px;background:'+tone;
+ img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
+ visual.append(img);
+ const ref=fabricPreviewSources[id], photo=document.createElement('img');photo.alt=p[0]+' · визуальный образец фактуры';photo.title=ref.source;photo.decoding='async';photo.loading='lazy';photo.referrerPolicy='no-referrer';
+ photo.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale('+ref.zoom+');filter:grayscale(1) contrast(1.12);mix-blend-mode:luminosity;opacity:0;transition:opacity .18s';
+ photo.onload=()=>{img.style.opacity='0';photo.style.opacity='0.88';visual.dataset.preview='reference';};photo.onerror=()=>{photo.remove();visual.dataset.preview='procedural';};photo.src=ref.url;visual.append(photo);
  const name=document.createElement('span');name.textContent=p[0];name.style.cssText='font-size:11px;font-weight:650;overflow-wrap:anywhere';
- button.append(img,name);button.title=labels[id];button.onclick=()=>update(selected?c:defaults(id));tile.append(button);
+ button.append(visual,name);button.title=labels[id]+' · '+ref.source;button.onclick=()=>update(selected?c:defaults(id));tile.append(button);
  const palette=document.createElement('div');palette.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px';
  for(const shade of palettes[id]){const b=document.createElement('button');b.type='button';b.title=p[0]+' '+shade;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(selected&&tone===shade));b.style.cssText='min-width:0;width:100%;padding:0;aspect-ratio:1;border-radius:50%;background:'+shade+';border:1px solid '+(selected&&tone===shade?'#e0b780':'#7775')+';'+(selected&&tone===shade?'box-shadow:0 0 0 1px #b79b70;':'');b.onclick=()=>update({...selected?c:defaults(id),color:shade});palette.append(b)}
  tile.append(palette);return tile;
@@ -141,7 +148,7 @@ function fields(root,a,api){
  for(const [name,key,min,max,step] of [['Ширина одного повтора, мм','tile',10,2000,1],['Поворот плетения, °','angle',0,359,1]]){const l=document.createElement('label');l.textContent=name;const n=document.createElement('input');n.type='number';n.min=min;n.max=max;n.step=step;n.value=c[key];n.onchange=()=>update({...c,[key]:Math.max(min,Math.min(max,Number(n.value)||min))});l.append(n);wrap.append(l)}
  }
  if(c&&c.id!=='custom'){const sample=document.createElement('canvas');sample.width=256;sample.height=96;sample.style.cssText='width:100%;height:72px;border-radius:6px;object-fit:cover';const ctx=sample.getContext('2d');ctx.fillStyle=c.color;ctx.fillRect(0,0,256,96);ctx.globalCompositeOperation='multiply';ctx.drawImage(swatch(c.id).color,0,0,256,256);wrap.append(sample)}
- const note=document.createElement('small');note.textContent='Процедурные образцы. Для своей ткани загружайте бесшовную карту и задавайте её физическую ширину.';wrap.append(note);root.append(wrap)
+ const note=document.createElement('small');note.textContent='Карточки — визуальные референсы (Poly Haven, Meshy, ProcTexture); шенилл и мохер — близкие аналоги. На 3D-модели пока используются процедурные карты. При отсутствии сети показан локальный образец. Для своей ткани загрузите бесшовную карту.';wrap.append(note);root.append(wrap)
 }
-window.FormaSofaFabrics={presets,palettes,explicitMaterials,classify,sofa,defaults,normalized,uvDensity,apply,fields};
+window.FormaSofaFabrics={presets,palettes,fabricPreviewSources,explicitMaterials,classify,sofa,defaults,normalized,uvDensity,apply,fields};
 })();
