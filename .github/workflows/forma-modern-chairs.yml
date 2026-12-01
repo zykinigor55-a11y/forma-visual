@@ -23,6 +23,27 @@ jobs:
           ref: gh-pages
       - name: Download verified CC0 originals
         run: python3 scripts/forma_chairs_publish.py intake
+      - name: Decode meshopt-compressed GLB before Blender
+        run: |
+          npm install --no-save --no-package-lock @gltf-transform/core@4 @gltf-transform/extensions@4 meshoptimizer@0.24.0
+          cat > decode-chair.mjs <<'JS'
+          import {NodeIO} from '@gltf-transform/core';
+          import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+          import {MeshoptDecoder} from 'meshoptimizer';
+          import {readFile, rename} from 'node:fs/promises';
+          await MeshoptDecoder.ready;
+          const p='output/chairs/forma-chair-tevy-dining.glb';
+          const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+          const doc=await io.read(p);
+          for(const ext of doc.getRoot().listExtensionsUsed())if(ext.extensionName==='EXT_meshopt_compression')ext.dispose();
+          await io.write(p+'.decoded.glb',doc);
+          const b=await readFile(p+'.decoded.glb');
+          const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));
+          if((j.extensionsRequired||[]).includes('EXT_meshopt_compression')||j.bufferViews.some(v=>v.extensions?.EXT_meshopt_compression))throw Error('Meshopt compression still present');
+          await rename(p+'.decoded.glb',p);
+          console.log('Decoded GLB:',b.length,'bytes');
+          JS
+          node decode-chair.mjs
       - name: Install Blender
         run: |
           sudo apt-get update -qq
