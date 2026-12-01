@@ -54,6 +54,11 @@ export function migrateCamerasR27(key){
  const rev=key+':cinematic-r27';if(localStorage.getItem(rev)==='1')return;
  const ck=key+':media-v1',raw=localStorage.getItem(ck);if(!raw)return;
  let items;try{items=JSON.parse(raw);}catch{return;}if(!Array.isArray(items))return;
- const result=items.map(c=>{if(!/^cedar-editorial-/.test(c.id||''))return c;const {thumb,...rest}=c;return {...rest,gradeR26:cameraGradeR27(c)};});
+ const result=items.map(c=>{if(!/^cedar-editorial-/.test(c.id||''))return c;const {thumb,...rest}=c;const id=String(c.id).split('-').pop(),day=['01','02','03','04','05','06','07'].includes(id);
+ // Retain the R26 obstacle-checked poses; only shape light and tonal hierarchy.
+ const fill={'01':38,'02':40,'03':34,'04':41,'05':44,'06':39,'07':37}[id];
+ const solar=day?{...c.solar,strength:Math.min(Number(c.solar?.strength)||.95,.92),softness:Math.max(Number(c.solar?.softness)||3.5,3.8)}:c.solar;
+ const ambient=day?{...c.ambient,globalFill:Math.min(Number(c.ambient?.globalFill)||44,fill)}:c.ambient;
+ return {...rest,solar,ambient,gradeR26:cameraGradeR27(c)};});
  localStorage.setItem(ck+':backup-before-cinematic-r27',raw);localStorage.setItem(ck,JSON.stringify(result));localStorage.setItem(rev,'1');
 }
