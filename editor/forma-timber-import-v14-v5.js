@@ -43,7 +43,7 @@ function rebuild(project,pack){
  return result
 }
 function textures(project){let t=project.meta?.customWoodTextures||project.meta?.approvedLafetTextures;if(t){window.FormaTimberLibrary??={state:{textures:{},packs:{}}};Object.assign(window.FormaTimberLibrary.state.textures,{4:t.cedar,5:t.endgrain,...(t.cut?{7:t.cut}:{})})}
- if(!project.meta?.customWoodTextures)return;
+ if(!project.meta?.customWoodTextures||project.meta?.bakedUV)return;
  // Keep vertex coordinates and topology unchanged. Use metric UVs rather than stretched template UVs.
  for(let p of project.parts){let isWall=p.id.startsWith('wall-'),isPost=p.id.startsWith('post-'),wood=p.group==='cedar'||p.group==='log_cedar'||p.group==='timber_end'||p.group==='timber_cut';if(!wood||!p.vs.length)continue;
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let v of p.vs)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}
