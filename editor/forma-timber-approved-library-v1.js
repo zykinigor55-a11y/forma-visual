@@ -55,7 +55,7 @@
       }
      }
      const va=source[1].map((v,i)=>v-source[0][i]),vb=source[2].map((v,i)=>v-source[0][i]),normal=[va[1]*vb[2]-va[2]*vb[1],va[2]*vb[0]-va[0]*vb[2],va[0]*vb[1]-va[1]*vb[0]],nx=Math.abs(normal[0])/(Math.hypot(...normal)||1);
-     const isEnd=part.tex===5||nx>.94&&role!=='plain',tex=isEnd?(type==='lafet'?5:2):(type==='lafet'?4:type==='log'?3:7);
+     const isEnd=type==='lafet'?part.tex===5:part.tex===5||nx>.94&&role!=='plain',tex=isEnd?(type==='lafet'?5:2):(type==='lafet'?4:type==='log'?3:7);
      // Continuous metric grain on the assembled crown; separate end grain.
      if(role==='plain'&&nx>.999&&source.every(q=>Math.abs(q[0]-x0)<eps||Math.abs(q[0]-x1)<eps))continue;
      for(let polygon of pieces){if(polygon.length<3)continue;let key=tex+'|'+shade,g=bins.get(key);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:tex,atlasShade:shade,detail:'approved-timber-template',templateRoles:{}};bins.set(key,g)}
