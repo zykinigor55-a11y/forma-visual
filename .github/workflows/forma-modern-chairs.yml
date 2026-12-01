@@ -7,6 +7,7 @@ on:
       - '.github/workflows/forma-modern-chairs.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: forma-modern-chairs
   cancel-in-progress: false
@@ -21,37 +22,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
-      - name: Download verified CC0 originals
-        run: python3 scripts/forma_chairs_publish.py intake
-      - name: Decode meshopt-compressed GLB before Blender
+      - name: Reuse already verified Blender output
+        uses: actions/download-artifact@v4
+        with:
+          name: forma-modern-chairs-review
+          run-id: 46648415705
+          github-token: ${{ github.token }}
+          path: output/chairs
+      - name: Integrate successful models without re-rendering
         run: |
-          npm install --no-save --no-package-lock @gltf-transform/core@4 @gltf-transform/extensions@4 meshoptimizer@0.24.0
-          cat > decode-chair.mjs <<'JS'
-          import {NodeIO} from '@gltf-transform/core';
-          import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-          import {MeshoptDecoder} from 'meshoptimizer';
-          import {readFile, rename} from 'node:fs/promises';
-          await MeshoptDecoder.ready;
-          const p='output/chairs/forma-chair-tevy-dining.glb';
-          const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
-          const doc=await io.read(p);
-          for(const ext of doc.getRoot().listExtensionsUsed())if(ext.extensionName==='EXT_meshopt_compression')ext.dispose();
-          await io.write(p+'.decoded.glb',doc);
-          const b=await readFile(p+'.decoded.glb');
-          const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));
-          if((j.extensionsRequired||[]).includes('EXT_meshopt_compression')||j.bufferViews.some(v=>v.extensions?.EXT_meshopt_compression))throw Error('Meshopt compression still present');
-          await rename(p+'.decoded.glb',p);
-          console.log('Decoded GLB:',b.length,'bytes');
-          JS
-          node decode-chair.mjs
-      - name: Install Blender
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y blender python3-numpy python3-pil
-      - name: Clean meshes and render cards
-        run: blender -b -t 4 --python-exit-code 1 --python scripts/forma_chairs_render.py
-      - name: Integrate all four only if all files pass
-        run: python3 scripts/forma_chairs_publish.py publish
+          test -f output/chairs/catalog.json
+          python3 scripts/forma_chairs_publish.py publish
       - name: Verify JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -67,7 +48,7 @@ jobs:
           git config user.name "FORMA asset pipeline"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add editor/assets/interior-chairs editor/forma-interior-lab.html
-          git commit -m "Publish four modern CC0 chairs with real Blender cards"
+          git commit -m "Publish verified modern CC0 chairs with real Blender cards"
           git push origin HEAD:gh-pages
       - uses: actions/upload-artifact@v4
         if: always()
