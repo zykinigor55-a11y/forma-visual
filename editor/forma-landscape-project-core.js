@@ -197,7 +197,7 @@ export function normalizeProject(raw){
     ...(entry.id==='pine'?{pine:normalizePineGrowth(item.pine)}:{}),
     ...(entry.id==='ph-fir-sapling'?{fir:{age:[10,45,100].includes(Number(item.fir?.age))?Number(item.fir.age):(Number(item.height)<6?10:45)}}:{}),
     ...(entry.id==='birch'?{birch:{age:[10,35,75].includes(Number(item.birch?.age))?Number(item.birch.age):35}}:{}),
-    ...(entry.id==='oak'?{oak:{age:[15,60,150].includes(Number(item.oak?.age))?Number(item.oak.age):(Number(item.height)>0&&Number(item.height)<12?15:Number(item.height)>21?150:60)}}:{}),
+    ...(entry.id==='oak'?{oak:{age:[15,60,150].includes(Number(item.oak?.age))?Number(item.oak.age):(Number(item.height)>0&&Number(item.height)<12?15:Number(item.height)>21?150:60),moss:finite(item.oak?.moss,0,100,/^cedar-r(?:19-oak|20-frame)-/.test(id)?80:0)}}:{}),
     ...(entry.id==='sakura'?{sakura:{age:[10,35,75].includes(Number(item.sakura?.age))?Number(item.sakura.age):(Number(item.height)>0&&Number(item.height)<4?10:Number(item.height)>8?75:35)}}:{}),
     ...(entry.id==='thuja-smaragd'?{thuja:{age:finite(item.thuja?.age,3,60,15),density:finite(item.thuja?.density,35,125,100),irregularity:finite(item.thuja?.irregularity,0,100,38)}}:{}),
     ...(entry.id==='apple'?{apple:{age:finite(item.apple?.age,3,65,18),density:finite(item.apple?.density,20,120,85),fruit:finite(item.apple?.fruit,0,100,55),fruitSize:finite(item.apple?.fruitSize,.045,.11,.075),blossom:finite(item.apple?.blossom,0,100,65),fruitColor:['red','green','yellow'].includes(item.apple?.fruitColor)?item.apple.fruitColor:'red'}}:{}),
