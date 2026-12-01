@@ -33,7 +33,7 @@
      let shade=1;if(type==='lafet'&&part.tex===4&&(role==='jamb'||role==='corner')){let [a,b,c]=source,v=b.map((x,i)=>x-a[i]),q=c.map((x,i)=>x-a[i]),no=[v[1]*q[2]-v[2]*q[1],v[2]*q[0]-v[0]*q[2],v[0]*q[1]-v[1]*q[0]],len=Math.hypot(...no)||1,cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3,cz=(a[2]+b[2]+c[2])/3,nx=Math.abs(no[0])/len,nz=Math.abs(no[2])/len; if(role==='jamb'&&cx>-.156&&Math.abs(cz)>.094&&Math.abs(cz)<.125&&nz>.6&&nx<.99||role==='corner'&&Math.abs(cx)<.345&&Math.abs(cy)>.065&&nx>.12&&nx<.995)shade=.82;}
      poly=poly.map(v=>[d0+(v[0]-x0)/(x1-x0)*(d1-d0),yc+v[1]*sy,v[2]*sx,v[3],v[4]]);poly=clip(clip(poly,1,yl,1),1,yh,-1);if(poly.length<3)continue;
      let pieces=roofCuts?roofCuts.map(s=>cutPlane(clip(clip(poly,0,s.a,1),0,s.b,-1),v=>s.ha+(s.hb-s.ha)*(v[0]-s.a)/(s.b-s.a)+s.cross*v[2]-s.clearance-v[1])):[poly];
-     for(let notch of activeNotches)pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
+     for(let notch of (type==='lafet'&&role==='corner'?[]:activeNotches))pieces=pieces.flatMap(q=>[clip(q,0,notch.x-notch.width/2,-1),clip(q,0,notch.x+notch.width/2,1)]).filter(q=>q.length>=3);
      // Mill the horizontal casing seats into the existing approved lafet surface.
      // Split at every transition boundary before moving vertices; keep the original UV and aperture.
      if(type==='lafet'&&!roofCuts&&openings.length){
@@ -72,7 +72,7 @@
    function edge(side,kind){let isLeft=side===0,d=isLeft?a:b,dir=isLeft?1:-1,t,from,to,dist;
     if(kind==='corner'){t=corner;from=t.lo[0];to=interior;dist=(isLeft?extA:extB)+cornerLen;
       // Split at the joint axis to preserve the interior shoulder when extension changes.
-      let at=isLeft?-L/2:L/2;emit(t,from,0,d,at,yc,yl,yh,!isLeft,'corner');emit(t,0,to,at,d+dir*dist,yc,yl,yh,!isLeft,'corner');
+      let at=isLeft?-L/2:L/2;if(type==='lafet'&&Math.abs(d-at)>.18*sx+.015&&from<-.18){let shoulder=at-dir*.18*sx;emit(t,from,-.18,d,shoulder,yc,yl,yh,!isLeft,'corner');emit(t,-.18,0,shoulder,at,yc,yl,yh,!isLeft,'corner')}else emit(t,from,0,d,at,yc,yl,yh,!isLeft,'corner');emit(t,0,to,at,d+dir*dist,yc,yl,yh,!isLeft,'corner');
     }else if(kind==='jamb'){t=jamb;from=jambSource;to=0;dist=jambLen;emit(t,from,to,d+dir*dist,d,yc,yl,yh,isLeft,'jamb');
     }else{t=end;dist=endLen;if(type==='lafet'){from=t.hi[0]-dist/sx;to=t.hi[0]}else{from=t.lo[0];to=t.hi[0]}emit(t,from,to,d+dir*dist,d,yc,yl,yh,isLeft,'end')}
     if(isLeft)a+=dist;else b-=dist;
