@@ -116,3 +116,19 @@ export function photoFreedomR13(input={},options={}){
   .map(line=>line.startsWith('Materials:')||line.startsWith('Keep the visible material types,')?line+' '+materialDetail:line.startsWith('Lighting:')?line+' '+lightDetail:line)
   .join('\n\n');
 }
+
+/* R14: architectural editorial lighting. Preserve selected weather and time;
+ * modest solar repositioning is allowed in the AI image only on sunny days.
+ */
+export function photoFreedomR14(input={},options={}){
+ const a=input.atmosphere||{},night=a.time==='night',sunny=a.weather==='sunny'&&!night;
+ const season={summer:'summer',winter:'winter',autumn:'autumn',spring:'spring'}[a.season]||'selected season';
+ const time={day:'daytime',morning:'morning',evening:'evening',night:'night',dawn:'dawn',dusk:'dusk'}[a.time]||'selected time';
+ const light=sunny?
+ 'Use beautiful three-quarter side sunlight grazing the facade to reveal timber relief, columns and roof structure. Modestly refine the source sun angle within the chosen time of day if needed for a more sculptural architectural photograph. Direct light and cool neutral sky fill must produce distinct sunlit and shaded planes, coherent diagonal cast shadows from actual eaves, beams, balcony rails, posts and nearby trees; soft penumbra broadens naturally with distance. One consistent sun for the house, vegetation and paving. Avoid flat frontal light.':
+ night?'Preserve the night scene, actual enabled fixtures and their colors; use physically plausible pools of light, gentle falloff and natural dark sky fill. No invented daylight or additional fixtures.':
+ a.weather==='overcast'?'Use broad directional cloud-filtered skylight, gentle tonal separation of facade planes and soft shadow gradients under eaves, balcony and timber joints. No invented direct sunshine.':
+ 'Keep the selected weather and sky; use physically appropriate directional or diffuse light with coherent shadows and subtle atmospheric depth. Do not introduce sunlight inconsistent with the weather.';
+ const lighting='Lighting: '+season+', '+time+', '+(a.weather||'selected weather')+'. ARCHITECTURAL EDITORIAL PHOTOGRAPHY: '+light+' Keep detail in shaded timber, dark slate and glazing through realistic bounced light, not flat fill or artificial black AO. Natural exposure, subtle highlight rolloff, neutral white balance, rich but restrained tonal contrast and true material colors. No HDR halos, fake vignette, oversaturation, orange filter or fake bokeh.';
+ return photoFreedomR13(input,options).replace(/^R13 —/,'R14 —').split('\n\n').map(line=>line.startsWith('Lighting:')?lighting:line.startsWith('Materials:')?line+' Keep original door finish and window/trim colors exactly as visible in the source, never replace a dark painted door with exposed wood.':line).join('\n\n');
+}
