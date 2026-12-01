@@ -50,15 +50,18 @@ export function createPlanVision({json,readJSON,sameOrigin},mode='plan'){
   if(rank&&(!Array.isArray(ids)||!ids.length||ids.length>15||new Set(ids).size!==ids.length||
    ids.some(id=>typeof id!=='string'||!/^(cover|entry|site|garden|detail)-[0-3]$/.test(id))))
    return deny(res,400,'Некорректный список превью.');
+  const interiorV24=!rank&&request?.schema==='interior-v24';
   busy=true;used++;
   try{
    const response=await fetch(ENDPOINT,{method:'POST',
     headers:{Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
     signal:AbortSignal.timeout(70000),
     body:JSON.stringify({
-     model:MODEL,temperature:0,max_tokens:3000,
+     model:MODEL,temperature:0,max_tokens:interiorV24?7000:3000,
      messages:[
-      {role:'system',content:rank?
+      {role:'system',content:interiorV24?
+       'Parse an architectural floor plan as editable CAD geometry. Return ONLY JSON with walls [{x1,y1,x2,y2,confidence,thicknessMm,thicknessRatio}], openings [{wallIndex,kind,offset,width,sashes,sashConfidence}], dimensions [{x1,y1,x2,y2,mm,confidence}]. Coordinates normalized 0..1 of the FULL supplied image with top-left origin. Wall endpoints are CENTERLINES, not outlines. Include hatched masonry, double outlines and partitions; ignore dimension chains, axes, labels, furniture and door swing arcs as walls. Connect wall axes at corners and T junctions, and keep wall continuous through openings. Opening offset and width are fractions of its wall length. thicknessMm ONLY when explicitly readable and associated with this wall, otherwise null; thicknessRatio is perpendicular physical thickness divided by full image width (account for aspect ratio). For dimensions use endpoints of the actual dimension ticks/extension lines and only clearly legible printed dimensions in millimeters; do not guess a value. Include independently readable overall and internal dimensions. Never hallucinate missing walls or scale. Orthogonal walls should be exactly horizontal/vertical. Max 150 walls, 90 openings, 30 dimension constraints. No prose.':
+       rank?
        'Rank the labeled, real camera previews of one architectural project. Return only {"best":{"cover":"cover-0","entry":"entry-0","site":"site-0","garden":"garden-0","detail":"detail-0"}} with one existing ID per supplied role. Favor readable entry and roof for cover, clear threshold and jambs for entry, paths and terrain context for site, opposite facade and terrace for garden, and legible joinery for detail. Avoid clipped architecture, obstructed entrances, nearly duplicated angles and distorted shots. Score the actual weather and light: grazing side light at sunset, well resolved two planes in overcast, existing warm windows and roof garland at blue hour when visible. Prefer meaningful foreground-to-background separation without occluding the building. Do not invent scene objects or camera IDs.':
        'You are a floor plan geometry parser. Return ONLY a compact JSON object. Detect major walls from the supplied 2D architectural plan, not furniture lines or texts. Use normalised image coordinates 0..1 with top-left origin. JSON schema: {"walls":[{"x1":0,"y1":0,"x2":1,"y2":0,"confidence":0.8}],"openings":[{"wallIndex":0,"kind":"window","offset":0.5,"width":0.1,"sashes":null,"sashConfidence":0.0}]}. Wall endpoints should be in the CENTER of each wall band, along the wall axis. Only output positions you can infer; do not invent measurements. Do not output lengths in meters. Straight segments only. Max 100 walls and 70 openings. IMPORTANT: for each clearly identified window, inspect visible division symbols or an explicitly associated window schedule/annotation. If the plan explicitly shows 2 panes/sashes, return sashes:2 with sashConfidence 0..1. If it explicitly shows 3 panes/sashes, return sashes:3. A window width alone DOES NOT indicate the number of sashes; do not infer it from width. If absent, unclear or plan-only without a readable window symbol, set sashes:null and sashConfidence:0. Always require user verification. Do not pretend to recover window elevation or sill dimensions from a top view. If unsure, omit the uncertain element. No prose.'},
       {role:'user',content:[{type:'text',text:rank?'Compare these previews using only IDs '+ids.join(', ')+'. Return JSON only.':'Trace the walls and visible door/window openings in this plan. Output JSON only. User will calibrate actual meters afterwards.'},{type:'image_url',image_url:{url:image,detail:'high'}}]}
@@ -79,6 +82,11 @@ export function createPlanVision({json,readJSON,sameOrigin},mode='plan'){
    const parsed=rank?{best:Object.fromEntries(['cover','entry','site','garden','detail']
     .filter(role=>ids.includes(result?.best?.[role])&&result.best[role].startsWith(role+'-'))
     .map(role=>[role,result.best[role]]))}:validatePlan(result);
+   if(interiorV24){
+    for(const w of parsed.walls){const raw=result.walls?.[Number(w.id.slice(3))]||{},mm=Number(raw.thicknessMm),ratio=Number(raw.thicknessRatio);w.thicknessMm=mm>=50&&mm<=1000?mm:null;w.thicknessRatio=ratio>=.001&&ratio<=.15?ratio:null}
+    parsed.dimensions=(Array.isArray(result.dimensions)?result.dimensions:[]).slice(0,30).flatMap(d=>{const [x1,y1,x2,y2,mm,confidence]=['x1','y1','x2','y2','mm','confidence'].map(k=>Number(d[k]));return [x1,y1,x2,y2].every(x=>Number.isFinite(x)&&x>=0&&x<=1)&&Number.isFinite(mm)&&mm>=50&&mm<=100000&&confidence>=.55&&Math.hypot(x2-x1,y2-y1)>.005?[{x1,y1,x2,y2,mm,confidence:Math.min(1,confidence)}]:[]})
+    parsed.schema='interior-v24';
+   }
    if(rank&&!Object.keys(parsed.best).length)throw Error('No ranked previews');
    json(res,200,{...parsed,model:MODEL,billedRequest:true});
   }catch(e){
