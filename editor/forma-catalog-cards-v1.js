@@ -96,7 +96,11 @@ function scanSan(){
    if(r29SanPlan(a))return {model:r29SanProxy(T,a),label:'Схема · GLB отсутствует'};
    return null;
   };
-  const t=thumb(a.name,'san:'+a.key+':'+(sanReady.has(a.key)?'ready':'pending'),build,true);
+  let t;
+  if(typeof FORMA_ONLINE_SANITARY_V1!=='undefined'&&FORMA_ONLINE_SANITARY_V1.has(a.file)){
+   t=document.createElement('div');t.className='fc-thumb';const img=new Image();img.loading='lazy';img.decoding='async';img.alt=a.name+' · оригинальный рендер';img.src='./assets/interior-approved-v1/'+encodeURIComponent(a.key)+'.webp';t.append(img);
+   img.onerror=()=>{if(t.isConnected)t.replaceWith(thumb(a.name,'san:'+a.key+':online',build,true))};
+  }else t=thumb(a.name,'san:'+a.key+':'+(sanReady.has(a.key)?'ready':'pending'),build,true);
   const old=c.querySelector('.sanIcon,.mbbPreview');if(old)old.replaceWith(t);else c.prepend(t);
  }
 }
