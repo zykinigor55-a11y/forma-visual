@@ -9,7 +9,7 @@ export const cedarCameras=()=>[
  ['04','Задний фасад · лес',29.5,43.5,23.6,23.5,1.65,28],
  ['05','Общий вид с высоты',46.5,1.5,24,24,14,27]
 ].map(([id,name,x,y,tx,ty,height,lens])=>({id:'cedar-'+id,name,position:[x-24,height,22-y],target:[tx-24,3.4,22-ty],lens,aspect:'16:9',zoom:1}));
-export function seedCedar(){
+function seedCedarR4(){
  const key='forma-landscape-masterplan-v1-'+cedarId,revision=key+':design-r4';
  let prior=null;const raw=localStorage.getItem(key);
  if(raw)try{prior=JSON.parse(raw)}catch{}
@@ -48,4 +48,39 @@ export function seedCedar(){
  if(!localStorage.getItem('forma-landscape-3d-extra-v1-'+cedarId))localStorage.setItem('forma-landscape-3d-extra-v1-'+cedarId,'[]');
  localStorage.setItem('forma-panorama-r198-'+cedarId,JSON.stringify({near:{type:'conifer',distance:150,height:18,rotation:0},far:{type:'hills',distance:700,height:90,rotation:0},haze:10,blur:2,season:'summer'}));
  localStorage.setItem(revision,'1');return true;
+}
+
+/* R7: preserve saved house and scene; add original species at perimeter. */
+export function seedCedar(){
+ const seeded=seedCedarR4();
+ const key='forma-landscape-masterplan-v1-'+cedarId,rev=key+':forest-r7';
+ if(localStorage.getItem(rev)==='1')return seeded;
+ const raw=localStorage.getItem(key);if(!raw)return seeded;
+ let doc;try{doc=JSON.parse(raw)}catch{return seeded}
+ if(!Array.isArray(doc.objects)||!doc.objects.some(o=>o.id==='cedar-pine-0')||doc.site?.width!==48||doc.site?.height!==44)return seeded;
+ const additions=[
+ ['pine',2.1,40.6,16,4.4],['pine',10.7,43,14.5,4.2],
+ ['pine',20.5,43,17,5],['pine',32.4,43,16,4.5],
+ ['pine',46.4,41.5,17,4.7],['pine',2.8,18.1,14,4],
+ ['pine',46.2,26.7,15.5,4.5],['pine',40.9,12.7,13,3.8],
+ ['pine',3.1,33.1,14,4.4],['pine',45.7,12,15,4],
+ ['birch',11.9,35.8,11.5,3.3],['birch',37.8,36.5,12.5,3.7]
+ ];
+ const used=new Set(doc.objects.map(o=>o.id)),trees=doc.objects.filter(o=>o.type==='trees');
+ for(const [i,[catalogId,x,fromFront,height,diameter]] of additions.entries()){
+  const id='cedar-forest-r7-'+i,y=44-fromFront;
+  if(used.has(id)||trees.some(o=>Math.hypot(o.x-x,o.y-y)<1.6))continue;
+  const tree={id,catalogId,type:'trees',x,y,height,diameter,variant:i%3+1,rotation:(i*137+31)%360,...(catalogId==='birch'?{birch:{age:35}}:{})};
+  doc.objects.push(tree);trees.push(tree);
+ }
+ for(const [id,oldX,newX] of [['cedar-oak-0',19.1,18.6],['cedar-oak-1',25.9,26.4]]){
+  const o=doc.objects.find(p=>p.id===id);if(o&&Math.abs(o.x-oldX)<.01&&Math.abs(o.y-36.8)<.01)o.x=newX;
+ }
+ const panoramaKey='forma-panorama-r198-'+cedarId;
+ let pano;try{pano=JSON.parse(localStorage.getItem(panoramaKey)||'null')}catch{}
+ const next={...pano,near:{...pano?.near,type:'mixed',distance:65,height:23,rotation:pano?.near?.rotation||0},far:pano?.far||{type:'hills',distance:700,height:90,rotation:0},haze:10,blur:2,season:'summer'};
+ localStorage.setItem(key+':backup-before-forest-r7',raw);
+ localStorage.setItem(key,JSON.stringify(doc));
+ localStorage.setItem(panoramaKey,JSON.stringify(next));
+ localStorage.setItem(rev,'1');return true;
 }
