@@ -104,8 +104,8 @@ function geometryStats(T,model){
  const key=root.uuid||root;let overall=modules.get(key);if(!overall){overall=empty();modules.set(key,overall)}
  const list=Array.isArray(mesh.material)?mesh.material:[mesh.material],records=[];
  for(let i=0;i<list.length;i++){
- const stat=empty(),groups=Array.isArray(mesh.material)?g.groups.filter(q=>q.materialIndex===i):[{start:0,count:ix?.count||attrs.count}];
- for(const q of groups){const end=Math.min(q.start+q.count,ix?.count||attrs.count);stat.tris+=Math.floor((end-q.start)/3);for(let k=q.start;k<end;k++){const j=ix?ix.getX(k):k,p=new T.Vector3(attrs.getX(j),attrs.getY(j),attrs.getZ(j)).applyMatrix4(mesh.matrixWorld);add(stat,p);add(overall,p)}}
+ const stat=empty(),point=new T.Vector3(),groups=Array.isArray(mesh.material)?g.groups.filter(q=>q.materialIndex===i):[{start:0,count:ix?.count||attrs.count}];
+ for(const q of groups){const end=Math.min(q.start+q.count,ix?.count||attrs.count);stat.tris+=Math.floor((end-q.start)/3);for(let k=q.start;k<end;k++){const j=ix?ix.getX(k):k,p=point.set(attrs.getX(j),attrs.getY(j),attrs.getZ(j)).applyMatrix4(mesh.matrixWorld);add(stat,p);add(overall,p)}}
  overall.tris+=stat.tris;records.push({stat,overall});
  }slots.set(mesh,records);
  });return slots;
@@ -123,11 +123,11 @@ async function apply(T,model,raw,get){
  if(!mesh.isMesh)return;const multi=Array.isArray(mesh.material),materials=multi?mesh.material.slice():[mesh.material];
  for(let i=0;i<materials.length;i++){
  const original=materials[i];const part=mesh.userData.formaSofaSource;let role=classify(part,original);const bounds=stats.get(mesh)?.[i];if(role==='unknown'&&bounds&&inferFabric(bounds.stat,bounds.overall,original)){role='fabric';inferred++}if(role!=='fabric'){if(role==='unknown')unknown++;continue}
- let d=uvDensity(mesh,i);if(!d&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;colorOnly++;}
+ let d=uvDensity(mesh,i),uvRepaired=false;if(!d&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;uvRepaired=true;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;colorOnly++;}
  const m=new T.MeshPhysicalMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],sheen:p[2],sheenColor:new T.Color(c.color),sheenRoughness:.8,side:original.side,opacity:original.opacity,transparent:original.transparent});
  if(d){m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
  if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00065:.00032}}
- if(original.normalMap){m.normalMap=original.normalMap;m.normalScale.copy(original.normalScale)}
+ if(d&&!uvRepaired&&original.normalMap){m.normalMap=original.normalMap;m.normalScale.copy(original.normalScale)}
  materials[i]=m;applied++;
  }
  mesh.material=multi?materials:materials[0];
