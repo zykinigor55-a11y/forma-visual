@@ -41,7 +41,20 @@ function rebuild(project,pack){
  if(result.parts.reduce((n,p)=>n+p.vs.length,0)>750000||result.parts.reduce((n,p)=>n+p.fs.length,0)>1000000)throw Error('Модель превышает лимит геометрии; исходный файл не изменён');
  return result
 }
-function textures(project){let t=project.meta?.approvedLafetTextures;if(t){window.FormaTimberLibrary??={state:{textures:{},packs:{}}};Object.assign(window.FormaTimberLibrary.state.textures,{4:t.cedar,5:t.endgrain})}}
+function textures(project){let t=project.meta?.customWoodTextures||project.meta?.approvedLafetTextures;if(t){window.FormaTimberLibrary??={state:{textures:{},packs:{}}};Object.assign(window.FormaTimberLibrary.state.textures,{4:t.cedar,5:t.endgrain,...(t.cut?{7:t.cut}:{})})}
+ if(!project.meta?.customWoodTextures)return;
+ // Keep vertex coordinates and topology unchanged. Use metric UVs rather than stretched template UVs.
+ for(let p of project.parts){let isWall=p.id.startsWith('wall-'),isPost=p.id.startsWith('post-'),wood=p.group==='cedar'||p.group==='log_cedar'||p.group==='timber_end'||p.group==='timber_cut';if(!wood||!p.vs.length)continue;
+ let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let v of p.vs)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}
+ let a=hi[0]-lo[0]>=hi[2]-lo[2]?0:2,side=2-a,center=(lo[side]+hi[side])/2,pitch=project.meta.repairV14?.pitch||.4;
+ if(p.group==='timber_end'||p.textureKind===5){p.textureKind=5;continue}
+ p.textureKind=p.group==='timber_cut'?7:4;
+ if(isPost){let x=(lo[0]+hi[0])/2,z=(lo[2]+hi[2])/2,R=(hi[0]-lo[0]+hi[2]-lo[2])/4;p.uv=p.vs.map(v=>[(v[1]-lo[1])/2.4,Math.atan2(v[2]-z,v[0]-x)*R/.8]);}
+ else if(isWall){p.uv=p.vs.map(v=>[v[a]/2.4+Math.floor((v[1]+.02)/pitch)*.137,v[1]/.8]);}
+ else if(!p.uv||p.uv.length!==p.vs.length)p.uv=p.vs.map(v=>[v[a]/2.4,v[1]/.8+v[side]/.8]);
+ // Existing beams use their original axial coordinates where present.
+ }
+}
 async function apply(project){if(project.meta?.repairV14&&!project.meta.repairV14.applied){const r=await fetch('assets/timber/editor-library/FORMA_LAFET_V14_APPROVED_PACK.json');if(!r.ok)throw Error('Не удалось загрузить оригинальный пакет V14: '+r.status);project=rebuild(project,await r.json())}textures(project);return project}
 window.FormaImportV14={apply,rebuild};
 })();
