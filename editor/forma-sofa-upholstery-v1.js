@@ -45,6 +45,7 @@ function swatch(id){
  if(tiles.has(id))return tiles.get(id);
  const c=document.createElement('canvas');c.width=c.height=N;let ctx=c.getContext('2d'),img=ctx.createImageData(N,N);
  const height=document.createElement('canvas');height.width=height.height=N;let hc=height.getContext('2d'),hi=hc.createImageData(N,N);
+ const rough=document.createElement('canvas');rough.width=rough.height=N;const rc=rough.getContext('2d'),ri=rc.createImageData(N,N);
  const tau=Math.PI*2,hash=(x,y)=>{let k=Math.imul((x+N)%N+1,374761393)^Math.imul((y+N)%N+1,668265263);k=Math.imul(k^(k>>>13),1274126177);return ((k^(k>>>16))>>>0)/4294967295};
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
  const u=x/N,v=y/N,n=hash(x,y)-.5;let h=0;
@@ -59,9 +60,9 @@ function swatch(id){
  else if(id==='corduroy')h=.70*Math.cos(tau*u*16)+.15*Math.cos(tau*v*48)+.35*n;
  else h=.45*weave(24)+.26*weave(48)+.35*n;
  let gray=Math.max(0,Math.min(255,Math.round(238+h*(id==='velvet'?12:17)))),bump=Math.max(0,Math.min(255,Math.round(128+h*65))),i=(y*N+x)*4;
- img.data.set([gray,gray,gray,255],i);hi.data.set([bump,bump,bump,255],i);
+ img.data.set([gray,gray,gray,255],i);hi.data.set([bump,bump,bump,255],i);const roughness=Math.max(0,Math.min(255,Math.round(244-h*(id==='leather'?32:id==='velvet'?17:8))));ri.data.set([roughness,roughness,roughness,255],i);
  }
- ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);const out={color:c,height};tiles.set(id,out);return out;
+ ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);const out={color:c,height,rough};tiles.set(id,out);return out;
 }
 async function customCanvas(key,get){
  const bytes=await get(key);if(!bytes)throw Error('Файл ткани не найден на этом устройстве');
@@ -82,7 +83,7 @@ async function apply(T,model,raw,get){
  const original=materials[i];const part=mesh.userData.formaSofaSource;const exact=explicitMaterials[part];if(!(exact?exact.includes(original.name):isFabric(original))){if(!exact&&!/ножк|каркас|металл|метал|wood|metal|leg|frame/i.test(original.name||''))unknown++;continue}
  const d=uvDensity(mesh,i);if(!d){skipped++;continue}
  const m=new T.MeshPhysicalMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],sheen:p[2],sheenColor:new T.Color(c.color),sheenRoughness:.8,side:original.side,opacity:original.opacity,transparent:original.transparent});
- m.map=texture(maps.color,d,true);
+ m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
  if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00065:.00032}
  if(original.normalMap){m.normalMap=original.normalMap;m.normalScale.copy(original.normalScale)}
  materials[i]=m;applied++;
