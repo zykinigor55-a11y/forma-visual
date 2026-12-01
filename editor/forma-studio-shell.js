@@ -2,7 +2,7 @@ import {premiumIcon} from './forma-premium-icons.js';
 /* A single active workspace; existing controls are moved, never duplicated. */
 const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 export const studioIcon=id=>premiumIcon(id);
-const tasks=[['render','Экстерьеры','Скриншот → фотография'],['interior','Интерьеры','Свет, отделка и пространство'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['animation','Анимация','Камера, движение и цвет'],['plan','Проектирование интерьера','Чертёж 2D / 3D · этажи, стены и проёмы'],['frames','Кадры и детали','Приближения и серии проекта']];
+const tasks=[['render','Экстерьеры','Скриншот → фотография'],['interior','Интерьеры','Свет, отделка и пространство'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['animation','Анимация','Камера, движение и цвет'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['frames','Кадры и детали','Приближения и серии проекта']];
 let workspace=null,moves=[],active=null,bypass=false,origin=null;const confirmedSources=new Set();
 const bindingKey=snap=>snap?`${active}:${snap.projectId}:${snap.sourceKey}`:'';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +36,7 @@ export async function openWorkspace(id){
   return;
  }
  if(id==='world'){active=null;window.location.assign('forma-world.html');return;}
- if(id==='plan'){active=null;window.location.assign('forma-interior-lab.html?v=18');return;}
+ if(id==='plan'){active=null;window.location.assign('forma-interior-lab.html?v=wardrobe37');return;}
  if(id==='landscape-project'){active=null;window.location.assign('forma-landscape-2d.html?v=56');return;}
  if(id==='landscape'||id==='atmosphere'){active=null;window.FORMA_ART_DIRECTION?.[id==='landscape'?'openLandscape':'openAtmosphere']();return;}
  if(id==='nodes'){active=null;window.FORMA_NODES?.open();return;}
