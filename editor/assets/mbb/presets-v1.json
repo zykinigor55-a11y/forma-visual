@@ -1,0 +1,813 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "key": "mbb-franco-set-1",
+      "family": "franco",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Franco · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/franco/",
+      "width": 3.09073,
+      "length": 1.06016,
+      "height": 0.82984,
+      "triangles": 30000,
+      "file": "mbb-franco-set-1.glb",
+      "parts": [
+        {
+          "id": "franco-04",
+          "file": "franco-04.glb",
+          "x": 0,
+          "z": 0,
+          "width": 3.09,
+          "depth": 1.06,
+          "height": 0.83,
+          "bytes": 1489740,
+          "sha256": "49ed6a1ab0d9e1af5148b84efbc91e3af6ad274f202b3d08a56f65c1e41c56ba",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-franco-set-2",
+      "family": "franco",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Franco · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/franco/",
+      "width": 3.09427,
+      "length": 1.66008,
+      "height": 0.83013,
+      "triangles": 90000,
+      "file": "mbb-franco-set-2.glb",
+      "parts": [
+        {
+          "id": "franco-03",
+          "file": "franco-03.glb",
+          "x": -0.977063,
+          "z": -0.299994,
+          "width": 1.14,
+          "depth": 1.06,
+          "height": 0.83,
+          "bytes": 1191448,
+          "sha256": "4b106b0f2a4cdce6daceb010b35941cc78b59514ee814b8dd57d00d5601c7842",
+          "unitScale": 1
+        },
+        {
+          "id": "franco-01",
+          "file": "franco-01.glb",
+          "x": -0.000004,
+          "z": -0.300097,
+          "width": 0.81,
+          "depth": 1.06,
+          "height": 0.83,
+          "bytes": 1197588,
+          "sha256": "539f15dc476b5d86e517a197760989e8ccb99bc60d5d6d89f332a52dc84e2aa8",
+          "unitScale": 1
+        },
+        {
+          "id": "franco-06",
+          "file": "franco-06.glb",
+          "x": 0.977059,
+          "z": 0,
+          "width": 1.14,
+          "depth": 1.66,
+          "height": 0.83,
+          "bytes": 1232428,
+          "sha256": "06ba0a05524ed9a6a99cdab3cccc618902e0201b816cac0072ef1fec200285e6",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-kenzo-set-1",
+      "family": "kenzo",
+      "variant": 1,
+      "label": "Прямой фигурный",
+      "name": "Kenzo · Прямой фигурный",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/kenzo/",
+      "width": 1.98941,
+      "length": 1.07644,
+      "height": 0.78244,
+      "triangles": 29999,
+      "file": "mbb-kenzo-set-1.glb",
+      "parts": [
+        {
+          "id": "kenzo-06",
+          "file": "kenzo-06.glb",
+          "x": 0,
+          "z": 0,
+          "width": 1.9893,
+          "depth": 1.07648,
+          "height": 0.78237,
+          "bytes": 825620,
+          "sha256": "02ecf624e571cf6b0f1a4965a06c569ce135897c1b1f242d7e50381b8a365a7e",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-kenzo-set-2",
+      "family": "kenzo",
+      "variant": 2,
+      "label": "С отдельным пуфом",
+      "name": "Kenzo · С отдельным пуфом",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/kenzo/",
+      "width": 1.74996,
+      "length": 2.1717,
+      "height": 0.81922,
+      "triangles": 59548,
+      "file": "mbb-kenzo-set-2.glb",
+      "parts": [
+        {
+          "id": "kenzo-08",
+          "file": "kenzo-08.glb",
+          "x": 0,
+          "z": -0.565859,
+          "width": 1.75,
+          "depth": 1.04,
+          "height": 0.81923,
+          "bytes": 812676,
+          "sha256": "5ca84c3fefe7b47c11fe57f240dcc568cef0eaa968ede9664d87489c59e3a88c",
+          "unitScale": 1
+        },
+        {
+          "id": "kenzo-07",
+          "file": "kenzo-07.glb",
+          "x": -0.254978,
+          "z": 0.55,
+          "width": 1.07178,
+          "depth": 1.0717,
+          "height": 0.41798,
+          "bytes": 682832,
+          "sha256": "f31de65feff9dbc188bb3f56fae0766d112c30cf36cf0844cc51a034078d575a",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-loft-set-1",
+      "family": "loft",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Loft · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/loft/",
+      "width": 2.61641,
+      "length": 1.18266,
+      "height": 0.97852,
+      "triangles": 82982,
+      "file": "mbb-loft-set-1.glb",
+      "parts": [
+        {
+          "id": "loft-23",
+          "file": "loft-23.glb",
+          "x": -1.163203,
+          "z": 0,
+          "width": 0.29,
+          "depth": 1.18266,
+          "height": 0.6809,
+          "bytes": 1115724,
+          "sha256": "daff959f88887850a20026695ad31d1fcf77ece2ec7f65de1e8518a4eba154a6",
+          "unitScale": 1
+        },
+        {
+          "id": "loft-01",
+          "file": "loft-01.glb",
+          "x": 0,
+          "z": -0.012293,
+          "width": 2.03249,
+          "depth": 1.15806,
+          "height": 0.97857,
+          "bytes": 1194992,
+          "sha256": "86d99d75563829499763447d44a6d3bfe32ff9bb3bada1bb9b00bef3e7e1a902",
+          "unitScale": 1
+        },
+        {
+          "id": "loft-23",
+          "file": "loft-23.glb",
+          "x": 1.163204,
+          "z": 0,
+          "width": 0.29,
+          "depth": 1.18266,
+          "height": 0.6809,
+          "bytes": 1115724,
+          "sha256": "daff959f88887850a20026695ad31d1fcf77ece2ec7f65de1e8518a4eba154a6",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-loft-set-2",
+      "family": "loft",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Loft · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/loft/",
+      "width": 3.62216,
+      "length": 1.69759,
+      "height": 1.0188,
+      "triangles": 89999,
+      "file": "mbb-loft-set-2.glb",
+      "parts": [
+        {
+          "id": "loft-04",
+          "file": "loft-04.glb",
+          "x": -1.255967,
+          "z": 0,
+          "width": 1.11019,
+          "depth": 1.69759,
+          "height": 1.01882,
+          "bytes": 1330048,
+          "sha256": "20d71a2fcb8282bd8a577b9de37aab1ed45334ac8ff1272f0f3100672c0063b4",
+          "unitScale": 1
+        },
+        {
+          "id": "loft-12",
+          "file": "loft-12.glb",
+          "x": -0.020846,
+          "z": -0.269779,
+          "width": 1.35608,
+          "depth": 1.15806,
+          "height": 0.97655,
+          "bytes": 1159488,
+          "sha256": "c9c29846613dfce4dea167a652bc4a4952867d7c6fc694e3df93bb214db20836",
+          "unitScale": 1
+        },
+        {
+          "id": "loft-07",
+          "file": "loft-07.glb",
+          "x": 1.235121,
+          "z": -0.268126,
+          "width": 1.15184,
+          "depth": 1.16143,
+          "height": 0.97655,
+          "bytes": 1331820,
+          "sha256": "410df03697263101eeb5b544781cc08446569a13bad71380e67bb13816e68ffe",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-forte-set-1",
+      "family": "forte",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Forte · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/forte/",
+      "width": 3.34535,
+      "length": 1.04371,
+      "height": 0.85744,
+      "triangles": 60000,
+      "file": "mbb-forte-set-1.glb",
+      "parts": [
+        {
+          "id": "forte-04",
+          "file": "forte-04.glb",
+          "x": -0.496737,
+          "z": 0,
+          "width": 2.35176,
+          "depth": 1.04371,
+          "height": 0.85761,
+          "bytes": 829584,
+          "sha256": "7b25750f50d58dd6c757b34b11b5c9fe8475394a9ffdcbf987db02e6e7898b76",
+          "unitScale": 1
+        },
+        {
+          "id": "forte-02",
+          "file": "forte-02.glb",
+          "x": 1.176938,
+          "z": -0.030184,
+          "width": 0.99149,
+          "depth": 0.98334,
+          "height": 0.83985,
+          "bytes": 830372,
+          "sha256": "eab11099742aa8fb5c36922f814cda1d981335c8b38da3a5ae0dd07025c7e757",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-forte-set-2",
+      "family": "forte",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Forte · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/forte/",
+      "width": 4.05647,
+      "length": 1.54234,
+      "height": 0.85744,
+      "triangles": 90000,
+      "file": "mbb-forte-set-2.glb",
+      "parts": [
+        {
+          "id": "forte-06",
+          "file": "forte-06.glb",
+          "x": -1.54785,
+          "z": 0,
+          "width": 0.96085,
+          "depth": 1.54239,
+          "height": 0.85586,
+          "bytes": 839040,
+          "sha256": "5ad527e34482a555b5a4959f484c38c0cb9835d4e023f73ce8704dfb13463237",
+          "unitScale": 1
+        },
+        {
+          "id": "forte-14",
+          "file": "forte-14.glb",
+          "x": -0.015352,
+          "z": -0.256511,
+          "width": 2.1,
+          "depth": 1.02937,
+          "height": 0.85761,
+          "bytes": 828028,
+          "sha256": "02518f9b952516f973315385addf133b0362734c608bd5f0ff81166d156dc389",
+          "unitScale": 1
+        },
+        {
+          "id": "forte-02",
+          "file": "forte-02.glb",
+          "x": 1.532498,
+          "z": -0.279497,
+          "width": 0.99149,
+          "depth": 0.98334,
+          "height": 0.83985,
+          "bytes": 830372,
+          "sha256": "eab11099742aa8fb5c36922f814cda1d981335c8b38da3a5ae0dd07025c7e757",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-brioni-set-1",
+      "family": "brioni",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Brioni · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/brioni/",
+      "width": 2.48,
+      "length": 1.04002,
+      "height": 0.82475,
+      "triangles": 29999,
+      "file": "mbb-brioni-set-1.glb",
+      "parts": [
+        {
+          "id": "brioni-09",
+          "file": "brioni-09.glb",
+          "x": 0,
+          "z": 0,
+          "width": 2.48,
+          "depth": 1.04,
+          "height": 0.82481,
+          "bytes": 1320204,
+          "sha256": "c585e28aca9f5c8532f9d71f5d30ac8d147496855d955f7f038268762524e7a9",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-brioni-set-2",
+      "family": "brioni",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Brioni · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/brioni/",
+      "width": 3.24433,
+      "length": 2.33389,
+      "height": 0.81405,
+      "triangles": 59999,
+      "file": "mbb-brioni-set-2.glb",
+      "parts": [
+        {
+          "id": "brioni-01",
+          "file": "brioni-01.glb",
+          "x": -0.550963,
+          "z": -0.646937,
+          "width": 2.1424,
+          "depth": 1.04,
+          "height": 0.81412,
+          "bytes": 962856,
+          "sha256": "5219d7b468056c7301d2814360da5b05ed9d1d84a8ff2ba457ad8779eaaf92ab",
+          "unitScale": 1
+        },
+        {
+          "id": "brioni-12",
+          "file": "brioni-12.glb",
+          "x": 1.072202,
+          "z": 0,
+          "width": 1.1,
+          "depth": 2.33394,
+          "height": 0.80623,
+          "bytes": 956296,
+          "sha256": "c7e5fac1b11010b7417f3ed4b5afdb91bdacdcac7baeb017e8e3c43f1859d8a0",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-accord-set-1",
+      "family": "accord",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Accord · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/accord/",
+      "width": 2.80999,
+      "length": 1.03053,
+      "height": 0.88018,
+      "triangles": 29999,
+      "file": "mbb-accord-set-1.glb",
+      "parts": [
+        {
+          "id": "accord-14",
+          "file": "accord-14.glb",
+          "x": 0,
+          "z": 0,
+          "width": 2.81,
+          "depth": 1.03047,
+          "height": 0.88009,
+          "bytes": 898764,
+          "sha256": "f67df57a1e64c2ae1d0bd404d0f831ef494348b283ee40aec111192ab295049b",
+          "unitScale": 39.37007874015748
+        }
+      ]
+    },
+    {
+      "key": "mbb-accord-set-2",
+      "family": "accord",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Accord · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/accord/",
+      "width": 2.80192,
+      "length": 1.50001,
+      "height": 0.88009,
+      "triangles": 59999,
+      "file": "mbb-accord-set-2.glb",
+      "parts": [
+        {
+          "id": "accord-16",
+          "file": "accord-16.glb",
+          "x": -0.900962,
+          "z": 0,
+          "width": 1,
+          "depth": 1.5,
+          "height": 0.88004,
+          "bytes": 880736,
+          "sha256": "c877b3e306539dff96df98887adc2297043c7c971baf804f367c1778aa23c221",
+          "unitScale": 39.37007874015748
+        },
+        {
+          "id": "accord-12",
+          "file": "accord-12.glb",
+          "x": 0.500996,
+          "z": -0.234718,
+          "width": 1.8,
+          "depth": 1.03058,
+          "height": 0.88009,
+          "bytes": 870564,
+          "sha256": "800fc44ec0a75c4ff21f3d7767cb2dc2343f4bd2a02e487b32dad7b4d0569ccf",
+          "unitScale": 39.37007874015748
+        }
+      ]
+    },
+    {
+      "key": "mbb-maestro-set-1",
+      "family": "maestro",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Maestro · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/maestro/",
+      "width": 2.19635,
+      "length": 1.06138,
+      "height": 0.7995,
+      "triangles": 30000,
+      "file": "mbb-maestro-set-1.glb",
+      "parts": [
+        {
+          "id": "maestro-03-01",
+          "file": "maestro-03-01.glb",
+          "x": 0,
+          "z": 0,
+          "width": 2.19635,
+          "depth": 1.06138,
+          "height": 0.7995,
+          "bytes": 1566212,
+          "sha256": "837fc634c9e81456124c56434f9a0575acf56563d360c00c15163b03b99990f4",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-maestro-set-2",
+      "family": "maestro",
+      "variant": 2,
+      "label": "С канапе",
+      "name": "Maestro · С канапе",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/maestro/",
+      "width": 3.08146,
+      "length": 1.67453,
+      "height": 0.7995,
+      "triangles": 30000,
+      "file": "mbb-maestro-set-2.glb",
+      "parts": [
+        {
+          "id": "maestro-04-01",
+          "file": "maestro-04-01.glb",
+          "x": 0,
+          "z": 0,
+          "width": 3.08154,
+          "depth": 1.67455,
+          "height": 0.7995,
+          "bytes": 747932,
+          "sha256": "870c180fae7b927612e32139471ba43cfc38a3a1bbb0b546770be92ea9d03539",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-lui-set-1",
+      "family": "lui",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Lui · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/lui/",
+      "width": 2.12201,
+      "length": 1.09276,
+      "height": 1.00918,
+      "triangles": 30000,
+      "file": "mbb-lui-set-1.glb",
+      "parts": [
+        {
+          "id": "lui-01",
+          "file": "lui-01.glb",
+          "x": 0,
+          "z": 0,
+          "width": 2.12205,
+          "depth": 1.09279,
+          "height": 1.00918,
+          "bytes": 987576,
+          "sha256": "0cae2e0258fd2c57be78e6fb62dcaad7a448a64389b1f9623708f67ab3ab14bf",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-lui-set-2",
+      "family": "lui",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Lui · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/lui/",
+      "width": 3.77099,
+      "length": 1.51773,
+      "height": 1.01433,
+      "triangles": 90000,
+      "file": "mbb-lui-set-2.glb",
+      "parts": [
+        {
+          "id": "lui-06",
+          "file": "lui-06.glb",
+          "x": -1.317823,
+          "z": 0,
+          "width": 1.13535,
+          "depth": 1.51773,
+          "height": 1.01433,
+          "bytes": 785380,
+          "sha256": "c487bdccb526d89fd48e9e248eed4b646a42fac64d3a6ccf547545a9ab4e2124",
+          "unitScale": 1
+        },
+        {
+          "id": "lui-08",
+          "file": "lui-08.glb",
+          "x": -0.019262,
+          "z": -0.215984,
+          "width": 1.45778,
+          "depth": 1.08576,
+          "height": 1.00335,
+          "bytes": 809856,
+          "sha256": "6d0068fe6d5c4ef1264d87d621301f433e1d14fd49a858d035f166054504abd4",
+          "unitScale": 1
+        },
+        {
+          "id": "lui-07",
+          "file": "lui-07.glb",
+          "x": 1.298561,
+          "z": -0.212484,
+          "width": 1.17387,
+          "depth": 1.09276,
+          "height": 1.00929,
+          "bytes": 938140,
+          "sha256": "d9efb420bd7023aafb9f1a2c0f1af8f94af111599b0cc88433e687521909e7f5",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-malta-set-1",
+      "family": "malta",
+      "variant": 1,
+      "label": "Прямой компактный",
+      "name": "Malta · Прямой компактный",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/malta/",
+      "width": 2.5454,
+      "length": 1.14967,
+      "height": 0.77556,
+      "triangles": 90000,
+      "file": "mbb-malta-set-1.glb",
+      "parts": [
+        {
+          "id": "malta-08",
+          "file": "malta-08.glb",
+          "x": -1.137702,
+          "z": 0,
+          "width": 0.27,
+          "depth": 1.14967,
+          "height": 0.65848,
+          "bytes": 730060,
+          "sha256": "26aaa85c73eaf153bbbec0067a3e785463ae49f360daad6f6b5ab1b107e1df6d",
+          "unitScale": 1
+        },
+        {
+          "id": "malta-02",
+          "file": "malta-02.glb",
+          "x": 0,
+          "z": -0.007206,
+          "width": 2.00141,
+          "depth": 1.13526,
+          "height": 0.77557,
+          "bytes": 920968,
+          "sha256": "8ae011a02836082a96dec90a7cc691a08a0750db45ece333d6248dbc6f7ed6ba",
+          "unitScale": 1
+        },
+        {
+          "id": "malta-08",
+          "file": "malta-08.glb",
+          "x": 1.137702,
+          "z": 0,
+          "width": 0.27,
+          "depth": 1.14967,
+          "height": 0.65848,
+          "bytes": 730060,
+          "sha256": "26aaa85c73eaf153bbbec0067a3e785463ae49f360daad6f6b5ab1b107e1df6d",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-malta-set-2",
+      "family": "malta",
+      "variant": 2,
+      "label": "Прямой удлинённый",
+      "name": "Malta · Прямой удлинённый",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/malta/",
+      "width": 3.00531,
+      "length": 1.15163,
+      "height": 0.82627,
+      "triangles": 90000,
+      "file": "mbb-malta-set-2.glb",
+      "parts": [
+        {
+          "id": "malta-08",
+          "file": "malta-08.glb",
+          "x": -1.367657,
+          "z": -0.00098,
+          "width": 0.27,
+          "depth": 1.14967,
+          "height": 0.65848,
+          "bytes": 730060,
+          "sha256": "26aaa85c73eaf153bbbec0067a3e785463ae49f360daad6f6b5ab1b107e1df6d",
+          "unitScale": 1
+        },
+        {
+          "id": "malta-10",
+          "file": "malta-10.glb",
+          "x": -0.422173,
+          "z": -0.008186,
+          "width": 1.61697,
+          "depth": 1.13526,
+          "height": 0.77557,
+          "bytes": 920808,
+          "sha256": "804706f596ab27e6fbcd1c9dac95bf5791fa816fbcc53fc83c57a4274b193562",
+          "unitScale": 1
+        },
+        {
+          "id": "malta-01",
+          "file": "malta-01.glb",
+          "x": 0.945484,
+          "z": 0,
+          "width": 1.11435,
+          "depth": 1.15165,
+          "height": 0.82628,
+          "bytes": 915016,
+          "sha256": "76363a08064ad02a7fb7941547f871803492916f6c29898e5da82915ce185ed6",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-vivo-set-1",
+      "family": "vivo",
+      "variant": 1,
+      "label": "Прямой",
+      "name": "Vivo · Прямой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/vivo/",
+      "width": 2.32113,
+      "length": 0.97,
+      "height": 0.76187,
+      "triangles": 30000,
+      "file": "mbb-vivo-set-1.glb",
+      "parts": [
+        {
+          "id": "vivo-08",
+          "file": "vivo-08.glb",
+          "x": 0,
+          "z": 0,
+          "width": 2.32113,
+          "depth": 0.97,
+          "height": 0.76187,
+          "bytes": 1178352,
+          "sha256": "50bbf600a85b013fd31a9f692ff815121a39fcadd2d7f9884ffa02039a09c61e",
+          "unitScale": 1
+        }
+      ]
+    },
+    {
+      "key": "mbb-vivo-set-2",
+      "family": "vivo",
+      "variant": 2,
+      "label": "С оттоманкой",
+      "name": "Vivo · С оттоманкой",
+      "type": "mbb-preset",
+      "manufacturer": "Мебель братьев Баженовых",
+      "url": "https://mbb.ru/product/vivo/",
+      "width": 3.28153,
+      "length": 1.75,
+      "height": 0.76693,
+      "triangles": 57968,
+      "file": "mbb-vivo-set-2.glb",
+      "parts": [
+        {
+          "id": "vivo-02",
+          "file": "vivo-02.glb",
+          "x": -0.581253,
+          "z": -0.39,
+          "width": 2.11902,
+          "depth": 0.97,
+          "height": 0.75664,
+          "bytes": 1157420,
+          "sha256": "dd5928747ef28f748e0595aed3979996a229b760a14096865e8ea8c26c5e416d",
+          "unitScale": 1
+        },
+        {
+          "id": "vivo-01",
+          "file": "vivo-01.glb",
+          "x": 1.06051,
+          "z": 0,
+          "width": 1.16051,
+          "depth": 1.75,
+          "height": 0.76693,
+          "bytes": 1088284,
+          "sha256": "eaa52b2df5f2933cd4178036aeae471419ecccd15895d1ab3b86033cfb211f21",
+          "unitScale": 1
+        }
+      ]
+    }
+  ]
+}
