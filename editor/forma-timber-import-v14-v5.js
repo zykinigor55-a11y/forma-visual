@@ -9,8 +9,8 @@ function rebuild(project,pack){
  const segs=spec.segments;if(!Array.isArray(segs)||segs.length<1||segs.length>1000)throw Error('Неверное описание венцов');
  const bins=new Map(),stats={corner:0,jamb:0,end:0,plain:0,segments:0,faces:0};
  function roofY(x,z){let h=Infinity,best=-Infinity;for(let p of spec.planes||[])if(x>=p.x0-.025&&x<=p.x1+.025&&z>=p.z0-.025&&z<=p.z1+.025)best=Math.max(best,p.a*x+p.b*z+p.c);return Number.isFinite(best)?best-.055:h}
- function bin(id,end){let k=id+'|'+end,g=bins.get(k);if(!g){g={id,group:end?'timber_end':'cedar',detail:'approved-timber-template',textureKind:end?5:4,vs:[],fs:[],uv:[],keys:new Map()};bins.set(k,g)}return g}
- function addTri(id,end,tri){const [a,b,c]=tri,u=b.slice(0,3).map((v,i)=>v-a[i]),v=c.slice(0,3).map((x,i)=>x-a[i]);if(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])<1e-9)return;let g=bin(id,end);let ids=tri.map(p=>{let key=p.map(v=>Math.round(v*100000)).join(',');let i=g.keys.get(key);if(i===undefined){i=g.vs.length;g.keys.set(key,i);g.vs.push(p.slice(0,3));g.uv.push(p.slice(3,5))}return i});if(new Set(ids).size===3){g.fs.push(ids);stats.faces++}}
+ function bin(id,end,cut){let k=id+'|'+end+'|'+cut,g=bins.get(k);if(!g){g={id,group:end?'timber_end':cut?'timber_cut':'cedar',detail:'approved-timber-template',textureKind:end?5:cut?7:4,vs:[],fs:[],uv:[],keys:new Map()};bins.set(k,g)}return g}
+ function addTri(id,end,tri,cut=false){const [a,b,c]=tri,u=b.slice(0,3).map((v,i)=>v-a[i]),v=c.slice(0,3).map((x,i)=>x-a[i]);if(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])<1e-9)return;let g=bin(id,end,cut);let ids=tri.map(p=>{let key=p.map(v=>Math.round(v*100000)).join(',');let i=g.keys.get(key);if(i===undefined){i=g.vs.length;g.keys.set(key,i);g.vs.push(p.slice(0,3));g.uv.push(p.slice(3,5))}return i});if(new Set(ids).size===3){g.fs.push(ids);stats.faces++}}
  for(let s of segs){let [id,axis,l,r,center,width,y0,y1,base,left,right]=s;
   if(![l,r,center,width,y0,y1,base].every(Number.isFinite)||![0,2].includes(axis)||r-l<=eps||width<=0||y1<=y0)throw Error('Некорректный венец '+id);
   const sx=width/pack.width,sy=spec.pitch/pack.pitch,cy=base+.1685*sy,side=2-axis;
@@ -27,7 +27,8 @@ function rebuild(project,pack){
     // Source roof is never moved. Trim only wood above the actual roof envelope.
     q=clip(q,p=>{let h=roofY(p[0],p[2]);return Number.isFinite(h)?h-p[1]:100});if(q.length<3)continue;
     if((b<a)!==(axis===2))q.reverse();
-    for(let j=1;j<q.length-1;j++)addTri(id,endFace,[q[0],q[j],q[j+1]]);
+    if(project.meta?.customWoodTextures&&endFace)q=q.map(p=>[...p.slice(0,3),clamp(.5+(p[side]-center)/width*.9,.01,.99),clamp(.5+(p[1]-cy)/(spec.pitch*1.14)*.9,.01,.99)]);
+    for(let j=1;j<q.length-1;j++){let tri=[q[0],q[j],q[j+1]],a=tri[1].map((v,i)=>v-tri[0][i]),b=tri[2].map((v,i)=>v-tri[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=Math.hypot(...n)||1,cut=!!project.meta?.customWoodTextures&&!endFace&&['corner','jamb'].includes(role)&&Math.abs(n[axis])/L>.16&&Math.abs(n[axis])/L<.985;addTri(id,endFace,tri,cut)}
    }
   }
   function edge(e,d,start,sign){let role=e[0];if(role==='corner'){let ext=d*e[1]/(e[1]+.32*sx),mid=start+sign*ext;emit('corner',-.43,0,start,mid);emit('corner',0,.32,mid,start+sign*d)}
@@ -50,7 +51,7 @@ function textures(project){let t=project.meta?.customWoodTextures||project.meta?
  if(p.group==='timber_end'||p.textureKind===5){p.textureKind=5;continue}
  p.textureKind=p.group==='timber_cut'?7:4;
  if(isPost){let x=(lo[0]+hi[0])/2,z=(lo[2]+hi[2])/2,R=(hi[0]-lo[0]+hi[2]-lo[2])/4;p.uv=p.vs.map(v=>[(v[1]-lo[1])/2.4,Math.atan2(v[2]-z,v[0]-x)*R/.8]);}
- else if(isWall){p.uv=p.vs.map(v=>[v[a]/2.4+Math.floor((v[1]+.02)/pitch)*.137,v[1]/.8]);}
+ else if(isWall){p.uv=p.vs.map(v=>[v[a]/2.4+v[1]*.19+(Number(p.id.split('-').at(-1))||0)*.173,v[1]/.8]);}
  else if(!p.uv||p.uv.length!==p.vs.length)p.uv=p.vs.map(v=>[v[a]/2.4,v[1]/.8+v[side]/.8]);
  // Existing beams use their original axial coordinates where present.
  }
