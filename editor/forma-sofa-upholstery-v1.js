@@ -24,15 +24,15 @@ const explicitMaterials=Object.freeze({
 'malta/malta-08.glb':['Материал'],'malta/malta-02.glb':['Материал'],'malta/malta-10.glb':['Материал'],'malta/malta-01.glb':['Материал'],
 'maestro/maestro-04-01.glb':['maestro (1)_Material__2']
 });
-const familyMaterials=Object.freeze({forte:['Материал.001'],brioni:['brown_brick_02'],malta:['Материал'],maestro:['maestro (1)_Material__2'],kenzo:['Ткань'],lui:['Ткань'],accord:['Fabric 131.001']});
+const familyMaterials=Object.freeze({forte:['Материал.001'],brioni:['brown_brick_02'],malta:['Материал'],maestro:['maestro (1)_Material__2'],kenzo:['Ткань'],lui:['Ткань'],accord:['Fabric 131.001'],loft:['Ткань'],vivo:['Material.002','вставки']});
 const hardware=m=>/ножк|каркас|метал|wood|metal|leg|frame|plastic|пластик|chrome|хром|стекл|glass|zipper/i.test(m?.name||'');
 function classify(part,m){
  const name=m?.name||'',family=String(part||'').split('/')[0],exact=explicitMaterials[part],known=familyMaterials[family];
- if(exact)return exact.includes(name)?'fabric':'hardware';
+ if(exact&&exact.includes(name))return 'fabric';
  if(hardware(m))return 'hardware';
  if(known?.includes(name))return 'fabric';
  if(isFabric(m))return 'fabric';
- if(family==='forte'&&name==='Материал'||family==='brioni'&&name==='Материал'||family==='maestro'&&name==='maestro (1)_Material__3')return 'hardware';
+ if(family==='forte'&&name==='Материал'||family==='brioni'&&name==='Материал'||family==='maestro'&&name==='maestro (1)_Material__3'||family==='vivo'&&name==='Material.004')return 'hardware';
  return 'unknown';
 }
 const isFabric=m=>/ткан|обив|кож|велюр|шенилл|букле|fabric|upholster|textile|leather|velvet|linen|cloth|chenille|boucl/i.test(m?.name||'')&&!/ножк|каркас|металл|wood|metal|leg|frame/i.test(m?.name||'');
@@ -84,10 +84,36 @@ async function customCanvas(key,get){
  const bytes=await get(key);if(!bytes)throw Error('Файл ткани не найден на этом устройстве');
  const bmp=await createImageBitmap(new Blob([bytes]));try{const c=document.createElement('canvas'),s=Math.min(1,1024/Math.max(bmp.width,bmp.height));c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c}finally{bmp.close()}
 }
+// Classify otherwise unnamed, dominant upholstered surfaces from physical module bounds.
+// Never use this heuristic for transparent, metallic, named hardware or small isolated parts.
+function inferFabric(stats,overall,mat){
+ if(!stats||!overall||!mat||mat.transparent||Number(mat.opacity??1)<.98||Number(mat.metalness??0)>.25||Number(mat.roughness??1)<.45||hardware(mat))return false;
+ const h=overall.maxY-overall.minY,w=overall.maxX-overall.minX,z=overall.maxZ-overall.minZ;
+ if(!(h>.12&&w>.12&&z>.12))return false;
+ return stats.tris>=500&&stats.tris/overall.tris>=.45&&stats.maxY>=overall.minY+h*.85&&(stats.maxY-stats.minY)>=h*.38&&(stats.maxX-stats.minX)>=w*.55&&(stats.maxZ-stats.minZ)>=z*.45;
+}
+function geometryStats(T,model){
+ const modules=new Map(),slots=new Map();
+ function empty(){return {minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity,tris:0}}
+ function add(q,p){q.minX=Math.min(q.minX,p.x);q.minY=Math.min(q.minY,p.y);q.minZ=Math.min(q.minZ,p.z);q.maxX=Math.max(q.maxX,p.x);q.maxY=Math.max(q.maxY,p.y);q.maxZ=Math.max(q.maxZ,p.z)}
+ model.traverse(mesh=>{
+ if(!mesh.isMesh)return;const source=mesh.userData.formaSofaSource;if(!source||!/^franco\//.test(source))return;
+ const g=mesh.geometry,attrs=g.attributes.position,ix=g.index;if(!attrs)return;
+ // Each wrapper is a separate physical module, including repeated instances of the same file.
+ let root=mesh;while(root.parent&&root.parent!==model)root=root.parent;
+ const key=root.uuid||root;let overall=modules.get(key);if(!overall){overall=empty();modules.set(key,overall)}
+ const list=Array.isArray(mesh.material)?mesh.material:[mesh.material],records=[];
+ for(let i=0;i<list.length;i++){
+ const stat=empty(),groups=Array.isArray(mesh.material)?g.groups.filter(q=>q.materialIndex===i):[{start:0,count:ix?.count||attrs.count}];
+ for(const q of groups){const end=Math.min(q.start+q.count,ix?.count||attrs.count);stat.tris+=Math.floor((end-q.start)/3);for(let k=q.start;k<end;k++){const j=ix?ix.getX(k):k,p=new T.Vector3(attrs.getX(j),attrs.getY(j),attrs.getZ(j)).applyMatrix4(mesh.matrixWorld);add(stat,p);add(overall,p)}}
+ overall.tris+=stat.tris;records.push({stat,overall});
+ }slots.set(mesh,records);
+ });return slots;
+}
 async function apply(T,model,raw,get){
  const c=normalized(raw);if(!c)return {applied:0,skipped:0};
  const p=presets[c.id],maps=c.id==='custom'?{color:await customCanvas(c.key,get)}:swatch(c.id);
- model.updateMatrixWorld(true);let applied=0,skipped=0,unknown=0,repaired=0;
+ model.updateMatrixWorld(true);const stats=geometryStats(T,model);let applied=0,skipped=0,unknown=0,repaired=0,inferred=0,colorOnly=0;
  function texture(image,d,isColor){
  let t=new T.CanvasTexture(image);t.wrapS=t.wrapT=T.RepeatWrapping;t.flipY=false;t.colorSpace=isColor?T.SRGBColorSpace:T.NoColorSpace;
  const width=c.tile/1000,height=width*image.height/image.width;
@@ -96,17 +122,17 @@ async function apply(T,model,raw,get){
  model.traverse(mesh=>{
  if(!mesh.isMesh)return;const multi=Array.isArray(mesh.material),materials=multi?mesh.material.slice():[mesh.material];
  for(let i=0;i<materials.length;i++){
- const original=materials[i];const part=mesh.userData.formaSofaSource;const role=classify(part,original);if(role!=='fabric'){if(role==='unknown')unknown++;continue}
- let d=uvDensity(mesh,i);if(!d&&part==='maestro/maestro-04-01.glb'&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;continue}
+ const original=materials[i];const part=mesh.userData.formaSofaSource;let role=classify(part,original);const bounds=stats.get(mesh)?.[i];if(role==='unknown'&&bounds&&inferFabric(bounds.stat,bounds.overall,original)){role='fabric';inferred++}if(role!=='fabric'){if(role==='unknown')unknown++;continue}
+ let d=uvDensity(mesh,i);if(!d&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;colorOnly++;}
  const m=new T.MeshPhysicalMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],sheen:p[2],sheenColor:new T.Color(c.color),sheenRoughness:.8,side:original.side,opacity:original.opacity,transparent:original.transparent});
- m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
- if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00065:.00032}
+ if(d){m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
+ if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=c.id==='leather'?.00020:c.id==='boucle'?.00065:.00032}}
  if(original.normalMap){m.normalMap=original.normalMap;m.normalScale.copy(original.normalScale)}
  materials[i]=m;applied++;
  }
  mesh.material=multi?materials:materials[0];
  });
- return {applied,skipped,unknown,repaired};
+ return {applied,skipped,unknown,repaired,inferred,colorOnly};
 }
 const fabricPreviewSources=Object.freeze({"boucle":{"url":"https://cdn.meshy.ai/landing-assets/textures/fabric/cream-boucle/cream-boucle-preview.webp","source":"Meshy · CC0 · AI","zoom":1.7},"chenille":{"url":"https://cdn.polyhaven.com/asset_img/renders/caban/reference.jpg?height=440&quality=95&v=60d6ce4d","source":"Poly Haven · аналог ворса","zoom":1.15,"approx":true},"linen":{"url":"https://cdn.polyhaven.com/asset_img/renders/rough_linen/reference.jpg?height=440&quality=95&v=e0220d40","source":"Poly Haven · CC0","zoom":1.15},"velvet":{"url":"https://cdn.polyhaven.com/asset_img/renders/velour_velvet/reference.JPG?height=440&quality=95&v=78f4b9e4","source":"Poly Haven · аналог велюра","zoom":1.15,"approx":true},"wool":{"url":"https://cdn.meshy.ai/landing-assets/textures/fabric/grey-wool-weave/grey-wool-weave-color.webp","source":"ambientCG / Meshy · CC0","zoom":3},"leather":{"url":"https://cdn.polyhaven.com/asset_img/primary/brown_leather.png?height=440&quality=95&v=12e0f851","source":"Poly Haven · CC0","zoom":1.3},"herringbone":{"url":"https://cdn.polyhaven.com/asset_img/renders/poly_wool_herringbone/reference.jpg?height=440&quality=95&v=21be4e99","source":"Poly Haven · CC0","zoom":1.3},"corduroy":{"url":"https://cdn.polyhaven.com/asset_img/renders/ribbed_corduroy/reference.jpg?height=440&quality=95&v=1122e267","source":"Poly Haven · CC0","zoom":1.25},"basket":{"url":"https://proctexture.com/preview-gallery/fabric/basket-weave/3d-plane.webp","source":"ProcTexture · CC0 · рендер","zoom":2.2}});
 function fields(root,a,api){
@@ -150,5 +176,5 @@ function fields(root,a,api){
  if(c&&c.id!=='custom'){const sample=document.createElement('canvas');sample.width=256;sample.height=96;sample.style.cssText='width:100%;height:72px;border-radius:6px;object-fit:cover';const ctx=sample.getContext('2d');ctx.fillStyle=c.color;ctx.fillRect(0,0,256,96);ctx.globalCompositeOperation='multiply';ctx.drawImage(swatch(c.id).color,0,0,256,256);wrap.append(sample)}
  const note=document.createElement('small');note.textContent='Карточки — визуальные референсы (Poly Haven, Meshy, ProcTexture); шенилл и мохер — близкие аналоги. На 3D-модели пока используются процедурные карты. При отсутствии сети показан локальный образец. Для своей ткани загрузите бесшовную карту.';wrap.append(note);root.append(wrap)
 }
-window.FormaSofaFabrics={presets,palettes,fabricPreviewSources,explicitMaterials,classify,sofa,defaults,normalized,uvDensity,apply,fields};
+window.FormaSofaFabrics={presets,palettes,fabricPreviewSources,explicitMaterials,classify,inferFabric,sofa,defaults,normalized,uvDensity,apply,fields};
 })();
