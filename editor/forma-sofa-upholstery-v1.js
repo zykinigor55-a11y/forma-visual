@@ -18,7 +18,23 @@ const sofa=a=>['mbb','mbb-built','mbb-preset'].includes(a?.type);
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function defaults(id){const p=presets[id]||presets.linen;return {id,color:hex(p[3]),tile:p[4],angle:0}}
 function normalized(c){if(!c||!presets[c.id])return null;return {...defaults(c.id),...c,tile:Math.max(10,Math.min(2000,Number(c.tile)||64)),angle:((Number(c.angle)||0)%360+360)%360}}
-const explicitMaterials=Object.freeze({'forte/forte-06.glb':['Материал.001'],'brioni/brioni-01.glb':['brown_brick_02'],'malta/malta-08.glb':['Материал'],'maestro/maestro-04-01.glb':['maestro (1)_Material__2']});
+const explicitMaterials=Object.freeze({
+'forte/forte-04.glb':['Материал.001'],'forte/forte-02.glb':['Материал.001'],'forte/forte-06.glb':['Материал.001'],'forte/forte-14.glb':['Материал.001'],
+'brioni/brioni-01.glb':['brown_brick_02'],'brioni/brioni-12.glb':['brown_brick_02'],
+'malta/malta-08.glb':['Материал'],'malta/malta-02.glb':['Материал'],'malta/malta-10.glb':['Материал'],'malta/malta-01.glb':['Материал'],
+'maestro/maestro-04-01.glb':['maestro (1)_Material__2']
+});
+const familyMaterials=Object.freeze({forte:['Материал.001'],brioni:['brown_brick_02'],malta:['Материал'],maestro:['maestro (1)_Material__2'],kenzo:['Ткань'],lui:['Ткань'],accord:['Fabric 131.001']});
+const hardware=m=>/ножк|каркас|метал|wood|metal|leg|frame|plastic|пластик|chrome|хром|стекл|glass|zipper/i.test(m?.name||'');
+function classify(part,m){
+ const name=m?.name||'',family=String(part||'').split('/')[0],exact=explicitMaterials[part],known=familyMaterials[family];
+ if(exact)return exact.includes(name)?'fabric':'hardware';
+ if(hardware(m))return 'hardware';
+ if(known?.includes(name))return 'fabric';
+ if(isFabric(m))return 'fabric';
+ if(family==='forte'&&name==='Материал'||family==='brioni'&&name==='Материал'||family==='maestro'&&name==='maestro (1)_Material__3')return 'hardware';
+ return 'unknown';
+}
 const isFabric=m=>/ткан|обив|кож|велюр|шенилл|букле|fabric|upholster|textile|leather|velvet|linen|cloth|chenille|boucl/i.test(m?.name||'')&&!/ножк|каркас|металл|wood|metal|leg|frame/i.test(m?.name||'');
 function uvDensity(mesh,slot){
  const g=mesh.geometry,p=g.attributes.position,uv=g.attributes.uv,ix=g.index;
@@ -40,9 +56,9 @@ function uvDensity(mesh,slot){
  if(!(med>0)||!Number.isFinite(med)||hi/lo>1.8)return null;
  return med;
 }
-const N=512,tiles=new Map();
-function swatch(id){
- if(tiles.has(id))return tiles.get(id);
+const tiles=new Map();
+function swatch(id,N=512){
+ const cacheKey=id+':'+N;if(tiles.has(cacheKey))return tiles.get(cacheKey);
  const c=document.createElement('canvas');c.width=c.height=N;let ctx=c.getContext('2d'),img=ctx.createImageData(N,N);
  const height=document.createElement('canvas');height.width=height.height=N;let hc=height.getContext('2d'),hi=hc.createImageData(N,N);
  const rough=document.createElement('canvas');rough.width=rough.height=N;const rc=rough.getContext('2d'),ri=rc.createImageData(N,N);
@@ -62,7 +78,7 @@ function swatch(id){
  let gray=Math.max(0,Math.min(255,Math.round(238+h*(id==='velvet'?12:17)))),bump=Math.max(0,Math.min(255,Math.round(128+h*65))),i=(y*N+x)*4;
  img.data.set([gray,gray,gray,255],i);hi.data.set([bump,bump,bump,255],i);const roughness=Math.max(0,Math.min(255,Math.round(244-h*(id==='leather'?32:id==='velvet'?17:8))));ri.data.set([roughness,roughness,roughness,255],i);
  }
- ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);const out={color:c,height,rough};tiles.set(id,out);return out;
+ ctx.putImageData(img,0,0);hc.putImageData(hi,0,0);rc.putImageData(ri,0,0);const out={color:c,height,rough};tiles.set(cacheKey,out);return out;
 }
 async function customCanvas(key,get){
  const bytes=await get(key);if(!bytes)throw Error('Файл ткани не найден на этом устройстве');
@@ -80,7 +96,7 @@ async function apply(T,model,raw,get){
  model.traverse(mesh=>{
  if(!mesh.isMesh)return;const multi=Array.isArray(mesh.material),materials=multi?mesh.material.slice():[mesh.material];
  for(let i=0;i<materials.length;i++){
- const original=materials[i];const part=mesh.userData.formaSofaSource;const exact=explicitMaterials[part];if(!(exact?exact.includes(original.name):isFabric(original))){if(!exact&&!/ножк|каркас|металл|метал|wood|metal|leg|frame/i.test(original.name||''))unknown++;continue}
+ const original=materials[i];const part=mesh.userData.formaSofaSource;const role=classify(part,original);if(role!=='fabric'){if(role==='unknown')unknown++;continue}
  let d=uvDensity(mesh,i);if(!d&&part==='maestro/maestro-04-01.glb'&&window.FormaSofaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose()}else{repaired++;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;continue}
  const m=new T.MeshPhysicalMaterial({name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:p[1],sheen:p[2],sheenColor:new T.Color(c.color),sheenRoughness:.8,side:original.side,opacity:original.opacity,transparent:original.transparent});
  m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
@@ -95,20 +111,37 @@ async function apply(T,model,raw,get){
 function fields(root,a,api){
  const wrap=document.createElement('section');wrap.style.cssText='border:1px solid #7775;border-radius:10px;padding:10px;margin:10px 0;display:grid;gap:7px';
  const h=document.createElement('strong');h.textContent='FORMA · Обивка';wrap.append(h);
- const select=document.createElement('select');for(const [id,label] of [['original','Оригинальная обивка'],...Object.entries(presets).map(([id,p])=>[id,p[0]])]){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o)}select.value=a.upholstery?.id||'original';wrap.append(select);
  function update(value){api.checkpoint();a.upholstery=value;api.refresh()}
- select.onchange=()=>{if(select.value==='custom'){if(a.upholstery?.id==='custom')return;file.click();select.value=a.upholstery?.id||'original';return}update(select.value==='original'?null:defaults(select.value))};
  const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;wrap.append(file);
  file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>8*1024*1024)throw Error('Максимальный размер 8 МБ');const key='forma-sofa-fabric-'+crypto.randomUUID(),bytes=await f.arrayBuffer();const bmp=await createImageBitmap(new Blob([bytes]));bmp.close();await api.store(key,bytes);update({...defaults('custom'),key})}catch(e){api.msg(e.message)}};
- const upload=document.createElement('button');upload.type='button';upload.textContent='Загрузить свою текстуру';upload.onclick=()=>file.click();wrap.append(upload);
  const c=normalized(a.upholstery);
+ const previewGrid=document.createElement('div');previewGrid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0';
+ const labels={boucle:'Мягкие петли',chenille:'Бархатистый ворс',linen:'Натуральное плетение',velvet:'Тонкий ворс',wool:'Шерстяное волокно',leather:'Натуральное зерно',herringbone:'Рисунок ёлочка',corduroy:'Мелкий рубчик',basket:'Объёмная рогожка'};
+ function card(id){
+ const selected=c?.id===id,p=presets[id],tone=selected?c.color:hex(p[3]);
+ const tile=document.createElement('div');tile.style.cssText='min-width:0;overflow:hidden;border:1px solid '+(selected?'#b79b70':'#7775')+';border-radius:8px;padding:4px;display:grid;gap:4px;box-shadow:'+(selected?'0 0 0 1px #b79b70':'none');
+ const button=document.createElement('button');button.type='button';button.setAttribute('aria-pressed',String(selected));button.style.cssText='width:100%;min-width:0;display:grid;gap:4px;padding:0;border:0;background:transparent;text-align:left;white-space:normal;line-height:1.2';
+ const img=document.createElement('canvas');img.width=128;img.height=88;img.style.cssText='width:100%;height:auto;aspect-ratio:1.45;display:block;border-radius:5px';
+ const ctx=img.getContext('2d'),map=swatch(id,128),height=map.height.getContext('2d').getImageData(0,0,128,128).data,out=ctx.createImageData(128,88);
+ const rgb=[parseInt(tone.slice(1,3),16),parseInt(tone.slice(3,5),16),parseInt(tone.slice(5,7),16)];
+ for(let y=0;y<88;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,h=height[i],dx=height[(y*128+(x+1)%128)*4]-height[(y*128+(x+127)%128)*4],dy=height[(((y+1)%128)*128+x)*4]-height[(((y+127)%128)*128+x)*4];const relief=1+(h-128)*.0022+(dx+dy)*.003;for(let k=0;k<3;k++)out.data[i+k]=Math.max(0,Math.min(255,rgb[k]*relief));out.data[i+3]=255}
+ ctx.putImageData(out,0,0);
+ const name=document.createElement('span');name.textContent=p[0];name.style.cssText='font-size:11px;font-weight:650;overflow-wrap:anywhere';
+ button.append(img,name);button.title=labels[id];button.onclick=()=>update(selected?c:defaults(id));tile.append(button);
+ const palette=document.createElement('div');palette.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px';
+ for(const shade of palettes[id]){const b=document.createElement('button');b.type='button';b.title=p[0]+' '+shade;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(selected&&tone===shade));b.style.cssText='min-width:0;width:100%;padding:0;aspect-ratio:1;border-radius:50%;background:'+shade+';border:1px solid '+(selected&&tone===shade?'#e0b780':'#7775')+';'+(selected&&tone===shade?'box-shadow:0 0 0 1px #b79b70;':'');b.onclick=()=>update({...selected?c:defaults(id),color:shade});palette.append(b)}
+ tile.append(palette);return tile;
+ }
+ for(const id of Object.keys(palettes))previewGrid.append(card(id));
+ const own=document.createElement('button');own.type='button';own.textContent=c?.id==='custom'?'Своя ткань · выбрана':'＋ Своя ткань';own.style.cssText='min-height:74px;white-space:normal;border:1px dashed #b79b70;border-radius:8px';own.onclick=()=>file.click();previewGrid.append(own);wrap.append(previewGrid);
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Вернуть оригинальную обивку';reset.disabled=!c;reset.onclick=()=>update(null);wrap.append(reset);
  if(c){
  const color=document.createElement('input');color.type='color';color.value=c.color;color.onchange=()=>update({...c,color:color.value});const label=document.createElement('label');label.textContent='Цвет ткани';label.append(color);wrap.append(label);
- const sw=document.createElement('div');sw.style.cssText='display:flex;gap:5px;flex-wrap:wrap';for(const shade of (palettes[c.id]||palettes.linen)){const b=document.createElement('button');b.type='button';b.title=shade;b.setAttribute('aria-label','Цвет '+shade);b.setAttribute('aria-pressed',String(c.color.toLowerCase()===shade));b.style.cssText='width:26px;height:26px;min-width:0;padding:0;border-radius:50%;background:'+shade+';outline:'+(c.color.toLowerCase()===shade?'2px solid #b79b70':'none')+';outline-offset:2px';b.onclick=()=>update({...c,color:shade});sw.append(b)}wrap.append(sw);
+ 
  for(const [name,key,min,max,step] of [['Ширина одного повтора, мм','tile',10,2000,1],['Поворот плетения, °','angle',0,359,1]]){const l=document.createElement('label');l.textContent=name;const n=document.createElement('input');n.type='number';n.min=min;n.max=max;n.step=step;n.value=c[key];n.onchange=()=>update({...c,[key]:Math.max(min,Math.min(max,Number(n.value)||min))});l.append(n);wrap.append(l)}
  }
  if(c&&c.id!=='custom'){const sample=document.createElement('canvas');sample.width=256;sample.height=96;sample.style.cssText='width:100%;height:72px;border-radius:6px;object-fit:cover';const ctx=sample.getContext('2d');ctx.fillStyle=c.color;ctx.fillRect(0,0,256,96);ctx.globalCompositeOperation='multiply';ctx.drawImage(swatch(c.id).color,0,0,256,256);wrap.append(sample)}
- const note=document.createElement('small');note.textContent='Пробные процедурные ткани. Для своей карты используйте бесшовный образец; ширина повтора — размер образца в миллиметрах. Плохие или отсутствующие UV не заменяются проекцией.';wrap.append(note);root.append(wrap)
+ const note=document.createElement('small');note.textContent='Процедурные образцы. Для своей ткани загружайте бесшовную карту и задавайте её физическую ширину.';wrap.append(note);root.append(wrap)
 }
-window.FormaSofaFabrics={presets,palettes,explicitMaterials,sofa,defaults,normalized,uvDensity,apply,fields};
+window.FormaSofaFabrics={presets,palettes,explicitMaterials,classify,sofa,defaults,normalized,uvDensity,apply,fields};
 })();
