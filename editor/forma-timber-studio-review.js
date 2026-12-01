@@ -10,8 +10,9 @@ function preset(record=true){if(![$('houseWidth'),$('houseDepth')].every(i=>Numb
 doc.roofs=[{...base('roofs',[2,-2],[2+W,1+H]),kind:'gable',dir:'y',pitch:32,eave:3.58,over:.6,linked:true,followBounds:true,followWalls:false}];
 // The railing opening follows the actual stair width, not a scaled placeholder.
 let stair=doc.stairs[0],center=2+W/2;stair.width=Math.min(2.4,W*.34);doc.rails=[base('rails',[2,-2],[center-stair.width/2-.025,-2]),base('rails',[center+stair.width/2+.025,-2],[2+W,-2])];
-doc.decks[0].roof=false;doc.roofs[0].coverDeckId=doc.decks[0].id;doc.columns=[2.45,2+W-.45].map(x=>({...base('columns',[x,-1.65]),bottom:.55,top:.50,height:2.8,roofLinked:true}));
-doc.beams=doc.columns.map(c=>({...base('beams',[c.p[0],1.3],[c.p[0],-2.10]),type:$('defaultWood').value,width:.25,height:.38,roofLinked:true}));
+doc.decks[0].roof=false;doc.decks[0].poly=[[1.68,-2],[2+W+.32,-2],[2+W+.32,1],[1.68,1]];doc.roofs[0].coverDeckId=doc.decks[0].id;doc.roofs[0].x=1.68;doc.roofs[0].w=W+.64;doc.columns=[2,2+W].map(x=>({...base('columns',[x,-1.65]),bottom:.55,top:.50,height:2.8,roofLinked:true,timberSupport:true}));
+doc.rails[0].a[0]=1.68;doc.rails[1].b[0]=2+W+.32;
+doc.beams=[]; // Longitudinal wall-to-post members are derived by the geometry engine.
 for(let k of ['decks','columns','beams','stairs','rails'])for(let o of doc[k])o.followWall=doc.walls[0].id;
 if(demoMode&&window.FormaExteriorBridge){let B=window.FormaExteriorBridge;doc.exteriorParts=[B.defaults(0,[2+W*.25,1+H*.55],id()),B.defaults(4,[2+W*.68,1+H*.62],id())]}
 selected=doc.walls[0].id;points=[];sync();view?.fit()}
