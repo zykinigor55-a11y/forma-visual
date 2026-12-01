@@ -13,6 +13,7 @@ const presets={
  basket:['Итальянская рогожка',.91,.28,0xa69c8f,64],
  custom:['Своя бесшовная текстура',.86,.24,0xffffff,100]
 };
+const palettes=Object.freeze({"boucle":["#eee7d9","#ddd2bd","#c9bda8","#b2a697","#a49c8c","#8e8c7c","#77736b","#4e4c47"],"chenille":["#dfd3c0","#c5b29a","#b6a08a","#a88e7c","#938878","#858674","#70675d","#4b4946"],"linen":["#eee6d8","#d8cbb4","#c2b69e","#b2a795","#a0988b","#8f907d","#7c8482","#565a58"],"velvet":["#d3c2a7","#a99882","#929177","#72775d","#59695d","#536370","#855b58","#424448"],"wool":["#e6e1d8","#c9c4bc","#aaa69e","#93918b","#827f79","#6f7472","#56595a","#3f4142"],"leather":["#c39b70","#b47d4e","#9d5936","#8d492e","#724b39","#5a3d31","#493831","#292929"],"herringbone":["#e0d7c7","#cbbfab","#b8ad9a","#a79b8c","#97918a","#878779","#727775","#505253"],"corduroy":["#e8ddcd","#d2bfa5","#b29a7e","#a17e5f","#9a8b74","#777c63","#68615b","#494c4b"],"basket":["#e1d8c9","#c9baa4","#b4a58f","#a69c8f","#958e82","#828775","#6e716c","#4d4c49"]});
 const sofa=a=>['mbb','mbb-built','mbb-preset'].includes(a?.type);
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function defaults(id){const p=presets[id]||presets.linen;return {id,color:hex(p[3]),tile:p[4],angle:0}}
@@ -38,7 +39,7 @@ function uvDensity(mesh,slot){
  if(!(med>0)||!Number.isFinite(med)||hi/lo>1.8)return null;
  return med;
 }
-const N=256,tiles=new Map();
+const N=512,tiles=new Map();
 function swatch(id){
  if(tiles.has(id))return tiles.get(id);
  const c=document.createElement('canvas');c.width=c.height=N;let ctx=c.getContext('2d'),img=ctx.createImageData(N,N);
@@ -101,10 +102,11 @@ function fields(root,a,api){
  const c=normalized(a.upholstery);
  if(c){
  const color=document.createElement('input');color.type='color';color.value=c.color;color.onchange=()=>update({...c,color:color.value});const label=document.createElement('label');label.textContent='Цвет ткани';label.append(color);wrap.append(label);
- const sw=document.createElement('div');sw.style.cssText='display:flex;gap:5px;flex-wrap:wrap';for(const shade of ['#e2d9c9','#c4b39a','#aaa093','#858778','#575651','#a26745','#665043']){const b=document.createElement('button');b.type='button';b.title=shade;b.setAttribute('aria-label',shade);b.style.cssText='width:26px;height:26px;min-width:0;padding:0;border-radius:50%;background:'+shade;b.onclick=()=>update({...c,color:shade});sw.append(b)}wrap.append(sw);
+ const sw=document.createElement('div');sw.style.cssText='display:flex;gap:5px;flex-wrap:wrap';for(const shade of (palettes[c.id]||palettes.linen)){const b=document.createElement('button');b.type='button';b.title=shade;b.setAttribute('aria-label','Цвет '+shade);b.setAttribute('aria-pressed',String(c.color.toLowerCase()===shade));b.style.cssText='width:26px;height:26px;min-width:0;padding:0;border-radius:50%;background:'+shade+';outline:'+(c.color.toLowerCase()===shade?'2px solid #b79b70':'none')+';outline-offset:2px';b.onclick=()=>update({...c,color:shade});sw.append(b)}wrap.append(sw);
  for(const [name,key,min,max,step] of [['Ширина одного повтора, мм','tile',10,2000,1],['Поворот плетения, °','angle',0,359,1]]){const l=document.createElement('label');l.textContent=name;const n=document.createElement('input');n.type='number';n.min=min;n.max=max;n.step=step;n.value=c[key];n.onchange=()=>update({...c,[key]:Math.max(min,Math.min(max,Number(n.value)||min))});l.append(n);wrap.append(l)}
  }
+ if(c&&c.id!=='custom'){const sample=document.createElement('canvas');sample.width=256;sample.height=96;sample.style.cssText='width:100%;height:72px;border-radius:6px;object-fit:cover';const ctx=sample.getContext('2d');ctx.fillStyle=c.color;ctx.fillRect(0,0,256,96);ctx.globalCompositeOperation='multiply';ctx.drawImage(swatch(c.id).color,0,0,256,256);wrap.append(sample)}
  const note=document.createElement('small');note.textContent='Пробные процедурные ткани. Для своей карты используйте бесшовный образец; ширина повтора — размер образца в миллиметрах. Плохие или отсутствующие UV не заменяются проекцией.';wrap.append(note);root.append(wrap)
 }
-window.FormaSofaFabrics={presets,sofa,defaults,normalized,uvDensity,apply,fields};
+window.FormaSofaFabrics={presets,palettes,sofa,defaults,normalized,uvDensity,apply,fields};
 })();
