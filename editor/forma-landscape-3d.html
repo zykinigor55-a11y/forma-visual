@@ -1379,7 +1379,7 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=1';
-import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=3';
+import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=4';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
 const SAKURA_DAY_R257=Object.freeze({azimuth:300,elevation:42,strength:1,softness:2.8});
 function solarPreset(time){return time==='day'&&!treeLineupMode?{...SAKURA_DAY_R257}:baseSolarPreset(time);}
@@ -7853,7 +7853,7 @@ function mediaRestoreV1(c){
 }
 if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  const defaults=()=>cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
- if(cedarProjectV1){$('#formaPlanSwitch').href='forma-landscape-2d.html?project=cedar-garden&v=media1';mediaRestoreV1(defaults()[0]);}
+ if(cedarProjectV1){$('#formaPlanSwitch').href='forma-landscape-2d.html?project=cedar-garden&v=media4';mediaRestoreV1(defaults()[0]);}
  installMedia({key:KEY,defaults,snapshot:mediaSnapV1,restore:mediaRestoreV1,lens:mediaLensV1,thumb:()=>{renderPhotoFrame(true);const t=document.createElement('canvas');t.width=256;t.height=144;t.getContext('2d').drawImage(renderer.domElement,0,0,256,144);return t.toDataURL('image/jpeg',.65);},png:aspect=>{if(cedarProjectV1&&!importedHouseModels.has(doc.house.modelKey))throw Error('Сначала импортируйте CedarHouse_Landscape.glb.');return captureFramedR277(false,{aspect,fitHouse:false}).image;},ai:(c,res)=>{if(cedarProjectV1&&!importedHouseModels.has(doc.house.modelKey))throw Error('Сначала импортируйте CedarHouse_Landscape.glb. Платный запрос не отправлен.');return renderAi({model:'nano-banana-2.1',label:c.name,isCancelled:()=>false},true,{resolution:res,aspect:c.aspect||'16:9',file:'png',fitHouse:false});}});
  }catch(e){console.warn('Media setup',e);status('Медиа: '+e.message);}}
 installAdaptiveHeader({openHouseParts:()=>{chooseTool('houseparts');document.body.classList.remove('p47-library-collapsed');document.body.dataset.p47Catalog='items';if($('#p47Back'))$('#p47Back').hidden=false;if($('#p47CatalogTitle'))$('#p47CatalogTitle').textContent='Элементы дома';if(window.innerWidth<=850)activateMobilePanel('tools');$('#library')?.scrollTo({top:0});}});
