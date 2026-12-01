@@ -59,7 +59,7 @@
      // Continuous metric grain on the assembled crown; separate end grain.
      if(role==='plain'&&nx>.999&&source.every(q=>Math.abs(q[0]-x0)<eps||Math.abs(q[0]-x1)<eps))continue;
      for(let polygon of pieces){if(polygon.length<3)continue;let key=tex+'|'+shade,g=bins.get(key);if(!g){g={group:type==='glulam'?'wood_oak':type==='log'?'log_cedar':'cedar',id:w.id,vs:[],uv:[],fs:[],textureKind:tex,atlasShade:shade,detail:'approved-timber-template',templateRoles:{}};bins.set(key,g)}
-     if(reverse)polygon.reverse();let start=g.vs.length;for(let v of polygon){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push(type==='lafet'&&part.tex===5?[clamp(v[3],.001,.999),clamp(v[4],.001,.999)]:isEnd?[.5+v[2]/width,.5+(v[1]-yc)/(maxY-minY||pitch)]:[(v[0]+L/2)/1.8+courses*.173,v[1]/.42+courses*.127])}
+     if(reverse)polygon.reverse();let start=g.vs.length;for(let v of polygon){g.vs.push([m[0]+u[0]*v[0]+n[0]*v[2],v[1],m[1]+u[1]*v[0]+n[1]*v[2]]);g.uv.push(type==='lafet'?[clamp(v[3],.001,.999),clamp(v[4],.001,.999)]:isEnd?[.5+v[2]/width,.5+(v[1]-yc)/(maxY-minY||pitch)]:[(v[0]+L/2)/1.8+courses*.173,v[1]/.42+courses*.127])}
      for(let i=1;i<polygon.length-1;i++){let a=polygon[0],b=polygon[i],c=polygon[i+1],d=b.map((x,j)=>x-a[j]),e=c.map((x,j)=>x-a[j]);if(Math.hypot(d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0])<1e-10)continue;let key=[a,b,c].map(v=>v.slice(0,3).map(x=>Math.round(x*1e6)).join(',')).sort().join('|');if(faceKeys.has(key))continue;faceKeys.add(key);g.fs.push([start,start+i,start+i+1]);faces++;if(role==='jamb'||role==='corner')cutFaces++;if(faces>limit)throw Error('template triangle budget')}
      g.templateRoles[role]=(g.templateRoles[role]||0)+1;}
     }
