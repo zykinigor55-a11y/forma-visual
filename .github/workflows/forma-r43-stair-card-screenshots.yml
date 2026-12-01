@@ -1,0 +1,76 @@
+name: FORMA R43 Stair Card Screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-r43-stair-card-screenshots.yml'
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture actual R43 card renders
+        run: |
+          mkdir -p output/stair-cards
+          python3 -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+          cat > capture.cjs <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              const page=await browser.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:2});
+              page.on('console',msg=>console.log(msg.type(),msg.text()));
+              page.on('pageerror',e=>console.error(e));
+              await page.goto('http://127.0.0.1:8765/editor/forma-interior-lab.html?v=43',{waitUntil:'domcontentloaded'});
+              await page.locator('[data-tool="stair"]').click();
+              await page.waitForFunction(()=>document.querySelectorAll('[data-stair-card] .r37Preview img').length===14,{},{timeout:120000});
+              await page.waitForFunction(()=>[...document.querySelectorAll('[data-stair-card] .r37Preview img')].every(i=>i.complete&&i.naturalWidth>0));
+              const cards=page.locator('[data-stair-card]');
+              for(let i=0;i<await cards.count();i++){
+                const card=cards.nth(i);
+                const id=await card.getAttribute('data-stair-card');
+                await card.screenshot({path:'output/stair-cards/'+id+'.png'});
+              }
+              console.log('Captured',await cards.count(),'real rendered cards');
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node capture.cjs
+      - name: Compose contact sheet from actual screenshots
+        run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps, ImageDraw
+          from pathlib import Path
+          p=Path('output/stair-cards')
+          groups=[('STAIR CONSTRUCTIONS',['home_classic','home_timber','home_mono','home_monolith','concrete_open','american_wood']),('RAILINGS',['minimalglass','slimframe','slimrod','oakline','americanclassic','americanmodern','japandi','geometry'])]
+          for title,ids in groups:
+              rows=(len(ids)+2)//3
+              sheet=Image.new('RGB',(1440,rows*430+70),'#eae7e0')
+              d=ImageDraw.Draw(sheet);d.text((24,24),title,fill='#393735')
+              for i,k in enumerate(ids):
+                  im=Image.open(p/(k+'.png')).convert('RGB')
+                  im.thumbnail((456,400))
+                  x=(i%3)*480+(480-im.width)//2;y=70+(i//3)*430
+                  sheet.paste(im,(x,y))
+              sheet.save(p/(title.replace(' ','-')+'.jpg'),quality=94)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-r43-stair-cards
+          path: output/stair-cards/
+          if-no-files-found: error
