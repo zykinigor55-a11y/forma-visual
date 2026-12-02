@@ -6,7 +6,7 @@ import {ashCompoundLeafGeometry} from './forma-landscape-ash-leaves.js';
  * Everything uses metres and deterministic per-object seeds. */
 import {naturalCrown,branchTipDrop,botanicalLeafScale,leafOutline,foliageSprayWidth,coniferNeedleProfile,foliageDepthTone} from './forma-landscape-3d-botany.js';
 import {botanicalPhotoProfile,normalizeFoliagePalette,foliageMaterial,barkReliefCanvas} from './forma-landscape-3d-plant-materials.js';
-import {enableBotanicalLod} from './forma-landscape-3d-foliage-lod.js?v=R23';
+import {enableBotanicalLod} from './forma-landscape-3d-foliage-lod.js?v=cedar-canopy-33';
 import {createPhotoFoliageTexture} from './forma-landscape-3d-photo-foliage.js?v=R29';
 import {referenceCanopy,speciesGrowthProfile,referenceBranchTips,referenceFoliageDensity,constrainCrownRadius,specimenCrownVariation} from './forma-landscape-3d-reference-canopies.js';
 import {createNativeUnderstory,NATIVE_UNDERSTORY} from './forma-landscape-3d-understory.js?v=R23';
@@ -435,9 +435,12 @@ function addFoliageSprays(g,T,points,id,season,seed,quality,diameter,height,comp
  const maximum=quality<.35?(shrub?450:sprucePine?1350:860):
   quality<.45?(shrub?900:sprucePine?2950:2200):
   (shrub?2150:sprucePine?4500:4200);
- const count=compact?clamp(points.length,shrub?60:220,shrub?145:460):clamp(Math.round(points.length*(sprucePine?2.45:1.25+quality*1.55)),minimum,maximum);
+ // The compact crown uses overlapping textured shoots as its only leaf layer.
+ const count=compact
+  ?clamp(Math.round(points.length*(sprucePine?1.95:1.60)),shrub?95:sprucePine?440:300,shrub?240:sprucePine?850:650)
+  :clamp(Math.round(points.length*(sprucePine?2.45:1.25+quality*1.55)),minimum,maximum);
  const texture=createPhotoFoliageTexture(T,id,{fallback:createSprayTexture(T,needle,id)});
- const material=new T.MeshStandardMaterial({map:texture,alphaTest:.32,alphaToCoverage:false,side:T.DoubleSide,roughness:.86,metalness:0,depthWrite:true,envMapIntensity:.24});
+ const material=new T.MeshStandardMaterial({map:texture,alphaTest:compact?.27:.32,alphaToCoverage:false,side:T.DoubleSide,roughness:.86,metalness:0,depthWrite:true,envMapIntensity:.24});
  const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,count),
   cross=new T.InstancedMesh(new T.PlaneGeometry(1,1),material.clone(),count),
   third=id==='pine'&&!compact?new T.InstancedMesh(new T.PlaneGeometry(1,1),material.clone(),count):null;
@@ -447,13 +450,22 @@ function addFoliageSprays(g,T,points,id,season,seed,quality,diameter,height,comp
  // Wide sprays supply the distant silhouette. Close-up mesh leaves and bark
  // supply microgeometry; no large geometric leaf balls are recreated.
  for(let i=0;i<count;i++){
-  const p=points[Math.floor(r()*points.length)],offset=shrub?.05:.09;
-  d.position.set(p.x+(r()-.5)*offset,p.y+(r()-.5)*offset,p.z+(r()-.5)*offset);
+  const p=points[compact?i%points.length:Math.floor(r()*points.length)];
+  const width=foliageSprayWidth(id,diameter)*(sprucePine?.57:shrub?.67:1);
+  const spread=compact?Math.min(diameter*.14,height*.035):shrub?.05:.09;
+  let px=p.x+(r()-.5)*spread;
+  const py=p.y+(r()-.5)*spread;
+  let pz=p.z+(r()-.5)*spread;
+  if(compact)[px,pz]=constrainCrownRadius(px,pz,diameter*.5);
+  d.position.set(px,py,pz);
   // Avoid randomly horizontal, square-on cutouts in the mobile orbit camera.
   // Conifer sprigs keep a natural mostly vertical plane and variable yaw.
   d.rotation.set(sprucePine?(r()-.5)*.86:r()*6.283,r()*6.283,
    sprucePine?(r()-.5)*.75:r()*6.283);
-  const w=foliageSprayWidth(id,diameter)*(sprucePine?.57:shrub?.67:1)*(.72+r()*.64)*(compact?1.35:1);
+  const canopyWidth=compact
+   ?Math.max(width*(sprucePine?2.05:1.35),sprucePine?Math.min(diameter*.39,Math.max(diameter*.24,height*.05)):diameter*(shrub?.18:.11))
+   :width;
+  const w=canopyWidth*(.72+r()*.64);
   d.scale.set(w,w,1);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);
   const shade=foliageDepthTone(id,p.y/Math.max(.25,height),Math.hypot(p.x,p.z)/Math.max(.1,diameter*.5));
   const colour=shadeColor.clone().lerp(sunColor,.10+r()*.79).multiplyScalar(shade);
@@ -618,9 +630,10 @@ function generateTree(T,g,id,height,diameter,season,r,quality,compact){
    }
   }
  }
- const max=compact?Math.min(420,centers.length):clamp(Math.round(c.density*quality*referenceFoliageDensity(id,quality)),180,4600);
+ const max=compact?Math.min(500,centers.length):clamp(Math.round(c.density*quality*referenceFoliageDensity(id,quality)),180,4600);
  for(let i=0;i<max;i++){
-  const p=centers[Math.floor(r()*centers.length)];
+  // Each whorl gets foliage before any shoot is sampled a second time.
+  const p=centers[compact?Math.floor(i*centers.length/max):Math.floor(r()*centers.length)];
   // Distribution follows reachable branch endpoints, not a random crown cloud.
   // Offset is capped to 8cm; loose leaves never hang half a metre in air.
   const offset=Math.min(.08,diameter*.012),scale=botanicalLeafScale(id,height,diameter);
@@ -729,7 +742,7 @@ export function createVegetation(T,instance,{season='summer',quality=1,mode='sta
  const variant=clamp(Math.round(Number(instance.variant)||1),1,3),seed=hash((instance.id||id)+'|'+id+'|crown-'+variant),r=rng(seed),g=new T.Group();
  if(cfg.kind==='shrub'||cfg.kind==='conifer-shrub')generateShrub(T,g,id,height,diameter,season,r,quality,compact);
  else generateTree(T,g,id,height,diameter,season,r,quality,compact);
- g.userData.species=id;g.userData.physicalHeight=height;g.userData.crownDiameter=diameter;g.userData.variant=variant;
+ g.userData.species=id;g.userData.physicalHeight=height;g.userData.crownDiameter=diameter;g.userData.variant=variant;g.userData.botanicalCompact=compact;
  // Large editable plots can contain hundreds of trees. Each instanced branch/
  // foliage mesh is wholly enclosed in this conservative species envelope.
  // Cull entire off-camera trees rather than drawing every offscreen needle.

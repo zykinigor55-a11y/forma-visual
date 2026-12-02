@@ -57,8 +57,11 @@ export function setFoliageTier(group,tier){
   if(node.isInstancedMesh&&Number.isInteger(original)){
    // The far crown keeps its botanical silhouette; only real expensive
    // volume/microgeometry loses instances as the plant gets smaller on screen.
+   const sprayFraction=group.userData.botanicalCompact
+    ?(next==='near'?1:next==='middle'?.86:.67)
+    :(next==='near'?.26:next==='middle'?.45:.82);
    const factor=layer==='branches'?1:
-    layer==='sprays'?(next==='near'?.26:next==='middle'?.45:.82):
+    layer==='sprays'?sprayFraction:
     next==='near'?1:next==='middle'?.74:.40;
    node.count=Math.max(1,Math.min(original,Math.round(original*factor)));
   }

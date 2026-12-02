@@ -1349,7 +1349,7 @@ import {outline as windowOutlineR374,normalizeContour as windowContourR374,bound
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
 import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r374.js?v=R397';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
-import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=cedar-tablet-32';
+import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=cedar-canopy-33';
 import {createNaturalAppleR314,appleStageR314,appleSettingsR314,appleInspectorR314} from './forma-landscape-3d-apple-r314.js?v=R326';
 import {createNanaR345} from './forma-landscape-3d-nana-r345.js';
 import {createNaturalThujaR327,thujaStageR327,thujaSettingsR327,thujaInspectorR327} from './forma-landscape-3d-thuja-r327.js?v=R345';
@@ -1369,7 +1369,7 @@ import {normalizeWillowGrowth,willowDimensions,willowGrowthMarkup,mountWillowGro
 import {normalizeMapleGrowth,mapleDimensions,mapleGrowthMarkup,mountMapleGrowth} from './forma-landscape-maple-growth.js?v=R39';
 import {ROCK_SCAN_SOURCES,createPhotogrammetryBoulder,createGeologicalFallbackBoulder} from './forma-landscape-3d-rocks.js?v=R22';
 import {SHRUB_HEIGHT_M,vegetationQuality,bundledPlantIsTrueScale} from './forma-landscape-3d-botany.js';
-import {BOTANICAL_QUALITY,normalizeBotanicalQuality,updateBotanicalLod,setFoliageTier} from './forma-landscape-3d-foliage-lod.js?v=R142';
+import {BOTANICAL_QUALITY,normalizeBotanicalQuality,updateBotanicalLod,setFoliageTier} from './forma-landscape-3d-foliage-lod.js?v=cedar-canopy-33';
 import {makeRealVegetation,makeRealProp} from './forma-landscape-3d-models.js?v=R29';
 import {pineGrowthMarkup,mountPineGrowth,normalizePineGrowth,pineGrowthEquals,pineDimensions} from './forma-landscape-pine-growth.js';
 import {SPRUCE_STAGES,spruceGrowthMarkup,mountSpruceGrowth,normalizeSpruceGrowth,spruceDimensions} from './forma-landscape-spruce-growth.js';
@@ -2240,7 +2240,7 @@ function openRenderMenuR75(reason=''){
  card.querySelector('[data-api-check]').onclick=async()=>{const b=card.querySelector('[data-api-check]'),out=card.querySelector('[data-info]');b.disabled=true;try{if(!formaAccessTokenR274)requestFormaTokenR300();if(!formaAccessTokenR274){out.textContent='Проверка отменена.';return;}out.textContent='Проверяем Worker и CoreInfra без генерации…';const r=await fetch(FORMA_COREINFRA_URL+'/api/check',{headers:{Authorization:'Bearer '+formaAccessTokenR274},cache:'no-store',signal:AbortSignal.timeout(25000)});const d=await r.json().catch(()=>({}));if(r.status===401)clearFormaTokenR300();out.textContent=d.ok?'CoreInfra доступен · HTTP '+d.http+' · '+d.elapsed_ms+' мс. Генерация не запускалась.':'Проверка: '+(d.error||d.kind||('HTTP '+(d.http||r.status)))+' · '+(d.stage||'Worker')+'. '+(r.status===404?'Обновите код Worker до R275.':'Генерация не запускалась.');}catch(e){out.textContent='Не удалось проверить API: '+(e.name||'network')+'. Генерация не запускалась.';}finally{b.disabled=false;}};
  const frameSettings=()=>({resolution:card.querySelector('[data-resolution]').value,aspect:card.querySelector('[data-aspect]').value,file:card.querySelector('[data-file]').value,fitHouse:card.querySelector('[data-fit-house]').checked});
  card.querySelector('[data-preview-frame]').disabled=unavailable;
- card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(false,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
+ card.querySelector('[data-preview-frame]').onclick=async e=>{const button=e.currentTarget;button.disabled=true;try{const s=frameSettings(),shot=await captureLandscapeReference(false,{...s,woodlandGrade:cedarForestSceneV15&&state.view!=='2d'}),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}finally{button.disabled=false;}};
  card.querySelector('[data-ai]').onclick=()=>{const settings=frameSettings();const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
  const auditR11=document.createElement('button');auditR11.textContent='Последний запрос · проверка режима';auditR11.onclick=()=>{let t;try{t=JSON.parse(localStorage.getItem(KEY+':last-photo-request-r16')||'null')}catch{}if(!t){card.querySelector('[data-info]').textContent='В R16 запросов ещё не отправлялось. Обычный Photo отправляет один кадр, Precision — три.';return;}card.querySelector('[data-info]').textContent=t.build+' · '+t.mode+' · изображений: '+t.references+' · промт: '+t.promptLength+' знаков · '+new Date(t.createdAt).toLocaleString();let d=card.querySelector('[data-last-prompt]');if(!d){d=document.createElement('details');d.dataset.lastPrompt='';d.innerHTML='<summary>Показать фактически отправленный промт</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;font-size:11px"></pre>';auditR11.after(d)}d.querySelector('pre').textContent=t.prompt;};card.querySelector('[data-ai]').before(auditR11);
  const recovery=document.createElement('button');recovery.textContent='История / восстановить рендер';recovery.disabled=aiRenderActive;card.querySelector('[data-ai]').after(recovery);recovery.onclick=()=>{closeRenderMenuR75();openDurableHistoryR364();};
@@ -2986,7 +2986,7 @@ function lawnFocusR104(camera,controls,site,ground,view){
 }
 function updateTurfDetail(){
  if(!root||!camera||!doc||!terrainMesh)return;
- if(cedarFastPreview){if(turfDetail){disposeTurfDetail();turfCell='';renderGate.invalidate();}return;}
+ const compact=cedarFastPreview;
  if(sakuraWebGLDemoR222&&!sakuraLawnR230){if(turfDetail){disposeTurfDetail();turfCell='';renderGate.invalidate();}return;}
  // No geometry generation during terrain edits or when the overview is far away.
  const ground=terrainAt(camera.position.x,camera.position.z);
@@ -2996,13 +2996,14 @@ function updateTurfDetail(){
  if(!show){if(turfDetail){disposeTurfDetail();turfCell='';renderGate.invalidate()}return;}
  if(lawnEnabledR90&&state.painting&&turfDetail){turfDetail.visible=true;return;}
  const specimen=pbrR63Enabled&&oakTestMode?doc.objects.find(o=>o.catalogId==='oak'):null;
- const focus=lawnEnabledR90?lawnFocusR104(camera,controls,doc.site,ground,state.view):specimen&&camera.position.y-ground>=8?pos(specimen.x,specimen.y):camera.position;
+ const focus=(compact||lawnEnabledR90)?lawnFocusR104(camera,controls,doc.site,ground,state.view):specimen&&camera.position.y-ground>=8?pos(specimen.x,specimen.y):camera.position;
  if(sakuraWebGLDemoR222){const o=doc.objects.find(o=>o.catalogId==='sakura');if(o){const p=pos(o.x,o.y),dx=camera.position.x-p.x,dz=camera.position.z-p.z,d=Math.hypot(dx,dz)||1;focus.set(p.x+dx/d*1.8,0,p.z+dz/d*1.8);}}
  const source=LAWN_PROFILES[lawnTypeR77]||LAWN_PROFILES.universal;
  const makeProfileR377=(source,id,settings=null)=>({...source,previewQualityR385:quality,zoneLimitedR378:!!settings||id!==lawnTypeR77,volumePreviewR231:sakuraWebGLDemoR222||standardVolume,standardVolumeR258:standardVolume,organicR261:standardVolume,viewGrassR262:standardVolume&&!source.crop,fullCarpetR263:standardVolume&&!source.crop,microGrassR264:standardVolume&&!source.crop,edgeWidthR261:standardVolume&&!source.crop?lawnEdgeWidthR261:0,integrated:lawnIntegratedR90,season:doc.atmosphere.season,height:source.crop?(settings?.wheatHeight??lawnWheatHeightR88)/100:source.height*(settings?.height??lawnHeightR90)/100*(standardVolume?1.18:1),density:source.density*(settings?.density??lawnDensityR90)/100*(standardVolume?1.12:1),pressedAmount:(settings?.pressed??lawnPressedR90)*(standardVolume&&!source.stripes?.65:1),flowerAmount:settings?.flowers??lawnFlowersR88});
  const profile=lawnEnabledR90?makeProfileR377(source,lawnTypeR77):null;
  const cx=Math.floor(focus.x/3),cz=Math.floor(focus.z/3);
- const viewR142=grassViewR142(camera,state.view,focus);const dense=!!profile;const cellR106=mobile?(quality==='eco'?2.2:1.8):(lawnIntegratedR90?1.2:.6);const key=(dense?Math.round(focus.x/cellR106)+':'+Math.round(focus.z/cellR106)+':'+(autoReduced&&!cedarForestSceneV15)+':'+quality+':'+(sceneAdaptiveR256.phase==='basic'):cx+':'+cz)+':'+doc.atmosphere.season+':'+mobile+':'+(profile?lawnTypeR77:'default')+':'+viewR142.key;
+ const viewR142=compact?{key:'compact',contains:()=>true}:grassViewR142(camera,state.view,focus);
+ const dense=!!profile&&!compact;const cellR106=mobile?(quality==='eco'?2.2:1.8):(lawnIntegratedR90?1.2:.6);const key=(dense?Math.round(focus.x/cellR106)+':'+Math.round(focus.z/cellR106)+':'+(autoReduced&&!cedarForestSceneV15)+':'+quality+':'+(sceneAdaptiveR256.phase==='basic'):cx+':'+cz)+':'+doc.atmosphere.season+':'+mobile+':'+(profile?lawnTypeR77:'default')+':'+viewR142.key;
  if(turfCell===key&&turfDetail){if(!turfDetail.visible){turfDetail.visible=true;renderGate.invalidate()}return;}
  disposeTurfDetail();
  turfCell=key;turfMask=turfMask||turfMasks();
@@ -3014,29 +3015,34 @@ function updateTurfDetail(){
  for(const [key,layer] of layers){const base=key===lawnTypeR77,ms=layer.masks;const bounds=base?allBounds:{x0:Math.min(...ms.map(m=>m.x0))-doc.site.width/2,x1:Math.max(...ms.map(m=>m.x1))-doc.site.width/2,z0:Math.min(...ms.map(m=>m.z0))-doc.site.height/2,z1:Math.max(...ms.map(m=>m.z1))-doc.site.height/2};const p=base?profile:makeProfileR377(LAWN_PROFILES[layer.id],layer.id,layer.settings);const g=create(p,key,bounds,low||layers.size>(mobile?3:5),base);g.userData.lawnOwnSettingsR378=!!layer.settings;group.add(g);}
  group.userData.bladeCount=group.children.reduce((n,g)=>n+(g.userData.bladeCount||0),0);group.userData.dispose=()=>group.children.forEach(g=>g.userData.dispose?.());turfDetail=group;}
  root.add(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();return;}
- const positions=[],colors=[],radius=profile?(mobile?3.6:5.0):specimen?(mobile?9:13):(mobile?6.5:9),step=profile?(mobile?.073:.058)/Math.sqrt(profile.density):mobile?.115:.095;
+ const positions=[],colors=[],radius=compact?7.8:profile?(mobile?3.6:5.0):specimen?(mobile?9:13):(mobile?6.5:9);
+ // One sparse, static patch in the foreground; photographed turf covers the rest.
+ const step=compact?.25:profile?(mobile?.073:.058)/Math.sqrt(profile.density):mobile?.115:.095;
  const mx=cx*3+1.5,mz=cz*3+1.5;
  const autumn=doc.atmosphere.season==='autumn';
  const palette=(profile?profile.palette:autumn?['#777547','#73774b','#8a8150','#606b42']:['#626e43','#778254','#81905f','#4f613b']).map(c=>new THREE.Color(c));
  const add=(x,y,z,c,k)=>{positions.push(x,y,z);colors.push(c.r*k,c.g*k,c.b*k)};
  for(let iz=Math.floor((mz-radius)/step);iz<=Math.ceil((mz+radius)/step);iz++)for(let ix=Math.floor((mx-radius)/step);ix<=Math.ceil((mx+radius)/step);ix++){
   const x=(ix+turfRandom(ix,iz,1))*step,z=(iz+turfRandom(ix,iz,2))*step;
-  if(Math.hypot(x-mx,z-mz)>radius-0.6||!viewR142.contains(x,z))continue;
+  const patchDistance=Math.hypot(x-mx,z-mz);
+  if(patchDistance>radius-0.6||!viewR142.contains(x,z))continue;
+  if(compact&&(turfRandom(ix,iz,3)>Math.min(1,(radius-patchDistance)/2)||!lawnAllowedR90(x,z)))continue;
   const px=x+doc.site.width/2,pz=z+doc.site.height/2;
   if(!inParcel({x:px,y:pz},doc.site))continue;
   let blocked=false,lawn=false;
   for(const mask of turfMask){if(!turfContains(mask,px,pz))continue;if(mask.lawn)lawn=true;else{blocked=true;break}}
   if(blocked)continue;
-  const y=terrainAt(x,z)+(lawn?.055:.007);
+  const y=compact?lawnSurfaceAtR90(x,z)+.004:terrainAt(x,z)+(lawn?.055:.007);
   if(Math.max(Math.abs(terrainAt(x+.12,z)-terrainAt(x-.12,z)),Math.abs(terrainAt(x,z+.12)-terrainAt(x,z-.12)))>.11)continue;
   const distance=Math.hypot(x-focus.x,z-focus.z);
-  const blades=profile?(mobile?7:10):distance<3.4?(mobile?8:10):(mobile?4:6);
+  const blades=compact?(patchDistance<4.5?3:2):profile?(mobile?7:10):distance<3.4?(mobile?8:10):(mobile?4:6);
   for(let n=0;n<blades;n++){
    const r=turfRandom(ix,iz,10+n),a=r*Math.PI*2;
    const bx=x+(turfRandom(ix,iz,30+n)-.5)*step,bz=z+(turfRandom(ix,iz,40+n)-.5)*step;
    const patch=.65+.35*Math.sin(x*.48+Math.sin(z*.7))*Math.cos(z*.51);
    const blade=profile?lawnBlade(profile,x,z,r,turfRandom(ix,iz,50+n)):null;
-   const h=blade?blade.height:(.035+turfRandom(ix,iz,50+n)*.065)*patch,w=blade?blade.width:.002+r*.0028;
+   const h=blade?blade.height:(.035+turfRandom(ix,iz,50+n)*.065)*patch;
+   const w=compact?Math.max(.0065+r*.006,blade?.width??0):blade?blade.width:.002+r*.0028;
    const dx=Math.cos(a)*w,dz=Math.sin(a)*w,lean=blade?blade.lean:.005+r*.016;
    const c=palette[Math.min(3,Math.floor(turfRandom(ix,iz,60+n)*4))];
    const mx=bx+Math.sin(a)*lean*.28,mz=bz-Math.cos(a)*lean*.28,my=y+h*.57;
@@ -3049,7 +3055,7 @@ function updateTurfDetail(){
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();geo.computeBoundingSphere();
  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1,metalness:0,envMapIntensity:.12});
- turfDetail=new THREE.Mesh(geo,mat);turfDetail.name='forma-close-turf-detail';turfDetail.castShadow=false;turfDetail.receiveShadow=true;turfDetail.raycast=()=>{};
+ turfDetail=new THREE.Mesh(geo,mat);turfDetail.name='forma-close-turf-detail';turfDetail.userData.bladeCount=positions.length/27;turfDetail.castShadow=false;turfDetail.receiveShadow=true;turfDetail.raycast=()=>{};
  root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});if(!treeLineupMode)bindPhysicalSunShadows(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();
 }
 function rebuild({renderNow=true}={}){
@@ -3422,6 +3428,16 @@ function applyAutumnFoliageR91(group,species){
  }});
 }
 
+function loadLandscapePlantAssets(id,imported){
+ if(imported)return;
+ // Keep native trees and the original local GLBs in the detailed scene.
+ const native=['apple','sakura','rowan','oak'].includes(id);
+ if(id==='pine')loadMatureScotsPine();
+ if(!native&&!['birch','maple','willow'].includes(id)&&MATURE_TREE_MODELS[id])loadCuratedAdultTree(id);
+ if(firTestMode)loadCuratedAdultTree('ph-fir-sapling');
+ if(!native&&POLY_HAVEN_TREE_MODELS[id])loadCuratedAdultTree(id);
+ if(id!=='spirea'&&SHRUB_3D_MODELS[id]&&(['thuja-globe','boxwood'].includes(id)||doc.atmosphere.season==='summer'))loadCuratedAdultTree(id);
+}
 function drawObject(o,entry,key){
  const p=pos(o.x,o.y),group=entry.group;
  // Licensed nursery-sapling GLBs are not used automatically for mature trees.
@@ -3452,11 +3468,7 @@ function drawObject(o,entry,key){
    (doc.atmosphere.season==='winter'&&o.catalogId==='ash')||
    (o.catalogId==='sakura'&&doc.atmosphere.season!=='spring')||
     (SHRUB_3D_MODELS[o.catalogId]&&doc.atmosphere.season!=='summer'&&!['thuja-globe','boxwood'].includes(o.catalogId));
-  // Keep the original asset at every planting density; adapt framebuffer cost instead.
-  if(o.catalogId==='pine'&&!imported)loadMatureScotsPine();
-  if(!nativeApple&&!nativeSakura&&!nativeRowan&&!nativeOak&&!nativeBirch&&!['maple','willow'].includes(o.catalogId)&&MATURE_TREE_MODELS[o.catalogId]&&!imported)loadCuratedAdultTree(o.catalogId);if(firTestMode&&!imported)loadCuratedAdultTree('ph-fir-sapling');
-  if(!nativeApple&&!nativeSakura&&!nativeRowan&&!nativeOak&&POLY_HAVEN_TREE_MODELS[o.catalogId]&&!imported)loadCuratedAdultTree(o.catalogId);
-   if(o.catalogId!=='spirea'&&SHRUB_3D_MODELS[o.catalogId]&&!imported&&(['thuja-globe','boxwood'].includes(o.catalogId)||doc.atmosphere.season==='summer'))loadCuratedAdultTree(o.catalogId);
+  loadLandscapePlantAssets(o.catalogId,imported);
   // Adult CC0 pine replaces sparse procedural shoots; user GLB has priority.
   const bundledPine=o.catalogId==='pine'?
    bundledModelSources.get('pine'):null;
@@ -3495,7 +3507,7 @@ function drawObject(o,entry,key){
   // Four actually scanned CC0 boulder assets, with preserved original PBR
   // colour/normal maps and true lithology-specific stone geometry.
   // No x/y/rotation migration: only the local mesh is upgraded.
-  const source=geologicalRockSources.get(o.catalogId);
+  const source=cedarFastPreview?null:geologicalRockSources.get(o.catalogId);
   if(!source&&!cedarFastPreview)loadGeologicalScan(o.catalogId);
   g=(source?createPhotogrammetryBoulder(THREE,source,o):null)||createGeologicalFallbackBoulder(THREE,o);
  }
@@ -6928,7 +6940,47 @@ function projectedPhotoAnchorsR286(c,visibility=null){
  }
  return rows;
 }
-function captureFramedR277(precision=false,settings={}){
+async function captureLandscapeReference(precision,settings){
+ if(!cedarFastPreview)return captureFramedR277(precision,settings);
+ // Load the original plant and rock assets while the compact editor remains usable.
+ const assetIds=new Set();
+ for(const o of doc.objects){
+  if(o.points?.length>=2)continue;
+  const id=o.catalogId,group=catalog(id)?.group;
+  if(assetIds.has(id))continue;
+  if(group==='trees'||group==='shrubs')loadLandscapePlantAssets(id,importedPlantModels.get(id));
+  else if(group==='boulders')loadGeologicalScan(id);
+  else continue;
+  assetIds.add(id);
+ }
+ const start=performance.now();
+ while([...assetIds].some(id=>bundledModelLoading.has(id)||geologicalRockLoading.has(id))){
+  if(performance.now()-start>25000)throw Error('Исходные модели ещё загружаются. Платный запрос не отправлен.');
+  await renderDelayR363(100);
+ }
+ if(!cedarFastPreview)return captureFramedR277(precision,settings);
+ if(gpuLostR75||renderer.getContext().isContextLost())throw Error('WebGL недоступен. Платный запрос не отправлен.');
+ // Render one frame with the same geometry as the detailed editor, then restore
+ // the lightweight scene before returning to the render loop.
+ cedarFastPreview=false;
+ try{
+  rebuild({renderNow:false});
+  updateTurfDetail();
+  syncPlantVisibilityR142();
+  const captured=captureFramedR277(precision,settings,false);
+  if(renderer.getContext().isContextLost())throw Error('Не удалось снять кадр с исходной детализацией. Платный запрос не отправлен.');
+  captured.plantModels=photoPlantModels();
+  return captured;
+ }finally{
+  cedarFastPreview=true;
+  rebuild({renderNow:false});
+  updateTurfDetail();
+ }
+}
+function photoPlantModels(){
+ return new Map(pickables.filter(g=>g.userData.key?.startsWith('object:')).map(g=>[g.userData.key.slice(7),g.userData]));
+}
+function captureFramedR277(precision=false,settings={},restoreViewport=true){
  const oldCamera=camera,oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();
  const ratioText=settings?.aspect||'auto',parts=ratioText.split(':').map(Number),aspect=parts.length===2&&parts.every(v=>v>0)?parts[0]/parts[1]:oldSize.x/Math.max(1,oldSize.y);
  let c=oldCamera.clone();c.aspect=aspect;c.updateProjectionMatrix();if(twoPointR20&&state.view!=='2d')c=correctedCameraR20(THREE,c);c.updateMatrixWorld(true);
@@ -6971,7 +7023,7 @@ function captureFramedR277(precision=false,settings={}){
   const photoAnchors=projectedPhotoAnchorsR286(c,guides.photoVisibilityR371);const riverPlantAnchorsR308=[];for(const group of root.children){const layout=group.userData.riverBotanyLayoutR308;if(!layout)continue;const obj=extra.find(o=>'extra:'+o.id===group.userData.key);if(!obj)continue;for(const [kind,plants] of Object.entries(layout)){const bins=new Map();for(const plant of plants){const q=pos(plant.x,plant.y);q.y=kind==='lilies'||(kind==='reeds'&&plant.wet)?normalizeRiver(obj).level+.04:terrainAt(q.x,q.z);const v=q.clone().project(c);if(v.z< -1||v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue;const x=Math.round((v.x+1)*50),y=Math.round((1-v.y)*50),key=Math.floor(x/8)+','+Math.floor(y/8);if(!bins.has(key))bins.set(key,{x,y,count:0,...(kind==='reeds'?{waterRoots:0,bankRoots:0}:{})});const bin=bins.get(key);bin.count++;if(kind==='reeds')bin[plant.wet?'waterRoots':'bankRoots']++;}riverPlantAnchorsR308.push({id:obj.id,kind,projectedRootClusters:[...bins.values()].slice(0,55)});}}
   return {image,...guides,cameraMeta:{cameraPosition:{x:c.position.x,y:c.position.y,z:c.position.z},cameraFovDegrees:c.isPerspectiveCamera?c.fov:null,cameraQuaternion:c.quaternion.toArray(),cameraAspect:aspect,cameraNear:c.near,cameraFar:c.far,cameraHeightAboveGroundM:eyeHeight,cameraDirection:{x:direction.x,y:direction.y,z:direction.z},groundClose,houseFits,photoAnchors,riverPlantAnchorsR308,sourceCameraFovDegrees:oldCamera.isPerspectiveCamera?oldCamera.fov:null},aspect:ratioText,width,height};
  }finally{
-  if(stormU?.stormFlash){stormU.stormFlash.value=oldFlash306;stormU.boltAzimuth.value=oldAz306;}camera=oldCamera;renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;for(const n of hiddenEditor)n.visible=true;if(groundGizmoR171)groundGizmoR171.visible=!!gizmo;renderGate.invalidate();renderPhotoFrame();
+  if(stormU?.stormFlash){stormU.stormFlash.value=oldFlash306;stormU.boltAzimuth.value=oldAz306;}camera=oldCamera;renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);renderer.shadowMap.enabled=shadows;renderer.shadowMap.needsUpdate=true;for(const n of hiddenEditor)n.visible=true;if(groundGizmoR171)groundGizmoR171.visible=!!gizmo;renderGate.invalidate();if(restoreViewport)renderPhotoFrame();
  }
 }
 
@@ -7052,9 +7104,7 @@ async function renderAi(series=null,precision=null,settings=null){
   setAiProgress('capturing',series?'Снимаем кадр '+series.label:'Снимаем 3D-кадр в повышенном качестве с солнечными тенями…');
   if(precision&&!camera.isPerspectiveCamera)throw Error('Для точного рендера выберите 3D или Прогулку.');
   if(cedarForestSceneV15&&(!doc.house.modelKey||!importedHouseModels.has(doc.house.modelKey)))throw Error('Главный дом не загружен. Сначала импортируйте исходную модель через «Заменить дом».');
-  const requestedGradeR29=cedarForestSceneV15&&state.view!=='2d'?normalizeGradeR27(gradeR26):'original';
-  const groundEditorialR29=cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(wildlifeShotR21||'')&&doc.atmosphere.season!=='winter'&&doc.atmosphere.time==='day';
-  const captured=captureFramedR277(precision,{...(settings||{}),woodlandGrade:false});let image=captured.image;
+  const captured=await captureLandscapeReference(precision,{...(settings||{}),woodlandGrade:cedarForestSceneV15&&state.view!=='2d'});let image=captured.image;
   const sourceCheck=new Image();sourceCheck.src=image;await sourceCheck.decode();const requestedRatio=captured.cameraMeta.cameraAspect;$('#aiProgress').dataset.frameRatio=String(requestedRatio);if(Math.abs(sourceCheck.naturalWidth/sourceCheck.naturalHeight/requestedRatio-1)>.015)throw Error('Исходный кадр не соответствует выбранному формату. Платный запрос НЕ отправлен.');
   const inputQuality=await inspectRenderDataURL(image,{season:doc.atmosphere.season});
   if(inputQuality.whiteFraction>.91||inputQuality.transparentFraction>.60)
@@ -7107,7 +7157,7 @@ async function renderAi(series=null,precision=null,settings=null){
    }
   };
   const measuredPlan=coordinateSummary(doc);
-  const sceneTrees=new Map(pickables.filter(g=>g.userData.key?.startsWith('object:')).map(g=>[g.userData.key.slice(7),g.userData]));
+  const sceneTrees=captured.plantModels||photoPlantModels();
   // Use measurements of the rendered individual, not default age dimensions.
   const photoObjects=measuredPlan.objects.map(o=>{
    const m=sceneTrees.get(o.id);if(['pine','ph-pine-sapling'].includes(o.catalogId)){const original=doc.objects.find(v=>v.id===o.id)||o;return {...o,pine:original.pine,variant:original.variant,rotation:original.rotation,photoTreeModel:{revision:'R306',preserveIndividualSilhouette:true}};}
@@ -7162,13 +7212,7 @@ async function renderAi(series=null,precision=null,settings=null){
    if(!usePhotoFreedomR10){if(cedarMaterialLockV1)p.prompt+='\n\n'+cedarMaterialLockV1;
    if(importedPassportV2.length)p.prompt+='\n\n'+importedPhotorealLockV2+'\nSOURCE MATERIAL DATA (descriptive only): '+JSON.stringify(importedPassportV2).slice(0,16000);
    const natureContractR8=naturePrompt(sceneInfo.naturalEnvironment,sceneInfo);if(natureContractR8)p.prompt=natureContractR8+'\n\n'+p.prompt+'\n\n'+natureContractR8;}
-   if(cedarForestSceneV15){
-    const lightContract=groundEditorialR29?' LIGHTING PRIORITY: shaded woodland foreground with physically cast, irregular canopy and trunk shadows across the first several metres of grass, ferns and path. Foreground bark and understory are predominantly in deep OPEN SHADE, approximately 1–1.5 stops darker than the sunlit facade, not frontal fill. Keep small soft sun flecks and readable shadow detail. Middle-ground house is the brightest subject, directional soft sidelight, coherent contact shadows beneath roof, columns and plants. Restrained sky fill, no flat fill, no artificial black vignette. Background forest gently recedes. Never alter geometry or add trees.':' Keep the selected weather, time, and exact camera; retain natural local shadow and contact detail.';
-    const strict=' GEOMETRY PRIORITY: reconstruct the visible imported house exactly. Never invent, straighten, resize, or replace roofs, openings, posts, joints, log courses or facade details. Do not create a generic log house. Preserve visible materials and texture. Do not add or remove scene objects.';
-    const grading=requestedGradeR29==='original'?' Neutral photographic color.':' Neutral restrained photographic color, no HDR, no exaggerated green or orange, no baked sepia; final preset is applied by FORMA after generation.';
-    p.prompt=strict+lightContract+grading+'\n\n'+p.prompt+'\n\n'+strict+lightContract+grading;
-   }
-   const traceR11={build:'PHOTO R29 · FOREST LIGHT',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:'PHOTO R17 · FOREST',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
@@ -7188,20 +7232,7 @@ async function renderAi(series=null,precision=null,settings=null){
   const aspectMismatch=Math.abs(nativeImage.naturalWidth/nativeImage.naturalHeight/requestedRatio-1)>.025;
   const costRub=data.cost_rub==null?null:Number(data.cost_rub);
   const billing=data.provider==='CoreInfra'?' · CoreInfra · '+(Number.isFinite(costRub)?'списано '+costRub.toLocaleString('ru-RU',{maximumFractionDigits:4})+' ₽':'стоимость в аналитике')+' · исходный AI-файл '+nativeSize:'';
-  let resultFile=settings?await renderOutputImageR175(url,'auto',settings.file):null;if(resultFile)url=resultFile.url;
-  if(requestedGradeR29!=='original'){
-   try{
-    const im=new Image();im.src=url;await im.decode();const graded=document.createElement('canvas');graded.width=im.naturalWidth;graded.height=im.naturalHeight;
-    const gc=graded.getContext('2d');if(!gc)throw Error('Canvas недоступен');
-    gradeCanvasR27(gc,im,requestedGradeR29,0,0,graded.width,graded.height);
-    if(groundEditorialR29&&['signature','dark'].includes(requestedGradeR29)){
-      // Gentle editorial foreground burn only; not a replacement for cast shadows.
-      const g=gc.createLinearGradient(0,graded.height*.62,0,graded.height);g.addColorStop(0,'rgba(16,22,17,0)');g.addColorStop(.55,'rgba(16,22,17,.10)');g.addColorStop(1,'rgba(16,22,17,.24)');gc.fillStyle=g;gc.fillRect(0,graded.height*.62,graded.width,graded.height*.38);
-    }
-    const mime=settings?.file==='jpeg'?'image/jpeg':settings?.file==='png'?'image/png':url.startsWith('data:image/jpeg')?'image/jpeg':'image/png';
-    url=graded.toDataURL(mime,.95);
-   }catch(e){console.warn('Final grade unavailable',e);status('AI-кадр получен, но локальная цветокоррекция не выполнена: '+e.message);}
-  }
+  const resultFile=settings?await renderOutputImageR175(url,'auto',settings.file):null;if(resultFile)url=resultFile.url;
   const outputQuality=await inspectRenderDataURL(url,{season:doc.atmosphere.season});
   const incomplete=outputQuality.whiteFraction>.91||outputQuality.transparentFraction>.60;
   const actualModel=String(data.model||model);
