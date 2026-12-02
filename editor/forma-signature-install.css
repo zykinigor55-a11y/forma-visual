@@ -1,5 +1,5 @@
 /* R36.4: mechanical install key, scoped to home headers only. */
-html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install{--key-size:54px;display:inline-grid!important;place-items:center!important;position:relative!important;flex:0 0 var(--key-size)!important;width:var(--key-size)!important;height:var(--key-size)!important;min-width:var(--key-size)!important;min-height:var(--key-size)!important;margin:0!important;padding:0!important;border:1px solid #46494c!important;border-radius:13px!important;background:linear-gradient(150deg,#101215,#25282c)!important;box-shadow:inset 0 2px 4px #000d,0 3px 5px #0007!important;overflow:visible!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate}
+html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install{--key-size:54px;display:inline-grid!important;place-items:center!important;position:relative!important;flex:0 0 var(--key-size)!important;width:var(--key-size)!important;height:var(--key-size)!important;min-width:var(--key-size)!important;min-height:var(--key-size)!important;margin:0!important;padding:0!important;border:1px solid #ad9471!important;border-radius:13px!important;background:linear-gradient(150deg,#101215,#25282c)!important;box-shadow:inset 0 1px 1px #e4c6a255,inset 0 2px 4px #000d,0 3px 5px #0007!important;overflow:visible!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate}
 html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install::before,html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install::after{content:none!important}
 .forma-signature-install .fsk-cap{position:absolute;inset:2px 3px 8px;border-radius:10px;background:linear-gradient(145deg,#e1e4e6 0%,#7a8085 9%,#383c40 25%,#202326 52%,#51565a 85%,#a1a5a8 100%);box-shadow:0 5px 0 #292c30,0 6px 0 #0b0d0f,0 8px 5px #000a;transition:transform .09s ease-out,box-shadow .09s ease-out;pointer-events:none}
 .forma-signature-install .fsk-surface{position:absolute;inset:3px;border-radius:8px;background:radial-gradient(ellipse at 24% 7%,#ffffff26,transparent 50%),repeating-linear-gradient(0deg,#ffffff04 0px,#ffffff04 1px,#00000004 2px,#00000004 3px),linear-gradient(153deg,#565c61 0%,#353a40 35%,#202327 86%);box-shadow:inset 0 1px 1px #ffffff62,inset 0 -2px 4px #0008}
@@ -15,6 +15,11 @@ html body .forma-signature-install .fsk-logo{position:absolute!important;inset:5
 .forma-signature-install.fsk-show-hint .fsk-hint{opacity:1}
 html body .mobile-brand{gap:8px!important}
 html body .studio-wordmark{gap:9px!important}
-@media(max-width:380px){html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install{--key-size:46px}}
-@media(min-width:851px){html body .studio-wordmark .forma-signature-install{--key-size:48px}}
+@media(max-width:380px){html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install{--key-size:50px}}
+@media(min-width:851px){html body .studio-wordmark .forma-signature-install{--key-size:49px}}
 @media(prefers-reduced-motion:reduce){.forma-signature-install .fsk-cap,.forma-signature-install .fsk-hint{transition:none}.forma-signature-install .fsk-led{animation:none!important}}
+
+html body .forma-signature-install .fsk-cap{background:linear-gradient(145deg,#e6cba8 0%,#9b8162 7%,#54483b 19%,#242629 43%,#393b3d 72%,#9e8261 95%,#c5a881 100%)}
+html body .forma-signature-install .fsk-hint{z-index:10000}
+html body .mobile-header .forma-brand-mobile-name{min-width:0}
+@media(max-width:380px){html body .mobile-header .forma-brand-mobile-name small{font-size:clamp(7px,2vw,9px)!important;white-space:normal!important}}
