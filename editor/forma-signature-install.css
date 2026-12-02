@@ -1,0 +1,20 @@
+/* R36.4: mechanical install key, scoped to home headers only. */
+html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install{--key-size:54px;display:inline-grid!important;place-items:center!important;position:relative!important;flex:0 0 var(--key-size)!important;width:var(--key-size)!important;height:var(--key-size)!important;min-width:var(--key-size)!important;min-height:var(--key-size)!important;margin:0!important;padding:0!important;border:1px solid #46494c!important;border-radius:13px!important;background:linear-gradient(150deg,#101215,#25282c)!important;box-shadow:inset 0 2px 4px #000d,0 3px 5px #0007!important;overflow:visible!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate}
+html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install::before,html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install::after{content:none!important}
+.forma-signature-install .fsk-cap{position:absolute;inset:2px 3px 8px;border-radius:10px;background:linear-gradient(145deg,#e1e4e6 0%,#7a8085 9%,#383c40 25%,#202326 52%,#51565a 85%,#a1a5a8 100%);box-shadow:0 5px 0 #292c30,0 6px 0 #0b0d0f,0 8px 5px #000a;transition:transform .09s ease-out,box-shadow .09s ease-out;pointer-events:none}
+.forma-signature-install .fsk-surface{position:absolute;inset:3px;border-radius:8px;background:radial-gradient(ellipse at 24% 7%,#ffffff26,transparent 50%),repeating-linear-gradient(0deg,#ffffff04 0px,#ffffff04 1px,#00000004 2px,#00000004 3px),linear-gradient(153deg,#565c61 0%,#353a40 35%,#202327 86%);box-shadow:inset 0 1px 1px #ffffff62,inset 0 -2px 4px #0008}
+html body .forma-signature-install .fsk-logo{position:absolute!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%);width:68%!important;height:68%!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:contain!important;display:block!important;filter:drop-shadow(0 1px 0 #778087) drop-shadow(0 2px 0 #22272a) drop-shadow(0 3px 2px #000b)!important}
+.forma-signature-install .fsk-led{position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:#effaff;box-shadow:0 0 0 1.5px #101215,0 0 5px #e7f5ff;opacity:.44}
+.forma-signature-install.fsk-attention .fsk-led{animation:fsk-breathe 2.6s ease-in-out infinite}
+@keyframes fsk-breathe{0%,100%{opacity:.22;box-shadow:0 0 0 1.5px #101215,0 0 2px #e7f5ff44}50%{opacity:1;box-shadow:0 0 0 1.5px #101215,0 0 8px #e7f5ffee}}
+.forma-signature-install:active .fsk-cap,.forma-signature-install.fsk-pressed .fsk-cap{transform:translateY(5px);box-shadow:0 1px 0 #131619,0 2px 2px #000a}
+.forma-signature-install.fsk-pressed .fsk-led{animation:none;background:#b7e9cc;opacity:1}
+.forma-signature-install.fsk-installed .fsk-led{animation:none!important;opacity:0!important}
+.forma-signature-install:focus-visible{outline:2px solid #dbe3e8!important;outline-offset:3px}
+.forma-signature-install .fsk-hint{position:absolute;top:calc(100% + 8px);left:0;z-index:9999;white-space:nowrap;background:#24282d;color:#e9edf0;border:1px solid #666c72;border-radius:8px;padding:7px 9px;font:11px/1.2 system-ui;box-shadow:0 5px 16px #0005;pointer-events:none;opacity:0;transition:opacity .2s}
+.forma-signature-install.fsk-show-hint .fsk-hint{opacity:1}
+html body .mobile-brand{gap:8px!important}
+html body .studio-wordmark{gap:9px!important}
+@media(max-width:380px){html body :is(.mobile-brand,.studio-wordmark) .forma-signature-install{--key-size:46px}}
+@media(min-width:851px){html body .studio-wordmark .forma-signature-install{--key-size:48px}}
+@media(prefers-reduced-motion:reduce){.forma-signature-install .fsk-cap,.forma-signature-install .fsk-hint{transition:none}.forma-signature-install .fsk-led{animation:none!important}}
