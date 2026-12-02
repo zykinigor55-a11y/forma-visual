@@ -1,4 +1,4 @@
-name: Lighting R59 soft photometry and product card verification
+name: Lighting R60 soft photometry and product card verification
 on:
   workflow_dispatch:
   push:
@@ -28,7 +28,7 @@ jobs:
           const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           const page=await browser.newPage({viewport:{width:1440,height:1000}});
           page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
-          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r59.html?renderCards=1',{waitUntil:'domcontentloaded'});
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r60.html?renderCards=1',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:120000});
           const items=await page.evaluate(()=>window.formaStudio.list.map(v=>({id:v.id,name:v.name,track:v.track})));
           if(items.length!==44)throw Error('Expected 44 models');
@@ -44,9 +44,13 @@ jobs:
           await page.locator('[data-view="2"]').click();
           await page.waitForTimeout(350);
           if(await page.locator('[data-view="2"]').getAttribute('aria-pressed')!=='true')throw Error('Light preview did not switch');
-          await page.locator('#light').uncheck();
+          await page.locator('#lightRow').click();
           if(await page.locator('#lightLabel').textContent()!=='Свет выключен')throw Error('Light switch failed');
-          await page.locator('#light').check();
+          await page.locator('#lightRow').click();
+          await page.locator('#watts').evaluate(e=>{e.value='3';e.dispatchEvent(new Event('input',{bubbles:true}))});
+          if(!(await page.locator('#wattsText').textContent()).startsWith('3 Вт'))throw Error('Watts control failed');
+          await page.locator('#kelvin').evaluate(e=>{e.value='4000';e.dispatchEvent(new Event('input',{bubbles:true}))});
+          if(!(await page.locator('#kelvinText').textContent()).startsWith('4000 K'))throw Error('Kelvin control failed');
           await page.waitForTimeout(350);
           await page.screenshot({path:'output/light-pool.png'});
           await page.locator('#filter').selectOption('all');
@@ -65,20 +69,20 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: forma-r59-lighting-models-and-renders
+          name: forma-r60-lighting-models-and-renders
           path: output/
       - name: Publish verified static card images
         if: github.ref == 'refs/heads/gh-pages'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p editor/assets/lighting-r59
-          cp output/cards/*.webp editor/assets/lighting-r59/
+          mkdir -p editor/assets/lighting-r60
+          cp output/cards/*.webp editor/assets/lighting-r60/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add editor/assets/lighting-r59
+          git add editor/assets/lighting-r60
           if ! git diff --cached --quiet; then
-            git commit -m "Publish verified R59 lighting card renders"
+            git commit -m "Publish verified R60 lighting card renders"
             git pull --rebase origin gh-pages
             git push origin HEAD:gh-pages
             gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages rebuild request unavailable; static cards committed."
