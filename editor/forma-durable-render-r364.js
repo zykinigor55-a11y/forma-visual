@@ -38,10 +38,28 @@ export function createDurableRenderClient({base,getToken,onStatus=()=>{},storage
   for(let i=0;i<(retrySubmission?3:1);i++){
    let r;try{r=await call(path(id),{method:'POST',headers:{'Content-Type':'application/json'},body:payload});}catch{onStatus('recovering',{jobId:id});await delay(2000*(i+1));continue;}
    if(r.ok){keep(id,{status:'queued'});return poll(id);}
-   if([400,401,403,413,429].includes(r.status)){keep(id,{status:'rejected'});throw error('Очередь отклонила запрос: HTTP '+r.status,id);}
+   const detail=await r.json().catch(()=>({}));
+   const message='Очередь: HTTP '+r.status+(detail.error?' · '+String(detail.error).slice(0,500):'');
+   keep(id,{status:'submission_error',error:message,billing:detail.billing||'unknown'});
+   if(detail.billing==='not_dispatched'||[400,401,403,413,429].includes(r.status)){
+    keep(id,{status:'rejected',billing:'not_dispatched'});
+    throw Object.assign(error(message,id),{notDispatched:true});
+   }
+   if(!retrySubmission)throw error(message+' · Приём задания не подтверждён; проверьте историю',id);
    await delay(2000*(i+1));
   }
   return poll(id);
  }
- return {submit,poll,list:read};
+ async function test(payload){
+  const id=crypto.randomUUID(),url=base+'/api/queue/test/'+encodeURIComponent(id);
+  const a=await call(url,{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
+  const d=await a.json().catch(()=>({}));
+  if(!a.ok||d.status!=='completed'||d.billing!=='not_dispatched')throw Error('Тест POST: HTTP '+a.status+' · '+(d.error||d.status||'нет подтверждения'));
+  const b=await call(url),j=await b.json().catch(()=>({}));
+  if(!b.ok||j.jobId!==id||j.status!=='completed')throw Error('Тест GET: HTTP '+b.status);
+  const c=await call(url+'/result'),v=await c.json().catch(()=>({}));
+  if(!c.ok||v.jobId!==id||v.test!==true||v.paid_generation!==false)throw Error('Тест результата: HTTP '+c.status);
+  return v;
+ }
+ return {submit,poll,test,list:read};
 }
