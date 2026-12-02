@@ -158,7 +158,7 @@ export function barkTexture(T,id){
  texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(1,2);
  texture.anisotropy=4;barkTextureCache.set(id,texture);return texture;
 }
-function addBranch(g,T,segments,color,id){
+function addBranch(g,T,segments,color,id,compact=false){
  if(!segments.length)return;
  const tex=barkTexture(T,id);
  let relief=barkBumpCache.get(id);
@@ -167,7 +167,7 @@ function addBranch(g,T,segments,color,id){
   relief.wrapS=relief.wrapT=T.RepeatWrapping;relief.repeat.set(1,2);
   relief.anisotropy=4;barkBumpCache.set(id,relief);
  }
- const base=new T.CylinderGeometry(.70,1,1,10,3),profile=botanicalPhotoProfile(id);
+ const base=new T.CylinderGeometry(.70,1,1,compact?6:10,compact?1:3),profile=botanicalPhotoProfile(id);
  const m=new T.MeshStandardMaterial({color:'#ffffff',map:tex,bumpMap:relief,
   bumpScale:profile.barkBump,roughness:.93,metalness:0});
  const branches=new T.InstancedMesh(base,m,segments.length),dummy=new T.Object3D(),up=new T.Vector3(0,1,0),a=new T.Vector3(),b=new T.Vector3();
@@ -418,7 +418,7 @@ function createSprayTexture(T,needles,id){
 /* Three-dimensional crossed foliage sprays. Each textured tuft is attached to
  * a modelled twig endpoint, not distributed in an imaginary sphere. Two
  * intersecting planes keep leaf volume visible from a moving camera. */
-function addFoliageSprays(g,T,points,id,season,seed,quality,diameter,height){
+function addFoliageSprays(g,T,points,id,season,seed,quality,diameter,height,compact=false){
  if(!points.length||foliageProfile(id,season).leafless)return;
  const type=foliageProfile(id,season),r=rng(seed),shrub=type.kind.includes('shrub');
  const needle=['pine','spruce','juniper','thuja-globe'].includes(id);
@@ -435,12 +435,12 @@ function addFoliageSprays(g,T,points,id,season,seed,quality,diameter,height){
  const maximum=quality<.35?(shrub?450:sprucePine?1350:860):
   quality<.45?(shrub?900:sprucePine?2950:2200):
   (shrub?2150:sprucePine?4500:4200);
- const count=clamp(Math.round(points.length*(sprucePine?2.45:1.25+quality*1.55)),minimum,maximum);
+ const count=compact?clamp(points.length,shrub?60:220,shrub?145:460):clamp(Math.round(points.length*(sprucePine?2.45:1.25+quality*1.55)),minimum,maximum);
  const texture=createPhotoFoliageTexture(T,id,{fallback:createSprayTexture(T,needle,id)});
  const material=new T.MeshStandardMaterial({map:texture,alphaTest:.32,alphaToCoverage:false,side:T.DoubleSide,roughness:.86,metalness:0,depthWrite:true,envMapIntensity:.24});
  const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,count),
   cross=new T.InstancedMesh(new T.PlaneGeometry(1,1),material.clone(),count),
-  third=id==='pine'?new T.InstancedMesh(new T.PlaneGeometry(1,1),material.clone(),count):null;
+  third=id==='pine'&&!compact?new T.InstancedMesh(new T.PlaneGeometry(1,1),material.clone(),count):null;
  const d=new T.Object3D(),palette=normalizeFoliagePalette(id,season),
   shadeColor=new T.Color(palette.shade),sunColor=new T.Color(palette.sunlit),
   fallColors=palette.fall?.map(hex=>new T.Color(hex));
@@ -453,7 +453,7 @@ function addFoliageSprays(g,T,points,id,season,seed,quality,diameter,height){
   // Conifer sprigs keep a natural mostly vertical plane and variable yaw.
   d.rotation.set(sprucePine?(r()-.5)*.86:r()*6.283,r()*6.283,
    sprucePine?(r()-.5)*.75:r()*6.283);
-  const w=foliageSprayWidth(id,diameter)*(sprucePine?.57:shrub?.67:1)*(.72+r()*.64);
+  const w=foliageSprayWidth(id,diameter)*(sprucePine?.57:shrub?.67:1)*(.72+r()*.64)*(compact?1.35:1);
   d.scale.set(w,w,1);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);
   const shade=foliageDepthTone(id,p.y/Math.max(.25,height),Math.hypot(p.x,p.z)/Math.max(.1,diameter*.5));
   const colour=shadeColor.clone().lerp(sunColor,.10+r()*.79).multiplyScalar(shade);
@@ -523,7 +523,7 @@ function curveBranch(segments,start,end,thickness,bend=0){
   last=p;
  }
 }
-function generateTree(T,g,id,height,diameter,season,r,quality){
+function generateTree(T,g,id,height,diameter,season,r,quality,compact){
  const c=VEGETATION_SPECIES[id],kind=c.kind,evergreen=isEvergreen(id),radius=diameter/2;
  const conifer=kind==='spruce'||kind==='pine',trunkRadius=clamp(height*(kind==='pine'?.025:.022),.065,.46);
  const trunkEnd=kind==='spruce'?height*.88:kind==='pine'?height*.88:height*.75;
@@ -538,7 +538,8 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
   branches.push([start,end,stemRadius]);
  }
  const reference=referenceCanopy(id),growth=speciesGrowthProfile(id);
- const leafPoints=[],tiers=reference?Math.round(c.branches*reference.tierMultiplier):c.branches,leafless=foliageProfile(id,season).leafless;
+ const leafPoints=[],authoredTiers=reference?Math.round(c.branches*reference.tierMultiplier):c.branches,
+  tiers=compact?Math.min(authoredTiers,conifer?10:8):authoredTiers,leafless=foliageProfile(id,season).leafless;
  const specimenSeed=Math.floor(r()*100000);
  const start=height*c.crownStart,crownH=height-start;
  const centers=[];
@@ -547,7 +548,8 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
   let radial;
   // Reach the true surveyed crown envelope at mature branching tiers.
   radial=radius*naturalCrown(id,t)*(.86+r()*.14);
-  const arms=growth?.primaryArms|| (kind==='spruce'?7:kind==='pine'?4:5);
+  const authoredArms=growth?.primaryArms||(kind==='spruce'?7:kind==='pine'?4:5);
+  const arms=compact?Math.min(authoredArms,4):authoredArms;
   for(let k=0;k<arms;k++){
    const direction=angle+k*2*Math.PI/arms+(r()-.5)*(id==='pine'?.75:.30);
    // Uneven windward whorls instead of a regular green cone.
@@ -558,7 +560,7 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
    const tip=[tipX,outerY,tipZ];
    const stemY=y-(conifer?.04:.02)*height;
    curveBranch(branches,[0,stemY,0],tip,trunkRadius*(conifer?.25:.37)*(1-t*.55),height*(conifer?-.012:.028));
-   if(growth&&!conifer){
+   if(growth&&!conifer&&!compact){
     // Birch grows airy, pendant secondary shoots; oak has deep branching forks.
     // All foliage attaches to these authored branch tips, never to a random
     // spherical canopy surface or an off-centre alpha card.
@@ -571,7 +573,7 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
      centers.push({x:shoot.tip[0],y:shoot.tip[1],z:shoot.tip[2]});
     }
    }
-   const twigCount=kind==='pine'?9:kind==='spruce'?8:
+   const twigCount=compact?3:kind==='pine'?9:kind==='spruce'?8:
    id==='birch'?13:id==='oak'||id==='ash'?12:id==='aspen'?14:9;
    for(let j=0;j<twigCount;j++){
     const f=(j+.2+r()*.45)/twigCount,flare=(r()-.5)*length*.4;
@@ -599,7 +601,7 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
     // Real lateral shoots start on the outer half of the parent branch.
     // Without these, most silhouette foliage is concentrated at a few isolated
     // twig tips and mature conifers resemble bare trunks at parcel distance.
-    const shoots=kind==='spruce'?4:kind==='pine'?7:3;
+    const shoots=compact?2:kind==='spruce'?4:kind==='pine'?7:3;
     for(let n=0;n<shoots;n++){
      const fraction=.58+(n+r()*.44)/shoots*.40;
      const base=[tip[0]*fraction,stemY+(outerY-stemY)*fraction,tip[2]*fraction];
@@ -616,7 +618,7 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
    }
   }
  }
- const max=clamp(Math.round(c.density*quality*referenceFoliageDensity(id,quality)),180,4600);
+ const max=compact?Math.min(420,centers.length):clamp(Math.round(c.density*quality*referenceFoliageDensity(id,quality)),180,4600);
  for(let i=0;i<max;i++){
   const p=centers[Math.floor(r()*centers.length)];
   // Distribution follows reachable branch endpoints, not a random crown cloud.
@@ -629,24 +631,25 @@ function generateTree(T,g,id,height,diameter,season,r,quality){
  }
  // Birch has a visible pale trunk; Scots pine a taller open red-brown bole.
  if(id==='birch'){for(let i=0;i<8;i++){const y=height*(.12+i*.07);branches.push([[-trunkRadius,y,0],[trunkRadius,y+.055,.02],trunkRadius*.10])}}
- addBranch(g,T,branches,c.bark,id);
+ addBranch(g,T,branches,c.bark,id,compact);
  if(!leafless){
-  if(quality>=.36||(id==='pine'&&quality>=.22))
+  if(!compact&&(quality>=.36||(id==='pine'&&quality>=.22)))
     addFoliageVolume(g,T,leafPoints,id,diameter,season,Math.floor(r()*4294967295),quality,height);
-  if(quality>=.43)addLeaves(g,T,leafPoints,foliageProfile(id,season).color,conifer,season,Math.floor(r()*4294967295),id);
-  addFoliageSprays(g,T,leafPoints,id,season,Math.floor(r()*4294967295),quality,diameter,height);
+  if(!compact&&quality>=.43)addLeaves(g,T,leafPoints,foliageProfile(id,season).color,conifer,season,Math.floor(r()*4294967295),id);
+  addFoliageSprays(g,T,leafPoints,id,season,Math.floor(r()*4294967295),quality,diameter,height,compact);
  }
  flowerClusters(g,T,leafPoints,id,Math.floor(r()*4294967295),season);
 }
 /* Branch-connected shrub clusters. Groundcover lies low and spreads
  * horizontally; hydrangea and dogwood stand upright; lavender uses thin
  * flowering spikes. Foliage endpoints belong to real tapered twig geometry. */
-function generateShrub(T,g,id,height,diameter,season,r,quality){
+function generateShrub(T,g,id,height,diameter,season,r,quality,compact){
  const c=VEGETATION_SPECIES[id],radius=diameter/2,actual=clamp(height,.3,3.5);
  const evergreen=c.kind==='conifer-shrub',branches=[],points=[],isCreeper=id==='juniper',isSpike=id==='lavender';
  const reference=referenceCanopy(id),growth=speciesGrowthProfile(id);
  const habit=shrubArchitecture(id);
- const stems=isCreeper?24:isSpike?38:id==='hosta'?19:id==='ornamental-grass'?56:id==='hydrangea'?30:id==='spirea'?38:c.branches;
+ const authoredStems=isCreeper?24:isSpike?38:id==='hosta'?19:id==='ornamental-grass'?56:id==='hydrangea'?30:id==='spirea'?38:c.branches;
+ const stems=compact?Math.min(authoredStems,14):authoredStems;
  const specimenSeed=Math.floor(r()*100000);
  for(let j=0;j<stems;j++){
   // Botanical asymmetry: individual shrubs form naturally offset branch whorls,
@@ -667,7 +670,7 @@ function generateShrub(T,g,id,height,diameter,season,r,quality){
    radiusStem=id==='spirea'?.0045+r()*.0035:id==='hosta'?.0035:isSpike?.007:isCreeper?.012:.016+r()*.016;
   curveBranch(branches,[0,.045,0],pt,radiusStem,
    actual*(isCreeper?-.01:id==='spirea'?.16:habit?.curve??.065));
-  if(growth&&!isSpike){
+  if(growth&&!isSpike&&!compact){
    // Spirea is a fan of arching woody stems, with small leaf clusters
    // concentrated on laterally branched shoots, not a uniform green sphere.
    for(const shoot of referenceBranchTips(id,{start:[0,.045,0],end:pt,stage:j/stems,
@@ -676,7 +679,7 @@ function generateShrub(T,g,id,height,diameter,season,r,quality){
     points.push({x:shoot.tip[0],y:shoot.tip[1],z:shoot.tip[2],s:.038+r()*.055});
    }
   }
-  for(let k=0;k<(habit?.branchlets||15);k++){
+  for(let k=0;k<(compact?5:habit?.branchlets||15);k++){
    const f=.22+r()*.77,
     mid=[pt[0]*f,.045+(pt[1]-.045)*f,pt[2]*f],length=radius*(isCreeper?.19:isSpike?.08:.16);
    const direction=az+(r()-.5)*2.6,
@@ -701,7 +704,7 @@ function generateShrub(T,g,id,height,diameter,season,r,quality){
    }
   }
  }
- const total=clamp(Math.round(c.density*quality*referenceFoliageDensity(id,quality)*1.65),220,3000);
+ const total=compact?points.length:clamp(Math.round(c.density*quality*referenceFoliageDensity(id,quality)*1.65),220,3000);
  while(points.length<total){
   const p=points[Math.floor(r()*points.length)];
   // Small jitter only around already-connected twig tips.
@@ -710,22 +713,22 @@ function generateShrub(T,g,id,height,diameter,season,r,quality){
   points.push({x:leafX,y:clamp(p.y+(r()-.5)*.045,.05,actual),
    z:leafZ,s:p.s*(.88+r()*.22)});
  }
- addBranch(g,T,branches,c.bark,id);
+ addBranch(g,T,branches,c.bark,id,compact);
  if(!foliageProfile(id,season).leafless){
-  if(quality>=.36)addFoliageVolume(g,T,points,id,diameter,season,Math.floor(r()*4294967295),quality,height);
-  if(quality>=.43)addLeaves(g,T,points,foliageProfile(id,season).color,evergreen,season,Math.floor(r()*4294967295),id);
-  addFoliageSprays(g,T,points,id,season,Math.floor(r()*4294967295),quality,diameter,height);
+  if(!compact&&quality>=.36)addFoliageVolume(g,T,points,id,diameter,season,Math.floor(r()*4294967295),quality,height);
+  if(!compact&&quality>=.43)addLeaves(g,T,points,foliageProfile(id,season).color,evergreen,season,Math.floor(r()*4294967295),id);
+  addFoliageSprays(g,T,points,id,season,Math.floor(r()*4294967295),quality,diameter,height,compact);
  }
  flowerClusters(g,T,points,id,Math.floor(r()*4294967295),season);
 }
-export function createVegetation(T,instance,{season='summer',quality=1,mode='standard'}={}){
+export function createVegetation(T,instance,{season='summer',quality=1,mode='standard',compact=false}={}){
  const id=instance.catalogId,cfg=VEGETATION_SPECIES[id];
  if(NATIVE_UNDERSTORY[id])return createNativeUnderstory(T,instance,{season,quality,mode});
  if(!cfg)throw Error('Unknown botanical species: '+id);
  const diameter=clamp(Number(instance.diameter)||1,.2,30),height=clamp(Number(instance.height)||1,.25,40);
  const variant=clamp(Math.round(Number(instance.variant)||1),1,3),seed=hash((instance.id||id)+'|'+id+'|crown-'+variant),r=rng(seed),g=new T.Group();
- if(cfg.kind==='shrub'||cfg.kind==='conifer-shrub')generateShrub(T,g,id,height,diameter,season,r,quality);
- else generateTree(T,g,id,height,diameter,season,r,quality);
+ if(cfg.kind==='shrub'||cfg.kind==='conifer-shrub')generateShrub(T,g,id,height,diameter,season,r,quality,compact);
+ else generateTree(T,g,id,height,diameter,season,r,quality,compact);
  g.userData.species=id;g.userData.physicalHeight=height;g.userData.crownDiameter=diameter;g.userData.variant=variant;
  // Large editable plots can contain hundreds of trees. Each instanced branch/
  // foliage mesh is wholly enclosed in this conservative species envelope.
