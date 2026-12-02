@@ -8477,6 +8477,31 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
   }
  }catch(e){console.warn('Cedar restore approved light',e);}
 
+ // R32.2: restore the single mature moss-covered right frame oak against the saved hero camera.
+ if(cedarForestSceneV15)try{
+  const rev=KEY+':right-hero-oak-r324';
+  if(localStorage.getItem(rev)!=='1'){
+   const ck=KEY+':media-v1',cams=JSON.parse(localStorage.getItem(ck)||'[]');
+   const c=cams.find(v=>v.id==='cedar-editorial-01')||editorialR19(doc,cedarEditorialCamerasR16(doc))[0];
+   const W=doc.site.width,H=doc.site.height,px=c.position[0]+W/2,py=c.position[2]+H/2;
+   const dx=c.target[0]-c.position[0],dy=c.target[2]-c.position[2],L=Math.hypot(dx,dy)||1,fx=dx/L,fy=dy/L,rx=-fy,ry=fx;
+   const fov=Number.isFinite(c.fov)?c.fov:360/Math.PI*Math.atan(18/((16/9)*(c.lens||25)));
+   const tan=Math.tan(fov*Math.PI/360)*(16/9)/(c.zoom||1);
+   let t=null;
+   for(const d of [5.1,5.8,6.6,4.7]){const side=1.02*tan*d,x=px+fx*d+rx*side,y=py+fy*d+ry*side;if(x>.7&&x<W-.7&&y>.7&&y<H-.7){t={x,y};break;}}
+   if(t){
+    const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-right-oak-r324',raw);
+    const candidates=doc.objects.filter(o=>o.catalogId==='oak'&&(o.x-px)*rx+(o.y-py)*ry>0&&/^cedar-r(?:20-frame-|19-oak-|324-frame-)/.test(o.id||''));
+    const near=candidates.filter(o=>Math.hypot(o.x-t.x,o.y-t.y)<4).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
+    let oak=doc.objects.find(o=>o.id==='cedar-r20-frame-0-right')||doc.objects.find(o=>o.id==='cedar-r324-frame-right')||near;
+    if(!oak){oak={id:'cedar-r324-frame-right',catalogId:'oak',type:'trees'};doc.objects.push(oak);}
+    Object.assign(oak,{x:t.x,y:t.y,height:24,diameter:23,variant:3,rotation:222,oak:{...oak.oak,age:150,moss:100}});
+    localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(rev,'1');
+    rebuild();renderProps();
+   }
+  }
+ }catch(e){console.warn('Right hero oak restore',e);}
+
  const defaults=()=>cedarForestSceneV15?editorialR19(doc,cedarEditorialCamerasR16(doc)).map(c=>({...c,gradeR26:cameraGradeR27(c)})):cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
  if(cedarProjectV1){$('#formaPlanSwitch').href='forma-landscape-2d.html?project=cedar-garden&v=media4';if(cedarForestSceneV15){$('#formaPlanSwitch').href='forma-landscape-3d.html?project=cedar-garden&direct=1';$('#formaPlanSwitch').textContent='Исходный сад';$('#formaPlanSwitch').title='Вернуться в исходную сцену без изменений';}let first=defaults()[0];try{if(cedarForestSceneV15){first=JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]').find(c=>c.id==='cedar-editorial-01')||first;}}catch{}mediaRestoreV1(first);if(cedarFastPreview)status('Облегчённый обзор Cedar · для детального рендера откройте полную сцену');}
  if(cedarForestSceneV15){const replaceHouse=document.createElement('button');replaceHouse.type='button';replaceHouse.textContent='Заменить дом';replaceHouse.title='Импорт исходного GLB или FBX';replaceHouse.onclick=()=>{state.selected='house:main';const input=$('#customHouseGlb');if(!input.disabled)input.click();};$('#pathTraceR72Button').before(replaceHouse);
