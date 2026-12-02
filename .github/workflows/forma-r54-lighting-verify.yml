@@ -1,0 +1,58 @@
+name: Lighting R54 geometry verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r54-lighting-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - name: Render actual geometry and export GLBs
+        run: |
+          mkdir -p output/models output/cards
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:1440,height:1000}});
+          page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r54.html',{waitUntil:'domcontentloaded'});
+          await page.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:120000});
+          const items=await page.evaluate(()=>window.formaStudio.list.map(v=>({id:v.id,name:v.name,track:v.track})));
+          if(items.length!==31)throw Error('Expected 31 models');
+          for(const f of items){
+            const data=await page.evaluate(id=>window.formaStudio.export(id),f.id);
+            const bytes=Buffer.from(data);if(bytes.length<100||bytes.toString('ascii',0,4)!=='glTF')throw Error('Invalid GLB: '+f.id);
+            await fs.writeFile('output/models/'+f.id+'.glb',bytes);
+            const img=await page.locator('[data-id="'+f.id+'"] img').getAttribute('src');
+            await fs.writeFile('output/cards/'+f.id+'.webp',Buffer.from(img.split(',')[1],'base64'));
+          }
+          await fs.writeFile('output/models.json',JSON.stringify(items,null,2));
+          await page.screenshot({path:'output/studio.png',fullPage:true});
+          const editor=await browser.newPage();
+          const errors=[];editor.on('pageerror',e=>errors.push(e.message));
+          await editor.goto('http://localhost:8765/editor/forma-interior-lab.html',{waitUntil:'domcontentloaded'});
+          await editor.locator('[data-r29tab="lighting"]').click();
+          await editor.getByRole('button',{name:'Трековая система',exact:true}).click();
+          if(await editor.locator('#r54Grid button').count()!==6)throw Error('Track catalog missing');
+          await editor.locator('#r54Grid button').nth(2).click();
+          await editor.getByRole('button',{name:'Светильники · 25',exact:true}).click();
+          if(await editor.locator('#r54Grid button').count()!==25)throw Error('Light catalog missing');
+          if(errors.length)throw Error(errors.join('\n'));
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-r54-lighting-models-and-renders
+          path: output/
