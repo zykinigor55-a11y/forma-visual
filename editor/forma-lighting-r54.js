@@ -154,7 +154,7 @@ function r54CardSVG(f,track=false){let body='#303334',light='#e1d5b5',s='';if(tr
 function r54MountLabel(f,track=false){if(track)return f.mount==='in'?'Встроенный шинопровод':'Накладной шинопровод';if(/^\d+$/.test(f.series))return 'Трековый модуль · '+(f.series==='26'?'ORIENT 26':'MAG'+f.series);if(f.series==='on')return 'Накладной потолочный';if(f.series==='pend-small')return 'Малый подвес · модель FORMA';if(f.series==='pend-large')return 'Люстра · модель FORMA';return ['recess','recessSquare'].includes(f.type)?'Встроенный без рамки':'Встроенный с рамкой'}
 function r54CardSpecs(f,track=false){if(f.series?.startsWith('pend-'))return Math.round(f.w*1000)+' мм · до '+r60Max(f)+' Вт';return track?Math.round(f.w*1000)+' × '+Math.round(f.h*1000)+' мм':'до '+r60Max(f)+' Вт · '+f.beam+'°'}
 function r54Category(f){if(f.series.startsWith('pend-'))return f.series;return /^\d+$/.test(f.series)?'track':f.series==='on'?'on':['recess','recessSquare'].includes(f.type)?'trimless':'rim'}
-function r54Catalog(mode='tracks',series='all'){let dlg=$('r54Dialog'),grid=$('r54Grid');$('r54Title').textContent=mode==='tracks'?'1 · ВЫБЕРИТЕ ШИНОПРОВОД':'ПОТОЛОЧНЫЕ СВЕТИЛЬНИКИ';$('r54Filter').hidden=mode==='tracks';for(let o of $('r54Filter').options)o.hidden=mode==='fixtures'&&(/^\d+$/.test(o.value)||o.value==='track')&&o.value!==series;$('r54Filter').value=series;let list=mode==='tracks'?R54_PROFILES:R54_FIXTURES.filter(v=>/^\d+$/.test(series)?v.series===series:!/^\d+$/.test(v.series)&&(series==='all'||v.series===series||r54Category(v)===series));grid.replaceChildren();if(!list.length)grid.append(Object.assign(document.createElement('p'),{textContent:'Для этой серии совместимые модели пока не добавлены.'}));for(let f of list){let b=document.createElement('button');b.type='button';b.className='r51Card';let p=document.createElement('div');p.className='r51CardPreview';let im=new Image();im.loading='lazy';im.decoding='async';im.alt=f.name+' · '+r54MountLabel(f,mode==='tracks');im.style.cssText='width:100%;height:100%;object-fit:contain;display:block;border-radius:5px';im.onerror=()=>{if(f.id.startsWith('p-')&&!im.dataset.previous){im.dataset.previous='1';im.src='./assets/lighting-r67/'+encodeURIComponent(f.id)+'.webp';return}p.innerHTML=r54CardSVG(f,mode==='tracks');p.append(Object.assign(document.createElement('small'),{textContent:'Схема · рендер недоступен'}))};im.src='./assets/'+(f.id.startsWith('pg-')?'lighting-r71':f.id.startsWith('p-')?'lighting-r69':f.id.startsWith('on-')?'lighting-r64':'lighting-r60')+'/'+encodeURIComponent(f.id)+'.webp';p.append(im);b.append(p,Object.assign(document.createElement('strong'),{textContent:f.name}),Object.assign(document.createElement('small'),{textContent:r54MountLabel(f,mode==='tracks')}),Object.assign(document.createElement('small'),{textContent:r54CardSpecs(f,mode==='tracks')}));b.onclick=()=>{r54Color=$('r54Color').value;dlg.close();r54Show=true;if(mode==='tracks'){r61ManualTrack=null;r54Profile=f.id;choose('track54');msg('Нарисуйте шину. После этого откроется комплектация.')}else{if(!/^\d+$/.test(f.series))r61ManualTrack=null;r54Fixture=f.id;r60Placement={group:'lights-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),watts:r60Max(f),kelvin:3000,brightness:100};choose('light54')}selected=null;openSelected=null;refresh()};grid.append(b)}$('r54Filter').onchange=()=>r54Catalog('fixtures',$('r54Filter').value);if(!dlg.open)dlg.showModal()}
+function r54Catalog(mode='tracks',series='all'){let dlg=$('r54Dialog'),grid=$('r54Grid');$('r54Title').textContent=mode==='tracks'?'1 · ВЫБЕРИТЕ ШИНОПРОВОД':'ПОТОЛОЧНЫЕ СВЕТИЛЬНИКИ';$('r54Filter').hidden=mode==='tracks';for(let o of $('r54Filter').options)o.hidden=mode==='fixtures'&&(/^\d+$/.test(o.value)||o.value==='track')&&o.value!==series;$('r54Filter').value=series;let list=mode==='tracks'?R54_PROFILES:R54_FIXTURES.filter(v=>/^\d+$/.test(series)?v.series===series:!/^\d+$/.test(v.series)&&(series==='all'||v.series===series||r54Category(v)===series));grid.replaceChildren();if(!list.length)grid.append(Object.assign(document.createElement('p'),{textContent:'Для этой серии совместимые модели пока не добавлены.'}));for(let f of list){let b=document.createElement('button');b.type='button';b.className='r51Card';let p=document.createElement('div');p.className='r51CardPreview';let im=new Image();im.loading='lazy';im.decoding='async';im.alt=f.name+' · '+r54MountLabel(f,mode==='tracks');im.style.cssText='width:100%;height:100%;object-fit:contain;display:block;border-radius:5px';im.onerror=()=>{if(f.id.startsWith('p-')&&!im.dataset.previous){im.dataset.previous='1';im.src='./assets/lighting-r67/'+encodeURIComponent(f.id)+'.webp';return}p.innerHTML=r54CardSVG(f,mode==='tracks');p.append(Object.assign(document.createElement('small'),{textContent:'Схема · рендер недоступен'}))};im.src='./assets/'+(f.id.startsWith('pg-')?'lighting-r72':f.id.startsWith('p-')?'lighting-r69':f.id.startsWith('on-')?'lighting-r64':'lighting-r60')+'/'+encodeURIComponent(f.id)+'.webp';p.append(im);b.append(p,Object.assign(document.createElement('strong'),{textContent:f.name}),Object.assign(document.createElement('small'),{textContent:r54MountLabel(f,mode==='tracks')}),Object.assign(document.createElement('small'),{textContent:r54CardSpecs(f,mode==='tracks')}));b.onclick=()=>{r54Color=$('r54Color').value;dlg.close();r54Show=true;if(mode==='tracks'){r61ManualTrack=null;r54Profile=f.id;choose('track54');msg('Нарисуйте шину. После этого откроется комплектация.')}else{if(!/^\d+$/.test(f.series))r61ManualTrack=null;r54Fixture=f.id;r60Placement={group:'lights-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),watts:r60Max(f),kelvin:3000,brightness:100};choose('light54')}selected=null;openSelected=null;refresh()};grid.append(b)}$('r54Filter').onchange=()=>r54Catalog('fixtures',$('r54Filter').value);if(!dlg.open)dlg.showModal()}
 function r54Guide(){let el=$('r54Guide');if(!el)return;el.hidden=!r54Active()||tool==='select54';if(!el.hidden)$('r54GuideText').textContent=tool==='track54'?'Трек · '+R54_PROFILES.find(v=>v.id===r54Profile).name:tool==='light54'?'Свет · '+R54_FIXTURES.find(v=>v.id===r54Fixture).name:'Выберите и переместите светильник'}
 function r54Init(){let filter=$('r54Filter');for(let [value,label] of [['26','ORIENT 26'],['trimless','Встроенные без рамки'],['rim','Встроенные с рамкой'],['pend-small','Малые подвесные'],['pend-large','Люстры и крупные подвесные']])if(![...filter.options].some(o=>o.value===value))filter.add(new Option(label,value));let tabs=$('r29Tabs'),sections=$('r29Sections'),p=document.createElement('section'),b=document.createElement('button');p.className='r29Group';p.dataset.r29group='lighting';p.hidden=true;b.textContent='Свет';b.type='button';b.dataset.r29tab='lighting';b.onclick=()=>{for(let q of sections.children)q.hidden=q!==p;for(let q of tabs.children){q.classList.toggle('active',q===b);q.setAttribute('aria-pressed',String(q===b))}r54Show=true;choose('select54')};for(let [name,fn] of [['Трековая система',()=>r54Catalog('tracks')],['Встроенные светильники',()=>r54Catalog('fixtures','in')],['Накладные светильники',()=>r54Catalog('fixtures','on')],['Малые подвесные · 25',()=>r54Catalog('fixtures','pend-small')],['Люстры и крупные подвесные · 40',()=>r54Catalog('fixtures','pend-large')],['Редактировать свет',()=>{r54Show=true;choose('select54');msg('Нажмите на шину или светильник.')}],['Показать / скрыть слой света',()=>{r54Show=!r54Show;choose('select');draw()}]])action(p,name,fn);tabs.insertBefore(b,tabs.querySelector('[data-r29tab="levels"]'));sections.append(p)}
 function r54Height(p){let r=rooms.find(v=>inside(p,v.poly));let ws=r?S.walls.filter(w=>r.poly.some(q=>dist(q,project(q,w.a,w.b).q)<w.thickness/2+.13)):[];return Math.min(...(ws.length?ws:S.walls.length?S.walls:[{height:defaults.height}]).map(w=>w.height))-.012}
@@ -280,6 +280,34 @@ function r54Three(T,group,onlyId=null){
      // R71 original FORMA glass collection: low-cost blended glass, visible inner emitters,
      // closed double-wall shade rims and individually mounted stems; no screen-space refraction.
      const type=shape.slice(6),large=f.series==='pend-large',parts=type.split('-'),variant=parts[1]||'',base=parts[0];
+     // Individually authored silhouette control points (normalized radius, height).
+     // These are design studies, not measurements from unavailable reference photographs.
+     const P={
+       sphere:[[.20,0],[.38,.035],[.66,.10],[.88,.22],[.98,.39],[1,.50],[.96,.68],[.79,.83],[.49,.95],[.10,1]],
+       smoke:[[.24,0],[.48,.06],[.77,.16],[.94,.30],[1,.48],[.94,.68],[.76,.86],[.48,.95],[.18,1]],
+       drop:[[.13,0],[.17,.09],[.30,.26],[.53,.43],[.78,.60],[.99,.76],[.90,.89],[.62,.97],[.12,1]],
+       flute:[[.70,0],[.87,.025],[1,.06],[1,.93],[.94,.98],[.85,1]],
+       opal:[[.18,0],[.40,.035],[.72,.13],[.93,.29],[1,.48],[.92,.72],[.64,.89],[.28,.97],[.08,1]],
+       cone:[[.24,0],[.30,.07],[.46,.32],[.68,.64],[.92,.94],[1,1]],
+       tube:[[.66,0],[.90,.022],[1,.065],[1,.93],[.98,.98],[.91,1]],
+       bell:[[.25,0],[.30,.12],[.38,.31],[.52,.56],[.74,.81],[.91,.94],[1,1]],
+       cognac:[[.29,0],[.40,.07],[.53,.22],[.65,.43],[.77,.65],[.90,.88],[1,1]],
+       oval:[[.18,0],[.50,.075],[.78,.20],[.97,.41],[1,.53],[.89,.75],[.56,.91],[.15,1]],
+       disc:[[.19,0],[.48,.04],[.82,.15],[.98,.34],[1,.50],[.94,.68],[.67,.88],[.17,1]],
+       flask:[[.27,0],[.27,.28],[.35,.34],[.71,.42],[.94,.57],[1,.71],[.82,.90],[.24,1]],
+       petal:[[.18,0],[.38,.12],[.72,.28],[.96,.46],[1,.60],[.83,.77],[.57,.91],[.26,1]],
+       double:[[.19,0],[.65,.08],[.82,.21],[.58,.38],[.35,.47],[.70,.57],[1,.71],[.88,.87],[.23,1]],
+       ice:[[.65,0],[.88,.09],[.98,.23],[.88,.39],[1,.58],[.90,.78],[.72,.95],[.55,1]]
+     };
+     const profileKey=f.id==='pg-s-smoke'?'smoke':f.id==='pg-s-cognac'?'cognac':base;
+     function radiusAt(key,t){let a=P[key]||P.sphere;let i=Math.max(0,a.findIndex((v,i)=>i>0&&v[1]>=t)-1);if(t>=1)return a[a.length-1][0];let A=a[i],B=a[i+1],q=(t-A[1])/Math.max(.0001,B[1]-A[1]);return A[0]+(B[0]-A[0])*q}
+     function glassSurface(pts,x,y,z,mat,kind,style){
+       const radial=kind==='ice'?12:style==='flute'?64:48,inner=pts.map(([rr,yy])=>[Math.max(.001,rr-.0024),yy]).reverse(),closed=[...pts,...inner,pts[0]],pos=[],idx=[];
+       for(let j=0;j<closed.length;j++){let [r0,yy]=closed[j],t=Math.abs(yy)/Math.max(.001,Math.abs(pts[pts.length-1][1]));for(let k=0;k<=radial;k++){let th=k*2*Math.PI/radial,amp=kind==='petal'?.14*Math.sin(Math.PI*t)*Math.cos(6*th):style==='flute'?.048*Math.cos(16*th):kind==='ice'?.09*Math.cos(6*th+t*1.1):0;let rr=r0*(1+amp);pos.push(rr*Math.cos(th),yy,rr*Math.sin(th))}}
+       for(let j=0;j<closed.length-1;j++)for(let k=0;k<radial;k++){let a=j*(radial+1)+k,b=a+radial+1;idx.push(a,b,a+1,b,b+1,a+1)}
+       const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+       return mesh(moving,geo,mat,x,y,z);
+     }
      function glassMat(style){
        if(style==='opal')return r70ShadeMaterial(T,f,'opal',co,lum);
        let color=style==='amber'?0xc58b42:style==='smoke'?0x777d80:0xc9d8da;
@@ -288,31 +316,13 @@ function r54Three(T,group,onlyId=null){
      }
      function shade(x,y,z,ww,hh,kind,style){
        const R=ww/2,mat=glassMat(style),rim=style==='opal'?opal:steel,pts=[];
-       for(let j=0;j<=32;j++){
-         let t=j/32,k;
-         if(kind==='sphere'||kind==='opal')k=Math.max(.15,Math.sin(Math.PI*t)*.98);
-         else if(kind==='drop')k=.14+.85*Math.pow(Math.sin(Math.PI*t),.78)*(.52+.70*t);
-         else if(kind==='oval')k=Math.max(.15,Math.pow(Math.sin(Math.PI*t),.65));
-         else if(kind==='cone')k=.18+.82*t;
-         else if(kind==='bell')k=.26+.74*Math.pow(t,1.55);
-         else if(kind==='disc')k=Math.max(.14,Math.pow(Math.sin(Math.PI*t),.37));
-         else if(kind==='flask')k=t<.30?.23:.23+.77*Math.sin(Math.PI*(t-.30)/.88);
-         else if(kind==='petal')k=.18+.75*Math.pow(Math.sin(Math.PI*t),.83);
-         else if(kind==='double')k=.21+.77*Math.pow(Math.abs(Math.sin(t*Math.PI*2)),.78);
-         else k=(j<2||j>30)?.88:1;
-         pts.push([R*Math.max(.12,k),-hh*t]);
-       }
-       const inner=pts.map(([rr,yy])=>[Math.max(.002,rr-.0024),yy]).reverse(),closed=[...pts,...inner,pts[0]];
-       let glass=lathe(moving,x,y,z,closed.reverse(),mat,kind==='ice'?12:style==='flute'?40:48);glass.renderOrder=3;glass.castShadow=style==='opal';glass.userData.formaGlassShade=true;
-       if(style==='flute'||kind==='petal'||kind==='ice'){
-         const ribs=kind==='petal'?9:kind==='ice'?12:22;
-         const ribmat=glassMat(style);ribmat.opacity=Math.min(.67,(ribmat.opacity||.3)+.19);
-         for(let j=0;j<ribs;j++){let th=j*2*Math.PI/ribs,curve=new T.CatmullRomCurve3(pts.map(([rr,yy])=>new T.Vector3(x+(rr+.0006)*Math.cos(th),y+yy,z+(rr+.0006)*Math.sin(th))));let rib=mesh(moving,new T.TubeGeometry(curve,24,Math.min(.003,R*.035),6,false),ribmat);rib.renderOrder=4;rib.castShadow=false}
-       }
+       const key=large?(kind==='tube'&&style==='flute'?'flute':kind):profileKey;
+       for(let j=0;j<=40;j++){let t=j/40;pts.push([R*radiusAt(key,t),-hh*t])}
+       let glass=glassSurface(pts,x,y,z,mat,kind,style);glass.renderOrder=3;glass.castShadow=style==='opal';glass.userData.formaGlassShade=true;
        const topR=Math.max(.008,pts[0][0]*.91);
        disk(moving,x,y-.004,z,topR,.008,brass);
        cyl(moving,x,y+.006,z,Math.max(.004,Math.min(.011,topR*.42)),.016,brass);
-       const bulbR=Math.min(R*.34,.032),bulbH=Math.min(hh*.38,.10);
+       const bulbR=Math.min(R*.28,.027),bulbH=Math.min(hh*.30,.085);
        cyl(moving,x,y-hh*.14,z,Math.min(.010,bulbR*.55),hh*.25,brass);
        let bulb=mesh(moving,new T.SphereGeometry(bulbR,20,14),opal,x,y-hh*.43,z);bulb.scale.y=Math.max(1,bulbH/(2*bulbR));
        if(kind==='tube'||kind==='ice'||style==='flute'){let bar=cyl(moving,x,y-hh*.45,z,Math.max(.004,R*.11),hh*.53,opal);bar.userData.formaInternalDiffuser=true}
@@ -321,26 +331,29 @@ function r54Three(T,group,onlyId=null){
      if(!large){
        const kind=base==='flute'?'tube':base,style=base==='opal'?'opal':base==='flute'?'flute':base==='ice'?'ice':variant||'clear';
        shade(0,0,0,w,h,kind,style);anchor(0,.014,0,.006);
+       if(['pg-s-bubble','pg-s-flask','pg-s-olive'].includes(f.id))shell(moving,0,-h*(f.id==='pg-s-bubble'?.47:.30),0,w*(f.id==='pg-s-bubble'?.175:.135),w*.12,.008,brass,.001);
      }else{
        const railStyle=variant==='opal'?'opal':variant==='amber'?'amber':variant==='smoke'?'smoke':variant==='flute'?'flute':'clear',kind=variant==='bell'?'bell':variant==='petal'?'petal':variant==='flute'?'tube':base==='disc'?'disc':'sphere';
        if(base==='line'){
-         rounded(moving,0,-.015,0,w*.94,.030,Math.min(.06,d*.3),m,.004);
-         for(let j=0;j<5;j++){let x=w*((j+.5)/5-.5)*.88,yy=-.035-(j%2)*h*.15,ww=Math.min(w/5*.85,d*.85),hh=Math.min(h*.70,ww*1.35);cyl(moving,x,(yy-.03)/2,0,.0045,Math.abs(yy+.03)+.004,brass);shade(x,yy,0,ww,hh,kind,railStyle)}
+         const barW=w*.94,barD=Math.min(.045,d*.22);rounded(moving,0,-.015,0,barW,.030,barD,m,.004);
+         for(let j=0;j<5;j++){let x=w*((j+.5)/5-.5)*.88,yy=-.035-(base==='line'&&variant==='amber'?[.04,.23,.08,.23,.04][j]:variant==='bell'?.10:.03)*h,ww=Math.min(w/5*.85,d*.85)*(variant==='amber'?[.83,1,.91,1,.83][j]:1),hh=Math.min(h*.70,ww*(variant==='amber'?1.48:variant==='bell'?.85:1.04));cyl(moving,x,(yy-.03)/2,0,.0045,Math.abs(yy+.03)+.004,brass);shade(x,yy,0,ww,hh,variant==='amber'?(j%2?'oval':'drop'):kind,railStyle)}
          for(let x of [-w*.34,w*.34])anchor(x,0,0,.008);
        }else if(['ring','tier','disc'].includes(base)){
          const R=w*.37,n=base==='tier'?8:base==='disc'?6:8;
          torus(R,.012,-.018,m);
-         for(let j=0;j<n;j++){let q=j*2*Math.PI/n,x=Math.cos(q)*R,z=Math.sin(q)*R*d/w,ww=Math.min(w*.23,2*Math.PI*R/n*.81),hh=Math.min(h*.67,ww*1.32);cyl(moving,x,-.035,z,.0045,.035,brass);shade(x,-.052,z,ww,hh,kind,railStyle)}
+         for(let j=0;j<n;j++){let q=j*2*Math.PI/n,x=Math.cos(q)*R,z=Math.sin(q)*R*d/w,ww=Math.min(w*.23,2*Math.PI*R/n*.81),hh=Math.min(h*.67,ww*1.32);cyl(moving,x,-.035,z,.0045,.035,brass);shade(x,-.052,z,ww,base==='disc'?hh*.55:variant==='flute'?hh*1.18:hh,kind,railStyle)}
          if(base==='tier'){let rr=R*.54;torus(rr,.010,-h*.46,m);for(let j=0;j<4;j++){let q=j*Math.PI/2,x=Math.cos(q)*rr,z=Math.sin(q)*rr;line3([Math.cos(q)*R,-.018,Math.sin(q)*R],[x,-h*.46,z],.005,brass);shade(x,-h*.48,z,w*.15,h*.44,'sphere','opal')}}
          for(let j=0;j<3;j++){let q=j*2*Math.PI/3;anchor(Math.cos(q)*R,-.006,Math.sin(q)*R,.007)}
        }else if(base==='branch'){
-         rounded(moving,0,-.017,0,w*.83,.028,.045,m,.003);
-         for(let j=0;j<7;j++){let x=w*((j+.5)/7-.5)*.85,z=(j%2?1:-1)*d*(.20+.13*Math.sin(j*2.7)),yy=-h*(.15+.18*(j%3)),ww=Math.min(w*.16,d*.27);line3([x*.78,-.017,0],[x,yy+.01,z],.007,brass);shade(x,yy, z,ww,Math.min(h*.44,ww*1.05),kind,railStyle)}
+         let spine=[[-w*.42,-.017,0],[-w*.21,-.035,d*.035],[0,-.022,0],[w*.21,-.035,-d*.035],[w*.42,-.017,0]];tubePath(spine,.009,brass);
+         const branchLayout=[[-.42,-.19,.24],[-.27,.28,.34],[-.14,-.27,.51],[0,.15,.38],[.14,.28,.52],[.29,-.25,.31],[.43,.17,.22]];
+         for(let j=0;j<7;j++){let [xx,zz,tt]=branchLayout[j],x=w*xx,z=d*zz,yy=-h*tt,ww=Math.min(w*.16,d*.27)*(j%3===0?1:.87);tubePath([[x*.62,-.024,0],[x*.87,-h*tt*.32,z*.55],[x,yy+.023,z],[x,yy+.010,z]],.0048,brass);shade(x,yy,z,ww,Math.min(h*.44,ww*(variant==='opal'?1:.93)),kind,railStyle)}
+         rounded(moving,-w*.29,-.012,0,.025,.025,.025,brass,.003);rounded(moving,w*.29,-.012,0,.025,.025,.025,brass,.003);
          for(let x of [-w*.29,w*.29])anchor(x,-.003,0,.009);
        }else{
-         const n=base==='waterfall'?15:base==='spiral'?12:base==='cascade'?9:7,R=w*.37,plateH=.034;
-         rounded(moving,0,-plateH/2,0,w*.89,plateH,d*.89,m,.012);
-         for(let j=0;j<n;j++){let q=j*2.399963,rr=R*(j===0?.12:.35+.65*Math.sqrt(j/(n-1))),x=Math.cos(q)*rr,z=Math.sin(q)*rr*d/w,t=base==='spiral'?j/(n-1):((j*7)%n)/(n-1),ww=Math.min(w*.23,base==='waterfall'?.12:.19),hh=Math.min(h*.30,ww*1.32),yy=-.055-t*Math.max(.04,h-hh-.075);cyl(moving,x,-.034,z,.006,.010,steel);cyl(moving,x,(yy-.035)/2,z,.0018,Math.abs(yy+.035),rubber);shade(x,yy,z,ww,hh,kind,railStyle)}
+         const n=base==='waterfall'?15:base==='spiral'?12:base==='cascade'?9:7,R=w*.37,plateH=.025;
+         if(base==='waterfall')rounded(moving,0,-plateH/2,0,w*.89,plateH,d*.89,m,.012);else disk(moving,0,-plateH/2,0,w*.43,plateH,m);
+         for(let j=0;j<n;j++){let q=base==='spiral'?j*2*Math.PI/6:j*2.399963,rr=base==='spiral'?R*.86:R*(j===0?.12:.35+.65*Math.sqrt(j/(n-1))),x=base==='waterfall'?w*((j%5)-2)*.15:Math.cos(q)*rr,z=base==='waterfall'?d*(Math.floor(j/5)-1)*.25:Math.sin(q)*rr*d/w,t=base==='spiral'?j/(n-1):base==='cluster'?[.16,.52,.30,.70,.42,.18,.60][j]:base==='waterfall'?(.13+.72*(j%5)/4+.10*Math.floor(j/5)):((j*7)%n)/(n-1),ww=Math.min(w*.23,base==='waterfall'?.12:.19)*(base==='cluster'?[1.15,.85,1,.77,1.08,.91,.95][j]:1),hh=Math.min(h*.30,ww*(base==='waterfall'?1.75:1.12)),yy=-.055-t*Math.max(.04,h-hh-.075);cyl(moving,x,-.034,z,.006,.010,steel);cyl(moving,x,(yy-.035)/2,z,.0018,Math.abs(yy+.035),rubber);shade(x,yy,z,ww,hh,base==='waterfall'?'drop':base==='spiral'?'oval':kind,railStyle)}
          if(base==='waterfall'){for(let x of [-w*.29,w*.29])for(let z of [-d*.26,d*.26])anchor(x,0,z,.009)}
          else{for(let j=0;j<3;j++){let q=j*2*Math.PI/3;anchor(Math.cos(q)*R*.77,0,Math.sin(q)*R*.77*d/w,.008)}}
        }
