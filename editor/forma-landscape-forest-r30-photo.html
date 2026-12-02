@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R30.6 · LAFET / 90K</title>
+<title>FORMA LANDSCAPE · R30.7 · 90K ADAPTIVE</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R30.6 · LAFET / 90K">FORMA<small>LANDSCAPE · R30.6 · LAFET / 90K</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R30.6 · LAFET / 90K</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R30.7 · 90K ADAPTIVE">FORMA<small>LANDSCAPE · R30.7 · 90K ADAPTIVE</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R30.7 · 90K ADAPTIVE</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -2184,10 +2184,37 @@ function applyGraphicsR105(rebuildNow=true){
  return level;
 }
 let lastMeshFrameR304=null,lastMeshStatsAtR304=-Infinity;
-const cedarTriangleTargetR306=90000;let cedarFoliageScaleR306=.55,cedarBudgetAtR306=-Infinity,cedarBudgetSampleR306=null;
+const cedarTriangleTargetR306=90000;
+let cedarFoliageScaleR306=.55,cedarBudgetAtR306=-Infinity,cedarBudgetFrameR307=0,cedarBudgetUsedFrameR307=-1,cedarBudgetStatusR307='Подготовка';
 function cedarBudgetActiveR306(){return cedarPreviewR29()&&!gpuRecoveryR140&&!viewportGovernorV1?.caps.software&&graphicsChoiceR105!=='eco'&&new URLSearchParams(location.search).get('lite')!=='1';}
-function cedarApplyFoliageBudgetR306(){if(!cedarBudgetActiveR306()||state.view==='2d')return;for(const g of botanicalGroups){if(!g.userData.formaPreviewOnlyR29||!g.visible||g.userData.formaOffscreenR142)continue;const tier=g.userData.botanicalCurrentLod;g.traverse(n=>{const layer=n.userData?.botanicalLayer,max=n.userData?.botanicalOriginalCount;if(!n.isInstancedMesh||!n.visible||!Number.isInteger(max)||!['sprays','volume','micro'].includes(layer))return;const base=layer==='sprays'?(tier==='near'?.26:tier==='middle'?.45:.82):tier==='near'?1:tier==='middle'?.74:.40;const scale=layer==='sprays'?Math.max(.65,cedarFoliageScaleR306):cedarFoliageScaleR306;const desired=Math.max(1,Math.min(max,Math.round(max*base*scale)));if(n.count!==desired)n.count=desired;});}}
-function cedarTuneFoliageBudgetR306(now){if(!cedarBudgetActiveR306()||state.view==='2d'||state.down||state.painting||now-lastCameraMotionR106<800||now-cedarBudgetAtR306<1200)return;const value=lastMeshFrameR304?.triangles;if(!Number.isFinite(value)||value<1000)return;cedarBudgetAtR306=now;const prior=cedarBudgetSampleR306;cedarBudgetSampleR306={value,scale:cedarFoliageScaleR306};if(value>=81000&&value<=99000)return;let next=THREE.MathUtils.clamp(cedarFoliageScaleR306*(value<81000?1.18:.82),.12,1.8);if(prior&&Math.abs(prior.scale-cedarFoliageScaleR306)>.03&&Math.abs(prior.value-value)<1200)return;if(Math.abs(next-cedarFoliageScaleR306)<.02)return;cedarFoliageScaleR306=next;renderGate.invalidate();}
+function cedarBudgetReasonR307(){if(!cedarPreviewR29())return 'Полный режим';if(gpuRecoveryR140)return 'Аварийный режим GPU';if(viewportGovernorV1?.caps.software)return 'Программный WebGL';if(graphicsChoiceR105==='eco'||new URLSearchParams(location.search).get('lite')==='1')return 'Эконом';return cedarBudgetStatusR307;}
+function cedarApplyFoliageBudgetR306(){
+ if(!cedarBudgetActiveR306()||state.view==='2d')return;
+ for(const g of botanicalGroups){
+  if(!g.userData.formaPreviewOnlyR29||!g.visible||g.userData.formaOffscreenR142)continue;
+  const tier=g.userData.botanicalCurrentLod;
+  g.traverse(n=>{
+   const layer=n.userData?.botanicalLayer,max=n.userData?.botanicalOriginalCount;
+   if(!n.isInstancedMesh||!n.visible||!Number.isInteger(max)||!['sprays','volume','micro'].includes(layer))return;
+   const base=layer==='sprays'?(tier==='near'?.26:tier==='middle'?.45:.82):tier==='near'?1:tier==='middle'?.74:.40;
+   const scale=layer==='sprays'?Math.max(.65,cedarFoliageScaleR306):cedarFoliageScaleR306;
+   const desired=Math.max(1,Math.min(max,Math.round(max*base*scale)));
+   if(n.count!==desired)n.count=desired;
+  });
+ }
+}
+function cedarTuneFoliageBudgetR306(now){
+ if(!cedarBudgetActiveR306()||state.view==='2d'||state.down||state.painting||now-lastCameraMotionR106<800||now-cedarBudgetAtR306<1100)return;
+ const value=lastMeshFrameR304?.triangles;
+ if(!Number.isFinite(value)||value<1000||cedarBudgetFrameR307===cedarBudgetUsedFrameR307)return;
+ cedarBudgetAtR306=now;cedarBudgetUsedFrameR307=cedarBudgetFrameR307;
+ if(value>=81000&&value<=99000){cedarBudgetStatusR307='Целевой диапазон';return;}
+ const ratio=cedarTriangleTargetR306/value;
+ const factor=value<81000?Math.min(1.40,Math.max(1.12,Math.sqrt(ratio))):Math.max(.72,Math.min(.94,Math.sqrt(ratio)));
+ const next=THREE.MathUtils.clamp(cedarFoliageScaleR306*factor,.08,4.0);
+ if(Math.abs(next-cedarFoliageScaleR306)<.015){cedarBudgetStatusR307=value<81000?'Достигнут предел текущих моделей':'Базовая геометрия превышает цель';return;}
+ cedarFoliageScaleR306=next;cedarBudgetStatusR307='Настройка плотности ×'+next.toFixed(2);renderGate.invalidate();
+}
 function meshStatsR304(){
  if(!root||!renderer)return null;
  let triangles=0,spruceTriangles=0;
@@ -2201,7 +2228,7 @@ function updateMeshStatsR304(){
  if(!cedarForestSceneV15||!renderer||state.view==='2d')return;
  // Tablet preview is a direct WebGL pass; post-process passes are excluded.
  if(!cedarPreviewR29())return;
- const info=renderer.info.render;lastMeshFrameR304={triangles:info.triangles,calls:info.calls,width:renderer.domElement.width,height:renderer.domElement.height};
+ const info=renderer.info.render;lastMeshFrameR304={triangles:info.triangles,calls:info.calls,width:renderer.domElement.width,height:renderer.domElement.height};cedarBudgetFrameR307++;
  if(performance.now()-lastMeshStatsAtR304<900)return;
  lastMeshStatsAtR304=performance.now();const btn=document.getElementById('mobileGraphicsQuickR29');
  if(btn){const label='Графика · '+Math.round(info.triangles/1000).toLocaleString('ru-RU')+' тыс. тр.';if(btn.textContent!==label)btn.textContent=label;}
@@ -2211,7 +2238,7 @@ function openGraphicsR105(){
  const overlay=document.createElement('div');gpuMenuR75=overlay;overlay.style.cssText='position:fixed;inset:0;z-index:100001;background:#101216b8;display:grid;place-items:center;padding:16px';
  const card=document.createElement('section');card.style.cssText='width:min(420px,100%);background:#24272d;color:#eee;border:1px solid #5e6066;border-radius:14px;padding:18px;display:grid;gap:12px;max-height:90dvh;overflow:auto';
  card.innerHTML='<strong style="font-size:19px">Качество 3D-графики</strong><small>Детализация редактора, не финального рендера.</small><select data-graphics style="padding:12px"><option value="auto">Автоматически</option><option value="eco">Эконом · слабые устройства</option><option value="standard">Стандарт</option><option value="high">Высокое</option><option value="ultra">Ультра · мощная видеокарта</option></select><small data-spec></small><button data-apply class="primary">Применить</button><button data-close>Закрыть</button>';
- const sel=card.querySelector('[data-graphics]');sel.value=graphicsChoiceR105;if(cedarForestSceneV15){const stats=document.createElement('small');stats.style.cssText='white-space:pre-line;line-height:1.55;color:#d9c6a5';const m=meshStatsR304(),fmt=n=>Math.round(n).toLocaleString('ru-RU');stats.textContent=m?'Цель предпросмотра: 90 000 тр. на кадр (адаптивно)\nГеометрия видимых объектов сцены: '+fmt(m.triangles)+' треугольников\nВ том числе ели: '+fmt(m.spruceTriangles)+(m.frame?'\nПоследний кадр WebGL (включая проходы движка): '+fmt(m.frame.triangles)+' тр. · '+fmt(m.frame.calls)+' вызовов\nБуфер: '+m.frame.width+' × '+m.frame.height+' px':''):'Статистика появится после загрузки сцены.';card.querySelector('[data-spec]').after(stats);}
+ const sel=card.querySelector('[data-graphics]');sel.value=graphicsChoiceR105;if(cedarForestSceneV15){const stats=document.createElement('small');stats.style.cssText='white-space:pre-line;line-height:1.55;color:#d9c6a5';const m=meshStatsR304(),fmt=n=>Math.round(n).toLocaleString('ru-RU');stats.textContent=m?'Цель предпросмотра: 90 000 тр. на кадр (адаптивно)\nРежим: '+cedarBudgetReasonR307()+'\nГеометрия видимых объектов сцены: '+fmt(m.triangles)+' треугольников\nВ том числе ели: '+fmt(m.spruceTriangles)+(m.frame?'\nПоследний кадр WebGL (включая проходы движка): '+fmt(m.frame.triangles)+' тр. · '+fmt(m.frame.calls)+' вызовов\nБуфер: '+m.frame.width+' × '+m.frame.height+' px':''):'Статистика появится после загрузки сцены.';card.querySelector('[data-spec]').after(stats);}
  const show=()=>{const caps=viewportCapsV1(),p=viewportPolicy(caps,{tier:viewportGovernorV1.tier,choice:sel.value}),device={phone:'Телефон',tablet:'Планшет',desktop:'Компьютер'}[caps.device];card.querySelector('[data-spec]').textContent=device+' · '+(sel.value==='auto'?'автоматическое качество':'ручное качество')+' · тени до '+p.shadow+'² · цель '+p.targetFPS+' кадров/с. Качество снижается при перегрузке и повышается при устойчивом запасе мощности. Фактическая скорость зависит от сцены.';};sel.onchange=show;show();
  card.querySelector('[data-apply]').onclick=()=>{graphicsChoiceR105=sel.value;graphicsAutoLimitR106=false;gpuRecoveryR140=false;try{sessionStorage.removeItem('forma-gpu-recovery-r140')}catch{}try{localStorage.setItem('forma-graphics-r105',graphicsChoiceR105)}catch{}closeRenderMenuR75();const level=applyGraphicsR105();status('Графика: '+GRAPHICS_R105[level].label);};
  card.querySelector('[data-close]').onclick=closeRenderMenuR75;overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75()};overlay.append(card);document.body.append(overlay);
@@ -2494,7 +2521,7 @@ function initialize(){
  syncSolarControls();
  try{sceneAtmosphere=normalizeSceneAtmosphere(JSON.parse(localStorage.getItem(ATMO)||'null'))}catch{sceneAtmosphere=normalizeSceneAtmosphere()}
  syncAtmosphereControls();
- try{gpuRecoveryR140=sessionStorage.getItem('forma-gpu-recovery-r140')==='1'}catch{}
+ try{gpuRecoveryR140=sessionStorage.getItem('forma-gpu-recovery-r140')==='1';if(cedarLiteRollback&&new URLSearchParams(location.search).get('retry90')==='1'&&!sessionStorage.getItem('forma-retry-90k-r307')){sessionStorage.setItem('forma-retry-90k-r307','1');sessionStorage.removeItem('forma-gpu-recovery-r140');gpuRecoveryR140=false;}}catch{}
  renderer=new THREE.WebGLRenderer({canvas,antialias:!gpuRecoveryR140&&!cedarLiteRollback,preserveDrawingBuffer:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lawnTestMode?2.0:1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap; // This filter respects adjustable shadow radius.
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
@@ -7148,7 +7175,7 @@ async function renderAi(series=null,precision=null,settings=null){
     const boughsR301=groundEditorialR29&&/^cedar-editorial-0[13]$/.test(wildlifeShotR21||'')&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'?' FRAME ONLY: add a few thin dark oak twigs with small natural leaves at the top left and top right as extensions of the existing foreground crowns, without new trunks, without covering the roof or facade. This tiny peripheral foliage detail is the only permitted addition; do not modify any other object.':'';const lafetR305=' WALL JOINERY PRIORITY: preserve the actual massive two-sided hewn cedar logs, flat wall faces with substantial curved upper and lower profiles and visible horizontal courses. MANDATORY ZALYSKI: render conspicuous broad angled carved relief planes on the individual horizontal logs at every visible existing interlocking corner and existing cut-back joint. Show diagonal shoulder lines, meaningful depth, changing curved-to-flat profile, exposed end grain and directional shadows. If a notch is obscured by flat source shading, reconstruct this local relief on the existing joinery; this is the only allowed architectural-detail correction and takes precedence over general source-geometry instructions. Never substitute tiny chamfers or uniform grooves. Do not straighten into rectangular profiled or glued beams. Do not invent new structural joints, move the corners or change the silhouette. Round vertical columns are a separate construction system and stay round, with their original taper. Keep the dark graphite profiled metal tile roof, black frames, slate plinth and actual rain chains.';p.prompt=strict+lafetR305+lightContract+grading+boughsR301+'\n\n'+p.prompt+'\n\n'+strict+lafetR305+lightContract+grading+boughsR301;
    }
    restoreLitePhotoR29();
-   const traceR11={build:'PHOTO R30.6 · LAFET / 90K',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:'PHOTO R30.7 · 90K ADAPTIVE',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
@@ -8121,10 +8148,11 @@ function animate(now=0){
   if(changed){if(renderer?.shadowMap)renderer.shadowMap.needsUpdate=true;renderGate.invalidate()}
  }
  if(!cedarLiteRollback&&!cedarFastPreview&&!cedarTabletR25&&!cameraMoved)try{tickLocalReflectionR265(now,phone)}catch(e){reflectionR265.blocked=true;console.warn('Local reflection fallback',e);}
+ cedarTuneFoliageBudgetR306(now);
  if(renderer&&scene&&camera&&(motionR156.active||renderGate.allow(now,{cameraMoved,walking:activeWalk,interval}))){
   let gpuSampleV1=null;
   if(!gpuTimerFailedV1&&!treeLineupMode)try{if(!gpuTimerV1)gpuTimerV1=createGpuFrameTimer(renderer.getContext());gpuSampleV1=gpuTimerV1.poll();if(gpuSampleV1!==null){lastGpuFrameMsV1=Math.round(gpuSampleV1*10)/10;lastGpuSampleAtV1=now;}else if(gpuTimerV1.lastMs===null){lastGpuFrameMsV1=null;lastGpuSampleAtV1=-Infinity;}gpuTimerV1.begin();}catch(e){gpuTimerFailedV1=true;console.warn('GPU timing unavailable',e);}
-  try{cedarApplyFoliageBudgetR306();renderPhotoFrame();updateMeshStatsR304();cedarTuneFoliageBudgetR306(now);}finally{if(gpuTimerV1&&!gpuTimerFailedV1)try{gpuTimerV1.end();}catch{gpuTimerFailedV1=true;}}
+  try{cedarApplyFoliageBudgetR306();renderPhotoFrame();updateMeshStatsR304();}finally{if(gpuTimerV1&&!gpuTimerFailedV1)try{gpuTimerV1.end();}catch{gpuTimerFailedV1=true;}}
   const fullFrameCostV2=performance.now()-frameWorkStartV2;
   motionCaptureR156(now);
   const continuousV2=!!(cameraMoved||activeWalk||state.down||state.painting);const elapsedV2=continuousV2&&lastContinuousV2&&lastSubmittedAtV2?now-lastSubmittedAtV2:0;lastSubmittedAtV2=now;lastContinuousV2=continuousV2;
