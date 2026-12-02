@@ -148,6 +148,22 @@ function r66Photometry(f,beam,flux){
  const gain=diffuse?.26:.32;
  return {diffuse,penumbra,outer,omega,gain,cd:flux/Math.max(.001,omega)*gain,point:flux/(4*Math.PI)*gain}
 }
+// R70: approximate transmitted radiance of diffusing shades without expensive transparency,
+// postprocessing or extra dynamic lights. Vertex colors preserve the soft luminance gradient in GLB.
+function r70ShadeMaterial(T,f,kind,co,lum){
+ const area=kind==='fabric'?Math.max(.018,Math.PI*f.w*f.h*.74):Math.max(.012,Math.PI*f.w*f.d*.60);
+ const radiance=lum>0?Math.min(3.2,Math.max(.13,1.35*Math.pow(lum/Math.max(.025,area)/3500,.54))):0;
+ const base=kind==='fabric'?0xe9dfca:kind==='seam'?0xc5b99f:0xe9e5db;
+ const mat=new T.MeshStandardMaterial({color:base,roughness:kind==='fabric'||kind==='seam'?.96:.44,metalness:0,side:T.DoubleSide,emissive:co,emissiveIntensity:radiance*(kind==='seam'?.56:kind==='fabric'?.88:1),vertexColors:kind==='fabric'});
+ mat.userData.formaShade=kind;mat.userData.formaShadeRadiance=radiance;
+ return mat;
+}
+function r70ShadeGradient(T,geo){
+ const p=geo.attributes.position,arr=new Float32Array(p.count*3);let lo=Infinity,hi=-Infinity;
+ for(let i=0;i<p.count;i++){lo=Math.min(lo,p.getY(i));hi=Math.max(hi,p.getY(i))}
+ for(let i=0;i<p.count;i++){let t=(p.getY(i)-lo)/Math.max(.001,hi-lo),v=.79+.21*Math.exp(-Math.pow((t-.48)/.34,2));arr[i*3]=v;arr[i*3+1]=v;arr[i*3+2]=v;}
+ geo.setAttribute('color',new T.BufferAttribute(arr,3));
+}
 function r54Three(T,group,onlyId=null){
  let count=onlyId?Math.max(0,S.arch.filter(v=>v.kind==='light54'&&v.enabled!==false&&(v.lumen||0)>0&&(v.brightness??100)>0).findIndex(v=>v.id===onlyId)):0;
  const std=(color,roughness=.5,metalness=.2)=>new T.MeshStandardMaterial({color,roughness,metalness});
@@ -195,14 +211,14 @@ function r54Three(T,group,onlyId=null){
   }
   if(f.type.startsWith('pendant-')){
    const shape=f.type.slice(8),w=f.w,d=f.d,h=f.h,r=w/2,drop=r67Drop(f,a,y);
-   const fabric=new T.MeshStandardMaterial({color:0xe9dfca,roughness:.96,side:T.DoubleSide,emissive:co,emissiveIntensity:lum?.15:0});
-   const weave=new T.MeshStandardMaterial({color:0xc5b99f,roughness:1,side:T.DoubleSide});
+   const fabric=r70ShadeMaterial(T,f,'fabric',co,lum);
+   const weave=r70ShadeMaterial(T,f,'seam',co,lum);
    const felt=new T.MeshStandardMaterial({color:a.color==='white'?0xd5c8ae:0x57534c,roughness:1,side:T.DoubleSide});
    const brass=a.color==='white'?white:copper;
    // R68: each cable ends at a real body attachment, not at a generic plane.
    const anchors=[],linearBody=['modules','modules4','blade','cell','flat','saber'].includes(shape),ringBody=['ring','rings','diamond','quad','triangle'].includes(shape);
    const steel=new T.MeshStandardMaterial({color:0x9b9b99,metalness:.78,roughness:.36});
-   const opal=new T.MeshPhysicalMaterial({color:0xe9e5db,roughness:.48,metalness:0,clearcoat:.13,emissive:co,emissiveIntensity:lum?.35:0});
+   const opal=r70ShadeMaterial(T,f,'opal',co,lum);
    function anchor(x,yy,z,cap=.007){anchors.push({x,y:yy,z,cap})}
    function ceilingCup(x,z,rad=.045){disk(g,x,-.002,z,rad*.96,.004,m);shell(g,x,-.015,z,rad,rad-.0015,.026,m,.0011);disk(g,x,-.027,z,rad-.0015,.003,m)}
    function join(parent,A,B,rr,material,tag){let av=new T.Vector3(...A),bv=new T.Vector3(...B),v=bv.clone().sub(av);if(v.length()<.0001)return;let p=av.clone().add(bv).multiplyScalar(.5),o=mesh(parent,new T.CylinderGeometry(rr,rr,v.length(),12),material,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());if(tag)o.userData.r68Part=tag;return o}
@@ -225,7 +241,7 @@ function r54Three(T,group,onlyId=null){
      g.userData.r68Anchors=anchors.map(v=>({...v}));g.userData.r68Drop=drop;
    }
    moving.position.y=-drop;
-   function profile(points,material=m){let o=lathe(moving,0,0,0,[...points].reverse(),material,48);o.scale.z=d/w;return o}
+   function profile(points,material=m){let o=lathe(moving,0,0,0,[...points].reverse(),material,48);o.scale.z=d/w;if(material===fabric)r70ShadeGradient(T,o.geometry);return o}
    function line3(A,B,r,material){let av=new T.Vector3(...A),bv=new T.Vector3(...B),v=bv.clone().sub(av),p=av.clone().add(bv).multiplyScalar(.5),o=mesh(moving,new T.CylinderGeometry(r,r,v.length(),12),material,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o}
    function tubePath(points,r,material){let c=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));mesh(moving,new T.TubeGeometry(c,Math.min(96,points.length*10),r,10,false),material)}
    function torus(rad,t,y,material){let o=mesh(moving,new T.TorusGeometry(rad,t,12,64),material,0,y,0);o.rotation.x=Math.PI/2;return o}
@@ -304,7 +320,7 @@ function r54Three(T,group,onlyId=null){
    }else if(f.type==='surfaceOpal'){
      disk(g,0,-.008,0,r*.98,.016,m);
      let pts=[];for(let j=0;j<=16;j++){let a=j*Math.PI/32;pts.push([r*.94*Math.cos(a),-.013-(h-.013)*Math.sin(a)])}
-     lathe(moving,0,0,0,pts,em,32);emitter.set(0,-h-.003,0);
+     lathe(moving,0,0,0,[...pts].reverse(),r70ShadeMaterial(T,f,'opal',co,lum),32);emitter.set(0,-h-.003,0);
    }
   }else if(linear){
    let h=Math.min(f.h,t?.h||.044),offset=t&&r54P(t).mount==='in'&&!tiltable?Math.max(0,h-.006):0;moving.position.y=offset;
@@ -317,7 +333,7 @@ function r54Three(T,group,onlyId=null){
    emitter.set(0,-h-.003,0);
   }else if(f.type==='ball'){
    let rad=f.w/2,drop=Math.max(rad+.013,f.h-rad);cyl(g,0,-.006,0,Math.min(rad*.32,.014),.012,m);cyl(g,0,-drop/2,0,.0024,drop,m);cyl(g,0,-drop+rad*.83,0,rad*.25,.011,m);
-   let globe=new T.MeshPhysicalMaterial({color:lum?co:0xe0e1dc,roughness:.32,metalness:0,clearcoat:.35,emissive:co,emissiveIntensity:lum?.8:0});mesh(moving,new T.SphereGeometry(rad,32,20),globe,0,-drop,0);emitter.set(0,-drop-rad,0);
+   let globe=r70ShadeMaterial(T,f,'opal',co,lum);mesh(moving,new T.SphereGeometry(rad,32,20),globe,0,-drop,0);emitter.set(0,-drop-rad,0);
   }else if(recess){
    let r=f.w/2,lip=f.type==='recessRim'?r*.76:r*.88;
    if(f.type==='recessSquare'){let rim=f.w*.065;for(let side of [-1,1]){box(g,side*(r-rim),.022,0,.005,.04,f.d-2*rim,black);box(g,0,.022,side*(r-rim),f.w-2*rim,.04,.005,black)}}
