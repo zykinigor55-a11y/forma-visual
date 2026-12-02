@@ -68,17 +68,74 @@ export function cedarCamerasR26(doc,key,defaults){
  localStorage.setItem(ck,JSON.stringify([...out,...old.filter(o=>!/^cedar-editorial-/.test(o.id||''))]));localStorage.setItem(rev,'1');return true;
 }
 
+const editorialDaylight=[
+ // Lens, eye height, solar azimuth/elevation, strength and sky fill.
+ [27,1.50,309,33,.96,30],
+ [31,1.58,59,31,.91,34],
+ [29,1.35,303,29,.87,29],
+ [30,1.62,71,35,.88,36],
+ [26,null,312,35,.92,43],
+ [47,1.47,52,32,.92,37],
+ [53,1.58,302,29,.88,34]
+];
+export function directCedarCameras(doc,key,defaults){
+ const storageKey=key+':media-v1',revision=key+':editorial-light-r30';
+ if(localStorage.getItem(revision)==='1')return;
+ const raw=localStorage.getItem(storageKey);
+ let saved;
+ try{saved=JSON.parse(raw||'[]');}catch{saved=[];}
+ if(!Array.isArray(saved))saved=[];
+ const byId=new Map(saved.map(shot=>[shot?.id,shot]));
+ const styled=defaults.map((fallback,index)=>{
+  const shot=byId.get(fallback.id)||fallback,settings=editorialDaylight[index];
+  if(!settings)return shot;
+  const [preferred,eye,azimuth,elevation,strength,globalFill]=settings;
+  const {thumb,fov,position:sourcePosition,target:sourceTarget,...rest}=shot;
+  const position=[...sourcePosition],target=[...sourceTarget];
+  let lens=preferred;
+  if(eye!==null)position[1]=eye;
+  if(index<4){
+   const dx=target[0]-position[0],dz=target[2]-position[2],length=Math.hypot(dx,dz)||1;
+   const width=Math.abs(dz/length)*doc.house.width+Math.abs(dx/length)*doc.house.height;
+   lens=Math.min(preferred,clamp(36*length/(width*1.22),20,preferred));
+   target[1]=Math.max(target[1],3.45);
+  }
+  if(index===4){
+   const pond=doc.objects.find(object=>object.id==='cedar-r26-pond')?.points;
+   if(pond?.length){
+    const x=pond.reduce((sum,point)=>sum+point.x,0)/pond.length-doc.site.width/2;
+    const z=pond.reduce((sum,point)=>sum+point.y,0)/pond.length-doc.site.height/2;
+    target[0]=target[0]*.84+x*.16;
+    target[2]=target[2]*.84+z*.16;
+   }
+  }
+  return {...rest,position,target,lens,twoPoint:index!==4,
+   solar:{...shot.solar,azimuth,elevation,strength,softness:index<4?4.2:3.9},
+   ambient:{...shot.ambient,globalFill,clouds:index<4?45:40,cloudDensity:34,haze:index<4?17:12}};
+ });
+ const builtIns=new Set(defaults.map(shot=>shot.id));
+ if(raw)localStorage.setItem(storageKey+':backup-before-editorial-light-r30',raw);
+ localStorage.setItem(storageKey,JSON.stringify([...styled,...saved.filter(shot=>shot?.id&&!builtIns.has(shot.id))]));
+ localStorage.setItem(revision,'1');
+}
+
 /* R26: safe scene-specific visibility, no deletion of saved trees. */
 export function clearanceR26(T,root,doc,cam,shot){
- const strict=/cedar-editorial-0[567]$/.test(shot||'');
+ const aerial=shot==='cedar-editorial-05',detail=/cedar-editorial-0[67]$/.test(shot||'');
  const a=cam.position,b=cam.getWorldDirection(new T.Vector3()),house=new T.Vector3(doc.house.x-doc.site.width/2,0,doc.house.y-doc.site.height/2);
  const length=Math.max(1,Math.hypot(house.x-a.x,house.z-a.z)),end=a.clone().addScaledVector(b,length*.8);
+ const trees=new Map(doc.objects.filter(object=>object.type==='trees').map(tree=>[tree.id,tree]));
  for(const g of root.children){
   const key=g.userData?.key||'';if(!key.startsWith('object:'))continue;
-  const o=doc.objects.find(v=>v.id===key.slice(7));if(o?.type!=='trees')continue;
+  const o=trees.get(key.slice(7));if(!o)continue;
   const p=g.position,r=o.catalogId==='oak'?1.3:Math.max(.3,Math.min(.9,(o.diameter||4)*.10));
   const inside=Math.hypot(p.x-a.x,p.z-a.z)<r+.65&&a.y<(o.height||10)+.5;
-  const crossed=strict&&shot!=='cedar-editorial-05'&&distance(p.x,p.z,{x:a.x,y:a.z},{x:end.x,y:end.z})<Math.max(r+.6,(o.diameter||3)*.28)&&Math.hypot(p.x-a.x,p.z-a.z)<length;
+  const span=Math.hypot(p.x-a.x,p.z-a.z),height=o.height||10,crown=o.diameter||3;
+  const offset=(p.x-a.x)*b.x+(p.z-a.z)*b.z;
+  const reach=b.x*b.x+b.z*b.z;
+  const rayY=reach>.01?a.y+b.y*offset/reach:Infinity;
+  const underDrone=aerial&&offset>0&&span<length*.78&&rayY>height*.42&&rayY<height+.4;
+  const crossed=(detail||underDrone)&&span<length&&distance(p.x,p.z,{x:a.x,y:a.z},{x:end.x,y:end.z})<Math.max(r+.6,crown*.28);
   if(inside||crossed){if(g.visible){g.visible=false;g.userData.cedarBlockedR26=true;}}
   else if(g.userData.cedarBlockedR26){g.visible=true;delete g.userData.cedarBlockedR26;}
  }
@@ -96,6 +153,38 @@ export function wildlifeR26(doc,extra,key,cameras){
  o.x=clamp(c.position[0]+doc.site.width/2+fx*d-fy*side,.3,doc.site.width-.3);o.y=clamp(c.position[2]+doc.site.height/2+fy*d+fx*side,.3,doc.site.height-.3);o.lift=lift;o.perch=!o.type.includes('swallowtail')&&!o.type.includes('peacock');changed=true;}
  if(changed){if(raw)localStorage.setItem(key+':backup-before-wildlife-r26',raw);localStorage.setItem(key,JSON.stringify(extra));}localStorage.setItem(rev,'1');return changed;
 }
+export function seedCedarMacro(doc,extra,key,extraKey){
+ const cameraId='cedar-editorial-12',modelId='cedar-r30-macro-swallowtail';
+ const cameraKey=key+':media-v1';
+ const cameras=JSON.parse(localStorage.getItem(cameraKey)||'[]');
+ if(!Array.isArray(cameras)||cameras.some(camera=>camera.id===cameraId))return;
+ const base=cameras.find(camera=>camera.id==='cedar-editorial-03');
+ if(!base)return;
+ const house=doc.house,W=doc.site.width,H=doc.site.height;
+ const front=house.y+house.height/2;
+ const ferns=doc.objects.filter(o=>/^fern/.test(o.catalogId||'')&&o.y>front+.9&&o.y<H-1.5&&o.x>1.5&&o.x<W-1.5);
+ let plant=ferns.sort((a,b)=>Math.abs(a.x-house.x)-Math.abs(b.x-house.x)+(b.y-a.y)*1.6)[0];
+ if(!plant){
+  const x=clamp(house.x+3.4,1.5,W-1.5),y=clamp(front+7,1.5,H-1.6);
+  plant={id:'cedar-r30-macro-fern',catalogId:'fern',type:'shrubs',x,y,height:.68,diameter:.82,rotation:31,variant:1};
+  if(!doc.objects.some(o=>o.id===plant.id)){
+   doc.objects.push(plant);
+   localStorage.setItem(key,JSON.stringify(doc));
+  }
+ }
+ const dx=house.x-plant.x,dz=house.y-plant.y,len=Math.hypot(dx,dz)||1;
+ const forwardX=dx/len,forwardZ=dz/len,wingY=(plant.height||.68)*.87+.04;
+ const x=plant.x-forwardX*1.12+forwardZ*.09,z=plant.y-forwardZ*1.12-forwardX*.09;
+ const {thumb,fov,...lighting}=base;
+ const camera={...lighting,id:cameraId,name:'12 · Макро / махаон и дом',lens:48,zoom:1,twoPoint:false,wildlifeShot:cameraId,gradeR26:'signature',
+  position:[x-W/2,wingY-.08,z-H/2],target:[plant.x-W/2,wingY+.11,plant.y-H/2]};
+ if(!extra.some(o=>o.id===modelId)){
+  extra.push({id:modelId,type:'creature-forest-swallowtail',shot:cameraId,x:plant.x,y:plant.y,height:.035,lift:wingY,rotation:132,perch:false});
+  localStorage.setItem(extraKey,JSON.stringify(extra));
+ }
+ localStorage.setItem(cameraKey,JSON.stringify([...cameras,camera]));
+}
+
 export function woodlandGradeR26(amount){
  const t=clamp(Number(amount)||0,0,100)/100;
  return t===0?'none':'sepia('+(.19*t).toFixed(3)+') saturate('+(1-.28*t).toFixed(3)+') contrast('+(1+.16*t).toFixed(3)+') brightness('+(1-.075*t).toFixed(3)+')';
