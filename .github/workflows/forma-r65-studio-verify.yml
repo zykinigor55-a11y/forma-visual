@@ -1,0 +1,40 @@
+name: Lighting R65 static catalog resilience
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r65-studio-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const p=await b.newPage({viewport:{width:1024,height:768}});
+          await p.route('https://esm.sh/**',r=>r.abort());
+          await p.goto('http://localhost:8765/editor/forma-lighting-studio-r65.html');
+          await p.waitForFunction(()=>document.querySelectorAll('#grid button:not([hidden])').length===13);
+          await p.waitForFunction(()=>[...document.querySelectorAll('#grid button:not([hidden]) img')].every(i=>i.complete&&i.naturalWidth>0));
+          await p.locator('[data-id="on-gimbal"]').click();
+          if(!(await p.locator('#staticPreview').getAttribute('src')).includes('on-gimbal.webp'))throw Error('Static selection failed');
+          await p.locator('#filter').selectOption('all');
+          if(await p.locator('#grid button:visible').count()!==54)throw Error('Missing catalog cards');
+          await p.locator('#filter').selectOption('on');
+          await p.screenshot({path:'r65-surface.png',fullPage:true});
+          await b.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r65-surface
+          path: r65-surface.png
