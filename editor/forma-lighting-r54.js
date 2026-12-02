@@ -303,11 +303,11 @@ function r54Three(T,group,onlyId=null){
          pts.push([R*Math.max(.12,k),-hh*t]);
        }
        const inner=pts.map(([rr,yy])=>[Math.max(.002,rr-.0024),yy]).reverse(),closed=[...pts,...inner,pts[0]];
-       let glass=lathe(moving,x,y,z,closed.reverse(),mat,kind==='ice'?12:style==='flute'?40:48);glass.renderOrder=3;glass.userData.formaGlassShade=true;
+       let glass=lathe(moving,x,y,z,closed.reverse(),mat,kind==='ice'?12:style==='flute'?40:48);glass.renderOrder=3;glass.castShadow=style==='opal';glass.userData.formaGlassShade=true;
        if(style==='flute'||kind==='petal'||kind==='ice'){
          const ribs=kind==='petal'?9:kind==='ice'?12:22;
          const ribmat=glassMat(style);ribmat.opacity=Math.min(.67,(ribmat.opacity||.3)+.19);
-         for(let j=0;j<ribs;j++){let th=j*2*Math.PI/ribs,curve=new T.CatmullRomCurve3(pts.map(([rr,yy])=>new T.Vector3(x+(rr+.0006)*Math.cos(th),y+yy,z+(rr+.0006)*Math.sin(th))));let rib=mesh(moving,new T.TubeGeometry(curve,24,Math.min(.003,R*.035),6,false),ribmat);rib.renderOrder=4}
+         for(let j=0;j<ribs;j++){let th=j*2*Math.PI/ribs,curve=new T.CatmullRomCurve3(pts.map(([rr,yy])=>new T.Vector3(x+(rr+.0006)*Math.cos(th),y+yy,z+(rr+.0006)*Math.sin(th))));let rib=mesh(moving,new T.TubeGeometry(curve,24,Math.min(.003,R*.035),6,false),ribmat);rib.renderOrder=4;rib.castShadow=false}
        }
        const topR=Math.max(.008,pts[0][0]*.91);
        disk(moving,x,y-.004,z,topR,.008,brass);
