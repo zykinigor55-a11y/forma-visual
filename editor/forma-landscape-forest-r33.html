@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R33.4 · CEDAR RESTORE</title>
+<title>FORMA LANDSCAPE · R33.5 · RENDER STATUS</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R33.4 · CEDAR RESTORE">FORMA<small>LANDSCAPE · R33.4 · CEDAR RESTORE</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R33.4 · CEDAR RESTORE</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R33.5 · RENDER STATUS">FORMA<small>LANDSCAPE · R33.5 · RENDER STATUS</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R33.5 · RENDER STATUS</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1059,7 +1059,9 @@ html body #shell #aiProgress[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#aiResult:not([hidden]) #aiResultImage{animation:none}}
 #aiProgressHide{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:14px;background:#1b1b1d;color:#d6d3ce;cursor:pointer;z-index:2}
 #aiProgressHide:hover,#aiProgressHide:focus-visible{border-color:#aaa7a2;outline:none}
-#aiProgressDetail{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#aiProgressDetail{position:absolute;z-index:3;left:50%;bottom:max(62px,calc(env(safe-area-inset-bottom) + 32px));transform:translateX(-50%);width:min(88vw,640px);height:auto;min-height:20px;overflow:visible;clip-path:none;white-space:normal;overflow-wrap:anywhere;margin:0;text-align:center;padding:12px 16px;color:#e6e3df;background:#141416d9;border-radius:12px;font-size:14px;line-height:1.55;pointer-events:none}
+#aiProgressClockR335{display:block;position:absolute;z-index:3;left:50%;bottom:max(28px,calc(env(safe-area-inset-bottom) + 10px));transform:translateX(-50%);color:#aaa7a3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#aiProgress[data-stage="failed"] #aiProgressClockR335{display:none}
 #aiProgress[data-stage="failed"]{background:#111315a8!important}
 #aiProgress[data-stage="failed"] #formaMaterializationR291{opacity:.18}
 #aiProgress[data-stage="failed"] #aiProgressDetail{width:min(86vw,560px);height:auto;min-height:0;left:50%;top:50%;transform:translate(-50%,-50%);clip-path:none;white-space:normal;overflow-wrap:anywhere;padding:24px;border-radius:16px;border:1px solid #c18b784a;background:#202124;color:#f0e1d6;font-size:15px;line-height:1.55;box-shadow:0 18px 60px #0008}
@@ -1268,7 +1270,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <dialog id="formaPlanR347" aria-labelledby="formaPlanTitleR347"><div class="fp-head"><div><small>FORMA / LANDSCAPE STUDIO</small><h2 id="formaPlanTitleR347">Альбом генплана</h2></div><button type="button" id="formaPlanCloseR347" aria-label="Закрыть">×</button></div><div class="fp-layout"><div class="fp-sheet"><img id="formaPlanPreviewR347" alt="Предпросмотр листа генплана"></div><aside class="fp-side"><div class="fp-kicker">ЛИСТЫ АЛЬБОМА</div><div class="fp-tabs" role="group" aria-label="Лист для предпросмотра"><button type="button" data-fp-mode="presentation" aria-pressed="true">01 · Презентационный</button><button type="button" data-fp-mode="technical" aria-pressed="false">02 · Размерный</button><button type="button" data-fp-mode="planting" aria-pressed="false">03 · Посадочный</button><button type="button" data-fp-mode="engineering" aria-pressed="false">04 · Инженерный</button></div><p>В PDF автоматически войдут обложка, планы и ведомости. Все размеры берутся из проекта.</p><div class="fp-kicker">ФОРМАТ ЛИСТА</div><div class="fp-formats" role="group" aria-label="Формат листа"><button type="button" data-fp-format="A3" aria-pressed="true">A3</button><button type="button" data-fp-format="A4" aria-pressed="false">A4</button></div><button type="button" id="formaPlanDownloadR347">↓ Скачать альбом PDF</button><small id="formaPlanStatusR347" role="status" aria-live="polite">Подготовка листа…</small></aside></div></dialog>
 <div id="aiProgress" hidden role="dialog" aria-modal="true" aria-label="Фотореалистичный рендер" data-stage="queued">
  <canvas id="formaMaterializationR291" aria-hidden="true"></canvas>
- <p id="aiProgressDetail" role="status" aria-live="polite"></p>
+ <p id="aiProgressDetail" role="status" aria-live="polite"></p><span id="aiProgressClockR335" aria-hidden="true"></span>
  <button id="aiProgressHide" type="button" aria-label="Свернуть окно рендера" title="Свернуть окно"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 18h12M8 6h10v7"/></svg></button>
 </div>
 <div id="aiResult" hidden role="dialog" aria-label="Фотореалистичный AI-результат">
@@ -6975,7 +6977,10 @@ function startMaterializationR291(){
  formaMaterializationFrameR291=requestAnimationFrame(frame);
 }
 function showAiPercent(){/* R291: no fabricated progress percentages. */}
+let aiClockR335=0,aiStartedR335=0,aiStageStartedR335=0;
+function tickAiClockR335(){const now=performance.now();const format=n=>{const t=Math.max(0,Math.floor(n/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};const el=$('#aiProgressClockR335');if(el)el.textContent='Всего '+format(now-aiStartedR335)+' · этап '+format(now-aiStageStartedR335);}
 function resetAiProgress(aspect='auto'){
+ clearInterval(aiClockR335);aiStartedR335=aiStageStartedR335=performance.now();tickAiClockR335();aiClockR335=setInterval(tickAiClockR335,1000);
  const overlay=$('#aiProgress'),parts=String(aspect).split(':').map(Number);
  overlay.dataset.frameRatio=parts.length===2&&parts.every(v=>Number.isFinite(v)&&v>0)?String(parts[0]/parts[1]):'';
  overlay.dataset.stage='preparing';
@@ -6983,11 +6988,12 @@ function resetAiProgress(aspect='auto'){
  startMaterializationR291();
 }
 function setAiProgress(stage,message){
+ if($('#aiProgress').dataset.stage!==stage)aiStageStartedR335=performance.now();
  $('#aiProgress').dataset.stage=stage;
- $('#aiProgressDetail').textContent=message;
- if(stage==='failed'||stage==='completed')stopMaterializationR291();
+ $('#aiProgressDetail').textContent=message;tickAiClockR335();
+ if(stage==='failed'||stage==='completed'){stopMaterializationR291();clearInterval(aiClockR335);}
 }
-new MutationObserver(()=>{if($('#aiProgress').hidden){stopMaterializationR291();renderCleanR293(false);}}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if($('#aiProgress').hidden){stopMaterializationR291();clearInterval(aiClockR335);renderCleanR293(false);}}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('forma:render-job-status',event=>{
  if(!aiRenderActive)return;
  const state=event.detail||{};
@@ -7326,9 +7332,12 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
    if(cedarForestSceneV15&&(!doc.house.modelKey||!importedHouseModels.has(doc.house.modelKey)))throw Error('Не удалось восстановить исходный или серверный Cedar V14. Проверьте подключение и перезагрузите страницу. Платный запрос не отправлен.');
   const requestedGradeR29=cedarForestSceneV15&&state.view!=='2d'?normalizeGradeR27(gradeR26):'original';
   const groundEditorialR29=cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(wildlifeShotR21||'')&&doc.atmosphere.season!=='winter'&&doc.atmosphere.time==='day';
+  setAiProgress('loading-models','Подготовка исходных моделей и деревьев · запрос ещё не отправлен');await renderDelayR363(80);
   await prepareOriginalPhotoR29();
+  setAiProgress('capturing','Захват исходного 3D-кадра и теней · запрос ещё не отправлен');await renderDelayR363(80);
   const captured=captureFramedR277(precision,{...(settings||{}),woodlandGrade:false});let image=captured.image;
   if(gpuLostR75||renderer.getContext().isContextLost())throw Error('Исходный кадр не создан: WebGL отключился. Платный запрос не отправлен.');
+  setAiProgress('checking','Проверяем исходный кадр · запрос ещё не отправлен');
   const sourceCheck=new Image();sourceCheck.src=image;await sourceCheck.decode();const requestedRatio=captured.cameraMeta.cameraAspect;$('#aiProgress').dataset.frameRatio=String(requestedRatio);if(Math.abs(sourceCheck.naturalWidth/sourceCheck.naturalHeight/requestedRatio-1)>.015)throw Error('Исходный кадр не соответствует выбранному формату. Платный запрос НЕ отправлен.');
   const inputQuality=await inspectRenderDataURL(image,{season:doc.atmosphere.season});
   if(inputQuality.whiteFraction>.91||inputQuality.transparentFraction>.60)
@@ -7458,8 +7467,8 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
 
    }
    restoreLitePhotoR29();
-   if(dryR33){$('#aiProgress').hidden=true;const d=document.createElement('dialog');d.style.cssText='width:min(94vw,1000px);max-height:88dvh;overflow:auto;background:#24282a;color:#fff;border:1px solid #505b56;border-radius:12px;padding:16px';const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();const title=document.createElement('h3');title.textContent='R33.4 · Исходный запрос Banana · без списания';d.append(title,close);for(const [name,url] of [['Исходный RGB',p.image],['Карта глубины',p.material],['Контуры',p.reference]]){if(!url)continue;const label=document.createElement('p');label.textContent=name;const im=document.createElement('img');im.src=url;im.style.cssText='width:100%;display:block';d.append(label,im);}const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Полный промт R33';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';pre.textContent=p.prompt;detail.append(summary,pre);d.append(detail);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();status('R33 · исходный запрос собран локально. API не вызван.');return;}
-   const traceR11={build:'PHOTO R33.4 · CEDAR RESTORE',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   if(dryR33){$('#aiProgress').hidden=true;const d=document.createElement('dialog');d.style.cssText='width:min(94vw,1000px);max-height:88dvh;overflow:auto;background:#24282a;color:#fff;border:1px solid #505b56;border-radius:12px;padding:16px';const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();const title=document.createElement('h3');title.textContent='R33.5 · Исходный запрос Banana · без списания';d.append(title,close);for(const [name,url] of [['Исходный RGB',p.image],['Карта глубины',p.material],['Контуры',p.reference]]){if(!url)continue;const label=document.createElement('p');label.textContent=name;const im=document.createElement('img');im.src=url;im.style.cssText='width:100%;display:block';d.append(label,im);}const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Полный промт R33';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';pre.textContent=p.prompt;detail.append(summary,pre);d.append(detail);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();status('R33 · исходный запрос собран локально. API не вызван.');return;}
+   const traceR11={build:'PHOTO R33.5 · RENDER STATUS',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    const finalPayloadR320=JSON.stringify(p);
    if(useDurableQueueR364&&renderQueueR318){
     setAiProgress('preparing','Бесплатная проверка полного запроса: исходный кадр, промт, авторизация и получение задания…');
@@ -7467,6 +7476,7 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
     if(series?.isCancelled?.()){fatalR363=true;throw Error('Серия отменена до платного запроса.');}
     setAiProgress('queued','Бесплатный тест пройден. Отправляем один подтверждённый рендер…');
    }
+   setAiProgress('submitting','Передаём кадр на сервер · повторно не запускайте');await renderDelayR363(80);
    dispatchedR363=true;billingUnknownR363=true;
    response=useDurableQueueR364?await durableQueueR364.submit(finalPayloadR320,{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:finalPayloadR320,signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
