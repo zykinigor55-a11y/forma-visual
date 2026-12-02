@@ -21,8 +21,9 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
           blender --version
+          blender --background --python-exit-code 1 --python-expr "import numpy; print(numpy.__version__)"
       - name: Build editable scene without photoreal rendering
         run: |
           python3 -m py_compile scripts/cedar_editorial_15.py
