@@ -196,10 +196,34 @@ function r54Three(T,group,onlyId=null){
   if(f.type.startsWith('pendant-')){
    const shape=f.type.slice(8),w=f.w,d=f.d,h=f.h,r=w/2,drop=r67Drop(f,a,y);
    const fabric=new T.MeshStandardMaterial({color:0xe9dfca,roughness:.96,side:T.DoubleSide,emissive:co,emissiveIntensity:lum?.15:0});
+   const weave=new T.MeshStandardMaterial({color:0xc5b99f,roughness:1,side:T.DoubleSide});
    const felt=new T.MeshStandardMaterial({color:a.color==='white'?0xd5c8ae:0x57534c,roughness:1,side:T.DoubleSide});
    const brass=a.color==='white'?white:copper;
-   const supports=w>.40?2:1,offset=supports===2?w*.33:0;
-   for(let j=0;j<supports;j++){let x=supports===1?0:(j?offset:-offset);disk(g,x,-.009,0,supports===1?.047:.018,.018,m);cyl(g,x,-drop/2-.009,0,supports===1?.0022:.00135,drop,rubber)}
+   // R68: each cable ends at a real body attachment, not at a generic plane.
+   const anchors=[],linearBody=['modules','modules4','blade','cell','flat','saber'].includes(shape),ringBody=['ring','rings','diamond','quad','triangle'].includes(shape);
+   const steel=new T.MeshStandardMaterial({color:0x9b9b99,metalness:.78,roughness:.36});
+   const opal=new T.MeshPhysicalMaterial({color:0xe9e5db,roughness:.48,metalness:0,clearcoat:.13,emissive:co,emissiveIntensity:lum?.35:0});
+   function anchor(x,yy,z,cap=.007){anchors.push({x,y:yy,z,cap})}
+   function ceilingCup(x,z,rad=.045){disk(g,x,-.002,z,rad*.96,.004,m);shell(g,x,-.015,z,rad,rad-.0015,.026,m,.0011);disk(g,x,-.027,z,rad-.0015,.003,m)}
+   function join(parent,A,B,rr,material,tag){let av=new T.Vector3(...A),bv=new T.Vector3(...B),v=bv.clone().sub(av);if(v.length()<.0001)return;let p=av.clone().add(bv).multiplyScalar(.5),o=mesh(parent,new T.CylinderGeometry(rr,rr,v.length(),12),material,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());if(tag)o.userData.r68Part=tag;return o}
+   function mountHardware(){
+     const N=anchors.length;let central=!linearBody&&N>1,capR=Math.min(.18,Math.max(.05,Math.min(w,d)*.16));
+     if(central)ceilingCup(0,0,capR);
+     else if(linearBody){rounded(g,0,-.013,0,Math.min(w*.82,1.05),.026,Math.max(.048,Math.min(.10,d*.8)),m,.003);rounded(g,0,-.027,0,Math.min(w*.79,1.02),.003,Math.max(.044,Math.min(.094,d*.75)),edge,.001)}
+     else ceilingCup(0,0,Math.max(.034,Math.min(.065,w*.27)));
+     anchors.forEach((v,i)=>{
+       const top=central?[v.x*capR/Math.max(.001,Math.hypot(v.x,v.z))*0.66,-.029,v.z*capR/Math.max(.001,Math.hypot(v.x,v.z))*0.66]:linearBody?[v.x*.91,-.029,v.z*.80]:[0,-.029,0];
+       const B=[v.x,-drop+v.y,v.z],A=[top[0],top[1]-.010,top[2]],vec=new T.Vector3(...A).sub(new T.Vector3(...B)).normalize();
+       const C=[B[0]+vec.x*.020,B[1]+vec.y*.020,B[2]+vec.z*.020],D=[B[0]+vec.x*.004,B[1]+vec.y*.004,B[2]+vec.z*.004];
+       // Visible ferrule and threaded strain relief overlap the actual body by 2 mm.
+       const foot=mesh(moving,new T.CylinderGeometry(v.cap,v.cap*1.10,.006,24),m,v.x,v.y-.001,v.z);foot.userData.r68Part='body-anchor';
+       join(g,[top[0],top[1]+.003,top[2]],A,.0055,steel,'ceiling-gripper');
+       join(g,B,C,Math.max(.003,v.cap*.48),steel,'body-gripper');
+       join(g,A,C,N===1?.0021:.00125,N===1?rubber:steel,'suspension');
+       if(i===0&&N>1){let e=[A[0]+.009,A[1]+.003,A[2]],b=[D[0]+.004,D[1],D[2]],curve=new T.CatmullRomCurve3([new T.Vector3(...e),new T.Vector3((e[0]+b[0])/2+.012,(e[1]+b[1])/2,(e[2]+b[2])/2),new T.Vector3(...b)]);let cable=mesh(g,new T.TubeGeometry(curve,24,.0018,8,false),rubber);cable.userData.r68Part='power-cable';join(g,[e[0],e[1]+.006,e[2]],e,.004,rubber)}
+     });
+     g.userData.r68Anchors=anchors.map(v=>({...v}));g.userData.r68Drop=drop;
+   }
    moving.position.y=-drop;
    function profile(points,material=m){let o=lathe(moving,0,0,0,points,material,48);o.scale.z=d/w;return o}
    function line3(A,B,r,material){let av=new T.Vector3(...A),bv=new T.Vector3(...B),v=bv.clone().sub(av),p=av.clone().add(bv).multiplyScalar(.5),o=mesh(moving,new T.CylinderGeometry(r,r,v.length(),12),material,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o}
@@ -213,8 +237,8 @@ function r54Three(T,group,onlyId=null){
    }else if(['dome','bell','felt','silk','oval','candy','saucer','petal','reflect','drum','disc','tor'].includes(shape)){
      if(shape==='disc'||shape==='tor'){profile([[0,0],[r*.90,0],[r,-h*.18],[r,-h*.85],[r*.9,-h],[0,-h]],m);disk(moving,0,-h-.002,0,r*.92,.006,em)}
      else if(shape==='drum'){shell(moving,0,-h/2,0,r,r*.97,h,m,.002);disk(moving,0,-h+.008,0,r*.95,.008,em);disk(moving,0,-.005,0,r*.92,.01,m)}
-     else if(shape==='silk'||shape==='oval'||shape==='candy'){const pts=[];for(let j=0;j<=32;j++){let t=j/32,k=Math.sin(Math.PI*t);pts.push([r*Math.max(.075,Math.pow(k,.78)*(1+.045*Math.cos(t*10*Math.PI))),-h*t])}profile(pts,fabric);for(let j=0;j<12;j++){let th=j*Math.PI/6,ps=pts.map(([rr,yy])=>[rr*Math.cos(th),yy,rr*Math.sin(th)*d/w]);tubePath(ps,.0008,fabric)}disk(moving,0,-h+.005,0,r*.075,.009,m)}
-     else {let top=shape==='bell'?.26:shape==='felt'?.20:shape==='reflect'?.10:.14,bulge=shape==='dome'?.68:shape==='petal'?.60:.43;profile([[r*top,0],[r*(top+.12),-h*.1],[r*bulge,-h*.28],[r*.89,-h*.65],[r,-h*.96],[r*.98,-h],[r*.94,-h*.97],[r*.85,-h*.65],[r*(bulge-.03),-h*.28],[r*top,-.01],[r*top,0]],shape==='felt'?felt:shape==='reflect'?brass:m);if(shape==='petal')for(let j=0;j<6;j++){let t=j*Math.PI/3;let o=mesh(moving,new T.SphereGeometry(r*.39,16,10),m,Math.cos(t)*r*.53,-h*.46,Math.sin(t)*r*.53);o.scale.y=.25}disk(moving,0,-h*.89,0,r*.48,.009,em)}
+     else if(shape==='silk'||shape==='oval'||shape==='candy'){const pts=[];for(let j=0;j<=32;j++){let t=j/32,k=Math.sin(Math.PI*t);pts.push([r*Math.max(.075,Math.pow(k,.78)*(1+.045*Math.cos(t*10*Math.PI))),-h*t])}profile(pts,fabric);const inner=pts.map(([rr,yy])=>[Math.max(.001,rr-.0018),yy]).reverse();profile(inner,fabric);for(let j=0;j<24;j++){let th=j*Math.PI/12,ps=pts.map(([rr,yy])=>[(rr+.0004)*Math.cos(th),yy,(rr+.0004)*Math.sin(th)*d/w]);tubePath(ps,.00065,weave)}shell(moving,0,-.006,0,r*.079,r*.063,.012,m,.001);shell(moving,0,-h+.006,0,r*.079,r*.063,.012,m,.001);disk(moving,0,-h+.011,0,r*.064,.004,opal);cyl(moving,0,-h*.27,0,.004,h*.54,m);mesh(moving,new T.SphereGeometry(Math.min(.035,r*.22),20,12),opal,0,-h*.52,0)}
+     else {let top=shape==='bell'?.26:shape==='felt'?.20:shape==='reflect'?.10:.14,bulge=shape==='dome'?.68:shape==='petal'?.60:shape==='saucer'?.88:.43;profile([[r*top,0],[r*(top+.12),-h*.1],[r*bulge,-h*.28],[r*.89,-h*.65],[r,-h*.96],[r*.98,-h],[r*.94,-h*.97],[r*.85,-h*.65],[r*(bulge-.03),-h*.28],[r*top,-.01],[r*top,0]],shape==='felt'?felt:shape==='reflect'?brass:m);if(shape==='petal')for(let j=0;j<6;j++){let t=j*Math.PI/3;let o=mesh(moving,new T.SphereGeometry(r*.39,16,10),m,Math.cos(t)*r*.53,-h*.46,Math.sin(t)*r*.53);o.scale.y=.25}shell(moving,0,-h*.965,0,r*.985,r*.965,.008,shape==='felt'?felt:brass,.001);disk(moving,0,-h*.89,0,r*.48,.009,opal);cyl(moving,0,-h*.28,0,.005,h*.56,m);disk(moving,0,-h*.58,0,r*.17,.018,brass)}
    }else if(['ring','rings','diamond','quad','triangle'].includes(shape)){
      let rad=r*.94,t=Math.min(.025,h*.23);
      if(shape==='ring'||shape==='rings'){torus(rad,t,-h*.35,m);torus(rad,t*.64,-h*.35-t*.63,em);if(shape==='rings'){torus(rad*.65,t,-h*.82,m);torus(rad*.65,t*.64,-h*.82-t*.63,em);for(let j=0;j<3;j++){let a=j*2*Math.PI/3;line3([Math.cos(a)*rad, -h*.35,Math.sin(a)*rad],[Math.cos(a)*rad*.65,-h*.82,Math.sin(a)*rad*.65],.0015,rubber)}}}
@@ -228,8 +252,18 @@ function r54Three(T,group,onlyId=null){
      else{rounded(moving,0,-h*.57,0,w*.99,h*.72,d*.98,m,.003);rounded(moving,0,-h*.94,0,w*.96,.005,d*.84,em,.002)}
    }else if(shape==='bead'||shape==='beads'||shape==='cascade'||shape==='vertical'){
      let n=shape==='bead'?2:shape==='beads'?5:shape==='cascade'?6:2;
-     for(let j=0;j<n;j++){let t=(j+.5)/n,x=shape==='cascade'?Math.sin(j*2.4)*r*.58:0,z=shape==='cascade'?Math.cos(j*2.4)*r*.58:0,yy=-h*t,rr=Math.min(r*.48,h/n*.29);line3([x,0,z],[x,yy,z],.002,brass);let o=mesh(moving,new T.SphereGeometry(rr,24,16),j%2?brass:em,x,yy,z);o.scale.y=shape==='vertical'?2.8:1.35}
-   }else if(shape==='loop'){let pts=[];for(let j=0;j<=36;j++){let t=j/36*2*Math.PI;pts.push([w*.46*Math.cos(t),-h*(.50+.34*Math.sin(t*2)),d*.46*Math.sin(t)])}tubePath(pts,.009,em);for(let j=0;j<3;j++){let t=j*2*Math.PI/3;line3([w*.33*Math.cos(t),0,d*.33*Math.sin(t)],[w*.46*Math.cos(t),-h*(.50+.34*Math.sin(t*2)),d*.46*Math.sin(t)],.0014,rubber)}}
+     for(let j=0;j<n;j++){let t=(j+.5)/n,x=shape==='cascade'?Math.sin(j*2.4)*r*.58:0,z=shape==='cascade'?Math.cos(j*2.4)*r*.58:0,yy=-h*t,rr=Math.min(r*.48,h/n*.29);line3([x,0,z],[x,yy,z],.002,brass);let o=mesh(moving,new T.SphereGeometry(rr,32,20),j%2?brass:opal,x,yy,z);o.scale.y=shape==='vertical'?2.8:1.35;let extent=rr*o.scale.y;cyl(moving,x,yy+extent,z,Math.max(.003,rr*.20),.014,brass);cyl(moving,x,yy-extent,z,Math.max(.003,rr*.16),.009,brass)}
+   }else if(shape==='loop'){let pts=[];for(let j=0;j<=48;j++){let t=j/48*2*Math.PI;pts.push([w*.46*Math.cos(t),-h*(.50+.34*Math.sin(t*2)),d*.46*Math.sin(t)])}tubePath(pts,.009,opal);}
+   if(ringBody){
+     let rad=r*.94,t=Math.min(.025,h*.23);
+     if(shape==='ring'||shape==='rings'){for(let j=0;j<3;j++){let q=j*2*Math.PI/3;anchor(Math.cos(q)*rad,-h*.35+t*.87,Math.sin(q)*rad,.007)}}
+     else{let n=shape==='triangle'?3:shape==='quad'?4:8,ids=n===8?[0,2,4,6]:Array.from({length:n},(_,i)=>i);for(let j of ids){let q=(j+.5)*2*Math.PI/n;anchor(rad*Math.cos(q),-h*.44+t*.85,rad*Math.sin(q)*d/w,.007)}}
+   }else if(linearBody){let yy=-h*.18+Math.min(h*.35,.045)/2;for(let x of [-w*.34,w*.34])anchor(x,yy,0,.008)}
+   else if(shape==='loop'){for(let j=0;j<3;j++){let t=j*2*Math.PI/3;anchor(w*.46*Math.cos(t),-h*(.50+.34*Math.sin(t*2))+.008,d*.46*Math.sin(t),.007)}}
+   else if(shape==='cascade'){let n=6,plateR=r*.72;disk(moving,0,-.007,0,plateR,.014,m);for(let j=0;j<n;j++){let x=Math.sin(j*2.4)*r*.58,z=Math.cos(j*2.4)*r*.58;cyl(moving,x,-.013,z,.005,.014,steel)}anchor(0,0,0,.012)}
+   else if(shape==='disc'||shape==='tor'){for(let j=0;j<3;j++){let q=j*2*Math.PI/3;anchor(Math.cos(q)*r*.57,0,Math.sin(q)*r*.57,.008)}}
+   else {let capR=Math.min(.023,Math.max(.006,r*.16));disk(moving,0,-.002,0,capR,.012,m);cyl(moving,0,.007,0,capR*.47,.012,brass);anchor(0,.013,0,capR*.54)}
+   mountHardware();
    emitter.set(0,-h-.012,0);
   }else if(f.type.startsWith('surface')){
    const w=f.w,d=f.d,h=f.h,r=w/2,wall=.002;
