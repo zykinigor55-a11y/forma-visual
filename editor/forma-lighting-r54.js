@@ -74,21 +74,91 @@ function r54Guide(){let el=$('r54Guide');if(!el)return;el.hidden=!r54Active();if
 function r54Init(){let filter=$('r54Filter');if(![...filter.options].some(o=>o.value==='26'))filter.add(new Option('ORIENT 26','26'));let tabs=$('r29Tabs'),sections=$('r29Sections'),p=document.createElement('section'),b=document.createElement('button');p.className='r29Group';p.dataset.r29group='lighting';p.hidden=true;b.textContent='Свет';b.type='button';b.dataset.r29tab='lighting';b.onclick=()=>{for(let q of sections.children)q.hidden=q!==p;for(let q of tabs.children){q.classList.toggle('active',q===b);q.setAttribute('aria-pressed',String(q===b))}r54Show=true;choose('select54')};for(let [name,fn] of [['Трековая система',()=>r54Catalog('tracks')],['Светильники · '+R54_FIXTURES.length,()=>r54Catalog('fixtures')],['Переместить светильник',()=>{r54Show=true;choose('select54')}],['Показать / скрыть свет',()=>{r54Show=!r54Show;choose('select');draw()}]])action(p,name,fn);tabs.insertBefore(b,tabs.querySelector('[data-r29tab="levels"]'));sections.append(p)}
 function r54Height(p){let r=rooms.find(v=>inside(p,v.poly));let ws=r?S.walls.filter(w=>r.poly.some(q=>dist(q,project(q,w.a,w.b).q)<w.thickness/2+.13)):[];return Math.min(...(ws.length?ws:S.walls.length?S.walls:[{height:defaults.height}]).map(w=>w.height))-.012}
 function r54Holes(){return S.arch.filter(a=>a.kind==='track54'&&r54P(a).mount==='in'||a.kind==='light54'&&r54F(a).series==='in').map(a=>{if(a.kind==='track54')return stripPoly(a.a,a.b,r54P(a).w*.92);let f=r54F(a),r=f.w*.43;if(f.type==='recessSquare')return r54Poly(a).map(q=>lerp(a.a,q,.86));return Array.from({length:16},(_,i)=>({x:a.a.x+r*Math.cos(i*Math.PI/8),z:a.a.z+r*Math.sin(i*Math.PI/8)}))})}
-function r54Three(T,group){let count=0;const dark=new T.MeshStandardMaterial({color:0x25282a,roughness:.42,metalness:.55}),white=new T.MeshStandardMaterial({color:0xe4e1dc,roughness:.52,metalness:.18}),black=new T.MeshStandardMaterial({color:0x111315,roughness:.48,metalness:.15}),copper=new T.MeshStandardMaterial({color:0x9b7540,metalness:.85,roughness:.35});const mat=a=>a.color==='white'?white:dark;
-function box(g,x,y,z,w,h,d,m){if(Math.min(w,h,d)<=0)return;let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=true;g.add(o);return o}
-function cyl(g,x,y,z,r,h,m,r2=r){let o=new T.Mesh(new T.CylinderGeometry(r2,r,h,24),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
-function ring(g,x,y,z,ro,ri,h,m){let sh=new T.Shape();sh.absarc(0,0,ro,0,Math.PI*2,false);let hole=new T.Path();hole.absarc(0,0,ri,0,Math.PI*2,true);sh.holes.push(hole);let geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24}),o=new T.Mesh(geo,m);o.rotation.x=Math.PI/2;o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
-function color(k){return new T.Color().setRGB(1,clamp(.64+(k-2700)/7000,.64,1),clamp(.38+(k-2700)/4300,.38,1))}
-for(let a of S.arch.filter(v=>v.kind==='track54')){let p=r54P(a),L=dist(a.a,a.b);if(L<.01)continue;let g=new T.Group(),m=mat(a),mid=lerp(a.a,a.b,.5),y=r54Height(mid),base=p.mount==='in'?0:-p.h;g.position.set(mid.x,y,mid.z);g.rotation.y=-Math.atan2(a.b.z-a.a.z,a.b.x-a.a.x);g.name='FORMA_TRACK_'+a.id;let t=.0025;box(g,0,base+p.h-t/2,0,L,t,p.w,m);for(let s of [-1,1]){box(g,0,base+p.h/2,s*(p.w/2-t/2),L,p.h,t,m);box(g,0,base+.001,s*(p.w/2-.0025),L,.002,.005,m);box(g,0,base+p.h-.006,s*p.w*.22,L,.002,.002,copper)}if(p.mount==='in'&&p.flange>p.w)for(let s of [-1,1])box(g,0,base+.006,s*(p.w+p.flange)/4,L,.002,(p.flange-p.w)/2,m);for(let s of [-1,1]){let end=s<0?a.a:a.b;let connected=S.arch.some(v=>v.kind==='track54'&&v!==a&&v.profile===a.profile&&dist(end,project(end,v.a,v.b).q)<.004);if(!connected)box(g,s*(L/2-.0015),base+p.h/2,0,.003,p.h,p.w,m)}group.add(g)}
-for(let a of S.arch.filter(v=>v.kind==='light54')){let f=r54F(a),t=r54Track(a);if(a.trackId&&!t)continue;let {p,angle}=r54Pose(a),g=new T.Group(),m=mat(a),y=r54Height(p)-(t&&r54P(t).mount==='on'?r54P(t).h:0),lum=Math.max(0,a.lumen||0)*(a.brightness??100)/100*(a.enabled===false?0:1),co=color(a.kelvin||3000),em=new T.MeshStandardMaterial({color:co,emissive:co,emissiveIntensity:lum?2:0,roughness:.25});g.position.set(p.x,y,p.z);g.rotation.y=-angle;g.name='FORMA_LIGHT_'+a.id;let moving=new T.Group();g.add(moving);let emitter=new T.Vector3(0,-f.h,0),pivot=0,linear=['line','lineTilt','optic','opticTilt'].includes(f.type),recess=f.type.startsWith('recess');
-if(t){let width=Math.min(r54P(t).w-.006,f.d),l=linear?f.w:Math.min(.065,f.w);box(g,0,.006,0,l,.014,width,m)}
-if(linear){let h=t?Math.min(f.h,.044):f.h,offset=t&&r54P(t).mount==='in'&&!f.type.endsWith('Tilt')?Math.max(0,h-.006):0;moving.position.y=offset;box(moving,0,-h/2,0,f.w,h,f.d,m);if(f.lenses>1){for(let i=0;i<f.lenses;i++){let x=-f.w/2+f.w*(i+.5)/f.lenses,r=Math.min(f.d*.39,f.w/f.lenses*.36);ring(moving,x,-h-.001,0,r,r*.69,.003,black);cyl(moving,x,-h+.001,0,r*.62,.002,em)}}else box(moving,0,-h-.001,0,f.w-.004,.002,f.d-.004,em);emitter.set(0,-h-.004,0)}
-else if(f.type==='ball'){let rad=f.w/2,drop=Math.max(rad*2,f.h-rad);cyl(g,0,-drop/2,0,.0025,drop,m);let ball=new T.Mesh(new T.SphereGeometry(rad,24,16),em);ball.position.y=-drop;moving.add(ball);emitter.set(0,-drop-rad,0)}
-else if(recess){let r=f.w/2,lip=f.type==='recessRim'?r*.74:r*.88;if(f.type==='recessSquare'){let rim=f.w*.08;for(let s of [-1,1]){box(g,s*(r-rim/2),0,0,rim,.005,f.d,m);box(g,0,0,s*(r-rim/2),f.w-2*rim,.005,rim,m);box(g,s*(r-rim),.022,0,.005,.04,f.d-2*rim,black);box(g,0,.022,s*(r-rim),f.w-2*rim,.04,.005,black)}box(moving,0,.008,0,f.w*.56,.003,f.d*.56,em)}else{ring(g,0,.001,0,r,lip,.004,m);ring(g,0,.018,0,lip,lip*.64,.036,black);cyl(moving,0,.005,0,lip*.55,.003,em)}emitter.set(0,-.005,0)}
-else if(f.type==='square'){let h=Math.max(.035,f.h-.03);box(g,0,-.012,0,.018,.026,.018,m);moving.position.y=-.024;box(moving,0,-h/2,0,f.w,h,f.d,m);box(moving,0,-h-.001,0,f.w*.66,.002,f.d*.66,em);emitter.set(0,-h-.004,0)}
-else{let r=f.w/2,h=f.type==='puck'?.036:f.type==='pend'?.13:Math.max(.045,f.h-.035),drop=f.type==='pend'?Math.max(.05,f.h-h):f.type==='puck'?.024:.025;cyl(g,0,-.007,0,t?.012:r*.8,.014,m);cyl(g,0,-drop/2,0,f.type==='pend'?.0025:.008,drop,m);moving.position.y=-drop;ring(moving,0,-h/2,0,r,r*.78,h,m);cyl(moving,0,-.002,0,r,.004,m);ring(moving,0,-h+.006,0,r*.8,r*.64,.014,black);cyl(moving,0,-h+.012,0,r*.60,.004,em);emitter.set(0,-h-.002,0)}
-if(r54CanAim(f)){moving.rotation.y=(a.aim||0)*Math.PI/180;moving.rotation.z=(a.tilt||0)*Math.PI/180}
-if(lum>0&&count<r54PreviewLimit()){let angle=Math.min(Math.PI*.48,Math.max(.08,(a.beam||f.beam)*Math.PI/360)),light=new T.SpotLight(co,lum/(2*Math.PI*(1-Math.cos(angle))),10,angle,.4,2);light.position.copy(emitter);let target=new T.Object3D();target.position.copy(emitter).add(new T.Vector3(0,-3,0));moving.add(light,target);light.target=target;count++}group.add(g)}
+/* R56: studio-quality procedural lighting geometry, meter units. */
+function r54Three(T,group){
+ let count=0;
+ const std=(color,roughness=.5,metalness=.2)=>new T.MeshStandardMaterial({color,roughness,metalness});
+ const dark=std(0x242629,.43,.52),white=std(0xe5e2dc,.48,.16),black=std(0x101214,.58,.13),edge=std(0x383b3d,.35,.64),copper=std(0xa27d45,.34,.83),rubber=std(0x17191a,.86,.01),silver=std(0x8d9294,.23,.88),optic=new T.MeshPhysicalMaterial({color:0xc4c6c2,roughness:.17,metalness:.08,clearcoat:.75,clearcoatRoughness:.12});
+ const mat=a=>a.color==='white'?white:dark;
+ function mesh(g,geo,m,x=0,y=0,z=0){let o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ function box(g,x,y,z,w,h,d,m){if(Math.min(w,h,d)<=0)return;return mesh(g,new T.BoxGeometry(w,h,d),m,x,y,z)}
+ // Rounded metal extrusions with flat faces and small manufactured edge radii.
+ function rounded(g,x,y,z,w,h,d,m,r=.001){if(Math.min(w,h,d)<=0)return;r=Math.min(r,w*.24,h*.24,d*.24);if(r<.00015)return box(g,x,y,z,w,h,d,m);
+  const a=w/2-r,b=h/2-r,q=new T.Shape();q.moveTo(-a,-b);q.lineTo(a,-b);q.lineTo(a,b);q.lineTo(-a,b);q.closePath();
+  const geo=new T.ExtrudeGeometry(q,{depth:d-2*r,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:2,steps:1,curveSegments:1});geo.translate(0,0,-(d-2*r)/2);return mesh(g,geo,m,x,y,z)}
+ function lathe(g,x,y,z,points,m,n=24){return mesh(g,new T.LatheGeometry(points.map(([r,h])=>new T.Vector2(r,h)),n),m,x,y,z)}
+ function cyl(g,x,y,z,r,h,m,r2=r,n=24){if(r<=0||h<=0)return;return mesh(g,new T.CylinderGeometry(r2,r,h,n),m,x,y,z)}
+ function shell(g,x,y,z,ro,ri,h,m,b=.001){b=Math.min(b,(ro-ri)*.35,h*.22);return lathe(g,x,y,z,[[ri,-h/2],[ro-b,-h/2],[ro,-h/2+b],[ro,h/2-b],[ro-b,h/2],[ri,h/2],[ri,-h/2]],m)}
+ function disk(g,x,y,z,r,h,m){return lathe(g,x,y,z,[[0,-h/2],[r*.94,-h/2],[r,-h*.24],[r,h*.24],[r*.94,h/2],[0,h/2]],m)}
+ function lens(g,x,y,z,r,em){let h=Math.min(.009,r*.45);shell(g,x,y+h*.65,z,r,r*.81,h*1.7,black,.0005);lathe(g,x,y,z,[[0,-h*.18],[r*.40,-h*.14],[r*.69,0],[r*.78,h*.32],[r*.78,h*.55],[0,h*.55]],optic,24);disk(g,x,y+h*.72,z,r*.57,Math.max(.0008,h*.18),em)}
+ function tint(k){k=clamp(k,2200,6500)/100;let R=k<=66?255:329.698727446*Math.pow(k-60,-.1332047592),G=k<=66?99.4708025861*Math.log(k)-161.1195681661:288.1221695283*Math.pow(k-60,-.0755148492),B=k>=66?255:k<=19?0:138.5177312231*Math.log(k-10)-305.044792731;return new T.Color().setRGB(clamp(R/255,0,1),clamp(G/255,0,1),clamp(B/255,0,1),T.SRGBColorSpace)}
+ for(let a of S.arch.filter(v=>v.kind==='track54')){
+  let p=r54P(a),L=dist(a.a,a.b);if(L<.01)continue;
+  let g=new T.Group(),m=mat(a),mid=lerp(a.a,a.b,.5),base=p.mount==='in'?0:-p.h,t=Math.min(.002,p.w*.12);
+  g.position.set(mid.x,r54Height(mid),mid.z);g.rotation.y=-Math.atan2(a.b.z-a.a.z,a.b.x-a.a.x);g.name='FORMA_TRACK_'+a.id;
+  rounded(g,0,base+p.h-t/2,0,L,t,p.w,m,.00045);
+  rounded(g,0,base+p.h-.004,0,L,.003,p.w-2*t,rubber,.00035);
+  for(let side of [-1,1]){
+   let z=side*(p.w/2-t/2);
+   rounded(g,0,base+p.h/2,z,L,p.h,t,m,.0005);
+   rounded(g,0,base+.0015,side*(p.w/2-.0025),L,.003,.005,m,.00045);
+   box(g,0,base+p.h*.52,side*(p.w/2-t-.001),L,.003,.002,rubber);
+   box(g,0,base+p.h-.006,side*p.w*.22,L,.0018,.0022,copper);
+   if(p.mount==='in'&&p.flange>p.w)rounded(g,0,base+.006,side*(p.w+p.flange)/4,L,.002,(p.flange-p.w)/2,m,.00035);
+  }
+  for(let side of [-1,1]){
+   let end=side<0?a.a:a.b,connected=S.arch.some(v=>v.kind==='track54'&&v!==a&&v.profile===a.profile&&dist(end,project(end,v.a,v.b).q)<.004);
+   if(!connected)rounded(g,side*(L/2-.0014),base+p.h/2,0,.0028,p.h,p.w,m,.0005);
+  }
+  group.add(g);
+ }
+ for(let a of S.arch.filter(v=>v.kind==='light54')){
+  let f=r54F(a),t=r54Track(a);if(a.trackId&&!t)continue;
+  let {p,angle}=r54Pose(a),g=new T.Group(),m=mat(a),y=r54Height(p)-(t&&r54P(t).mount==='on'?r54P(t).h:0),lum=Math.max(0,a.lumen||0)*(a.brightness??100)/100*(a.enabled===false?0:1),co=tint(a.kelvin||3000),em=new T.MeshStandardMaterial({color:lum?co:0xd8d9d4,emissive:co,emissiveIntensity:lum?1.7:0,roughness:.32,metalness:.02});
+  g.position.set(p.x,y,p.z);g.rotation.y=-angle;g.name='FORMA_LIGHT_'+a.id;
+  let moving=new T.Group();g.add(moving);let emitter=new T.Vector3(0,-f.h,0),linear=['line','lineTilt','optic','opticTilt'].includes(f.type),recess=f.type.startsWith('recess'),tiltable=r54CanAim(f),trackLike=t||/^\d+$/.test(f.series);
+  if(trackLike){let width=Math.min((t?r54P(t).w:R54_PROFILES.find(q=>q.series===f.series)?.w||.027)-.004,f.d),l=linear?f.w:Math.min(.065,Math.max(.035,f.w));
+   rounded(g,0,.004,0,l,.012,width,m,.0009);box(g,0,.011,0,l*.83,.002,width*.84,rubber);for(let sign of [-1,1])box(g,sign*l*.29,.0125,0,.004,.0012,width*.58,copper);
+  }
+  if(linear){
+   let h=Math.min(f.h,t?.h||.044),offset=t&&r54P(t).mount==='in'&&!tiltable?Math.max(0,h-.006):0;moving.position.y=offset;
+   if(tiltable){moving.position.y=-.011;for(let sign of [-1,1]){let pin=cyl(g,0,-.009,sign*(f.d/2+.001),.004,.004,edge);pin.rotation.x=Math.PI/2}}
+   const w=f.w,d=f.d,wall=Math.min(.002,d*.10),rim=.002;
+   rounded(moving,0,-rim/2,0,w,rim,d,m,.0006);
+   for(let sign of [-1,1]){rounded(moving,0,-h/2,sign*(d/2-wall/2),w,h,wall,m,.00055);rounded(moving,sign*(w/2-wall/2),-h/2,0,wall,h,d-2*wall,m,.0005)}
+   if(f.lenses>1){rounded(moving,0,-h+.005,0,w-2*wall,.007,d-2*wall,black,.0007);for(let k=0;k<f.lenses;k++){let x=-w/2+w*(k+.5)/f.lenses,r=Math.min(d*.39,w/f.lenses*.36);lens(moving,x,-h+.003,0,r,em)}}
+   else{rounded(moving,0,-h+.003,0,w-2*wall,.003,d-2*wall,rubber,.0005);rounded(moving,0,-h+.0015,0,w-2*wall-.001,.0025,d-2*wall-.001,em,.0006)}
+   emitter.set(0,-h-.003,0);
+  }else if(f.type==='ball'){
+   let rad=f.w/2,drop=Math.max(rad+.013,f.h-rad);cyl(g,0,-.006,0,Math.min(rad*.32,.014),.012,m);cyl(g,0,-drop/2,0,.0024,drop,m);cyl(g,0,-drop+rad*.83,0,rad*.25,.011,m);
+   let globe=new T.MeshPhysicalMaterial({color:lum?co:0xe0e1dc,roughness:.32,metalness:0,clearcoat:.35,emissive:co,emissiveIntensity:lum?.8:0});mesh(moving,new T.SphereGeometry(rad,32,20),globe,0,-drop,0);emitter.set(0,-drop-rad,0);
+  }else if(recess){
+   let r=f.w/2,lip=f.type==='recessRim'?r*.76:r*.88;
+   if(f.type==='recessSquare'){let rim=f.w*.065;for(let side of [-1,1]){rounded(g,side*(r-rim/2),.001,0,rim,.004,f.d,m,.0006);rounded(g,0,.001,side*(r-rim/2),f.w-2*rim,.004,rim,m,.0006);box(g,side*(r-rim),.022,0,.005,.04,f.d-2*rim,black);box(g,0,.022,side*(r-rim),f.w-2*rim,.04,.005,black)}}
+   else{shell(g,0,.001,0,r,lip,.004,m,.0006);shell(g,0,.022,0,lip,lip*.83,.039,black);shell(g,0,.005,0,lip*.84,lip*.75,.007,edge)}
+   if(tiltable){moving.position.y=.013;shell(moving,0,.008,0,lip*.73,lip*.61,.019,m);lens(moving,0,-.003,0,lip*.60,em);emitter.set(0,-.005,0)}
+   else{lens(moving,0,.009,0,lip*.69,em);emitter.set(0,-.005,0)}
+  }else if(f.type==='square'){
+   let h=Math.max(.035,f.h-.03),w=f.w,d=f.d;rounded(g,0,-.012,0,.018,.026,.018,m,.001);moving.position.y=-.024;rounded(moving,0,-h/2,0,w,h,d,m,.0016);rounded(moving,0,-h-.0005,0,w*.90,.003,d*.90,black,.0007);lens(moving,0,-h-.002,0,w*.35,em);emitter.set(0,-h-.005,0);
+  }else{
+   let r=f.w/2,h=f.type==='puck'?.036:f.type==='pend'?.13:Math.max(.045,f.h-.035),drop=f.type==='pend'?Math.max(.05,f.h-h):f.type==='puck'?.024:.025;
+   disk(g,0,-.006,0,trackLike?Math.min(.012,r*.72):r*.87,.011,m);disk(g,0,-.012,0,Math.min(r*.62,.011),.003,edge);
+   cyl(g,0,-drop/2,0,f.type==='pend'?.0025:Math.min(.008,r*.4),drop,m);moving.position.y=-drop;
+   if(tiltable){let pin=cyl(g,0,-drop,0,Math.min(.008,r*.44),Math.min(.02,r*1.2),edge);pin.rotation.x=Math.PI/2;for(let side of [-1,1]){let cap=cyl(g,0,-drop,side*Math.min(.010,r*.6),.0035,.0015,black);cap.rotation.x=Math.PI/2}}
+   const wall=Math.min(.002,r*.12),b=Math.min(.0014,r*.08);
+   shell(moving,0,-h/2,0,r,r-wall,h,m,b);
+   disk(moving,0,-.003,0,r-wall,.005,m);
+   shell(moving,0,-h+.006,0,r-wall,r*.73,.012,black,.0007);
+   shell(moving,0,-h+.002,0,r*.95,r*.77,.004,m,.00055);
+   // Set-back faceted optical chamber and a convex lens, not a flat luminous cap.
+   lathe(moving,0,-h+.010,0,[[r*.65,-.006],[r*.56,0],[r*.48,.007],[r*.52,.009]],silver,24);
+   lens(moving,0,-h+.006,0,r*.65,em);
+   emitter.set(0,-h-.003,0);
+  }
+  if(tiltable)moving.rotation.set(0,(a.aim||0)*Math.PI/180,(a.tilt||0)*Math.PI/180,'YZX');
+  if(lum>0&&count<r54PreviewLimit()){let half=Math.min(Math.PI*.48,Math.max(.08,(a.beam||f.beam)*Math.PI/360)),light=new T.SpotLight(co,lum/(2*Math.PI*(1-Math.cos(half))),10,half,.4,2);light.position.copy(emitter);let target=new T.Object3D();target.position.copy(emitter).add(new T.Vector3(0,-3,0));moving.add(light,target);light.target=target;count++}
+  group.add(g);
+ }
 }
 
 /* R55: batched placement, power controls, aiming, and catalog references.
