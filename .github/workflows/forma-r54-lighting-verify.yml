@@ -1,4 +1,4 @@
-name: Lighting R54 geometry verification
+name: Lighting R56 geometry verification
 on:
   workflow_dispatch:
   push:
@@ -30,7 +30,7 @@ jobs:
           await page.goto('http://localhost:8765/editor/forma-lighting-studio-r54.html',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:120000});
           const items=await page.evaluate(()=>window.formaStudio.list.map(v=>({id:v.id,name:v.name,track:v.track})));
-          if(items.length!==31)throw Error('Expected 31 models');
+          if(items.length!==44)throw Error('Expected 44 models');
           for(const f of items){
             const data=await page.evaluate(id=>window.formaStudio.export(id),f.id);
             const bytes=Buffer.from(data);if(bytes.length<100||bytes.toString('ascii',0,4)!=='glTF')throw Error('Invalid GLB: '+f.id);
@@ -45,14 +45,14 @@ jobs:
           await editor.goto('http://localhost:8765/editor/forma-interior-lab.html',{waitUntil:'domcontentloaded'});
           await editor.locator('[data-r29tab="lighting"]').click();
           await editor.getByRole('button',{name:'Трековая система',exact:true}).click();
-          if(await editor.locator('#r54Grid button').count()!==6)throw Error('Track catalog missing');
+          if(await editor.locator('#r54Grid button').count()!==8)throw Error('Track catalog missing');
           await editor.locator('#r54Grid button').nth(2).click();
-          await editor.getByRole('button',{name:'Светильники · 25',exact:true}).click();
-          if(await editor.locator('#r54Grid button').count()!==25)throw Error('Light catalog missing');
+          await editor.getByRole('button',{name:'Светильники · 36',exact:true}).click();
+          if(await editor.locator('#r54Grid button').count()!==36)throw Error('Light catalog missing');
           if(errors.length)throw Error(errors.join('\n'));
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: forma-r54-lighting-models-and-renders
+          name: forma-r56-lighting-models-and-renders
           path: output/
