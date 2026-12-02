@@ -1,0 +1,88 @@
+name: Cedar Editorial 15 Technical Frames
+on:
+  push:
+    branches: [cedar-editorial-blender-15]
+    paths:
+      - '.github/workflows/cedar-editorial-15-frames.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cedar-editorial-15-blender
+          run-id: 46873024923
+          github-token: ${{ github.token }}
+          path: source
+      - name: Install Blender and software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-numpy xvfb xauth libgl1-mesa-dri
+      - name: Export technical camera views only
+        run: |
+          mkdir -p frames
+          cat > /tmp/cedar_views.py <<'PY'
+          import bpy,json,pathlib
+          S=bpy.context.scene
+          S.render.engine='BLENDER_WORKBENCH'
+          sh=S.display.shading
+          sh.light='STUDIO'
+          sh.studio_light='paint.sl'
+          sh.color_type='MATERIAL'
+          sh.show_shadows=False
+          sh.show_cavity=False
+          sh.show_specular_highlight=False
+          sh.show_object_outline=True
+          sh.object_outline_color=(.12,.12,.12)
+          sh.background_type='VIEWPORT'
+          sh.background_color=(.70,.72,.74)
+          S.render.resolution_x=1920
+          S.render.resolution_y=1080
+          S.render.resolution_percentage=100
+          S.render.image_settings.file_format='PNG'
+          S.render.image_settings.color_mode='RGB'
+          S.display.render_aa='8'
+          S.view_settings.view_transform='Standard'
+          shots=json.loads(pathlib.Path('source/camera_prompts.json').read_text())
+          for a in shots:
+              S.frame_set(a['frame'])
+              S.camera=bpy.data.objects[a['camera']]
+              S.render.filepath=str(pathlib.Path('frames',a['camera']+'.png').resolve())
+              bpy.ops.render.render(write_still=True)
+              print('EXPORTED',a['camera'],flush=True)
+          PY
+          xvfb-run -a blender -b source/Cedar_Editorial_15.blend --python-exit-code 1 --python /tmp/cedar_views.py
+          test "$(find frames -name '*.png' | wc -l)" -eq 15
+          cp source/camera_prompts.json source/QA.json frames/
+      - name: Make image contact sheet and HTML catalog
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw,ImageFont
+          import pathlib,json,html
+          p=pathlib.Path('frames'); shots=json.loads((p/'camera_prompts.json').read_text())
+          sheet=Image.new('RGB',(1500,5*340),'#222522')
+          d=ImageDraw.Draw(sheet)
+          f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
+          cards=[]
+          for i,a in enumerate(shots):
+              n=a['camera']+'.png'; im=Image.open(p/n);im.thumbnail((476,268)); x=12+i%3*500;y=12+i//3*340
+              sheet.paste(im,(x,y));d.text((x,y+275),f"{i+1:02} | {a['name']}",font=f,fill='#efefea')
+              d.text((x,y+303),f"{a['lens_mm']} mm | {a['weather']}",font=f,fill='#bbbfb8')
+              cards.append(f'<figure><a href="{n}"><img src="{n}" alt="{html.escape(a["name"])}"></a><figcaption>{i+1:02} · {html.escape(a["name"])} · {a["lens_mm"]} mm</figcaption></figure>')
+          sheet.save(p/'CONTACT_SHEET.jpg',quality=93)
+          (p/'index.html').write_text('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CEDAR | EDITORIAL 15</title><style>body{background:#222522;color:#efefea;font:16px system-ui;margin:24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}figure{margin:0}img{width:100%;border-radius:4px}figcaption{padding:8px 0 16px}</style><h1>CEDAR | EDITORIAL 15</h1><p>Технические кадры Blender, без фотореализма. Зима и синий час задаются в Banana.</p><main>'+''.join(cards)+'</main></html>',encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cedar-editorial-15-images
+          path: frames/
+          if-no-files-found: error
