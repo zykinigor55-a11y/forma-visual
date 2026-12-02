@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R31.1 · FOREST FINISH</title>
+<title>FORMA LANDSCAPE · R31.2 · MATERIAL & LIGHT</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.1 · FOREST FINISH">FORMA<small>LANDSCAPE · R31.1 · FOREST FINISH</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.1 · FOREST FINISH</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.2 · MATERIAL & LIGHT">FORMA<small>LANDSCAPE · R31.2 · MATERIAL & LIGHT</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.2 · MATERIAL & LIGHT</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -3209,6 +3209,7 @@ function rebuild(){
  }});
  window.FORMA_PBR_DIAGNOSTICS=()=>({...pbrStats,sharedLight:scene.userData.formaSharedLightingR257,grassBlades:turfDetail?.userData?.bladeCount||0,solar:{...solarSettings},aoSakuraProfile:scene.userData.formaSakuraR225,adaptive:window.FORMA_ADAPTIVE_LIGHT_R256(),environmentIntensity:scene.environmentIntensity,sunIntensity:scene.getObjectByName('sun')?.intensity,shadowSize:scene.getObjectByName('sun')?.shadow.mapSize.x,hdrSky:!!scene.userData.formaHDRSkyR64,siteShadow:scene.userData.formaSiteShadowR249||null,windPlants:windR74.count,wind:effectiveWindR246(),winterWindOff:winterWindOffR246(),lightProfile:scene.userData.formaLightProfileR235||scene.userData.formaLightProfileR69||null,gtao:!!scene.userData.formaGTAOR66,ssgi:!!scene.userData.formaSSGIR70,atmosphereR70:scene.userData.formaAtmosphereR70||null,photoHDR:!!scene.userData.formaPhotographicHDRR67,oakBark:window.FORMA_OAK_BARK_R67||'loading'});
  if(!treeLineupMode){const seenR258=new Set();root.traverse(n=>{if(!n.isMesh||n.userData?.formaWeatherPreview)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m?.isMeshStandardMaterial||seenR258.has(m))continue;seenR258.add(m);if(m.userData?.formaPBRRoleR63==='glass'){m.envMapIntensity=Math.min(1.10,Math.max(.8,m.envMapIntensity??1));m.roughness=Math.min(.14,Math.max(.035,m.roughness));}else if(m.userData?.formaPBRRoleR63==='bark'){m.envMapIntensity=Math.max(.42,m.envMapIntensity??0);if(doc.atmosphere.season!=='winter'&&!m.userData.formaBarkSoftR266){if(m.normalMap)m.normalScale.multiplyScalar(.82);if(m.bumpMap)m.bumpScale*=.82;m.userData.formaBarkSoftR266=true;}}}});}
+ cedarFinishMaterialsR312();
  applyWetMaterialResponse(root,doc.atmosphere);applyWetLawnR271(turfDetail,doc.atmosphere);
  // R270: remove low-sun self-shadow acne on the thin sheet-metal roof only during precipitation.
  if(doc.atmosphere.weather==='rain')root.traverse(n=>{if(n.isMesh&&/^(alpha-standing-seam-roof-with-openings|alpha-standing-seam-rib)$/.test(n.userData?.architecturePart||''))n.receiveShadow=false;});
@@ -3220,6 +3221,52 @@ function rebuild(){
   const cards=$('#forma-lineup-panel-r74')?.querySelectorAll('[data-test-age]');
   if(cards)applyGrowthCardsR346(cards,'apple',doc.objects.find(o=>o.catalogId==='apple'));
  }
+}
+/* R31.2: local Cedar finish only. Original mesh geometry, albedo, UVs,
+ * roof profile, existing maps, and edited exterior remain untouched. No new passes. */
+function cedarFinishMaterialsR312(){
+ if(!cedarForestSceneV15||!doc.house?.modelKey||!importedHouseModels.has(doc.house.modelKey)||hasExteriorEditsR18(doc.house))return;
+ const host=root.children.find(n=>n.userData?.key==='house:main');
+ if(!host)return;
+ const counts={wood:0,roof:0,skipped:0},seen=new Set(),clamp=THREE.MathUtils.clamp;
+ const woodTag=/(?:\b(?:lafet|laffet|cedar|timber|wood|endgrain|log)\b|ла[ф]+ет|кедр|древес|дерево|бревно|залыск)/i;
+ const roofTag=/(?:metal[-_ ]?tile|roof[-_ ]?(?:tile|metal|sheet|cover|layer|panel|profile)|roofing|metallocherep|металлочереп|кровл|черепиц)/i;
+ const excluded=/(?:glass|glaz|window|pane|plastic|stone|slate|concrete|plinth|foundation|chain|copper|gutter|downpipe|snow|soffit|fascia|trim|flashing|стекл|окн|пластик|сланец|камень|цокол|цеп|мед[ьн]|водосток|подшив|торцевая)/i;
+ host.traverse(n=>{
+  if(!n.isMesh||n.userData?.exteriorPart||n.userData?.editorOnly)return;
+  const mats=Array.isArray(n.material)?n.material:[n.material];
+  for(const m of mats){
+   if(!m?.isMeshStandardMaterial||seen.has(m)||m.transparent||m.transmission>0||m.colorWrite===false)continue;
+   seen.add(m);
+   const primary=[m.name,m.map?.name,m.normalMap?.name,m.roughnessMap?.name].filter(Boolean).join(' ').replace(/_/g,' ');
+   const meshTag=mats.length===1?[n.name,n.userData?.architecturePart].filter(Boolean).join(' ').replace(/_/g,' '):'';
+   const combined=primary+' '+meshTag;
+   if(excluded.test(combined)){counts.skipped++;continue;}
+   const roof=roofTag.test(primary)||(!woodTag.test(primary)&&roofTag.test(meshTag));
+   const wood=!roof&&(woodTag.test(primary)||woodTag.test(meshTag));
+   if(!wood&&!roof){counts.skipped++;continue;}
+   if(roof){
+    // Dark painted steel: dielectric coating over metal, not a chrome mirror.
+    m.roughness=m.roughnessMap?clamp(m.roughness,.72,1):clamp(m.roughness,.32,.43);
+    m.metalness=m.metalnessMap?clamp(m.metalness,.25,.65):.22;
+    m.envMapIntensity=1.12;
+    if(m.isMeshPhysicalMaterial){m.clearcoat=.12;m.clearcoatRoughness=.36;}
+    if(m.normalMap){m.normalScale.x=clamp(m.normalScale.x,-1,1);m.normalScale.y=clamp(m.normalScale.y,-1,1);}
+    counts.roof++;
+   }else{
+    // Matte, lightly finished cedar. Keep the existing grain and hewn bevels.
+    m.metalness=0;
+    m.roughness=m.roughnessMap?clamp(m.roughness,.82,1):clamp(m.roughness,.62,.76);
+    m.envMapIntensity=.86;
+    if(m.isMeshPhysicalMaterial){m.clearcoat=.06;m.clearcoatRoughness=.55;}
+    if(m.normalMap){m.normalScale.x=clamp(m.normalScale.x*1.10,-1,1);m.normalScale.y=clamp(m.normalScale.y*1.10,-1,1);}
+    counts.wood++;
+   }
+   m.needsUpdate=true;
+  }
+ });
+ scene.userData.cedarFinishR312=counts;
+ window.FORMA_CEDAR_FINISH_R312=()=>({...counts,light:scene.userData.formaLightProfileR235});
 }
 function hasExteriorEditsR18(b){const e=b?.exterior;return Boolean(Object.keys(e?.finishes||{}).length||Object.keys(e?.surfaceOverrides||{}).length||e?.parts?.length);}
 function preserveCedarSourceR18(b){return cedarProjectV1&&b===doc.house&&Boolean(b.modelKey)&&b.importSplit!==true&&!hasExteriorEditsR18(b);}
@@ -5988,6 +6035,16 @@ function updateSun(){
    root?.traverse(n=>{if(n.userData.sakuraSunLocalR229){n.userData.sakuraSunLocalR229.value.copy(worldSun).applyQuaternion(n.getWorldQuaternion(new THREE.Quaternion()).invert());n.userData.sakuraSunWeightR229.value=sat(direct*weatherDirect*cloudT);}});
   }
   if(!treeLineupMode)balanceOutdoorLighting(sky,bounced,{snow:snowBounce,weather});
+  // R31.2: sculptural Cedar daylight; keep camera and user sun direction.
+  // Existing sun, sky and environment only: no extra light, cube probe or post-process.
+  if(cedarForestSceneV15&&daylight&&season!=='winter'&&['sunny','overcast','after-rain'].includes(weather)&&state.view!=='2d'){
+   const keyBoost=weather==='overcast'?1.16:1.04;
+   sun.intensity*=keyBoost;sun.userData.formaUncloudedIntensity*=keyBoost;
+   if(sky)sky.intensity*=weather==='overcast'?.94:.90;
+   if(bounced)bounced.intensity*=.90;
+   scene.environmentIntensity*=1.08;
+   renderer.toneMappingExposure*=.97;
+  }
   scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounced?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,cloudT,winterSnow,winterDiffuse};
  }else{
   sun.userData.formaUncloudedIntensity=sun.intensity;
