@@ -1,0 +1,50 @@
+name: Lighting R66 calibrated soft beam verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r66-lighting.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - run: |
+          mkdir -p output
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const p=await b.newPage({viewport:{width:1440,height:1000}});
+          const errors=[];p.on('pageerror',e=>errors.push(e.message));
+          await p.goto('http://localhost:8765/editor/forma-lighting-studio-r66.html');
+          await p.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:120000});
+          for(const id of ['t55n','on-disc','on-panel','on-double','on-gimbal','on-opal']){
+            await p.locator('[data-id="'+id+'"]').click();
+            await p.locator('[data-view="2"]').click();
+            await p.waitForTimeout(300);
+            const result=await p.evaluate(id=>{
+              const f=window.formaStudio.list.find(x=>x.id===id),flux=r60Flux(f,r60Max(f)),phot=r66Photometry(f,f.beam,flux);
+              return {flux,gain:phot.gain,cd:phot.cd,ratio:r66Photometry(f,f.beam,flux/2).cd/phot.cd};
+            },id);
+            if(!Number.isFinite(result.cd)||result.gain>.33||Math.abs(result.ratio-.5)>1e-8)throw Error('Incorrect light calibration '+id);
+            await p.screenshot({path:'output/'+id+'.png'});
+          }
+          let power=await p.locator('#wattsText').textContent();
+          await p.locator('#previewExposure').evaluate(e=>{e.value='35';e.dispatchEvent(new Event('input',{bubbles:true}))});
+          if(await p.locator('#wattsText').textContent()!==power)throw Error('Exposure changed nominal wattage');
+          if(errors.length)throw Error(errors.join('\n'));
+          await b.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r66-soft-light-previews
+          path: output/
