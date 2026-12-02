@@ -9,7 +9,7 @@ import {botanicalPhotoProfile,normalizeFoliagePalette,foliageMaterial,barkRelief
 import {enableBotanicalLod} from './forma-landscape-3d-foliage-lod-r29-frozen.js?v=R23';
 import {createPhotoFoliageTexture} from './forma-landscape-3d-photo-foliage.js?v=R29';
 import {referenceCanopy,speciesGrowthProfile,referenceBranchTips,referenceFoliageDensity,constrainCrownRadius,specimenCrownVariation} from './forma-landscape-3d-reference-canopies.js';
-import {createNativeUnderstory,NATIVE_UNDERSTORY} from './forma-landscape-3d-understory.js?v=R23';
+import {createNativeUnderstory,NATIVE_UNDERSTORY} from './forma-landscape-3d-understory-r29-frozen.js?v=R23';
 export const VEGETATION_SPECIES=Object.freeze({
  ...NATIVE_UNDERSTORY,
  pine:{kind:'pine',density:1750,branches:13,crownStart:.40,leaf:'#507254',bark:'#91674b'},
