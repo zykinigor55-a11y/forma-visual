@@ -1,0 +1,82 @@
+name: Lighting R62 track configuration verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r62-track-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - name: Verify drawing, compatible fixtures, group editing and catalog
+        run: |
+          mkdir -p output
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const b=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const p=await b.newPage({viewport:{width:1440,height:1000}});
+          const errors=[];p.on('pageerror',e=>errors.push(e.message));
+          await p.goto('http://localhost:8765/editor/forma-interior-lab.html',{waitUntil:'domcontentloaded'});
+          await p.locator('[data-r29tab="lighting"]').click();
+          await p.getByRole('button',{name:'Трековая система',exact:true}).click();
+          if(await p.locator('#r54Grid button').count()!==8)throw Error('Missing 8 track profiles');
+          await p.locator('#r54Grid button').nth(6).click();
+          const canvas=await p.locator('#plan').boundingBox();
+          await p.mouse.move(canvas.x+canvas.width*.35,canvas.y+canvas.height*.45);
+          await p.mouse.down();await p.mouse.move(canvas.x+canvas.width*.65,canvas.y+canvas.height*.45,{steps:10});await p.mouse.up();
+          await p.locator('#r61Config').waitFor({state:'visible'});
+          if(await p.locator('.r61Model').count()!==7)throw Error('ORIENT filter failed');
+          await p.locator('.r61Model').nth(0).getByRole('button',{name:'+',exact:true}).click();
+          await p.locator('.r61Model').nth(1).getByRole('button',{name:'+',exact:true}).click();
+          await p.locator('.r61Model').nth(1).getByRole('button',{name:'+',exact:true}).click();
+          if(!(await p.locator('.r61Totals').textContent()).includes('3 шт. · 24 Вт'))throw Error('Incorrect mixed group totals');
+          await p.screenshot({path:'output/track-config.png'});
+          await p.getByRole('button',{name:'Установить / сохранить',exact:true}).click();
+          const placed=await p.evaluate(()=>S.arch.filter(v=>v.kind==='light54').map(v=>({model:v.model,watts:v.watts,t:v.t,trackId:v.trackId})));
+          if(placed.length!==3||new Set(placed.map(a=>a.trackId)).size!==1)throw Error('Mixed placement failed');
+          await p.getByRole('button',{name:'Комплектация трека',exact:true}).click();
+          if(!(await p.locator('.r61Totals').textContent()).includes('3 шт.'))throw Error('Group reload failed');
+          await p.locator('#r61Config').getByRole('button',{name:'Закрыть',exact:true}).click();
+          await p.evaluate(()=>{choose('select');r54Show=true});
+          const rail=await p.evaluate(()=>{let t=S.arch.find(a=>a.kind==='track54');return screen(lerp(t.a,t.b,.97))});
+          await p.mouse.click(canvas.x+rail.x,canvas.y+rail.y);
+          await p.locator('#r61Config').waitFor({state:'visible'});
+          await p.locator('#r61Config').getByRole('button',{name:'Закрыть',exact:true}).click();
+          await p.getByRole('button',{name:'Встроенные светильники',exact:true}).click();
+          if(await p.locator('#r54Grid button').count()!==7)throw Error('Recessed catalog must contain 7 fixtures');
+          await p.locator('#r54Dialog').evaluate(e=>e.close());
+          await p.getByRole('button',{name:'Накладные светильники',exact:true}).click();
+          if(await p.locator('#r54Grid button').count()!==3)throw Error('Surface catalog must contain 3 fixtures');
+          await p.locator('#r54Dialog').evaluate(e=>e.close());
+          const result=await p.evaluate(async()=>{
+            const T=await import('https://esm.sh/three@0.180.0'),g=new T.Group();r54Three(T,g);
+            const a=S.arch.find(v=>v.kind==='light54'),node=g.children.find(n=>n.userData.formaLightId===a.id),moving=node.children.find(n=>n.userData.formaMoving);
+            const box=new T.Box3().setFromObject(moving),center=box.getCenter(new T.Vector3());
+            const c=document.createElement('canvas'),wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0 auto auto 0;width:600px;height:400px;z-index:1000;background:#555';c.style.cssText='display:block;width:600px;height:400px';wrap.append(c);document.body.append(wrap);
+            const cam=new T.PerspectiveCamera(40,1.5,.01,30);cam.position.copy(center).add(new T.Vector3(0,-.18,.45));cam.lookAt(center);cam.updateMatrixWorld(true);
+            const clean=r62LightEditor(T,g,c,cam,()=>{},()=>true);document.getElementById('r62LightToggle').click();
+            for(const type of ['pointerdown','pointerup'])c.dispatchEvent(new PointerEvent(type,{pointerId:1,isPrimary:true,clientX:300,clientY:200,bubbles:true}));
+            const pane=wrap.querySelector('.r62LightPanel'),inputs=[...pane.querySelectorAll('input')];if(inputs.length<6){clean();wrap.remove();throw Error('3D spotlight selection failed: '+pane.textContent)}
+            const watts=inputs[0],temp=inputs[1],tilt=inputs[4];watts.value='3';watts.dispatchEvent(new Event('input'));temp.value='4000';temp.dispatchEvent(new Event('input'));tilt.value='45';tilt.dispatchEvent(new Event('input'));tilt.dispatchEvent(new Event('change'));
+            await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+            let selected=S.arch.find(v=>v.id===a.id),replacement=g.children.find(n=>n.userData.formaLightId===a.id),rotation=replacement.children.find(n=>n.userData.formaMoving).rotation.z;
+            let result={watts:selected.watts,kelvin:selected.kelvin,tilt:selected.tilt,rotation};clean();wrap.remove();return result
+          });
+          if(result.watts!==3||result.kelvin!==4000||result.tilt!==45||Math.abs(result.rotation-Math.PI/4)>.001)throw Error('3D light update failed: '+JSON.stringify(result));
+          if(errors.length)throw Error(errors.join('\n'));
+          await b.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-r62-track-ui
+          path: output/
