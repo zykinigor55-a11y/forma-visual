@@ -1,8 +1,7 @@
 // HSRD-100, Digital Reality Lab (2025), CC BY 4.0.
 // Original LOD2 geometry and photographic diffuse UV texture; converted at load.
 // https://huggingface.co/datasets/digitalrealitylab/HSRD-100
-import * as THREE from 'three';
-import {unzip} from 'three/addons/libs/fflate.module.js';
+// Load browser-only geometry dependencies only when a scan is actually opened.
 const base='https://huggingface.co/datasets/digitalrealitylab/HSRD-100/resolve/main/';
 const dataset='https://huggingface.co/datasets/digitalrealitylab/HSRD-100';
 const rows=[
@@ -36,8 +35,8 @@ async function getZip(url){
  if(cache)try{await cache.put(url,response.clone())}catch{}
  return await response.arrayBuffer();
 }
-function unzipAsync(bytes){return new Promise((resolve,reject)=>unzip(new Uint8Array(bytes),(err,data)=>err?reject(err):resolve(data)))}
-function geometryFromObj(text){
+function unzipAsync(bytes,unzip){return new Promise((resolve,reject)=>unzip(new Uint8Array(bytes),(err,data)=>err?reject(err):resolve(data)))}
+function geometryFromObj(text,THREE){
  const points=[],uvs=[],faces=[];
  for(const line of text.split(/\r?\n/)){
   const a=line.trim().split(/\s+/);if(a[0]==='v')points.push(a.slice(1,4).map(Number));
@@ -53,7 +52,7 @@ function geometryFromObj(text){
  for(const f of faces)for(const [vi,ti] of f){const key=vi+'/'+ti;if(!map.has(key)){map.set(key,position.length/3);position.push(...p[vi-1].toArray());normals.push(...n[vi-1].toArray());uv.push(...uvs[ti-1]);}index.push(map.get(key))}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(position,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeBoundingBox();g.computeBoundingSphere();return g;
 }
-async function photographicTexture(bytes,maxSize){
+async function photographicTexture(bytes,maxSize,THREE){
  const blob=new Blob([bytes],{type:'image/png'}),url=URL.createObjectURL(blob);
  try{
   const img=new Image();img.src=url;await img.decode();
@@ -64,11 +63,12 @@ async function photographicTexture(bytes,maxSize){
  }finally{URL.revokeObjectURL(url)}
 }
 export async function loadHsrdPerson(entry,textureSize=2048,localBytes=null){
- const zip=await unzipAsync(localBytes||await getZip(entry.zip));const keys=Object.keys(zip);
+ const [THREE,{unzip}]=await Promise.all([import('three'),import('three/addons/libs/fflate.module.js')]);
+ const zip=await unzipAsync(localBytes||await getZip(entry.zip),unzip);const keys=Object.keys(zip);
  const obj=keys.find(k=>k.endsWith('.obj')),png=keys.find(k=>/_diffuse\.png$/i.test(k));
  if(!obj||!png)throw Error('В архиве нет OBJ или исходной текстуры');
- const geometry=geometryFromObj(new TextDecoder().decode(zip[obj]));
- const map=await photographicTexture(zip[png],textureSize);
+ const geometry=geometryFromObj(new TextDecoder().decode(zip[obj]),THREE);
+ const map=await photographicTexture(zip[png],textureSize,THREE);
  const mat=new THREE.MeshStandardMaterial({map,roughness:.86,metalness:0,side:THREE.DoubleSide});
  const mesh=new THREE.Mesh(geometry,mat);mesh.castShadow=true;mesh.receiveShadow=true;
  const group=new THREE.Group();group.add(mesh);group.name=entry.scan;group.userData={source:'HSRD-100 / Digital Reality Lab',license:'CC BY 4.0',scan:entry.scan};
