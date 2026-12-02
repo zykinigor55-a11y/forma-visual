@@ -7,6 +7,7 @@ import {masterplanPrompt,perspectiveLandscapePrompt,topDownRoofPrompt} from './f
  * Keeps API keys on the server, not in the browser. Prototype, not public multi-tenant service.
  */
 import http from 'node:http';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {readFile, stat} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
@@ -484,7 +485,90 @@ async function serveCreatureGLB(req,res){
    model:item.id});
  }
 }
+/* R318: private CoreInfra job gateway. Existing API Market routes remain unchanged.
+ * Memory-only on Render Free: survives browser disconnects, not instance restarts.
+ * Never repeat a paid upstream request. One active job, bounded result retention. */
+const coreQueueR318=new Map();
+const CORE_QUEUE_ORIGIN_R318='https://zykinigor55-a11y.github.io';
+const CORE_QUEUE_UPSTREAM_R318='https://forma-visual-api.zykinigor55.workers.dev';
+const CORE_QUEUE_MAX_R318=24*1024*1024,CORE_QUEUE_TTL_R318=60*60*1000;
+let coreQueueBusyR318=false;
+function coreQueueSweepR318(){
+ const now=Date.now();
+ for(const [id,j] of coreQueueR318)if(j.status!=='running'&&j.status!=='queued'&&now-j.updated>CORE_QUEUE_TTL_R318&&j.output){j.output=null;j.status='expired';j.error='Срок хранения результата истёк.';}
+ // Preserve job-ID tombstones for this process. Refuse additional jobs at the bound.
+}
+const coreQueuePublicR318=j=>({jobId:j.id,status:j.status,created:j.created,updated:j.updated,billing:j.billing,error:j.error||null,pollAfterMs:3000});
+function coreQueueJSONR318(res,status,data){
+ if(res.destroyed||res.writableEnded)return;
+ res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':CORE_QUEUE_ORIGIN_R318,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin','X-Content-Type-Options':'nosniff'});
+ res.end(JSON.stringify(data));
+}
+async function runCoreQueueR318(j,body,auth){
+ j.status='running';j.billing='unknown';j.updated=Date.now();
+ try{
+  const response=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/render',{method:'POST',redirect:'error',headers:{Authorization:auth,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(240000)});
+  const raw=await response.text();
+  if(raw.length>40*1024*1024)throw Error('Результат превышает допустимый размер.');
+  const result=JSON.parse(raw);
+  if(!response.ok||!result.images?.[0])throw Error('CoreInfra HTTP '+response.status+' · '+String(result.error||'изображение не получено').slice(0,350));
+  // Retain at most two full images to bound the free instance's memory.
+  const finished=[...coreQueueR318.values()].filter(x=>x.output).sort((a,b)=>a.updated-b.updated);
+  while(finished.length>=2){const old=finished.shift();old.output=null;old.status='expired';old.error='Лимит хранения бесплатного сервера.';}
+  j.output=result;j.status='completed';j.billing='provider_reported';
+ }catch(e){j.status='unknown';j.billing='unknown';j.error='Ответ CoreInfra не сохранён. Проверьте списание; автоматического повтора нет. '+String(e?.message||e).slice(0,350);}
+ finally{j.updated=Date.now();coreQueueBusyR318=false;}
+}
+async function coreQueueHandleR318(req,res){
+ const send=(status,data)=>coreQueueJSONR318(res,status,data);
+ if(req.headers.origin&&req.headers.origin!==CORE_QUEUE_ORIGIN_R318)return send(403,{error:'Origin denied'});
+ if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Origin':CORE_QUEUE_ORIGIN_R318,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin'});return res.end();}
+ coreQueueSweepR318();
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ if(pathname==='/api/queue/status'&&req.method==='GET'){
+  try{const r=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/status',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)}),d=await r.json();return send(200,{ready:r.ok&&d.ready===true&&d.provider==='CoreInfra',provider:'CoreInfra',revision:'R318-render',storage:'volatile',busy:coreQueueBusyR318});}
+  catch{return send(503,{ready:false,provider:'CoreInfra',revision:'R318-render'});}
+ }
+ const match=pathname.match(/^\/api\/queue\/jobs\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})(\/result)?$/i);
+ if(!match)return send(404,{error:'Job not found'});
+ const auth=req.headers.authorization;
+ if(typeof auth!=='string'||!/^Bearer [\x21-\x7e]{1,512}$/.test(auth))return send(401,{error:'Требуется пароль FORMA'});
+ const owner=createHash('sha256').update(auth).digest('hex'),id=match[1].toLowerCase();
+ const old=coreQueueR318.get(id);
+ if(old&&old.owner!==owner)return send(404,{error:'Job not found'});
+ if(req.method==='GET'){
+  if(!old)return send(404,{error:'Задание не найдено. После перезапуска бесплатного сервера результат может быть утрачен.'});
+  if(match[2])return old.status==='completed'&&old.output?send(200,old.output):send(409,coreQueuePublicR318(old));
+  return send(200,coreQueuePublicR318(old));
+ }
+ if(req.method!=='POST'||match[2])return send(405,{error:'Method not allowed'});
+ if(old)return send(202,coreQueuePublicR318(old));
+ if(coreQueueBusyR318||coreQueueR318.size>=2000)return send(429,{error:'Сервер занят или достиг лимита. Платный запрос не отправлен.'});
+ if(Number(req.headers['content-length']||0)>CORE_QUEUE_MAX_R318)return send(413,{error:'Запрос слишком большой. Генерация не запускалась.'});
+ coreQueueBusyR318=true;
+ let accepted=false;
+ try{
+  // Authenticate against the existing Worker before accepting any paid job.
+  const check=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/check',{headers:{Authorization:auth},redirect:'error',signal:AbortSignal.timeout(20000)});
+  if(check.status===401)return send(401,{error:'Неверный пароль FORMA'});
+  const checkData=await check.json();
+  if(!check.ok||checkData.ok!==true||checkData.paid_generation!==false)return send(503,{error:'Бесплатная проверка CoreInfra не пройдена. Платный запрос не отправлен.'});
+  const chunks=[];let size=0;
+  for await(const chunk of req){size+=chunk.length;if(size>CORE_QUEUE_MAX_R318){return send(413,{error:'Запрос слишком большой. Генерация не запускалась.'});}chunks.push(chunk);}
+  const body=Buffer.concat(chunks).toString('utf8');let p;
+  try{p=JSON.parse(body)}catch{return send(400,{error:'Некорректный JSON'});}
+  if(p.landscapeModel!=='nano-banana-2.1'||p.quantity!==1||typeof p.prompt!=='string'||!p.prompt.trim()||p.prompt.length>180000||!p.image||p.precision&&(!p.material||!p.reference)||![p.image,p.material,p.reference].filter(Boolean).every(v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)))return send(400,{error:'Недопустимый запрос. Генерация не запускалась.'});
+  const j={id,owner,status:'queued',billing:'not_dispatched',created:Date.now(),updated:Date.now(),output:null};
+  coreQueueR318.set(id,j);accepted=true;
+  // Continue independently of the browser HTTP response. Exactly one upstream POST.
+  void runCoreQueueR318(j,body,auth);
+  return send(202,coreQueuePublicR318(j));
+ }catch(e){return send(503,{error:'Не удалось принять задание. Проверьте номер задания; не повторяйте автоматически.'});}
+ finally{if(!accepted)coreQueueBusyR318=false;}
+}
+
 const server=http.createServer(async(req,res)=>{
+ if(req.url?.startsWith('/api/queue/')){try{return await coreQueueHandleR318(req,res);}catch(e){return coreQueueJSONR318(res,500,{error:'Ошибка очереди. Проверьте номер задания.'});}}
  if(req.url?.startsWith('/api/creatures/'))return serveCreatureGLB(req,res);
  if(req.url?.startsWith('/api/wan3/'))return wan3Video.handle(req,res);
  if(req.url?.startsWith('/api/wan/'))return wanVideo.handle(req,res);
