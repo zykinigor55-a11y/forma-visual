@@ -327,12 +327,29 @@ function r54Three(T,group,onlyId=null){
          transmission:physical?p.transmission:0,thickness:physical?p.thickness:0,
          attenuationColor:new T.Color(p.attenuationColor),attenuationDistance:p.attenuationDistance,
          transparent:!physical,opacity:physical?1:p.opacity,depthWrite:physical,side:T.FrontSide,
-         clearcoat:physical?0:.85,clearcoatRoughness:.06,envMapIntensity:physical?1.15:1.35
+         clearcoat:physical?0:.92,clearcoatRoughness:.035,envMapIntensity:physical?1.35:2.1
        });
        gm.userData.formaGlass=style||'clear';gm.userData.formaGlassQuality=physical?'physical':'fast';
-       // On touch devices approximate Fresnel edge reflections without an additional transmission render pass.
-       if(!physical){gm.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`float formaFresnel=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),3.0);diffuseColor.a=mix(diffuseColor.a,0.82,formaFresnel*0.68);
-#include <opaque_fragment>`)};gm.customProgramCacheKey=()=> 'forma-glass-fresnel-r74'}
+       // R75: directional reflection of broad windows / narrow softboxes on the curved surface.
+       // No additional render pass in fast mode: specular highlights move with camera and normals.
+       if(!physical){
+         gm.onBeforeCompile=shader=>{
+           shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+             vec3 formaN=normalize(normal);
+             vec3 formaV=normalize(vViewPosition);
+             float formaF=pow(1.0-clamp(abs(dot(formaN,formaV)),0.0,1.0),4.0);
+             vec3 formaR=inverseTransformDirection(reflect(-formaV,formaN),viewMatrix);
+             float formaAz=atan(formaR.z,formaR.x);
+             float formaStripA=exp(-pow(sin(0.5*(formaAz-0.65))*12.0,2.0))*smoothstep(-0.88,-0.48,formaR.y)*(1.0-smoothstep(0.65,0.93,formaR.y));
+             float formaStripB=exp(-pow(sin(0.5*(formaAz-2.7))*19.0,2.0))*smoothstep(-0.72,-0.30,formaR.y)*(1.0-smoothstep(0.63,0.90,formaR.y));
+             float formaWindow=clamp(formaStripA+0.65*formaStripB,0.0,1.0);
+             float formaReflect=clamp(0.10+0.40*formaF+0.78*formaWindow,0.0,0.95);
+             outgoingLight=mix(outgoingLight*0.68+diffuseColor.rgb*0.32,vec3(2.5,2.44,2.34),formaWindow*0.85+formaF*0.10);
+             diffuseColor.a=clamp(diffuseColor.a*0.82+formaReflect*0.62,0.05,0.92);
+             #include <opaque_fragment>`);
+         };
+         gm.customProgramCacheKey=()=> 'forma-glass-reflection-r75';
+       }
        return gm;
      }
      function shade(x,y,z,ww,hh,kind,style){
@@ -343,12 +360,21 @@ function r54Three(T,group,onlyId=null){
        const topR=Math.max(.008,pts[0][0]*.91);
        disk(moving,x,y-.004,z,topR,.008,brass);
        cyl(moving,x,y+.006,z,Math.max(.004,Math.min(.011,topR*.42)),.016,brass);
-       const bulbR=Math.min(R*.24,.022),bulbH=Math.min(hh*.25,.072),bulbMat=new T.MeshStandardMaterial({color:0xe9e5d8,roughness:.43,metalness:0,emissive:co,emissiveIntensity:lum?Math.min(1.4,.28+Math.sqrt(lum/Math.max(1,large?9:1))/32):0});
-       bulbMat.userData.formaShade='inner-diffuser';
-       const tube=kind==='tube'||kind==='ice'||style==='flute';
-       const socketR=Math.max(.004,Math.min(.014,bulbR*.69));cyl(moving,x,y-hh*.095,z,socketR,hh*.17,brass);
-       if(tube){let bar=cyl(moving,x,y-hh*.47,z,Math.max(.004,R*.095),hh*.62,bulbMat);bar.userData.formaInternalDiffuser=true;disk(moving,x,y-hh*.78,z,Math.max(.005,R*.105),.004,brass)}
-       else{let bulb=mesh(moving,new T.SphereGeometry(bulbR,28,18),bulbMat,x,y-hh*.17-bulbH/2,z);bulb.scale.y=Math.max(1,bulbH/(2*bulbR));}
+       // Visible luminous core, independent of the photometric light gain.
+       // Locate it in the wider part of each shade rather than behind the narrow top neck.
+       const tube=kind==='tube'||kind==='ice'||style==='flute',centerT=tube?.47:key==='drop'?.64:key==='flask'?.58:key==='cone'||key==='bell'||key==='cognac'?.53:key==='double'?.70:.47;
+       const bulbR=Math.max(.003,Math.min(R*.24,.022,R*radiusAt(key,centerT)*.50)),bulbH=Math.min(hh*.24,.068);
+       const powerFraction=Math.max(0,Math.min(1,lum/Math.max(1,r60Flux(f,r60Max(f)))));
+       const luminous=lum>0?Math.min(8.5,2.2+5.4*Math.sqrt(powerFraction)):0;
+       const bulbColor=co.clone().lerp(new T.Color(0xffffff),.22);
+       const bulbMat=new T.MeshStandardMaterial({color:0xe9e5d8,roughness:.34,metalness:0,emissive:bulbColor,emissiveIntensity:luminous});
+       bulbMat.userData.formaShade='inner-diffuser';bulbMat.userData.formaBulb=true;
+       const bulbY=y-hh*centerT,topY=tube?y-hh*.16:bulbY+Math.max(bulbR,bulbH/2),socketR=Math.max(.003,Math.min(.012,bulbR*.63,R*radiusAt(key,.03)*.74));
+       cyl(moving,x,(y+topY)/2,z,Math.min(.003,socketR*.5),Math.max(.004,y-topY),brass);
+       cyl(moving,x,topY+.004,z,socketR,.009,brass);
+       if(tube){let bar=cyl(moving,x,bulbY,z,Math.max(.003,R*.095),hh*.60,bulbMat);bar.userData.formaInternalDiffuser=true;bar.userData.formaBulb=true;disk(moving,x,bulbY-hh*.30,z,Math.max(.004,R*.105),.003,brass)}
+       else{let bulb=mesh(moving,new T.SphereGeometry(bulbR,28,18),bulbMat,x,bulbY,z);bulb.scale.y=Math.max(1,bulbH/(2*bulbR));bulb.userData.formaBulb=true;}
+       (moving.userData.r75Emitters??=[]).push([x,bulbY,z]);
        const last=pts[pts.length-1][0];if(['cone','bell','tube','ice','flute'].includes(kind))shell(moving,x,y-hh+.0015,z,last,Math.max(.001,last-.0025),.003,mat,.0006);
      }
      if(!large){
@@ -499,7 +525,7 @@ function r54Three(T,group,onlyId=null){
    let light;
    if(f.type.startsWith('pendant-')){
      let shape=f.type.slice(8),omni=shape.startsWith('glass-')||['silk','oval','candy','rod','bead','beads','cascade','vertical','saber','loop'].includes(shape),updown=['quad','triangle','cell','flat','reflect'].includes(shape);
-     if(omni){light=new T.PointLight(co,phot.point,0,2);light.position.set(0,-f.h*.50,0);moving.add(light)}
+     if(omni){const glass=shape.startsWith('glass-'),sources=moving.userData.r75Emitters,lightColor=glass&&a.previewWhiteBalance?co.clone().lerp(new T.Color(0xffffff),.26):co;light=new T.PointLight(lightColor,phot.point*(glass&&a.previewWhiteBalance?.78:1),0,2);if(sources?.length){let sum=new T.Vector3();for(const p of sources)sum.add(new T.Vector3(...p));light.position.copy(sum.divideScalar(sources.length))}else light.position.set(0,-f.h*.50,0);moving.add(light)}
      else{light=new T.SpotLight(co,phot.cd*(updown?.68:1),0,phot.outer,phot.penumbra,2);light.position.copy(emitter);let target=new T.Object3D();target.position.copy(emitter).add(new T.Vector3(0,-3,0));moving.add(light,target);light.target=target;
        if(updown&&count+1<r54PreviewLimit()){let up=new T.SpotLight(co,phot.cd*.32,0,Math.min(Math.PI*.48,phot.outer),1,2),target=new T.Object3D();up.position.set(0,.01,0);target.position.set(0,2,0);moving.add(up,target);up.target=target;count++}}
    }else if(f.type==='ball'){light=new T.PointLight(co,phot.point,0,2);light.position.set(0,emitter.y+f.w/2,0);moving.add(light)}
