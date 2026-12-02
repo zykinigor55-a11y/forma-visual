@@ -490,6 +490,7 @@ async function serveCreatureGLB(req,res){
  * Never repeat a paid upstream request. One active job, bounded result retention. */
 const coreQueueR318=new Map(),coreQueueTestsR319=new Map();
 const CORE_QUEUE_ORIGIN_R318='https://zykinigor55-a11y.github.io';
+const CORE_QUEUE_ALLOWED_ORIGINS_R344=new Set([CORE_QUEUE_ORIGIN_R318,'https://forma-house11-daylight.onrender.com']);
 const CORE_QUEUE_UPSTREAM_R318='https://forma-visual-api.zykinigor55.workers.dev';
 const CORE_QUEUE_MAX_R318=24*1024*1024,CORE_QUEUE_TTL_R318=60*60*1000;
 let coreQueueBusyR318=false;
@@ -502,7 +503,7 @@ function coreQueueSweepR318(){
 const coreQueuePublicR318=j=>({jobId:j.id,status:j.status,created:j.created,updated:j.updated,billing:j.billing,error:j.error||null,pollAfterMs:3000});
 function coreQueueJSONR318(res,status,data){
  if(res.destroyed||res.writableEnded)return;
- res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':CORE_QUEUE_ORIGIN_R318,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin','X-Content-Type-Options':'nosniff'});
+ res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':CORE_QUEUE_ALLOWED_ORIGINS_R344.has(res.req?.headers?.origin)?res.req.headers.origin:CORE_QUEUE_ORIGIN_R318,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin','X-Content-Type-Options':'nosniff'});
  res.end(JSON.stringify(data));
 }
 async function runCoreQueueR318(j,body,auth){
@@ -522,8 +523,8 @@ async function runCoreQueueR318(j,body,auth){
 }
 async function coreQueueHandleR318(req,res){
  const send=(status,data)=>coreQueueJSONR318(res,status,data);
- if(req.headers.origin&&req.headers.origin!==CORE_QUEUE_ORIGIN_R318)return send(403,{error:'Origin denied'});
- if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Origin':CORE_QUEUE_ORIGIN_R318,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin'});return res.end();}
+ if(req.headers.origin&&!CORE_QUEUE_ALLOWED_ORIGINS_R344.has(req.headers.origin))return send(403,{error:'Origin denied'});
+ if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Origin':CORE_QUEUE_ALLOWED_ORIGINS_R344.has(req.headers.origin)?req.headers.origin:CORE_QUEUE_ORIGIN_R318,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin'});return res.end();}
  coreQueueSweepR318();
  const pathname=new URL(req.url,'http://localhost').pathname;
  if(pathname==='/api/queue/status'&&req.method==='GET'){
