@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R31.4 · SIDE LIGHT</title>
+<title>FORMA LANDSCAPE · R31.5 · FOREST RESTORE</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.4 · SIDE LIGHT">FORMA<small>LANDSCAPE · R31.4 · SIDE LIGHT</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.4 · SIDE LIGHT</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.5 · FOREST RESTORE">FORMA<small>LANDSCAPE · R31.5 · FOREST RESTORE</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.5 · FOREST RESTORE</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -3583,6 +3583,49 @@ function applyAutumnFoliageR91(group,species){
  }});
 }
 
+/* R31.5: Cedar creeping juniper. Real narrow 3D needles, no broadleaf
+ * photo cards, with bounded instancing and the original planted dimensions. */
+function cedarJuniperR315(o){
+ const g=new THREE.Group(),H=Math.max(.22,Number(o.height)||.5),R=Math.max(.15,(Number(o.diameter)||1.8)*.5);
+ const lite=cedarPreviewR29(),arms=lite?14:23,steps=lite?9:15;
+ let seed=2166136261;for(const ch of String(o.id||o.variant||'juniper'))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ const vertices=[];
+ // A terminal spray comprises twelve distinct narrow pointed needles.
+ for(let k=0;k<12;k++){
+  const t=(k/12),az=k*2.399963,cy=Math.cos(az),sy=Math.sin(az);
+  const x=.012*cy,y=t*.068,z=.012*sy,span=.019+rnd()*.013,w=.0013+rnd()*.0009;
+  vertices.push(x-w*sy,y,z+w*cy,x+w*sy,y,z-w*cy,x+cy*span,y+.013,z+sy*span);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();
+ const mat=new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.89,metalness:0,envMapIntensity:.30});
+ const rows=[],low=new THREE.Color('#344b3b'),high=new THREE.Color('#60775c');
+ const v=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),dummy=new THREE.Object3D();
+ for(let i=0;i<arms;i++){
+  const a=i*2.399963+(rnd()-.5)*.24,reach=R*(.66+rnd()*.34),crest=H*(.63+rnd()*.37);
+  for(let j=0;j<steps;j++){
+   const t=(j+.6)/steps,dist=reach*t;
+   const h=Math.max(.025,H*.08+crest*Math.sin(Math.PI*t*.83)*(.76-.25*t));
+   for(let side of [-1,1]){
+    const az=a+side*(.56+rnd()*.50),off=R*(.035+rnd()*.075);
+    const x=Math.cos(a)*dist+Math.cos(az)*off,z=Math.sin(a)*dist+Math.sin(az)*off;
+    if(Math.hypot(x,z)>R)continue;
+    const p=new THREE.Vector3(x,h+(rnd()-.5)*H*.12,z);
+    const d=new THREE.Vector3(Math.cos(az),.24+rnd()*.44,Math.sin(az)).normalize();
+    rows.push({p,d,k:.72+rnd()*.62,c:low.clone().lerp(high,.24+rnd()*.66)});
+   }
+  }
+ }
+ const mesh=new THREE.InstancedMesh(geo,mat,rows.length);
+ for(let i=0;i<rows.length;i++){
+  const q=rows[i];dummy.position.copy(q.p);dummy.quaternion.setFromUnitVectors(up,q.d);
+  const f=Math.max(.7,Math.min(1.45,R/.85))*q.k;dummy.scale.set(f,f,f);dummy.updateMatrix();
+  mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,q.c);
+ }
+ mesh.name='Cedar juniper fine needles';mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+ mesh.castShadow=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();g.add(mesh);
+ g.userData={species:'juniper',physicalHeight:H,crownDiameter:R*2,cedarNeedleJuniperR315:true};return g;
+}
 function drawObject(o,entry,key){
  const p=pos(o.x,o.y),group=entry.group;
  // Licensed nursery-sapling GLBs are not used automatically for mature trees.
@@ -3597,7 +3640,7 @@ function drawObject(o,entry,key){
   const compactSpeciesR29=({'willow-nana':'wild-shrub','ph-fir-sapling':'spruce','thuja-smaragd':'spruce'})[o.catalogId]||o.catalogId;
   // Only preview meshes: preserve original coordinates and saved species. Keep the two hero oaks.
   const protectedOakR29=o.catalogId==='oak'&&(/^cedar-r20-frame-0-|^cedar-r30[89]-frame-/.test(o.id||'')||Number(o.oak?.moss)>=85);
-  if(cedarForestSceneV15&&/^cedar-r31-back-/.test(o.id||'')&&!imported&&['pine','spruce','birch'].includes(o.catalogId)){g=cedarTreeProxyR31(o,o.catalogId,cedarLiteRollback?.24:.42);}else if(cedarPreviewR29()&&!imported&&(!protectedOakR29||gpuRecoveryR140)&&VEGETATION_SPECIES[compactSpeciesR29]){
+  if(cedarForestSceneV15&&o.catalogId==='juniper'&&!imported){g=cedarJuniperR315(o);}else if(cedarForestSceneV15&&/^cedar-r31-back-/.test(o.id||'')&&!imported&&['pine','spruce','birch'].includes(o.catalogId)){g=cedarTreeProxyR31(o,o.catalogId,cedarLiteRollback?.24:.42);}else if(cedarPreviewR29()&&!imported&&(!protectedOakR29||gpuRecoveryR140)&&VEGETATION_SPECIES[compactSpeciesR29]){
     const liteR303=gpuRecoveryR140||graphicsChoiceR105==='eco'||new URLSearchParams(location.search).get('lite')==='1';const framingR303=!liteR303&&o.type==='trees'&&/^forest-r15-(frame|canopy)-[01]$/.test(o.id||'');const q=liteR303?.23:framingR303?.42:o.catalogId==='spruce'?.42:o.catalogId==='pine'?.37:group==='shrubs'?.36:.30;const back=/^cedar-r31-back-/.test(o.id||'');g=group==='trees'&&['pine','spruce','birch'].includes(compactSpeciesR29)?cedarTreeProxyR31(o,compactSpeciesR29,back?.24:q):createVegetation(THREE,{...o,catalogId:compactSpeciesR29},{season:doc.atmosphere.season,quality:q,mode:'standard'});g.userData.formaPreviewOnlyR29=true;
   }else if(cedarForestSceneV15&&o.id?.startsWith('cedar-r19-rosehip-')){g=rosehipR19(THREE,o,doc.atmosphere.season,['after-rain','rain'].includes(doc.atmosphere.weather));}else if((cedarFastPreview||cedarTabletR25&&o.catalogId!=='oak'&&o.catalogId!=='willow-nana')&&!imported&&VEGETATION_SPECIES[o.catalogId]){g=createVegetation(THREE,o,{season:doc.atmosphere.season,quality:cedarTabletR25?.28:.42,mode:'standard'});}else{
   const nativeBirch=o.catalogId==='birch'&&!imported;
@@ -5990,13 +6033,6 @@ function updateSun(){
    root?.traverse(n=>{if(n.userData.sakuraSunLocalR229){n.userData.sakuraSunLocalR229.value.copy(worldSun).applyQuaternion(n.getWorldQuaternion(new THREE.Quaternion()).invert());n.userData.sakuraSunWeightR229.value=sat(direct*weatherDirect*cloudT);}});
   }
   if(!treeLineupMode)balanceOutdoorLighting(sky,bounced,{snow:snowBounce,weather});
-  if(cedarForestSceneV15&&/^cedar-editorial-0[16]$/.test(wildlifeShotR21||'')&&season==='summer'&&weather==='sunny'&&daylight){
-   // Keep physically cast shadows and natural bounce; no extra lights or render passes.
-   sun.shadow.intensity=.98;
-   if(sky)sky.intensity*=.94;
-   scene.environmentIntensity*=.98;
-   if(bounced)bounced.intensity*=.96;
-  }
   scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounced?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,cloudT,winterSnow,winterDiffuse};
  }else{
   sun.userData.formaUncloudedIntensity=sun.intensity;
@@ -8345,32 +8381,11 @@ function mediaSnapV1(){
  return {gradeR26,wildlifeShot:wildlifeShotR21,twoPoint:twoPointR20,position:camera.position.toArray(),target:target.toArray(),lens:18/((16/9)*Math.tan(camera.fov*Math.PI/360)),fov:camera.fov,zoom:camera.zoom,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere},exposure:renderer.toneMappingExposure};
 }
 function mediaLensV1(mm){if(!camera?.isPerspectiveCamera)throw Error('Выберите 3D.');if(!Number.isFinite(mm)||mm<14||mm>135)throw Error('Объектив 14–135 мм.');camera.fov=360/Math.PI*Math.atan(18/((16/9)*mm));camera.updateProjectionMatrix();renderGate.invalidate();}
-/* R31.4: side-key light for the main facade and the close-up of the entrance.
- * Solar azimuth is derived from the house's actual orientation; no mesh changes. */
-function cedarSideLightCameraR314(c){
- if(!cedarForestSceneV15||!/^cedar-editorial-0[16]$/.test(c?.id||'')||c.atmosphere?.season!=='summer'||c.atmosphere?.weather!=='sunny'||c.atmosphere?.time!=='day')return c;
- const b=doc.house,W=doc.site.width,H=doc.site.height,ang=-(b.rotation||0)*Math.PI/180;
- const vx=c.position[0]-(b.x-W/2),vz=c.position[2]-(b.y-H/2),len=Math.hypot(vx,vz)||1;
- const normals=[[Math.sin(ang),Math.cos(ang)],[-Math.sin(ang),-Math.cos(ang)],[Math.cos(ang),-Math.sin(ang)],[-Math.cos(ang),Math.sin(ang)]];
- const n=normals.sort((a,b)=>(b[0]*vx+b[1]*vz-a[0]*vx-a[1]*vz)/len)[0];
- // Camera-right key gives diagonal cross-light on the logs and allows
- // the foreground right oak to cast its shadow across the lawn.
- const normalAz=Math.atan2(n[0],n[1])*180/Math.PI;
- const azimuth=((normalAz+42)%360+360)%360;
- return {...c,solar:{...c.solar,azimuth,elevation:33,strength:1.16,softness:2.45},ambient:{...c.ambient,globalFill:42,clouds:23,cloudDensity:22,cloudTransmission:78},gradeR26:'original',exposure:undefined};
-}
-function migrateCedarSideLightR314(){
- const k=KEY+':media-v1',rev=k+':side-light-r314';if(localStorage.getItem(rev)==='1')return;
- const raw=localStorage.getItem(k);if(!raw)return;
- const cams=JSON.parse(raw);if(!Array.isArray(cams))return;
- const next=cams.map(c=>{const updated=cedarSideLightCameraR314(c);if(updated===c)return c;const {thumb,...rest}=updated;return rest;});
- localStorage.setItem(k+':backup-before-side-light-r314',raw);localStorage.setItem(k,JSON.stringify(next));localStorage.setItem(rev,'1');
-}
-function mediaRestoreV1(c){if(cedarForestSceneV15&&/^cedar-editorial-0[16]$/.test(c?.id||'')&&c.solar?.azimuth==null)c=cedarSideLightCameraR314(c);if(gpuLostR75||!renderer||renderer.getContext().isContextLost()){status('WebGL недоступен. Перезагрузите редактор.');return;}gradeR26=normalizeGradeR27(cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(c.id||'')&&c.atmosphere?.time==='day'&&c.atmosphere?.season==='summer'?'original':c.gradeR26??(cedarForestSceneV15?cameraGradeR27(c):gradeR26));syncGradeR26();if(cedarForestSceneV15){state.selected=null;scene?.traverse(n=>{if(n.userData?.selectionRing)n.visible=false;});renderProps();}wildlifeShotR21=c.wildlifeShot||(/^cedar-editorial-/.test(c.id||'')?c.id:'');syncWildlifeR21();if(typeof c.twoPoint==='boolean'){twoPointR20=c.twoPoint;syncTwoPointR20();}
+function mediaRestoreV1(c){if(gpuLostR75||!renderer||renderer.getContext().isContextLost()){status('WebGL недоступен. Перезагрузите редактор.');return;}gradeR26=normalizeGradeR27(cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(c.id||'')&&c.atmosphere?.time==='day'&&c.atmosphere?.season==='summer'?'original':c.gradeR26??(cedarForestSceneV15?cameraGradeR27(c):gradeR26));syncGradeR26();if(cedarForestSceneV15){state.selected=null;scene?.traverse(n=>{if(n.userData?.selectionRing)n.visible=false;});renderProps();}wildlifeShotR21=c.wildlifeShot||(/^cedar-editorial-/.test(c.id||'')?c.id:'');syncWildlifeR21();if(typeof c.twoPoint==='boolean'){twoPointR20=c.twoPoint;syncTwoPointR20();}
  const stayWalk=state.view==='walk'&&c.position[1]-terrainAt(c.position[0],c.position[2])<3;if(!stayWalk&&state.view!=='3d')setView('3d');
  if(c.atmosphere){const sig=a=>JSON.stringify([a?.season,a?.weather,a?.time,a?.effects,a?.interior]);const changed=cedarLiteRollback?sig(doc.atmosphere)!==sig(c.atmosphere):JSON.stringify(doc.atmosphere)!==JSON.stringify(c.atmosphere);doc.atmosphere=JSON.parse(JSON.stringify(c.atmosphere));solarSettings=normalizeSolarSettings(c.solar||{},doc.atmosphere.time);sceneAtmosphere=normalizeSceneAtmosphere(c.ambient);syncSolarControls();syncAtmosphereControls();if(changed){cedarCameraSwitchR31=cedarLiteRollback;try{rebuild();}finally{cedarCameraSwitchR31=false;}}updateSun();syncQuickClimateControls();syncNightHomeControls();syncPanoramaR193();}
  camera.position.fromArray(c.position);controls.target.fromArray(c.target);camera.zoom=c.zoom||1;if(Number.isFinite(c.fov))camera.fov=c.fov;else mediaLensV1(c.lens||35);camera.updateProjectionMatrix();camera.lookAt(controls.target);if(stayWalk){const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');walkYaw=e.y;walkPitch=e.x;walkFocalLength=Math.max(14,Math.min(85,Math.round(c.lens||24)));applyWalkLens();}else controls.update();if(Number.isFinite(c.exposure))renderer.toneMappingExposure=c.exposure;if(cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(c.id||'')&&doc.atmosphere.time==='day'&&doc.atmosphere.season!=='winter'){
- const sideR314=cedarSideLightCameraR314(c);if(sideR314!==c){solarSettings=normalizeSolarSettings(sideR314.solar,doc.atmosphere.time);sceneAtmosphere=normalizeSceneAtmosphere(sideR314.ambient);}else{sceneAtmosphere.globalFill=34;if(doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'){solarSettings.strength=1.12;solarSettings.elevation=40;solarSettings.softness=3.1;sceneAtmosphere.clouds=24;sceneAtmosphere.cloudDensity=22;}}syncSolarControls();syncAtmosphereControls();updateSun();
+ sceneAtmosphere.globalFill=34;if(doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'){solarSettings.strength=1.12;solarSettings.elevation=40;solarSettings.softness=3.1;sceneAtmosphere.clouds=24;sceneAtmosphere.cloudDensity=22;}syncSolarControls();syncAtmosphereControls();updateSun();
  }if(cedarForestSceneV15){clearanceR26(THREE,root,doc,camera,wildlifeShotR21);cedarClearFacadeR31(camera);}syncCameraHeight();renderGate.invalidate();
 }
 if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
@@ -8399,7 +8414,17 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  }
  const changedPondR26=cedarWaterR26(doc,KEY),changedCamR26=cedarCamerasR26(doc,KEY,defaults);let cams26=defaults;try{cams26=JSON.parse(localStorage.getItem(cameraKey)||'[]')}catch{}const changedWildR26=wildlifeR26(doc,extra,EXTRA,cams26),changedFinishR308=cedarForestFinishR308(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedFrameR309=cedarFrameRepairR309(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedDroneR31=cedarDroneForestR31(Array.isArray(cams26)&&cams26.length?cams26:defaults);if(cedarSpruceFrameR313(Array.isArray(cams26)&&cams26.length?cams26:defaults)||changedDroneR31||changedFrameR309||changedFinishR308||changedR19||changedR20||changedR21||changedR23||removedSquirrelR24||changedPondR26||changedCamR26||changedWildR26){rebuild();renderProps();}let saved=[];try{saved=JSON.parse(localStorage.getItem(cameraKey)||'[]')}catch{}if(!Array.isArray(saved))saved=[];if(defaults.some(c=>!saved.some(old=>old?.id===c.id))){try{localStorage.setItem(cameraKey+':backup-before-cam11-repair',JSON.stringify(saved));localStorage.setItem(cameraKey,JSON.stringify([...defaults.map(c=>saved.find(old=>old?.id===c.id)||c),...saved.filter(c=>c?.id&&!defaults.some(d=>d.id===c.id))]));}catch(err){console.warn('Camera storage repair failed',err)}}}
  if(cedarForestSceneV15)try{migrateCamerasR27(KEY)}catch(e){console.warn('Camera preset migration skipped',e);}
- if(cedarForestSceneV15)try{migrateCedarSideLightR314()}catch(e){console.warn('Cedar side light preset',e);}
+ if(cedarForestSceneV15)try{
+  const k=KEY+':media-v1',rev=k+':restore-light-r315',raw=localStorage.getItem(k),old=localStorage.getItem(k+':backup-before-side-light-r314');
+  if(localStorage.getItem(rev)!=='1'&&raw&&old){
+   const cams=JSON.parse(raw),previous=JSON.parse(old);
+   if(Array.isArray(cams)&&Array.isArray(previous)){
+    const restored=cams.map(cam=>{if(!/^cedar-editorial-0[16]$/.test(cam.id||''))return cam;const p=previous.find(v=>v.id===cam.id);if(!p)return cam;const {thumb,...rest}=cam;return {...rest,solar:p.solar,ambient:p.ambient,gradeR26:p.gradeR26,exposure:p.exposure};});
+    localStorage.setItem(k+':backup-before-restore-light-r315',raw);localStorage.setItem(k,JSON.stringify(restored));localStorage.setItem(rev,'1');
+   }
+  }
+ }catch(e){console.warn('Cedar restore approved light',e);}
+
  const defaults=()=>cedarForestSceneV15?editorialR19(doc,cedarEditorialCamerasR16(doc)).map(c=>({...c,gradeR26:cameraGradeR27(c)})):cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
  if(cedarProjectV1){$('#formaPlanSwitch').href='forma-landscape-2d.html?project=cedar-garden&v=media4';if(cedarForestSceneV15){$('#formaPlanSwitch').href='forma-landscape-3d.html?project=cedar-garden&direct=1';$('#formaPlanSwitch').textContent='Исходный сад';$('#formaPlanSwitch').title='Вернуться в исходную сцену без изменений';}let first=defaults()[0];try{if(cedarForestSceneV15){first=JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]').find(c=>c.id==='cedar-editorial-01')||first;}}catch{}mediaRestoreV1(first);if(cedarFastPreview)status('Облегчённый обзор Cedar · для детального рендера откройте полную сцену');}
  if(cedarForestSceneV15){const replaceHouse=document.createElement('button');replaceHouse.type='button';replaceHouse.textContent='Заменить дом';replaceHouse.title='Импорт исходного GLB или FBX';replaceHouse.onclick=()=>{state.selected='house:main';const input=$('#customHouseGlb');if(!input.disabled)input.click();};$('#pathTraceR72Button').before(replaceHouse);
