@@ -8594,7 +8594,7 @@ function house11Grove(){
  make('Reference live oak · airy olive foliage',lp,lc,li,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide,envMapIntensity:.20}));
  return group;
 }
-const house11CameraSpecs=()=>[
+function house11CameraSpecs(){return [
  {id:'h11-front-left',name:'01 · Передний левый',position:[-15.5,1,24.5],target:[0,2.65,1],lens:32},
  {id:'h11-front-right',name:'02 · Передний правый',position:[15.5,1,24.5],target:[0,2.65,1],lens:32},
  {id:'h11-back-left',name:'03 · Задний левый',position:[-15.8,1,-21.5],target:[0,2.65,0],lens:32},
@@ -8602,7 +8602,7 @@ const house11CameraSpecs=()=>[
  {id:'h11-canopy',name:'05 · Под аркой дубов',position:[-3.4,1,23],target:[0,3.05,1.5],lens:32},
  {id:'h11-path',name:'06 · Вдоль дорожки',position:[4.5,1,17.3],target:[-1.0,2.3,3.5],lens:35},
  {id:'h11-detail',name:'07 · Вход и фактура',position:[-5.1,1,12.8],target:[-1.1,2.05,5.15],lens:45}
-];
+];}
 function house11MediaDefaults(){return house11CameraSpecs().map(c=>({...c,fov:THREE.MathUtils.radToDeg(2*Math.atan(36/(2*c.lens*(16/9)))),aspect:'16:9',twoPoint:true,zoom:1,gradeR26:'original',atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere},exposure:renderer?.toneMappingExposure||1}));}
 function house11DaylightR3(){if(doc.atmosphere.time!=='day'||doc.atmosphere.weather!=='sunny')return;const sun=scene.getObjectByName('sun'),sky=scene.getObjectByName('forma-sky-fill'),bounce=scene.getObjectByName('forma-bounced-fill');if(!sun)return;
  sun.color.set('#fff4e7');sun.intensity=3.55*solarSettings.strength;sun.userData.formaUncloudedIntensity=sun.intensity;sun.shadow.intensity=1;const fill=THREE.MathUtils.clamp(sceneAtmosphere.globalFill/100,.15,1.2);if(sky){sky.color.set('#d6e2f3');sky.groundColor.set('#68675c');sky.intensity=.16+fill*.68;}if(bounce){bounce.color.set('#e3d9c8');bounce.intensity=fill*.18;}scene.environmentIntensity=.25;renderer.toneMappingExposure=.96;renderer.shadowMap.enabled=true;const sh=sun.shadow,cap=renderer.capabilities.maxTextureSize,n=Math.min(cap,window.innerWidth<=850?2048:4096);if(sh.mapSize.x!==n){sh.map?.dispose();sh.map=null;sh.mapSize.set(n,n);}
