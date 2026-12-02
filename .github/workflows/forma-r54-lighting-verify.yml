@@ -1,4 +1,4 @@
-name: Lighting R57 mounting and illumination verification
+name: Lighting R59 soft photometry and product card verification
 on:
   workflow_dispatch:
   push:
@@ -28,7 +28,7 @@ jobs:
           const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           const page=await browser.newPage({viewport:{width:1440,height:1000}});
           page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
-          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r54.html',{waitUntil:'domcontentloaded'});
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r59.html?renderCards=1',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:120000});
           const items=await page.evaluate(()=>window.formaStudio.list.map(v=>({id:v.id,name:v.name,track:v.track})));
           if(items.length!==44)throw Error('Expected 44 models');
@@ -41,7 +41,13 @@ jobs:
           }
           await fs.writeFile('output/models.json',JSON.stringify(items,null,2));
           await page.screenshot({path:'output/studio.png',fullPage:true});
-          await page.locator('#mode').click();
+          await page.locator('[data-view="2"]').click();
+          await page.waitForTimeout(350);
+          if(await page.locator('[data-view="2"]').getAttribute('aria-pressed')!=='true')throw Error('Light preview did not switch');
+          await page.locator('#light').uncheck();
+          if(await page.locator('#lightLabel').textContent()!=='Свет выключен')throw Error('Light switch failed');
+          await page.locator('#light').check();
+          await page.waitForTimeout(350);
           await page.screenshot({path:'output/light-pool.png'});
           await page.locator('#filter').selectOption('all');
           await page.screenshot({path:'output/all-cards.png',fullPage:true});
@@ -59,20 +65,20 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: forma-r57-lighting-models-and-renders
+          name: forma-r59-lighting-models-and-renders
           path: output/
       - name: Publish verified static card images
         if: github.ref == 'refs/heads/gh-pages'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p editor/assets/lighting-r57
-          cp output/cards/*.webp editor/assets/lighting-r57/
+          mkdir -p editor/assets/lighting-r59
+          cp output/cards/*.webp editor/assets/lighting-r59/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add editor/assets/lighting-r57
+          git add editor/assets/lighting-r59
           if ! git diff --cached --quiet; then
-            git commit -m "Publish verified R57 lighting card renders"
+            git commit -m "Publish verified R59 lighting card renders"
             git pull --rebase origin gh-pages
             git push origin HEAD:gh-pages
             gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages rebuild request unavailable; static cards committed."
