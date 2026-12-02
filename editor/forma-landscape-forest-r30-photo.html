@@ -3077,7 +3077,7 @@ var cedarProxyCacheR31,cedarCameraSwitchR31;
 function cedarProxyClearR31(){
  if(!cedarProxyCacheR31)return;
  const geos=new Set(),mats=new Set();
- for(const g of cedarProxyCacheR31.values())g.traverse(n=>{if(n.geometry)geos.add(n.geometry);for(const m of Array.isArray(n.material)?n.material:[n.material])if(m)mats.add(m);});
+ for(const g of cedarProxyCacheR31.values())g.traverse(n=>{if(n.isInstancedMesh)n.dispose?.();if(n.geometry)geos.add(n.geometry);for(const m of Array.isArray(n.material)?n.material:[n.material])if(m)mats.add(m);});
  for(const g of geos)g.dispose();for(const m of mats)m.dispose();cedarProxyCacheR31.clear();
 }
 function cedarTreeProxyR31(o,species,quality){
@@ -3142,7 +3142,7 @@ function rebuild(){
  const adaptive=vegetationQuality(window.innerWidth,currentPlantCount,state.view);
  currentPlantQuality=Math.max(currentPlantCount<=14?.85:.65,adaptive);
  if(renderer?.shadowMap)renderer.shadowMap.needsUpdate=true;
- while(root.children.length){const o=root.children[0];root.remove(o);(o.userData?.textures||[]).forEach(t=>t.dispose());o.traverse(n=>{if(n.userData?.textures)n.userData.textures.forEach(t=>t.dispose());if(n.geometry&&!n.userData?.bundledSharedGeometry)n.geometry.dispose();for(const mat of (Array.isArray(n.material)?n.material:[n.material]))mat?.dispose?.()})}
+ while(root.children.length){const o=root.children[0];root.remove(o);(o.userData?.textures||[]).forEach(t=>t.dispose());o.traverse(n=>{if(n.userData?.textures)n.userData.textures.forEach(t=>t.dispose());if(n.isInstancedMesh)n.dispose?.();if(n.geometry&&!n.userData?.bundledSharedGeometry)n.geometry.dispose();for(const mat of (Array.isArray(n.material)?n.material:[n.material]))mat?.dispose?.()})}
  cedarProxyClearR31();if(cedarLiteRollback)renderer?.renderLists?.dispose();pickables=[];botanicalGroups.length=0;adaptivePlantGroupsR142.length=0;lastBotanicalLodAt=0;shadowedGardenLights=0;
  const w=doc.site.width,h=doc.site.height;
  // The ground is an unbroken square around the measured parcel. An irregular
