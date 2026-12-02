@@ -1,0 +1,71 @@
+name: Lighting R70 luminous shade verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r70-shades.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - run: |
+          mkdir -p output
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:1280,height:900}});
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r70.html');
+          await page.waitForFunction(()=>document.querySelector('#viewer').dataset.live==='true',{},{timeout:90000});
+          const results=await page.evaluate(()=>{
+            const out=[];
+            for(const id of ['p-silka','p-silka-mini','p-seta','p-caramela','p-fiore','on-opal','p-pipe']){
+              const f=window.formaStudio.list.find(x=>x.id===id);
+              if(!f)throw Error('Missing fixture '+id);
+              const measure=(on,watt,temp)=>{
+                const g=window.formaStudio.build(f,false,{on,watt,temp});let shade=[],lights=0,metal=0;
+                g.traverse(n=>{if(n.isLight)lights++;if(n.isMesh){for(const m of [].concat(n.material)){if(m.userData.formaShade)shade.push({kind:m.userData.formaShade,intensity:m.emissiveIntensity,color:m.emissive.toArray()});if(m.metalness>.3&&m.emissiveIntensity&&m.emissive?.getHex()!==0)metal++}}});
+                return {shade,lights,metal};
+              };
+              const on=measure(true,f.power,3000),off=measure(false,f.power,3000),dim=measure(true,Math.max(1,f.power/4),3000),cool=measure(true,f.power,5000);
+              if(id!=='p-pipe'){
+                if(!on.shade.length||!on.shade.every(v=>v.intensity>0))throw Error('Dark diffuser '+id);
+                if(off.shade.some(v=>v.intensity!==0)||off.lights)throw Error('Off diffuser still glowing '+id);
+                if(!(dim.shade[0].intensity<on.shade[0].intensity))throw Error('Dimming failed '+id);
+                if(JSON.stringify(cool.shade[0].color)===JSON.stringify(on.shade[0].color))throw Error('Kelvin failed '+id);
+              }
+              if(on.metal)throw Error('Metal emits light '+id);
+              out.push({id,on:on.shade[0],off:off.shade[0],dim:dim.shade[0],cool:cool.shade[0],lights:on.lights});
+            }
+            return out;
+          });
+          await fs.writeFile('output/shades.json',JSON.stringify(results,null,2));
+          console.log(JSON.stringify(results));
+          for(const [id,cat] of [['p-silka','pend-large'],['p-silka-mini','pend-small'],['p-seta','pend-large'],['p-caramela','pend-large'],['on-opal','on']]){
+            await page.locator('#filter').selectOption(cat);
+            await page.locator('[data-id="'+id+'"]').click();
+            await page.locator('[data-view="2"]').click();
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'output/'+id+'-on.png'});
+            await page.locator('#lightRow').click();
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'output/'+id+'-off.png'});
+            await page.locator('#lightRow').click();
+          }
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r70-shade-on-off
+          path: output/
