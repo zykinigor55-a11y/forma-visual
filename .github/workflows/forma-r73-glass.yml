@@ -1,0 +1,115 @@
+name: Lighting R73 corrected glass and card pixel audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r73-glass.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - run: |
+          mkdir -p output/models output/cards output/previews
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:1440,height:1000}});
+          const errors=[];page.on('pageerror',e=>errors.push(e.message));
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r73.html?renderCards=1&pendants=1&glass=1');
+          await page.waitForFunction(()=>document.querySelector('#viewer').dataset.live==='true',{},{timeout:360000});
+          const items=await page.evaluate(()=>window.formaStudio.list.filter(f=>f.id.startsWith('pg-')));
+          if(items.length!==30||items.filter(f=>f.series==='pend-small').length!==15)throw Error('Incorrect glass count');
+          const audit=await page.evaluate(()=>{
+            let results=[];
+            for(const f of window.formaStudio.list.filter(f=>f.id.startsWith('pg-'))){
+              const g=window.formaStudio.build(f,false,{on:true,watt:f.power,temp:3000});
+              let shades=0,emitters=0,lights=0,anchors=0,cables=0,triangles=0;
+              g.traverse(n=>{if(n.userData.formaGlassShade)shades++;if(n.userData.r68Anchors)anchors+=n.userData.r68Anchors.length;if(n.userData.r68Part==='suspension')cables++;if(n.isLight)lights++;if(n.isMesh){triangles+=(n.geometry.index?.count||n.geometry.attributes.position.count)/3;for(const m of [].concat(n.material)){if(m.userData.formaShade&&m.emissiveIntensity>0)emitters++}}});
+              if(!shades||!emitters||lights!==1||!anchors||anchors!==cables)throw Error('Invalid glass assembly '+f.id+' '+JSON.stringify({shades,emitters,lights,anchors,cables}));
+              if(f.series==='pend-large'&&shades<5)throw Error('Missing shades '+f.id);
+              results.push({id:f.id,shades,emitters,lights,anchors,triangles:Math.round(triangles)});
+              const geos=new Set(),mats=new Set();g.traverse(n=>{if(n.isMesh){geos.add(n.geometry);[].concat(n.material).forEach(m=>mats.add(m))}});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());
+            }
+            return results;
+          });
+          await fs.writeFile('output/audit.json',JSON.stringify(audit,null,2));
+          console.log(JSON.stringify(audit));
+          for(const f of items){
+            const data=await page.evaluate(id=>window.formaStudio.export(id),f.id);
+            const bytes=Buffer.from(data);
+            if(bytes.length<1000||bytes.toString('ascii',0,4)!=='glTF')throw Error('Invalid GLB: '+f.id);
+            await fs.writeFile('output/models/'+f.id+'.glb',bytes);
+            const img=await page.locator('[data-id="'+f.id+'"] img').getAttribute('src');
+            if(!img.startsWith('data:image/webp'))throw Error('Missing render '+f.id);
+            await fs.writeFile('output/cards/'+f.id+'.webp',Buffer.from(img.split(',')[1],'base64'));
+          }
+          // Check actual thumbnail pixels, not merely the existence of image bytes.
+          const cards=await page.evaluate(async()=>{
+            const out=[];
+            for(const f of window.formaStudio.list.filter(f=>f.id.startsWith('pg-'))){
+              const im=document.querySelector('[data-id="'+f.id+'"] img');await im.decode();
+              const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
+              const w=c.width,h=c.height,d=ctx.getImageData(0,0,w,h).data,bg=[d[0],d[1],d[2]];let n=0,minX=w,minY=h,maxX=0,maxY=0;
+              for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=(y*w+x)*4,diff=Math.max(Math.abs(d[k]-bg[0]),Math.abs(d[k+1]-bg[1]),Math.abs(d[k+2]-bg[2]));if(diff>15){n++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}}
+              out.push({id:f.id,width:w,height:h,coverage:n/(w*h),bounds:[minX,minY,maxX,maxY]});
+            }
+            return out;
+          });
+          await fs.writeFile('output/card-pixel-audit.json',JSON.stringify(cards,null,2));
+          console.log(JSON.stringify(cards));
+          for(const c of cards){if(c.coverage<.005||c.coverage>.78||c.bounds[0]<5||c.bounds[1]<5||c.bounds[2]>c.width-6||c.bounds[3]>c.height-6)throw Error('Blank or cropped thumbnail '+JSON.stringify(c))}
+          await fs.writeFile('output/manifest.json',JSON.stringify(items,null,2));
+          await page.locator('#filter').selectOption('glass');
+          if(await page.locator('#grid button:not([hidden])').count()!==30)throw Error('Glass filter');
+          for(const id of ['pg-s-smoke','pg-s-opal','pg-s-ribbed','pg-l-ring','pg-l-waterfall','pg-l-branch']){
+            await page.locator('[data-id="'+id+'"]').click();
+            await page.locator('[data-view="0"]').click();
+            await page.screenshot({path:'output/previews/'+id+'-model.png'});
+            await page.locator('[data-view="2"]').click();
+            await page.screenshot({path:'output/previews/'+id+'-light.png'});
+          }
+          const live=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true});
+          await live.goto('http://localhost:8765/editor/forma-lighting-studio-r73.html');
+          await live.waitForFunction(()=>document.querySelector('#viewer').dataset.live==='true',{},{timeout:90000});
+          await live.locator('#filter').selectOption('pend-small');
+          if(await live.locator('#grid button:not([hidden])').count()!==25)throw Error('Small count');
+          await live.locator('[data-id="pg-s-smoke"]').click();
+          await live.locator('#filter').selectOption('pend-large');
+          if(await live.locator('#grid button:not([hidden])').count()!==40)throw Error('Large count');
+          await live.locator('[data-id="pg-l-waterfall"]').click();
+          await live.screenshot({path:'output/previews/tablet-live.png'});
+          if(errors.length)throw Error(errors.join('\n'));
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r73-glass-models-cards
+          path: output/
+      - name: Publish rendered product cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p editor/assets/lighting-r73
+          cp output/cards/*.webp editor/assets/lighting-r73/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/lighting-r73
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish R73 glass collection geometry renders"
+            git pull --rebase origin gh-pages
+            git push origin HEAD:gh-pages
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages rebuild request unavailable"
+          fi
