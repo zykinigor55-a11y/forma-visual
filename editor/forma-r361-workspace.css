@@ -1,0 +1,53 @@
+
+/* FORMA R36.1 presentation-only responsive workspace */
+#r361Top,#r361Primary,#r361PanelMenu{display:none}
+body.r361-clean #motionPanelR156{background:#282b2e;border-color:#786b58;color:#eae6de}
+body.r361-clean #motionPanelR156 small{color:#b9bebc}
+body.r361-clean #motionPanelR156 .motion-record{background:#d0b58b;color:#242628;border-color:#d0b58b}
+#r361PanelMenu:not([hidden]){display:grid;gap:8px;position:fixed;z-index:10020;left:8px;right:8px;bottom:calc(118px + env(safe-area-inset-bottom,0px));max-height:65dvh;overflow:auto;background:#282b2e;color:#eae6de;border:1px solid #786b58;border-radius:14px;padding:12px;box-shadow:0 10px 32px #0005}
+#r361PanelMenu .r361-menu-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#r361PanelMenu .r361-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#r361PanelMenu button{min-height:44px;font-size:13px;white-space:normal}
+.r361-icon{width:19px;height:19px;flex:none;display:block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#r361Primary button,#r361Top button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:40px;padding:5px 6px;font-size:11px;white-space:nowrap;border-radius:9px}
+#r361Top .r361-brand{display:flex;flex-direction:column;min-width:0;margin-right:auto;letter-spacing:.13em;color:#d5bf99;font-weight:750;font-size:15px;line-height:1.12}
+#r361Top .r361-brand small{font-size:9px;letter-spacing:.05em;color:#a9a9a6;font-weight:500}
+#r361Top .r361-view{display:flex;gap:2px;padding:2px;border:1px solid #575b5d;border-radius:9px}
+#r361Top .r361-view button{min-height:34px;border:0;padding:5px 8px}
+#r361Top [aria-pressed=true],#r361Primary [data-r361="render"]{background:#d0b58b!important;color:#242628!important;border-color:#d0b58b!important}
+#r361Primary [data-r361="cinema"]{color:#d5bf99;border-color:#89795f}
+@media(min-width:851px){
+ body.r361-clean #r361Primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:4px;width:min(460px,55%);z-index:12;border:1px solid #6a6256;border-radius:11px;background:#25282be8}
+ body.r361-clean[data-presentation=true] #r361Primary,body.r361-clean.forma-render-clean-r293 #r361Primary{display:none!important}
+ body.r361-clean #r361PanelMenu:not([hidden]){left:50%;right:auto;transform:translateX(-50%);bottom:76px;width:min(420px,90vw)}
+}
+@media(max-width:850px){
+ body.r361-clean #shell>header{min-height:52px!important;height:auto!important;padding:5px 7px!important;display:flex!important;flex-wrap:nowrap!important;gap:0!important}
+ body.r361-clean #shell>header>:not(#r361Top){display:none!important}
+ body.r361-clean #r361Top{display:flex;flex:1;min-width:0;align-items:center;gap:4px}
+ body.r361-clean #r361Top>button{min-width:39px;min-height:40px;padding:4px}
+ body.r361-clean #r361Top .r361-view{flex:none}
+ body.r361-clean #r361Primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:absolute;left:7px;right:7px;bottom:calc(67px + env(safe-area-inset-bottom,0px));z-index:36;padding:4px;background:#25282bee;border:1px solid #67645b;border-radius:11px}
+ body.r361-clean #r361Primary button{min-height:42px;gap:3px;font-size:11px}
+ body.r361-clean #r361Primary button .r361-icon{width:16px;height:16px}
+ body.r361-clean #atelierNavP47{z-index:36}
+ body.r361-clean #atelierCameraP47{display:none!important}
+ body.r361-clean :is(#sceneCameraCycle,#alphaSceneButton,#formaPresentationOpen,#formaAppearanceR253,#mobileMotionR172,#lawnShortcutR92){display:none!important}
+ body.r361-clean #house11DockR4{bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 14px)!important;width:min(700px,calc(100vw - 14px))!important;z-index:38!important}
+ body.r361-clean #house11DockR4[data-collapsed=true]{display:none!important}
+ body.r361-clean #house11DockBodyR353{max-height:52dvh!important}
+ body.r361-clean #sceneClimatePanel:not([hidden]){bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;max-height:min(60dvh,calc(100dvh - 180px))!important;z-index:39!important}
+ body.r361-clean #sceneClimateBody{max-height:42dvh!important;overflow:auto!important}
+ body.r361-clean #liveAtmospherePanelR267:not([hidden]),body.r361-clean #lawnSettingsR92{bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;max-height:60dvh!important;z-index:39!important}
+ body.r361-clean #lawnSettingsR92{width:calc(100% - 14px)!important}
+ body.r361-clean[data-mobile-panel=tools] #left,body.r361-clean[data-mobile-panel=details] #right,body.r361-clean #atelierMoreP47{bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;max-height:56dvh!important}
+ body.r361-clean #motionPanelR156:not([hidden]){bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;max-height:60dvh!important}
+ body.r361-clean #motionPanelR156[data-recording=true]{bottom:12px!important}
+ body.r361-clean #status{bottom:calc(125px + env(safe-area-inset-bottom,0px))!important;max-width:90%}
+ body.r361-clean #mobileTerrainDock:not([hidden]),body.r361-clean #selectedObjectDock:not([hidden]),body.r361-clean #mobilePlacementHint:not([hidden]),body.r361-clean #extPlacementDockR392{bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}
+ body.r361-clean[data-presentation=true] :is(#r361Top,#r361Primary,#r361PanelMenu,#house11DockR4),body.r361-clean.forma-render-clean-r293 :is(#r361Primary,#r361PanelMenu,#house11DockR4){display:none!important}
+}
+@media(max-width:360px){#r361Primary button .r361-icon{display:none}#r361Top .r361-brand{font-size:13px}#r361Top>button{min-width:32px!important}}
+html[data-forma-theme=light] body.r361-clean :is(#r361Primary,#r361PanelMenu,#motionPanelR156){background:#f2efe7;color:#343832;border-color:#bbb5a7}
+html[data-forma-theme=light] body.r361-clean :is(#r361Primary,#r361PanelMenu,#motionPanelR156) button:not(.motion-record):not([data-r361=render]){background:#e6e1d6;color:#343832;border-color:#b9b5aa}
+html[data-forma-theme=light] body.r361-clean #r361Top .r361-brand{color:#806d4d}
