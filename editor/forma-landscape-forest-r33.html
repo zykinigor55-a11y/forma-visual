@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R33 · DETAIL LOCK</title>
+<title>FORMA LANDSCAPE · R33 · AUTO HOUSE</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R33 · DETAIL LOCK">FORMA<small>LANDSCAPE · R33 · DETAIL LOCK</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R33 · DETAIL LOCK</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R33 · AUTO HOUSE">FORMA<small>LANDSCAPE · R33 · AUTO HOUSE</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R33 · AUTO HOUSE</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -4239,9 +4239,17 @@ async function storeGlb(key,bytes){
 async function readGlb(key){
  // Compatibility only: keep an already-selected V14 web house available; never replace a custom import.
  if(cedarForestSceneV15&&key==='import-cedar-v14-web-r30'){
-  const response=await fetch('./assets/landscape-models/cedar-house-v14-web.glb');
-  if(!response.ok)throw Error('Cedar V14 · HTTP '+response.status);
-  return {format:'glb',bytes:await response.arrayBuffer(),unit:1};
+  let last;
+  for(let attempt=0;attempt<3;attempt++)try{
+   const url=new URL('./assets/landscape-models/cedar-house-v14-web.glb',location.href);
+   if(attempt)url.searchParams.set('retry',String(attempt));
+   const response=await fetch(url.href,{cache:attempt?'reload':'default',signal:AbortSignal.timeout(60000)});
+   if(!response.ok)throw Error('Cedar V14 · HTTP '+response.status);
+   const bytes=await response.arrayBuffer();
+   if(bytes.byteLength<20||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Cedar V14 · неверный GLB');
+   return {format:'glb',bytes,unit:1};
+  }catch(e){last=e;}
+  throw last;
  }
  const db=await houseModelStore();
  try{return await new Promise((resolve,reject)=>{
@@ -4262,8 +4270,14 @@ async function parseGlb(key,stored){
  }else{
   const ktx2=new KTX2Loader().setTranscoderPath('./assets/three-basis/').setWorkerLimit(1);
   let draco;
-  try{ktx2.detectSupport(renderer);const {DRACOLoader}=await import('three/addons/loaders/DRACOLoader.js');draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/gltf/').setWorkerLimit(1);
-   rootModel=(await new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(draco).parseAsync(record.bytes,'')).scene;
+  try{
+   ktx2.detectSupport(renderer);
+   const loader=new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
+   if(key==='import-cedar-v14-web-r30'){
+    try{rootModel=(await loader.parseAsync(record.bytes,'')).scene;}
+    catch(e){if(!/draco/i.test(String(e?.message||e)))throw e;}
+   }
+   if(!rootModel){const {DRACOLoader}=await import('three/addons/loaders/DRACOLoader.js');draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/gltf/').setWorkerLimit(1);rootModel=(await loader.setDRACOLoader(draco).parseAsync(record.bytes,'')).scene;}
   }finally{ktx2.dispose();draco?.dispose();}
  }
  if(!rootModel)throw Error('Модель не содержит 3D-сцены.');
@@ -4304,11 +4318,13 @@ async function importHouseGlb(file){
 }
 async function restoreHouseGlbs(){
  if(cedarForestSceneV15){
+  document.getElementById('cedarMissingHouseR17')?.remove();
+  status('Восстанавливаем Cedar V14 автоматически…');
   // The forest may have been created before the original Cedar import.
   // Recover the current, explicitly selected source house, not an arbitrary GLB.
   let original=null;try{original=JSON.parse(localStorage.getItem('forma-landscape-masterplan-v1-cedar-garden')||'null')?.house}catch{}
-  let recovered=false,fallbackR322=false;
-  if(doc.house.modelKey){try{const record=await readGlb(doc.house.modelKey);if(record){await parseGlb(doc.house.modelKey,record);recovered=true;}}catch(e){console.warn('Forest cached house unavailable',e)}}
+  let recovered=!!doc.house.modelKey&&importedHouseModels.has(doc.house.modelKey),fallbackR322=false;
+  if(!recovered&&doc.house.modelKey){try{const record=await readGlb(doc.house.modelKey);if(record){await parseGlb(doc.house.modelKey,record);recovered=true;}}catch(e){console.warn('Forest cached house unavailable',e)}}
   if(!recovered&&original?.modelKey){
    try{const record=await readGlb(original.modelKey);if(record){await parseGlb(original.modelKey,record);
     const old=JSON.stringify(doc.house);
@@ -4340,7 +4356,8 @@ async function restoreHouseGlbs(){
    if(recovered){document.getElementById('cedarMissingHouseR17')?.remove();migrateCedarSourceR18();rebuild();renderHouseLibrary();renderProps();status(fallbackR322?'Автоматически загружена серверная модель Cedar V14.':'Восстановлена импортированная модель Cedar · исходные сетки 1:1.');}
   else{
    const warning=document.createElement('section');warning.id='cedarMissingHouseR17';warning.style.cssText='position:fixed;z-index:9700;left:50%;top:150px;transform:translateX(-50%);width:min(460px,90vw);padding:16px;background:#242a2b;border:1px solid #bca67e;border-radius:12px;color:#eee8dd;box-shadow:0 12px 40px #0008';
-   warning.innerHTML='<strong>Модель лафетного дома не найдена в этом браузере</strong><p>Лесная сцена и 11 камер сохранены. Сейчас показан временный стандартный дом. Импортируйте тот же GLB/FBX или откройте исходный сад в том браузере, где модель была загружена.</p><button data-import>Импортировать дом</button> <button data-close>Закрыть</button>';
+   warning.innerHTML='<strong>Cedar V14 не загрузился</strong><p>Лесная сцена и 11 камер сохранены. Серверный GLB можно загрузить повторно без ручного импорта. Рендер временного дома запрещён.</p><button data-retry>Загрузить дом автоматически</button> <button data-import>Выбрать свой файл</button> <button data-close>Закрыть</button>';
+   warning.querySelector('[data-retry]').onclick=()=>{warning.remove();houseRestorePromiseR322=restoreHouseGlbs().catch(e=>console.warn('Cedar retry',e));};
    warning.querySelector('[data-import]').onclick=()=>{warning.remove();state.selected='house:main';document.getElementById('customHouseGlb').click();};
    warning.querySelector('[data-close]').onclick=()=>warning.remove();document.body.append(warning);
   }
@@ -7296,6 +7313,7 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
   setAiProgress('capturing',series?'Снимаем кадр '+series.label:'Снимаем 3D-кадр в повышенном качестве с солнечными тенями…');
   if(precision&&!camera.isPerspectiveCamera)throw Error('Для точного рендера выберите 3D или Прогулку.');
   if(cedarForestSceneV15&&houseRestorePromiseR322)await houseRestorePromiseR322;
+  if(cedarForestSceneV15&&!importedHouseModels.has(doc.house.modelKey)){houseRestorePromiseR322=restoreHouseGlbs();await houseRestorePromiseR322;}
    if(cedarForestSceneV15&&(!doc.house.modelKey||!importedHouseModels.has(doc.house.modelKey)))throw Error('Не удалось восстановить исходный или серверный Cedar V14. Проверьте подключение и перезагрузите страницу. Платный запрос не отправлен.');
   const requestedGradeR29=cedarForestSceneV15&&state.view!=='2d'?normalizeGradeR27(gradeR26):'original';
   const groundEditorialR29=cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(wildlifeShotR21||'')&&doc.atmosphere.season!=='winter'&&doc.atmosphere.time==='day';
@@ -7421,7 +7439,7 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
    }
    restoreLitePhotoR29();
    if(dryR33){$('#aiProgress').hidden=true;const d=document.createElement('dialog');d.style.cssText='width:min(94vw,1000px);max-height:88dvh;overflow:auto;background:#24282a;color:#fff;border:1px solid #505b56;border-radius:12px;padding:16px';const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();const title=document.createElement('h3');title.textContent='R33 · Исходный запрос Banana · без списания';d.append(title,close);for(const [name,url] of [['Исходный RGB',p.image],['Карта глубины',p.material],['Контуры',p.reference]]){if(!url)continue;const label=document.createElement('p');label.textContent=name;const im=document.createElement('img');im.src=url;im.style.cssText='width:100%;display:block';d.append(label,im);}const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Полный промт R33';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';pre.textContent=p.prompt;detail.append(summary,pre);d.append(detail);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();status('R33 · исходный запрос собран локально. API не вызван.');return;}
-   const traceR11={build:'PHOTO R33 · DETAIL LOCK',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:'PHOTO R33 · AUTO HOUSE',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    const finalPayloadR320=JSON.stringify(p);
    if(useDurableQueueR364&&renderQueueR318){
     setAiProgress('preparing','Бесплатная проверка полного запроса: исходный кадр, промт, авторизация и получение задания…');
@@ -8512,7 +8530,7 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  installGradeR27({anchor:$('#pathTraceR72Button'),canvas,get:()=>gradeR26,set:v=>{gradeR26=normalizeGradeR27(v);syncGradeR26();}});syncGradeR26();document.addEventListener('forma-camera-view',()=>syncGradeR26());}
  const vert=document.createElement('button');vert.id='twoPointR20';vert.type='button';vert.title='Двухточечная перспектива: прямые вертикали. Для точного выбора объектов отключите.';vert.onclick=()=>{twoPointR20=!twoPointR20;syncTwoPointR20();renderGate.invalidate();status(twoPointR20?'Вертикали выровнены · исходный кадр для AI тоже корректируется':'Обычная перспектива');};$('#pathTraceR72Button').before(vert);syncTwoPointR20();
  if(cedarTabletR25){const k=KEY+':thumb-clean-r25';if(localStorage.getItem(k)!=='1'){try{const ck=KEY+':media-v1',cams=JSON.parse(localStorage.getItem(ck)||'[]');if(Array.isArray(cams)){for(const c of cams)delete c.thumb;localStorage.setItem(ck,JSON.stringify(cams));}localStorage.setItem(k,'1');}catch{}}}
- installMedia({key:KEY,defaults,safeMode:cedarLiteRollback||cedarTabletR25,healthy:()=>!!renderer&&!gpuLostR75&&!renderer.getContext().isContextLost(),autoThumbnails:false,ready:()=>!cedarProjectV1||importedHouseModels.has(doc.house.modelKey),snapshot:mediaSnapV1,restore:mediaRestoreV1,lens:mediaLensV1,thumb:()=>{if(!renderer||gpuLostR75||renderer.getContext().isContextLost())throw Error('WebGL недоступен');if(cedarTabletR25){const view=twoPointR20?correctedCameraR20(THREE,camera):camera;renderer.setRenderTarget(null);renderer.render(scene,view);}else renderPhotoFrame(false);if(renderer.getContext().isContextLost())throw Error('WebGL потерян');const t=document.createElement('canvas');t.width=256;t.height=144;const src=renderer.domElement,sw=src.width,sh=src.height,cw=Math.min(sw,sh*16/9),ch=Math.min(sh,sw*9/16);const ctx=t.getContext('2d');gradeCanvasR27(ctx,src,gradeR26,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,256,144);return t.toDataURL('image/jpeg',.72);},png:aspect=>{if(cedarProjectV1&&!importedHouseModels.has(doc.house.modelKey))throw Error('Сначала импортируйте CedarHouse_Landscape.glb.');const shot=captureFramedR277(false,{aspect,fitHouse:false,woodlandGrade:true});return shot.image;},ai:async(c,res)=>{if(houseRestorePromiseR322)await houseRestorePromiseR322;if(cedarProjectV1&&!importedHouseModels.has(doc.house.modelKey))throw Error('Модель Cedar ещё недоступна. Перезагрузите страницу. Платный запрос не отправлен.');return renderAi({model:'nano-banana-2.1',label:c.name,isCancelled:()=>false},false,{resolution:res,aspect:c.aspect||'16:9',file:'png',fitHouse:false});}});
+ installMedia({key:KEY,defaults,safeMode:cedarLiteRollback||cedarTabletR25,healthy:()=>!!renderer&&!gpuLostR75&&!renderer.getContext().isContextLost(),autoThumbnails:false,ready:()=>!cedarProjectV1||importedHouseModels.has(doc.house.modelKey),snapshot:mediaSnapV1,restore:mediaRestoreV1,lens:mediaLensV1,thumb:()=>{if(!renderer||gpuLostR75||renderer.getContext().isContextLost())throw Error('WebGL недоступен');if(cedarTabletR25){const view=twoPointR20?correctedCameraR20(THREE,camera):camera;renderer.setRenderTarget(null);renderer.render(scene,view);}else renderPhotoFrame(false);if(renderer.getContext().isContextLost())throw Error('WebGL потерян');const t=document.createElement('canvas');t.width=256;t.height=144;const src=renderer.domElement,sw=src.width,sh=src.height,cw=Math.min(sw,sh*16/9),ch=Math.min(sh,sw*9/16);const ctx=t.getContext('2d');gradeCanvasR27(ctx,src,gradeR26,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,256,144);return t.toDataURL('image/jpeg',.72);},png:aspect=>{if(cedarProjectV1&&!importedHouseModels.has(doc.house.modelKey))throw Error('Модель Cedar ещё загружается. Дождитесь восстановления дома.');const shot=captureFramedR277(false,{aspect,fitHouse:false,woodlandGrade:true});return shot.image;},ai:async(c,res)=>{if(houseRestorePromiseR322)await houseRestorePromiseR322;if(cedarProjectV1&&!importedHouseModels.has(doc.house.modelKey))throw Error('Модель Cedar ещё недоступна. Перезагрузите страницу. Платный запрос не отправлен.');return renderAi({model:'nano-banana-2.1',label:c.name,isCancelled:()=>false},false,{resolution:res,aspect:c.aspect||'16:9',file:'png',fitHouse:false});}});
  }catch(e){console.warn('Media setup',e);status('Медиа: '+e.message);}}
 installAdaptiveHeader({openHouseParts:()=>{chooseTool('houseparts');document.body.classList.remove('p47-library-collapsed');document.body.dataset.p47Catalog='items';if($('#p47Back'))$('#p47Back').hidden=false;if($('#p47CatalogTitle'))$('#p47CatalogTitle').textContent='Элементы дома';if(window.innerWidth<=850)activateMobilePanel('tools');$('#library')?.scrollTo({top:0});}});
 </script>
