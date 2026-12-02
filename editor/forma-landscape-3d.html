@@ -1341,7 +1341,7 @@ import {outline as windowOutlineR374,normalizeContour as windowContourR374,bound
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
 import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r374.js?v=R397';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
-import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=R29';
+import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=botany-tablet-v1';
 import {createNaturalAppleR314,appleStageR314,appleSettingsR314,appleInspectorR314} from './forma-landscape-3d-apple-r314.js?v=R326';
 import {createNanaR345} from './forma-landscape-3d-nana-r345.js';
 import {createNaturalThujaR327,thujaStageR327,thujaSettingsR327,thujaInspectorR327} from './forma-landscape-3d-thuja-r327.js?v=R345';
@@ -1361,7 +1361,7 @@ import {normalizeWillowGrowth,willowDimensions,willowGrowthMarkup,mountWillowGro
 import {normalizeMapleGrowth,mapleDimensions,mapleGrowthMarkup,mountMapleGrowth} from './forma-landscape-maple-growth.js?v=R39';
 import {ROCK_SCAN_SOURCES,createPhotogrammetryBoulder,createGeologicalFallbackBoulder} from './forma-landscape-3d-rocks.js?v=R22';
 import {SHRUB_HEIGHT_M,vegetationQuality,bundledPlantIsTrueScale} from './forma-landscape-3d-botany.js';
-import {BOTANICAL_QUALITY,normalizeBotanicalQuality,updateBotanicalLod,setFoliageTier} from './forma-landscape-3d-foliage-lod.js?v=R142';
+import {BOTANICAL_QUALITY,normalizeBotanicalQuality,updateBotanicalLod,setFoliageTier} from './forma-landscape-3d-foliage-lod.js?v=botany-tablet-v1';
 import {makeRealVegetation,makeRealProp} from './forma-landscape-3d-models.js?v=R29';
 import {pineGrowthMarkup,mountPineGrowth,normalizePineGrowth,pineGrowthEquals,pineDimensions} from './forma-landscape-pine-growth.js';
 import {SPRUCE_STAGES,spruceGrowthMarkup,mountSpruceGrowth,normalizeSpruceGrowth,spruceDimensions} from './forma-landscape-spruce-growth.js';
@@ -2909,6 +2909,8 @@ function rebuild(){
  currentPlantCount=doc.objects.filter(o=>['trees','shrubs'].includes(catalog(o.catalogId)?.group)).length+extra.filter(o=>realModelById(o.type)?.group==='plants').length;
  const adaptive=vegetationQuality(window.innerWidth,currentPlantCount,state.view);
  currentPlantQuality=Math.max(currentPlantCount<=14?.85:.65,adaptive);
+ // Preserve full botanical source density on capable desktop GPUs; portable profiles remain bounded.
+ if(!mobileDeviceR106()&&viewportGovernorV1?.caps.dedicated&&!viewportGovernorV1.caps.portable&&!gpuRecoveryR140&&graphicsChoiceR105!=='eco'&&graphicsChoiceR105!=='standard')currentPlantQuality=1;
  if(renderer?.shadowMap)renderer.shadowMap.needsUpdate=true;
  while(root.children.length){const o=root.children[0];root.remove(o);(o.userData?.textures||[]).forEach(t=>t.dispose());o.traverse(n=>{if(n.userData?.textures)n.userData.textures.forEach(t=>t.dispose());if(n.geometry&&!n.userData?.bundledSharedGeometry)n.geometry.dispose();for(const mat of (Array.isArray(n.material)?n.material:[n.material]))mat?.dispose?.()})}
  pickables=[];botanicalGroups.length=0;adaptivePlantGroupsR142.length=0;lastBotanicalLodAt=0;shadowedGardenLights=0;

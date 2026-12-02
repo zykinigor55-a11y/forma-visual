@@ -5,13 +5,14 @@
  */
 export const BOTANICAL_QUALITY=Object.freeze({
  speed:{label:'Быстрый',qualityScale:.56,nearPixels:9999,farPixels:98},
+ tablet:{label:'Планшет · детальная листва',qualityScale:.65,nearPixels:145,farPixels:60},
  standard:{label:'Стандарт',qualityScale:1,nearPixels:175,farPixels:65},
  premium:{label:'Премиум · фотореализм',qualityScale:1,nearPixels:85,farPixels:38}
 });
 const BANDS=Object.freeze(['near','middle','far']);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function normalizeBotanicalQuality(value){
- const map={auto:'standard',high:'premium',speed:'speed',standard:'standard',premium:'premium'};
+ const map={auto:'standard',high:'premium',speed:'speed',tablet:'tablet',standard:'standard',premium:'premium'};
  return map[value]||'standard';
 }
 export function projectedPlantPixels(height,distance,camera,viewportHeight=900){
@@ -57,12 +58,13 @@ export function setFoliageTier(group,tier){
   if(node.isInstancedMesh&&Number.isInteger(original)){
    // The far crown keeps its botanical silhouette; only real expensive
    // volume/microgeometry loses instances as the plant gets smaller on screen.
-   const sprayFraction=group.userData.botanicalCompact
+   const tablet=group.userData.botanicalMode==='tablet';
+   const sprayFraction=tablet?(next==='near'?1:next==='middle'?.90:.70):group.userData.botanicalCompact
     ?(next==='near'?1:next==='middle'?.86:.67)
     :(next==='near'?.26:next==='middle'?.45:.82);
    const factor=layer==='branches'?1:
     layer==='sprays'?sprayFraction:
-    next==='near'?1:next==='middle'?.74:.40;
+    next==='near'?1:next==='middle'?(tablet?.45:.74):.40;
    node.count=Math.max(1,Math.min(original,Math.round(original*factor)));
   }
  });

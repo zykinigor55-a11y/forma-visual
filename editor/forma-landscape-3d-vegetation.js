@@ -6,7 +6,7 @@ import {ashCompoundLeafGeometry} from './forma-landscape-ash-leaves.js';
  * Everything uses metres and deterministic per-object seeds. */
 import {naturalCrown,branchTipDrop,botanicalLeafScale,leafOutline,foliageSprayWidth,coniferNeedleProfile,foliageDepthTone} from './forma-landscape-3d-botany.js';
 import {botanicalPhotoProfile,normalizeFoliagePalette,foliageMaterial,barkReliefCanvas} from './forma-landscape-3d-plant-materials.js';
-import {enableBotanicalLod} from './forma-landscape-3d-foliage-lod.js?v=cedar-canopy-33';
+import {enableBotanicalLod} from './forma-landscape-3d-foliage-lod.js?v=botany-tablet-v1';
 import {createPhotoFoliageTexture} from './forma-landscape-3d-photo-foliage.js?v=R29';
 import {referenceCanopy,speciesGrowthProfile,referenceBranchTips,referenceFoliageDensity,constrainCrownRadius,specimenCrownVariation} from './forma-landscape-3d-reference-canopies.js';
 import {createNativeUnderstory,NATIVE_UNDERSTORY} from './forma-landscape-3d-understory.js?v=R23';
@@ -281,14 +281,14 @@ function foliageSprigGeometry(T,needle,id='oak'){
  geo.computeVertexNormals();
  return geo;
 }
-function addFoliageVolume(g,T,points,id,diameter,season,seed,quality,height){
+function addFoliageVolume(g,T,points,id,diameter,season,seed,quality,height,tabletDetail=false){
  if(!points.length||foliageProfile(id,season).leafless)return;
  const cfg=VEGETATION_SPECIES[id],shrub=['shrub','conifer-shrub'].includes(cfg.kind);
  const r=rng(seed^0x8fc1a0),needle=['pine','spruce','juniper','thuja-globe'].includes(id);
  // On mobile the mature pine must still retain some real 3D needle mass.
  // Keep this reduced volume cost bounded; other species are unaffected.
  const lightPine=id==='pine'&&quality<.36;
- const source=foliageProfile(id,season),number=clamp(
+ const source=foliageProfile(id,season),number=tabletDetail?clamp(Math.round(points.length*.48),shrub?40:90,shrub?120:240):clamp(
   Math.round(points.length*quality*(needle?2.5:2.45)),
   lightPine?260:shrub?170:680,
   lightPine?720:shrub?1650:needle?2900:5400
@@ -535,7 +535,7 @@ function curveBranch(segments,start,end,thickness,bend=0){
   last=p;
  }
 }
-function generateTree(T,g,id,height,diameter,season,r,quality,compact){
+function generateTree(T,g,id,height,diameter,season,r,quality,compact,tabletDetail=false){
  const c=VEGETATION_SPECIES[id],kind=c.kind,evergreen=isEvergreen(id),radius=diameter/2;
  const conifer=kind==='spruce'||kind==='pine',trunkRadius=clamp(height*(kind==='pine'?.025:.022),.065,.46);
  const trunkEnd=kind==='spruce'?height*.88:kind==='pine'?height*.88:height*.75;
@@ -646,9 +646,9 @@ function generateTree(T,g,id,height,diameter,season,r,quality,compact){
  if(id==='birch'){for(let i=0;i<8;i++){const y=height*(.12+i*.07);branches.push([[-trunkRadius,y,0],[trunkRadius,y+.055,.02],trunkRadius*.10])}}
  addBranch(g,T,branches,c.bark,id,compact);
  if(!leafless){
-  if(!compact&&(quality>=.36||(id==='pine'&&quality>=.22)))
-    addFoliageVolume(g,T,leafPoints,id,diameter,season,Math.floor(r()*4294967295),quality,height);
-  if(!compact&&quality>=.43)addLeaves(g,T,leafPoints,foliageProfile(id,season).color,conifer,season,Math.floor(r()*4294967295),id);
+  if(tabletDetail||(!compact&&(quality>=.36||(id==='pine'&&quality>=.22))))
+    addFoliageVolume(g,T,leafPoints,id,diameter,season,Math.floor(r()*4294967295),quality,height,tabletDetail);
+  if(tabletDetail||(!compact&&quality>=.43))addLeaves(g,T,leafPoints,foliageProfile(id,season).color,conifer,season,Math.floor(r()*4294967295),id);
   addFoliageSprays(g,T,leafPoints,id,season,Math.floor(r()*4294967295),quality,diameter,height,compact);
  }
  flowerClusters(g,T,leafPoints,id,Math.floor(r()*4294967295),season);
@@ -656,7 +656,7 @@ function generateTree(T,g,id,height,diameter,season,r,quality,compact){
 /* Branch-connected shrub clusters. Groundcover lies low and spreads
  * horizontally; hydrangea and dogwood stand upright; lavender uses thin
  * flowering spikes. Foliage endpoints belong to real tapered twig geometry. */
-function generateShrub(T,g,id,height,diameter,season,r,quality,compact){
+function generateShrub(T,g,id,height,diameter,season,r,quality,compact,tabletDetail=false){
  const c=VEGETATION_SPECIES[id],radius=diameter/2,actual=clamp(height,.3,3.5);
  const evergreen=c.kind==='conifer-shrub',branches=[],points=[],isCreeper=id==='juniper',isSpike=id==='lavender';
  const reference=referenceCanopy(id),growth=speciesGrowthProfile(id);
@@ -728,20 +728,20 @@ function generateShrub(T,g,id,height,diameter,season,r,quality,compact){
  }
  addBranch(g,T,branches,c.bark,id,compact);
  if(!foliageProfile(id,season).leafless){
-  if(!compact&&quality>=.36)addFoliageVolume(g,T,points,id,diameter,season,Math.floor(r()*4294967295),quality,height);
-  if(!compact&&quality>=.43)addLeaves(g,T,points,foliageProfile(id,season).color,evergreen,season,Math.floor(r()*4294967295),id);
+  if(tabletDetail||(!compact&&quality>=.36))addFoliageVolume(g,T,points,id,diameter,season,Math.floor(r()*4294967295),quality,height,tabletDetail);
+  if(tabletDetail||(!compact&&quality>=.43))addLeaves(g,T,points,foliageProfile(id,season).color,evergreen,season,Math.floor(r()*4294967295),id);
   addFoliageSprays(g,T,points,id,season,Math.floor(r()*4294967295),quality,diameter,height,compact);
  }
  flowerClusters(g,T,points,id,Math.floor(r()*4294967295),season);
 }
-export function createVegetation(T,instance,{season='summer',quality=1,mode='standard',compact=false}={}){
+export function createVegetation(T,instance,{season='summer',quality=1,mode='standard',compact=false,tabletDetail=false}={}){
  const id=instance.catalogId,cfg=VEGETATION_SPECIES[id];
  if(NATIVE_UNDERSTORY[id])return createNativeUnderstory(T,instance,{season,quality,mode});
  if(!cfg)throw Error('Unknown botanical species: '+id);
  const diameter=clamp(Number(instance.diameter)||1,.2,30),height=clamp(Number(instance.height)||1,.25,40);
  const variant=clamp(Math.round(Number(instance.variant)||1),1,3),seed=hash((instance.id||id)+'|'+id+'|crown-'+variant),r=rng(seed),g=new T.Group();
- if(cfg.kind==='shrub'||cfg.kind==='conifer-shrub')generateShrub(T,g,id,height,diameter,season,r,quality,compact);
- else generateTree(T,g,id,height,diameter,season,r,quality,compact);
+ if(cfg.kind==='shrub'||cfg.kind==='conifer-shrub')generateShrub(T,g,id,height,diameter,season,r,quality,compact,tabletDetail);
+ else generateTree(T,g,id,height,diameter,season,r,quality,compact,tabletDetail);
  g.userData.species=id;g.userData.physicalHeight=height;g.userData.crownDiameter=diameter;g.userData.variant=variant;g.userData.botanicalCompact=compact;
  // Large editable plots can contain hundreds of trees. Each instanced branch/
  // foliage mesh is wholly enclosed in this conservative species envelope.
