@@ -3,7 +3,7 @@
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}),sub=(a,b)=>({x:a.x-b.x,z:a.z-b.z}),dot=(a,b)=>a.x*b.x+a.z*b.z,project=(p,a,b)=>{let u=sub(b,a),t=clamp(dot(sub(p,a),u)/dot(u,u),0,1);return {t,q:lerp(a,b,t)}};
 let S={arch:[],walls:[]},rooms=[],defaults={height:2.8},scale=100;const $=id=>document.getElementById(id);
 </script><script>
-function staticFilter(){let v=$('filter').value,samples=new Set(['rf061','r035','t55n','26-r45']);for(let b of $('grid').children)b.hidden=v==='all'?false:v==='glass'?!f.id.startsWith('pg-'):v==='sample'?!samples.has(b.dataset.id):b.dataset.category!==v}
+function staticFilter(){let v=$('filter').value,samples=new Set(['rf061','r035','t55n','26-r45']);for(let b of $('grid').children)b.hidden=v==='all'?false:v==='glass'?!b.dataset.id.startsWith('pg-'):v==='sample'?!samples.has(b.dataset.id):b.dataset.category!==v}
 $('filter').onchange=staticFilter;
 $('grid').addEventListener('click',e=>{let b=e.target.closest('button[data-id]');if(!b||document.body.dataset.ready==='true')return;for(let q of $('grid').children)q.classList.toggle('active',q===b);$('title').textContent=b.querySelector('strong').textContent;$('size').textContent=[...b.querySelectorAll('small')].map(n=>n.textContent).join(' · ');let img=$('staticPreview');if(img)img.src=b.querySelector('img').src});
 staticFilter();
