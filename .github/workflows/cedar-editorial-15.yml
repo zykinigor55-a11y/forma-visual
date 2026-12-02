@@ -24,6 +24,67 @@ jobs:
           sudo apt-get install -y --no-install-recommends blender python3-numpy
           blender --version
           blender --background --python-exit-code 1 --python-expr "import numpy; print(numpy.__version__)"
+      - name: Decode web GLBs for Blender, preserve mesh geometry and textures
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cedar-gltf" @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer draco3dgltf
+          cat > "$RUNNER_TEMP/cedar-gltf/decode.mjs" <<'JS'
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import {NodeIO} from '@gltf-transform/core';
+          import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+          import {dequantize} from '@gltf-transform/functions';
+          import {MeshoptDecoder} from 'meshoptimizer';
+          import draco3d from 'draco3dgltf';
+          await MeshoptDecoder.ready;
+          const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+            'meshopt.decoder': MeshoptDecoder,
+            'draco3d.decoder': await draco3d.createDecoderModule()
+          });
+          const base=path.resolve('editor/assets/landscape-models');
+          const names=['cedar-house-v14-web.glb','pine-mature-cc0.glb','spruce-mature-cc0.glb','oak-mature-cc0.glb','birch-mature-cc0.glb','fern-dryopteris-filix-mas-forma-original.glb','shrub-03.glb','rock-moss.glb','gallinera-chair.glb','fire-pit.glb','gallinera-table.glb'];
+          const compressed=new Set(['EXT_meshopt_compression','KHR_meshopt_compression','KHR_draco_mesh_compression']);
+          for(const name of names){
+            const filename=path.join(base,name),bytes=await fs.readFile(filename);
+            const json=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+            const exts=json.extensionsUsed||[];
+            console.log(name,exts.join(', '));
+            if(exts.some(e=>compressed.has(e)||e==='KHR_mesh_quantization')){
+              const doc=await io.read(filename);
+              for(const ext of doc.getRoot().listExtensionsUsed())if(compressed.has(ext.extensionName))ext.dispose();
+              if(exts.includes('KHR_mesh_quantization'))await doc.transform(dequantize());
+              const tmp=filename+'.decoded.glb';await io.write(tmp,doc);await fs.rename(tmp,filename);
+              console.log('Decoded without simplification:',name);
+            }
+          }
+          JS
+          node "$RUNNER_TEMP/cedar-gltf/decode.mjs"
+          python3 - <<'PY'
+          import json,struct,pathlib
+          paths=pathlib.Path('editor/assets/landscape-models')
+          names=['cedar-house-v14-web.glb','pine-mature-cc0.glb','spruce-mature-cc0.glb','oak-mature-cc0.glb','birch-mature-cc0.glb','fern-dryopteris-filix-mas-forma-original.glb','shrub-03.glb','rock-moss.glb','gallinera-chair.glb','fire-pit.glb','gallinera-table.glb']
+          ktx=[]
+          for n in names:
+              p=paths/n
+              with p.open('rb') as f:
+                  h=f.read(20); j=json.loads(f.read(struct.unpack_from('<I',h,12)[0]))
+              if 'KHR_texture_basisu' in j.get('extensionsUsed',[]): ktx.append(str(p))
+          pathlib.Path('/tmp/cedar-ktx-files').write_text('\n'.join(ktx))
+          PY
+          if [ -s /tmp/cedar-ktx-files ]; then
+            npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cedar-gltf" @gltf-transform/cli@4
+            python3 - <<'PY'
+          import json,urllib.request,subprocess
+          r=json.load(urllib.request.urlopen('https://api.github.com/repos/KhronosGroup/KTX-Software/releases/latest'))
+          candidates=[a for a in r['assets'] if 'linux' in a['name'].lower() and ('x86_64' in a['name'].lower() or 'amd64' in a['name'].lower()) and a['name'].endswith('.deb')]
+          if not candidates: raise RuntimeError('KTX Linux package not found')
+          urllib.request.urlretrieve(candidates[0]['browser_download_url'],'/tmp/cedar-ktx.deb')
+          subprocess.run(['sudo','apt-get','install','-y','/tmp/cedar-ktx.deb'],check=True)
+          PY
+            while IFS= read -r f || [ -n "$f" ]; do
+              "$RUNNER_TEMP/cedar-gltf/node_modules/.bin/gltf-transform" ktxdecompress "$f" "$f.decoded.glb"
+              mv "$f.decoded.glb" "$f"
+            done < /tmp/cedar-ktx-files
+          fi
       - name: Build editable scene without photoreal rendering
         run: |
           python3 -m py_compile scripts/cedar_editorial_15.py
