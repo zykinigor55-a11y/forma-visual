@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R31.7 · RENDER GUARD</title>
+<title>FORMA LANDSCAPE · R31.8 · RENDER QUEUE</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.7 · RENDER GUARD">FORMA<small>LANDSCAPE · R31.7 · RENDER GUARD</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.7 · RENDER GUARD</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.8 · RENDER QUEUE">FORMA<small>LANDSCAPE · R31.8 · RENDER QUEUE</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.8 · RENDER QUEUE</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -1310,12 +1310,13 @@ import {installAdaptiveHeader} from "./forma-adaptive-header-v1.js?v=389";
 import * as THREE from 'three';
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=warm-side-light-v2';
 import {openWinterSeaLockR310,photoRoofLandscapeLockR309,photoWeatherWaterPriorityR306,photographicReconstructionR276,cameraPhotoR278,photoAtmosphereLockR279,photoTreeLockR280,photoCameraLockR285,photoSceneLockR286,photoWaterLockR299,photoPathMaterialLockR296,photoConiferWetR289,photoSurfaceDetailR295,photoClosedWorldR362,photoWetFinishR368,photoFrameFragmentsR371} from './forma-landscape-project-prompts.js?v=R371';
-import {createDurableRenderClient} from './forma-durable-render-r364.js?v=364';
+import {createDurableRenderClient} from './forma-durable-render-r364.js?v=318';
 const FORMA_COREINFRA_URL='https://forma-visual-api.zykinigor55.workers.dev';
-const FORMA_DURABLE_QUEUE_URL='https://forma-visual-queue.zykinigor55.workers.dev';
+const renderQueueR318=new URLSearchParams(location.search).get('project')==='cedar-forest-r15'&&new URLSearchParams(location.search).get('queueBackend')!=='cloudflare';
+const FORMA_DURABLE_QUEUE_URL=renderQueueR318?'https://dom-render-nanobanana.onrender.com':'https://forma-visual-queue.zykinigor55.workers.dev';
 const queueModeR317=new URLSearchParams(location.search).get('queue');
 const useDurableQueueR364=queueModeR317==='1'||(queueModeR317!=='0'&&new URLSearchParams(location.search).get('project')==='cedar-forest-r15');
-const durableQueueR364=createDurableRenderClient({base:FORMA_DURABLE_QUEUE_URL,getToken:()=>formaAccessTokenR274,onStatus:(phase,j)=>{
+const durableQueueR364=createDurableRenderClient({base:FORMA_DURABLE_QUEUE_URL,getToken:()=>formaAccessTokenR274,storageKey:renderQueueR318?'forma-render-r318-jobs':'forma-queue-r364-jobs',retrySubmission:!renderQueueR318,requestTimeoutMs:renderQueueR318?75000:30000,onStatus:(phase,j)=>{
  const labels={queued:'Задание сохранено на сервере',running:'AI генерирует на сервере',recovering:'Связь потеряна. Восстанавливаем то же задание',completed:'Загружаем сохранённый кадр',unknown:'Проверить списание CoreInfra'};
  setAiProgress(phase, (labels[phase]||phase)+' · '+(j.jobId||''));
 }});
@@ -2276,7 +2277,7 @@ function openRenderMenuR75(reason=''){
  const auditR11=document.createElement('button');auditR11.textContent='Последний запрос · проверка режима';auditR11.onclick=()=>{let t;try{t=JSON.parse(localStorage.getItem(KEY+':last-photo-request-r16')||'null')}catch{}if(!t){card.querySelector('[data-info]').textContent='В R16 запросов ещё не отправлялось. Обычный Photo отправляет один кадр, Precision — три.';return;}card.querySelector('[data-info]').textContent=t.build+' · '+t.mode+' · изображений: '+t.references+' · промт: '+t.promptLength+' знаков · '+new Date(t.createdAt).toLocaleString();let d=card.querySelector('[data-last-prompt]');if(!d){d=document.createElement('details');d.dataset.lastPrompt='';d.innerHTML='<summary>Показать фактически отправленный промт</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;font-size:11px"></pre>';auditR11.after(d)}d.querySelector('pre').textContent=t.prompt;};card.querySelector('[data-ai]').before(auditR11);
  const recovery=document.createElement('button');recovery.textContent='История / восстановить рендер';recovery.disabled=aiRenderActive;card.querySelector('[data-ai]').after(recovery);recovery.onclick=()=>{closeRenderMenuR75();openDurableHistoryR364();};
  if(useDurableQueueR364){
- const note=document.createElement('small');note.textContent='Защищённый режим: сервер хранит результат независимо от связи планшета. Без готовой очереди платный запрос не отправляется.';card.append(note);
+ const note=document.createElement('small');note.textContent='Защищённый режим: при обрыве связи можно восстановить результат через историю. Render Free хранит до двух кадров, до одного часа; перезапуск сервера очищает память. Без готовой очереди платный запрос не отправляется.';card.append(note);
  const check=document.createElement('button');check.textContent='Проверить сервер хранения · бесплатно';check.onclick=async()=>{check.disabled=true;const out=card.querySelector('[data-info]');out.textContent='Проверяем очередь…';try{const q=await checkDurableQueueR317();out.textContent=(q.ready?'Сервер готов: ':'Сервер не готов: ')+q.detail+'. Генерация не запускалась.';}finally{check.disabled=false;}};card.querySelector('[data-ai]').before(check);
  }
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
@@ -7158,7 +7159,7 @@ async function renderOutputImageR175(url,aspect='auto',file='png',guide=false){
 const renderDelayR363=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function checkDurableQueueR317(){
  try{
-  const r=await fetch(FORMA_DURABLE_QUEUE_URL+'/api/queue/status',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  const r=await fetch(FORMA_DURABLE_QUEUE_URL+'/api/queue/status',{cache:'no-store',signal:AbortSignal.timeout(renderQueueR318?75000:12000)});
   const d=await r.json().catch(()=>null);
   return {ready:r.ok&&d?.ready===true&&d?.provider==='CoreInfra',detail:'HTTP '+r.status+(d?.revision?' · '+d.revision:'')};
  }catch(e){return {ready:false,detail:e?.name==='TimeoutError'?'тайм-аут':(e?.message||'сеть')};}
@@ -7396,7 +7397,7 @@ async function renderAi(series=null,precision=null,settings=null){
     p.prompt+='\n\nLOCAL TIMBER DETAIL ONLY: preserve the existing solid hand-hewn cedar lafet, with real rounded shoulders, clearly readable broad diagonal carved zalyski at existing corner joints and correct chamfers. Keep round vertical columns, timber proportions, natural longitudinal grain and knots; no plastic or laminated rectangular beams. Preserve the existing dark copper rain chains and graphite metal tile profile. Existing creeping juniper has fine evergreen needles and low arching branch sprays, never large flat leaves. Preserve all planting positions, natural lawn texture, exposure and photographic lighting.';
    }
    restoreLitePhotoR29();
-   const traceR11={build:'PHOTO R31.7 · RENDER GUARD',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:'PHOTO R31.8 · RENDER QUEUE',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
