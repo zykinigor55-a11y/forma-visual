@@ -1,12 +1,12 @@
 // R364 client: job UUID is saved BEFORE POST. Recovery never starts a generation.
-export function createDurableRenderClient({base,getToken,onStatus=()=>{}}){
- const KEY='forma-queue-r364-jobs';
+export function createDurableRenderClient({base,getToken,onStatus=()=>{},storageKey='forma-queue-r364-jobs',retrySubmission=true,requestTimeoutMs=30000}){
+ const KEY=storageKey;
  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch{return [];}};
  const write=jobs=>localStorage.setItem(KEY,JSON.stringify(jobs));
  const keep=(id,patch)=>{const list=read(),i=list.findIndex(x=>x.id===id);const row={...(i<0?{id,created:Date.now()}:list[i]),...patch};if(i<0)list.unshift(row);else list[i]=row;write(list);return row;};
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  const path=id=>base+'/api/queue/jobs/'+encodeURIComponent(id);
- const call=(url,options={})=>fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+getToken(),...(options.headers||{})},signal:AbortSignal.timeout(30000)});
+ const call=(url,options={})=>fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+getToken(),...(options.headers||{})},signal:AbortSignal.timeout(requestTimeoutMs)});
  const error=(message,id)=>new Error(message+' · Задание '+id+' · Новый платный запрос не отправлен.');
  async function poll(id){
   const start=Date.now();let failures=0;
@@ -35,10 +35,10 @@ export function createDurableRenderClient({base,getToken,onStatus=()=>{}}){
   if(!crypto.randomUUID)throw Error('Безопасный идентификатор задания недоступен. Запрос не отправлен.');
   const id=crypto.randomUUID();keep(id,{status:'submitting',...meta});
   // POST only the same UUID if acceptance is ambiguous; server deduplicates it.
-  for(let i=0;i<3;i++){
+  for(let i=0;i<(retrySubmission?3:1);i++){
    let r;try{r=await call(path(id),{method:'POST',headers:{'Content-Type':'application/json'},body:payload});}catch{onStatus('recovering',{jobId:id});await delay(2000*(i+1));continue;}
    if(r.ok){keep(id,{status:'queued'});return poll(id);}
-   if([400,401,403,413].includes(r.status)){keep(id,{status:'rejected'});throw error('Очередь отклонила запрос: HTTP '+r.status,id);}
+   if([400,401,403,413,429].includes(r.status)){keep(id,{status:'rejected'});throw error('Очередь отклонила запрос: HTTP '+r.status,id);}
    await delay(2000*(i+1));
   }
   return poll(id);
