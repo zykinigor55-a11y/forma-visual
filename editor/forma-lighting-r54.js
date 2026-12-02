@@ -95,6 +95,22 @@ function r54Init(){let filter=$('r54Filter');for(let [value,label] of [['26','OR
 function r54Height(p){let r=rooms.find(v=>inside(p,v.poly));let ws=r?S.walls.filter(w=>r.poly.some(q=>dist(q,project(q,w.a,w.b).q)<w.thickness/2+.13)):[];return Math.min(...(ws.length?ws:S.walls.length?S.walls:[{height:defaults.height}]).map(w=>w.height))-.012}
 function r54Holes(){return S.arch.filter(a=>a.kind==='track54'&&r54P(a).mount==='in'||a.kind==='light54'&&r54F(a).series==='in').map(a=>{if(a.kind==='track54')return stripPoly(a.a,a.b,r54P(a).w*.92);let f=r54F(a),r=f.w*.43;if(f.type==='recessSquare')return r54Poly(a).map(q=>lerp(a.a,q,.86));return Array.from({length:16},(_,i)=>({x:a.a.x+r*Math.cos(i*Math.PI/8),z:a.a.z+r*Math.sin(i*Math.PI/8)}))})}
 /* R56: studio-quality procedural lighting geometry, meter units. */
+// R66: separate real nominal flux from display-calibrated direct illumination.
+// A soft angular profile is normalized before applying a preview-only gain.
+function r66Photometry(f,beam,flux){
+ const diffuse=['surfaceDisc','surfacePanel','surfaceBar','surfaceOpal','line','lineTilt','puck','ball'].includes(f.type);
+ const penumbra=diffuse?1:.99,innerRatio=1-penumbra;
+ const half=clamp((Number(beam)||f.beam)*Math.PI/360,.087,Math.PI/3);
+ let lo=half,hi=Math.min(Math.PI*.499,half*3.1);
+ for(let k=0;k<28;k++){let mid=(lo+hi)/2;if((Math.cos(mid)+Math.cos(mid*innerRatio))/2>Math.cos(half))lo=mid;else hi=mid}
+ const outer=(lo+hi)/2,ci=Math.cos(outer*innerRatio),coEdge=Math.cos(outer);
+ let integral=0;
+ for(let k=0;k<96;k++){let u=coEdge+(1-coEdge)*(k+.5)/96,x=clamp((u-coEdge)/(ci-coEdge),0,1);integral+=x*x*(3-2*x)}
+ const omega=2*Math.PI*(1-coEdge)*integral/96;
+ // Keep the nominal flux unchanged. These gains calibrate only the realtime display.
+ const gain=diffuse?.26:.32;
+ return {diffuse,penumbra,outer,omega,gain,cd:flux/Math.max(.001,omega)*gain,point:flux/(4*Math.PI)*gain}
+}
 function r54Three(T,group,onlyId=null){
  let count=onlyId?Math.max(0,S.arch.filter(v=>v.kind==='light54'&&v.enabled!==false&&(v.lumen||0)>0&&(v.brightness??100)>0).findIndex(v=>v.id===onlyId)):0;
  const std=(color,roughness=.5,metalness=.2)=>new T.MeshStandardMaterial({color,roughness,metalness});
@@ -134,7 +150,7 @@ function r54Three(T,group,onlyId=null){
  }
  for(let a of S.arch.filter(v=>v.kind==='light54'&&(!onlyId||v.id===onlyId))){
   let f=r54F(a),t=r54Track(a);if(a.trackId&&!t)continue;
-  let {p,angle}=r54Pose(a),g=new T.Group(),m=mat(a),y=r54Height(p)-(t&&r54P(t).mount==='on'?r54P(t).h:0),lum=Math.max(0,a.lumen||0)*(a.brightness??100)/100*(a.enabled===false?0:1),co=tint(a.kelvin||3000),em=new T.MeshStandardMaterial({color:lum?co:0xd8d9d4,emissive:co,emissiveIntensity:lum?1.7:0,roughness:.32,metalness:.02});
+  let {p,angle}=r54Pose(a),g=new T.Group(),m=mat(a),y=r54Height(p)-(t&&r54P(t).mount==='on'?r54P(t).h:0),lum=Math.max(0,a.lumen||0)*(a.brightness??100)/100*(a.enabled===false?0:1),co=tint(a.kelvin||3000),em=new T.MeshStandardMaterial({color:lum?co:0xd8d9d4,emissive:co,emissiveIntensity:lum?.38+.45*Math.min(1,lum/1200):0,roughness:.32,metalness:.02});
   g.position.set(p.x,y,p.z);g.rotation.y=-angle;g.name='FORMA_LIGHT_'+a.id;g.userData.formaLightId=a.id;
   let moving=new T.Group();moving.userData.formaMoving=true;g.add(moving);let emitter=new T.Vector3(0,-f.h,0),linear=['line','lineTilt','optic','opticTilt'].includes(f.type),recess=f.type.startsWith('recess'),tiltable=r54CanAim(f),trackLike=t||/^\d+$/.test(f.series);
   if(trackLike){let width=Math.min((t?r54P(t).w:R54_PROFILES.find(q=>q.series===f.series)?.w||.027)-.004,f.d),l=linear?f.w:Math.min(.065,Math.max(.035,f.w));
@@ -218,18 +234,11 @@ function r54Three(T,group,onlyId=null){
   }
   if(tiltable)moving.rotation.set(0,(a.aim||0)*Math.PI/180,(a.tilt||0)*Math.PI/180,'YZX');
   if(lum>0&&count<r54PreviewLimit()){
-   // Analytic soft photometry approximation: nominal beam = half-maximum width.
-   // Integrate the smooth angular profile to keep luminous flux stable as beam changes.
-   let half=clamp((a.beam||f.beam)*Math.PI/360,.087,Math.PI*.3334),penumbra=.78,innerRatio=1-penumbra;
-   let lo=half,hi=Math.min(Math.PI*.499,half*2.8);
-   for(let k=0;k<24;k++){let mid=(lo+hi)/2;if((Math.cos(mid)+Math.cos(mid*innerRatio))/2>Math.cos(half))lo=mid;else hi=mid}
-   let outer=(lo+hi)/2,ci=Math.cos(outer*innerRatio),coEdge=Math.cos(outer),integral=0;
-   for(let k=0;k<64;k++){let u=coEdge+(1-coEdge)*(k+.5)/64,x=clamp((u-coEdge)/(ci-coEdge),0,1);integral+=x*x*(3-2*x)}
-   let omega=2*Math.PI*(1-coEdge)*integral/64;
+   const phot=r66Photometry(f,a.beam||f.beam,lum);
    let light;
-   if(f.type==='ball'){light=new T.PointLight(co,lum/(4*Math.PI),0,2);light.position.set(0,emitter.y+f.w/2,0);moving.add(light)}
-   else{light=new T.SpotLight(co,lum/Math.max(.001,omega),0,outer,penumbra,2);light.position.copy(emitter);let target=new T.Object3D();target.position.copy(emitter).add(new T.Vector3(0,-3,0));moving.add(light,target);light.target=target}
-   light.userData.formaNominalBeam=a.beam||f.beam;light.userData.formaPhotometry='analytic-soft';count++
+   if(f.type==='ball'){light=new T.PointLight(co,phot.point,0,2);light.position.set(0,emitter.y+f.w/2,0);moving.add(light)}
+   else{light=new T.SpotLight(co,phot.cd,0,phot.outer,phot.penumbra,2);light.position.copy(emitter);let target=new T.Object3D();target.position.copy(emitter).add(new T.Vector3(0,-3,0));moving.add(light,target);light.target=target}
+   light.userData.formaNominalBeam=a.beam||f.beam;light.userData.formaNominalFlux=lum;light.userData.formaPreviewGain=phot.gain;light.userData.formaPhotometry=phot.diffuse?'R66-diffuse':'R66-soft-spot';count++
   }
   group.add(g);
  }
