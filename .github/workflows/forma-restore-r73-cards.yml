@@ -1,0 +1,52 @@
+name: Restore verified R73 glass cards
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-restore-r73-cards.yml']
+permissions:
+  contents: write
+  actions: read
+  pages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: r73-glass-models-cards
+          run-id: 46842466837
+          github-token: ${{ github.token }}
+          path: /tmp/r73
+      - name: Validate actual cards before publishing
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('/tmp/r73')
+          audit=json.loads((p/'card-pixel-audit.json').read_text())
+          assert len(audit)==30
+          for a in audit:
+              f=p/'cards'/(a['id']+'.webp')
+              assert f.exists() and f.stat().st_size>1000
+              assert f.read_bytes()[8:12]==b'WEBP'
+              assert .005<a['coverage']<.78
+              x,y,X,Y=a['bounds']
+              assert x>=5 and y>=5 and X<a['width']-5 and Y<a['height']-5
+          print('Validated all 30 R73 WebP cards')
+          PY
+      - name: Publish restored cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p editor/assets/lighting-r73
+          cp /tmp/r73/cards/*.webp editor/assets/lighting-r73/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/lighting-r73
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore 30 validated R73 product cards"
+            git pull --rebase origin gh-pages
+            git push origin HEAD:gh-pages
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages rebuild request unavailable"
+          fi
