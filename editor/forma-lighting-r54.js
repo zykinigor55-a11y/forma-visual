@@ -86,7 +86,7 @@ function r54Height(p){let r=rooms.find(v=>inside(p,v.poly));let ws=r?S.walls.fil
 function r54Holes(){return S.arch.filter(a=>a.kind==='track54'&&r54P(a).mount==='in'||a.kind==='light54'&&r54F(a).series==='in').map(a=>{if(a.kind==='track54')return stripPoly(a.a,a.b,r54P(a).w*.92);let f=r54F(a),r=f.w*.43;if(f.type==='recessSquare')return r54Poly(a).map(q=>lerp(a.a,q,.86));return Array.from({length:16},(_,i)=>({x:a.a.x+r*Math.cos(i*Math.PI/8),z:a.a.z+r*Math.sin(i*Math.PI/8)}))})}
 /* R56: studio-quality procedural lighting geometry, meter units. */
 function r54Three(T,group,onlyId=null){
- let count=0;
+ let count=onlyId?Math.max(0,S.arch.filter(v=>v.kind==='light54'&&v.enabled!==false&&(v.lumen||0)>0&&(v.brightness??100)>0).findIndex(v=>v.id===onlyId)):0;
  const std=(color,roughness=.5,metalness=.2)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const dark=std(0x242629,.43,.52),white=std(0xe5e2dc,.48,.16),black=std(0x101214,.58,.13),edge=std(0x383b3d,.35,.64),copper=std(0xa27d45,.34,.83),rubber=std(0x17191a,.86,.01),silver=std(0x8d9294,.23,.88),optic=new T.MeshPhysicalMaterial({color:0xc4c6c2,roughness:.17,metalness:.08,clearcoat:.75,clearcoatRoughness:.12});
  const mat=a=>a.color==='white'?white:dark;
@@ -260,11 +260,11 @@ function r61Configure(t,onApplied=null){
 /* R62: edit actual lights in 3D without reopening the room or rebuilding furniture. */
 function r62LightEditor(T,group,c,cam,invalidate,canPick){
  let selectedId=null,targetMode=false,down=null,active=false,dirty=false,frame=0,changed=new Set();
- const viewport=c.parentElement,bar=document.createElement('div'),panel=document.createElement('section'),toggle=document.createElement('button');
+ const viewport=c.parentElement,panel=document.createElement('section'),toggle=document.createElement('button');
  const st=document.createElement('style');st.textContent=`
  #r62LightToggle{position:absolute;top:10px;right:10px;z-index:7;background:#292b2de8;border:1px solid #b59a73;color:#eeeae2;min-height:43px;border-radius:9px}#r62LightToggle.active{background:#b59a73;color:#222}.r62LightPanel{position:absolute;top:60px;right:10px;width:min(270px,calc(100% - 20px));max-height:calc(100% - 72px);overflow:auto;z-index:8;background:#242629f2;border:1px solid #777065;border-radius:10px;padding:12px;color:#eeeae2;box-shadow:0 8px 26px #0005}.r62LightPanel[hidden]{display:none}.r62LightPanel h3{font-size:14px;margin:0 0 10px}.r62LightPanel label{display:flex;justify-content:space-between;font-size:12px;margin:8px 0 2px;gap:8px;color:#d0cbc2}.r62LightPanel input[type=range]{padding:0;width:100%;accent-color:#b59a73}.r62LightPanel button{width:100%;margin:6px 0;font-size:12px;min-height:40px}.r62LightPanel small{display:block;font-size:11px;line-height:1.4}.r62LightPanel .r62Status{font-size:12px;color:#d5b98b}.r62LightPanel .r62Close{width:auto;float:right;min-height:30px;margin:0;padding:4px 9px}
  @media(max-width:760px){.r62LightPanel{width:min(260px,55%);padding:8px;top:58px}.r62LightPanel label{font-size:11px}.r62LightPanel input[type=range]{min-height:23px}}
- `;document.head.append(st);bar.id='r62LightToggle';bar.style.display='none';toggle.id='r62LightToggle';toggle.textContent='Настроить свет';panel.className='r62LightPanel';panel.hidden=true;viewport.append(toggle,panel);
+ `;document.head.append(st);toggle.id='r62LightToggle';toggle.textContent='Настроить свет';panel.className='r62LightPanel';panel.hidden=true;viewport.append(toggle,panel);
  const ray=new T.Raycaster(),uv=new T.Vector2();
  const nodeFor=id=>group.children.find(n=>n.userData?.formaLightId===id);
  const disposeNode=n=>{const gs=new Set(),ms=new Set();n.traverse(o=>{if(o.isMesh){gs.add(o.geometry);[].concat(o.material).forEach(m=>ms.add(m))}if(o.isLight)o.shadow?.dispose?.()});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose())};
@@ -287,7 +287,7 @@ function r62LightEditor(T,group,c,cam,invalidate,canPick){
  field('Угол света',a.beam??f.beam,10,120,1,'°',v=>a.beam=v);
  if(r54CanAim(f)){field('Наклон',a.tilt??0,0,80,1,'°',v=>a.tilt=v);field('Поворот',a.aim??0,0,360,1,'°',v=>a.aim=v);button('Направить на объект / стену',()=>{save();targetMode=true;status('Теперь нажмите на точку стены, пола или мебели.')})}
  button(a.enabled===false?'Включить свет':'Выключить свет',()=>{checkpoint();a.enabled=a.enabled===false;rebuild(a.id);refresh();show(a)});
- let t=r54Track(a);if(t){button('Применить свет ко всей группе',()=>{checkpoint();for(let v of S.arch.filter(v=>v.trackId===t.id&&v.kind==='light54')){let f=r54F(v);v.watts=r60Power(f,a.watts);v.lumen=r60Flux(f,v.watts);v.kelvin=a.kelvin;v.brightness=a.brightness;schedule(v.id)}refresh();status('Световые настройки применены.')});button('Комплектация трека',()=>r61Configure(t,()=>{rebuildTrack(t);show(get())}))}
+ let t=r54Track(a);if(t){button('Применить свет ко всей группе',()=>{checkpoint();for(let v of S.arch.filter(v=>v.trackId===t.id&&v.kind==='light54')){let f=r54F(v);v.watts=r60Power(f,a.watts??r54F(a).power);v.lumen=r60Flux(f,v.watts);v.kelvin=a.kelvin;v.brightness=a.brightness;schedule(v.id)}refresh();status('Световые настройки применены.')});button('Комплектация трека',()=>r61Configure(t,()=>{rebuildTrack(t);show(get())}))}
  let p=document.createElement('small');p.className='r62Status';p.textContent='Изменения сохраняются в проекте.';panel.append(p)
  }
  function pick(e){if(!active||!canPick()||!down||down.id!==e.pointerId)return;let travel=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(travel>8)return;let r=c.getBoundingClientRect();uv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(uv,cam);group.updateMatrixWorld(true);
