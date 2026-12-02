@@ -1,0 +1,86 @@
+name: Lighting R67 pendant geometry and product cards
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-r67-pendants.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python -m http.server 8765 > /tmp/forma-http.log 2>&1 &
+      - run: |
+          mkdir -p output/models output/cards output/previews
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:1440,height:1000}});
+          const errors=[];page.on('pageerror',e=>errors.push(e.message));
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r67.html?renderCards=1&pendants=1');
+          await page.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:180000});
+          const items=await page.evaluate(()=>window.formaStudio.list.filter(f=>f.series?.startsWith('pend-')));
+          if(items.length!==35||items.filter(f=>f.series==='pend-small').length!==10)throw Error('Incorrect pendant count');
+          for(const f of items){
+            const data=await page.evaluate(id=>window.formaStudio.export(id),f.id);
+            const bytes=Buffer.from(data);
+            if(bytes.length<1000||bytes.toString('ascii',0,4)!=='glTF')throw Error('Invalid GLB: '+f.id);
+            await fs.writeFile('output/models/'+f.id+'.glb',bytes);
+            const img=await page.locator('[data-id="'+f.id+'"] img').getAttribute('src');
+            if(!img.startsWith('data:image/webp'))throw Error('Missing render '+f.id);
+            await fs.writeFile('output/cards/'+f.id+'.webp',Buffer.from(img.split(',')[1],'base64'));
+          }
+          await fs.writeFile('output/manifest.json',JSON.stringify(items,null,2));
+          await page.locator('#filter').selectOption('pend-small');
+          if(await page.locator('#grid button:visible').count()!==10)throw Error('Small catalog');
+          await page.screenshot({path:'output/previews/small.png',fullPage:true});
+          await page.locator('#filter').selectOption('pend-large');
+          if(await page.locator('#grid button:visible').count()!==25)throw Error('Large catalog');
+          await page.screenshot({path:'output/previews/large.png',fullPage:true});
+          for(const id of ['p-silka','p-congo-mult','p-quadrat','p-tropic','p-lineair-flat']){
+            await page.locator('[data-id="'+id+'"]').click();
+            await page.locator('[data-view="2"]').click();
+            await page.locator('#suspension').evaluate(e=>{e.value='700';e.dispatchEvent(new Event('input',{bubbles:true}))});
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'output/previews/'+id+'.png'});
+          }
+          const editor=await browser.newPage();editor.on('pageerror',e=>errors.push(e.message));
+          await editor.goto('http://localhost:8765/editor/forma-interior-lab.html');
+          await editor.locator('[data-r29tab="lighting"]').click();
+          await editor.getByRole('button',{name:'Малые подвесные · 10',exact:true}).click();
+          if(await editor.locator('#r54Grid button').count()!==10)throw Error('Editor small catalog');
+          await editor.locator('#r54Grid button').first().click();
+          await editor.getByRole('button',{name:'Люстры и крупные подвесные · 25',exact:true}).click();
+          if(await editor.locator('#r54Grid button').count()!==25)throw Error('Editor large catalog');
+          if(errors.length)throw Error(errors.join('\n'));
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r67-pendants-models-and-cards
+          path: output/
+      - name: Publish rendered product cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p editor/assets/lighting-r67
+          cp output/cards/*.webp editor/assets/lighting-r67/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/lighting-r67
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish R67 actual pendant model renders"
+            git pull --rebase origin gh-pages
+            git push origin HEAD:gh-pages
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages rebuild request unavailable"
+          fi
