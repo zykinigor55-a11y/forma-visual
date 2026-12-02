@@ -1537,7 +1537,7 @@ const coastalDemoR298=treeTestScene==='alpha-sea-r298',riverDemoR307=treeTestSce
 const materialLabV1=['material-lab-v1','material-lab-v2'].includes(treeTestScene);
 const cedarForestSceneV15=new URLSearchParams(location.search).get('project')===cedarForestId;const cedarProjectV1=cedarForestSceneV15||new URLSearchParams(location.search).get('project')==='cedar-garden';if(cedarForestSceneV15){if(!localStorage.getItem('forma-landscape-masterplan-v1-cedar-garden'))seedCedar();if(!seedCedarForest())throw Error('Не удалось открыть отдельную лесную сцену Cedar');}else if(cedarProjectV1)seedCedar();const cedarTabletR25=cedarForestSceneV15&&(new URLSearchParams(location.search).get('safe')==='1'||(new URLSearchParams(location.search).get('full')!=='1'&&(/Android|iPad|iPhone/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches))));const cedarStablePreview=cedarProjectV1;
 const cedarFullOverride=new URLSearchParams(location.search).get('full')==='1'&&!cedarTabletR25;
-let cedarFastPreview=cedarTabletR25,cedarSlowFrames=0,cedarOverloaded=false;let natureStateR8=normalizeNature({},cedarProjectV1);
+let cedarFastPreview=cedarTabletR25,cedarTabletReference=false,cedarSlowFrames=0,cedarOverloaded=false;let natureStateR8=normalizeNature({},cedarProjectV1);
 const pid=cedarForestSceneV15?cedarForestId:cedarProjectV1?'cedar-garden':materialLabV1?(treeTestScene==='material-lab-v2'?MATERIAL_LAB_ID+'-v2':MATERIAL_LAB_ID):nanaTestMode?'forma-nana-isolated-r345':thujaTestMode?(['thuja-r338','thuja-r339'].includes(treeTestScene)?'forma-thuja-isolated-r338'+(new URLSearchParams(location.search).get('winter')==='1'?'-winter':''):['thuja-r336','thuja-r337'].includes(treeTestScene)?'forma-thuja-isolated-r336'+(new URLSearchParams(location.search).get('winter')==='1'?'-winter':''):'forma-thuja-isolated-r327'):appleTestMode?'forma-apple-isolated-r314':riverDemoR307?'forma-alpha-river-r307':coastalDemoR298?'forma-alpha-coastal-r298':fenceTestMode?'forma-fence-isolated-r207':sakuraTestMode?'forma-sakura-isolated-r191':rowanTestMode?'forma-rowan-isolated-r111':firTestMode?'forma-fir-isolated-r93':lawnTestMode?'forma-lawn-isolated-r77':oakTestMode?'forma-oak-isolated-test-v1':birchTestMode?'forma-birch-isolated-test-v1':treeLineupMode?'forma-willow-test-r50':(()=>{try{return JSON.parse(localStorage.getItem('domrender_mvp_projects_v1')||'{}').activeId||'landscape'}catch{return 'landscape'}})();
 const KEY='forma-landscape-masterplan-v1-'+pid,EXTRA='forma-landscape-3d-extra-v1-'+pid,TERRAIN='forma-landscape-3d-terrain-v1-'+pid,UNDERLAY='forma-landscape-3d-underlay-v1-'+pid,FLORA='forma-landscape-3d-flora-v1-'+pid,SOLAR='forma-landscape-3d-sun-v1-'+pid,ATMO='forma-landscape-3d-atmosphere-v1-'+pid;
 let twoPointR20=false;
@@ -2986,6 +2986,7 @@ function lawnFocusR104(camera,controls,site,ground,view){
 }
 function updateTurfDetail(){
  if(!root||!camera||!doc||!terrainMesh)return;
+ if(cedarTabletReference)return;
  const compact=cedarFastPreview;
  if(sakuraWebGLDemoR222&&!sakuraLawnR230){if(turfDetail){disposeTurfDetail();turfCell='';renderGate.invalidate();}return;}
  // No geometry generation during terrain edits or when the overview is far away.
@@ -3438,6 +3439,9 @@ function loadLandscapePlantAssets(id,imported){
  if(!native&&POLY_HAVEN_TREE_MODELS[id])loadCuratedAdultTree(id);
  if(id!=='spirea'&&SHRUB_3D_MODELS[id]&&(['thuja-globe','boxwood'].includes(id)||doc.atmosphere.season==='summer'))loadCuratedAdultTree(id);
 }
+function usesR28TabletPlant(id,imported){
+ return !imported&&id!=='oak'&&id!=='willow-nana'&&!!VEGETATION_SPECIES[id];
+}
 function drawObject(o,entry,key){
  const p=pos(o.x,o.y),group=entry.group;
  // Licensed nursery-sapling GLBs are not used automatically for mature trees.
@@ -3454,6 +3458,8 @@ function drawObject(o,entry,key){
    g=createVegetation(THREE,{...o,catalogId:compactSpecies},{season:doc.atmosphere.season,quality:.24,mode:'speed',compact:true});
   }else if(cedarForestSceneV15&&o.id?.startsWith('cedar-r19-rosehip-')){
    g=rosehipR19(THREE,o,doc.atmosphere.season,['after-rain','rain'].includes(doc.atmosphere.weather));
+  }else if(cedarTabletReference&&usesR28TabletPlant(o.catalogId,imported)){
+   g=createVegetation(THREE,o,{season:doc.atmosphere.season,quality:.28,mode:'standard'});
   }else{
   const nativeBirch=o.catalogId==='birch'&&!imported;
   const nativeApple=o.catalogId==='apple'&&!imported;
@@ -6942,13 +6948,17 @@ function projectedPhotoAnchorsR286(c,visibility=null){
 }
 async function captureLandscapeReference(precision,settings){
  if(!cedarFastPreview)return captureFramedR277(precision,settings);
+ const tablet=cedarTabletR25||viewportGovernorV1?.caps.ceiling===0||cedarOverloaded||gpuRecoveryR140;
  // Load the original plant and rock assets while the compact editor remains usable.
  const assetIds=new Set();
  for(const o of doc.objects){
   if(o.points?.length>=2)continue;
   const id=o.catalogId,group=catalog(id)?.group;
   if(assetIds.has(id))continue;
-  if(group==='trees'||group==='shrubs')loadLandscapePlantAssets(id,importedPlantModels.get(id));
+  if(group==='trees'||group==='shrubs'){
+   const imported=importedPlantModels.get(id);
+   if(!tablet||!usesR28TabletPlant(id,imported))loadLandscapePlantAssets(id,imported);
+  }
   else if(group==='boulders')loadGeologicalScan(id);
   else continue;
   assetIds.add(id);
@@ -6960,9 +6970,10 @@ async function captureLandscapeReference(precision,settings){
  }
  if(!cedarFastPreview)return captureFramedR277(precision,settings);
  if(gpuLostR75||renderer.getContext().isContextLost())throw Error('WebGL недоступен. Платный запрос не отправлен.');
- // Render one frame with the same geometry as the detailed editor, then restore
- // the lightweight scene before returning to the render loop.
+ // Use the original photo scene for this device. The R28 tablet scene has
+ // its own full botanical silhouettes and photographed turf.
  cedarFastPreview=false;
+ cedarTabletReference=!!tablet;
  try{
   rebuild({renderNow:false});
   updateTurfDetail();
@@ -6972,6 +6983,7 @@ async function captureLandscapeReference(precision,settings){
   captured.plantModels=photoPlantModels();
   return captured;
  }finally{
+  cedarTabletReference=false;
   cedarFastPreview=true;
   rebuild({renderNow:false});
   updateTurfDetail();
@@ -7006,7 +7018,8 @@ function captureFramedR277(precision=false,settings={},restoreViewport=true){
    }
   }
  }else if(c.isOrthographicCamera){const halfH=(c.top-c.bottom)/2,halfW=(c.right-c.left)/2,hh=Math.max(halfH,halfW/aspect);c.left=-hh*aspect;c.right=hh*aspect;c.top=hh;c.bottom=-hh;c.updateProjectionMatrix();}
- const mobile=window.innerWidth<=850||cedarTabletR25,cap=cedarTabletR25?1280:mobile?1600:2400;
+ const portableReference=cedarTabletR25||cedarTabletReference;
+ const mobile=window.innerWidth<=850||portableReference,cap=portableReference?1280:mobile?1600:2400;
  const width=Math.max(1,Math.round(cap*Math.min(1,aspect))),height=Math.max(1,Math.round(cap/Math.max(1,aspect)));
  const gizmo=groundGizmoR171?.visible,shadows=renderer.shadowMap.enabled;
  const stormU=cloudLayer?.material.uniforms,oldFlash306=stormU?.stormFlash?.value,oldAz306=stormU?.boltAzimuth?.value;const hiddenEditor=[];const hideEditor=n=>{if(n?.visible){hiddenEditor.push(n);n.visible=false;}};
