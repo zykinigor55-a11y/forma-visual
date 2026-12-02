@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FORMA LANDSCAPE · R31.2 · MATERIAL & LIGHT</title>
+<title>FORMA LANDSCAPE · R31.3 · SPRUCE FRAME</title>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -887,7 +887,7 @@ html[data-forma-theme=light] :is(#atelierNavP47,#atelierCameraP47) button:not([a
 
 <div id="shell">
 <header>
- <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.2 · MATERIAL & LIGHT">FORMA<small>LANDSCAPE · R31.2 · MATERIAL & LIGHT</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.2 · MATERIAL & LIGHT</span>
+ <div id="formaBrandThemeR254"><div class="brand" title="FORMA LANDSCAPE · R31.3 · SPRUCE FRAME">FORMA<small>LANDSCAPE · R31.3 · SPRUCE FRAME</small></div><button id="formaThemeR253" class="fa-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему"><span class="fa-theme-switch-label">ТЕМА</span><span class="fa-theme-switch-track"><svg class="fa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.7 8.7 0 1 0 20.5 14.5Z"/></svg><svg class="fa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span class="fa-theme-switch-knob"></span></span></button></div><span id="terrainBuildTag" title="Версия редактора" style="position:absolute;right:8px;top:2px;font-size:8px;color:#9d9d9d;pointer-events:none">R31.3 · SPRUCE FRAME</span>
  <button id="p47LibraryToggle" type="button" aria-label="Свернуть библиотеку" title="Библиотека">◧</button><button id="p47InspectorToggle" type="button" aria-label="Свернуть параметры" title="Параметры">◨</button><button id="projectOpenR6" type="button" title="Открыть или сохранить проект" style="display:inline-flex!important;white-space:nowrap;flex-shrink:0;border-color:#bdab90">Проект ▾</button><input id="projectName" class="name" aria-label="Название проекта" value="Ландшафтный проект">
  <div class="header-right"><button id="housePartsOpenR389" type="button" title="Окна, двери, водостоки и детали фасада" aria-controls="library">Элементы дома</button><a id="formaPlanSwitch" class="forma-studio-mode-switch" href="forma-landscape-2d.html?v=56" aria-label="Открыть 2D генплан"><span>2D</span><b aria-current="page">3D</b></a><a class="forma-studio-mode-switch" href="forma-interior-lab.html?v=18" title="Редактор планировки интерьера">Интерьер</a><a id="formaMainMenuExit" href="forma-preview.html" title="Вернуться в главное меню FORMA" aria-label="Выход в главное меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span class="menu-label" style="margin-left:5px">Главное меню</span></a>
   <button id="undo" title="Отменить (Ctrl+Z)">↶</button><button id="redo" title="Повторить (Ctrl+Y)">↷</button>
@@ -3209,7 +3209,6 @@ function rebuild(){
  }});
  window.FORMA_PBR_DIAGNOSTICS=()=>({...pbrStats,sharedLight:scene.userData.formaSharedLightingR257,grassBlades:turfDetail?.userData?.bladeCount||0,solar:{...solarSettings},aoSakuraProfile:scene.userData.formaSakuraR225,adaptive:window.FORMA_ADAPTIVE_LIGHT_R256(),environmentIntensity:scene.environmentIntensity,sunIntensity:scene.getObjectByName('sun')?.intensity,shadowSize:scene.getObjectByName('sun')?.shadow.mapSize.x,hdrSky:!!scene.userData.formaHDRSkyR64,siteShadow:scene.userData.formaSiteShadowR249||null,windPlants:windR74.count,wind:effectiveWindR246(),winterWindOff:winterWindOffR246(),lightProfile:scene.userData.formaLightProfileR235||scene.userData.formaLightProfileR69||null,gtao:!!scene.userData.formaGTAOR66,ssgi:!!scene.userData.formaSSGIR70,atmosphereR70:scene.userData.formaAtmosphereR70||null,photoHDR:!!scene.userData.formaPhotographicHDRR67,oakBark:window.FORMA_OAK_BARK_R67||'loading'});
  if(!treeLineupMode){const seenR258=new Set();root.traverse(n=>{if(!n.isMesh||n.userData?.formaWeatherPreview)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m?.isMeshStandardMaterial||seenR258.has(m))continue;seenR258.add(m);if(m.userData?.formaPBRRoleR63==='glass'){m.envMapIntensity=Math.min(1.10,Math.max(.8,m.envMapIntensity??1));m.roughness=Math.min(.14,Math.max(.035,m.roughness));}else if(m.userData?.formaPBRRoleR63==='bark'){m.envMapIntensity=Math.max(.42,m.envMapIntensity??0);if(doc.atmosphere.season!=='winter'&&!m.userData.formaBarkSoftR266){if(m.normalMap)m.normalScale.multiplyScalar(.82);if(m.bumpMap)m.bumpScale*=.82;m.userData.formaBarkSoftR266=true;}}}});}
- cedarFinishMaterialsR312();
  applyWetMaterialResponse(root,doc.atmosphere);applyWetLawnR271(turfDetail,doc.atmosphere);
  // R270: remove low-sun self-shadow acne on the thin sheet-metal roof only during precipitation.
  if(doc.atmosphere.weather==='rain')root.traverse(n=>{if(n.isMesh&&/^(alpha-standing-seam-roof-with-openings|alpha-standing-seam-rib)$/.test(n.userData?.architecturePart||''))n.receiveShadow=false;});
@@ -3221,52 +3220,6 @@ function rebuild(){
   const cards=$('#forma-lineup-panel-r74')?.querySelectorAll('[data-test-age]');
   if(cards)applyGrowthCardsR346(cards,'apple',doc.objects.find(o=>o.catalogId==='apple'));
  }
-}
-/* R31.2: local Cedar finish only. Original mesh geometry, albedo, UVs,
- * roof profile, existing maps, and edited exterior remain untouched. No new passes. */
-function cedarFinishMaterialsR312(){
- if(!cedarForestSceneV15||!doc.house?.modelKey||!importedHouseModels.has(doc.house.modelKey)||hasExteriorEditsR18(doc.house))return;
- const host=root.children.find(n=>n.userData?.key==='house:main');
- if(!host)return;
- const counts={wood:0,roof:0,skipped:0},seen=new Set(),clamp=THREE.MathUtils.clamp;
- const woodTag=/(?:\b(?:lafet|laffet|cedar|timber|wood|endgrain|log)\b|ла[ф]+ет|кедр|древес|дерево|бревно|залыск)/i;
- const roofTag=/(?:metal[-_ ]?tile|roof[-_ ]?(?:tile|metal|sheet|cover|layer|panel|profile)|roofing|metallocherep|металлочереп|кровл|черепиц)/i;
- const excluded=/(?:glass|glaz|window|pane|plastic|stone|slate|concrete|plinth|foundation|chain|copper|gutter|downpipe|snow|soffit|fascia|trim|flashing|стекл|окн|пластик|сланец|камень|цокол|цеп|мед[ьн]|водосток|подшив|торцевая)/i;
- host.traverse(n=>{
-  if(!n.isMesh||n.userData?.exteriorPart||n.userData?.editorOnly)return;
-  const mats=Array.isArray(n.material)?n.material:[n.material];
-  for(const m of mats){
-   if(!m?.isMeshStandardMaterial||seen.has(m)||m.transparent||m.transmission>0||m.colorWrite===false)continue;
-   seen.add(m);
-   const primary=[m.name,m.map?.name,m.normalMap?.name,m.roughnessMap?.name].filter(Boolean).join(' ').replace(/_/g,' ');
-   const meshTag=mats.length===1?[n.name,n.userData?.architecturePart].filter(Boolean).join(' ').replace(/_/g,' '):'';
-   const combined=primary+' '+meshTag;
-   if(excluded.test(combined)){counts.skipped++;continue;}
-   const roof=roofTag.test(primary)||(!woodTag.test(primary)&&roofTag.test(meshTag));
-   const wood=!roof&&(woodTag.test(primary)||woodTag.test(meshTag));
-   if(!wood&&!roof){counts.skipped++;continue;}
-   if(roof){
-    // Dark painted steel: dielectric coating over metal, not a chrome mirror.
-    m.roughness=m.roughnessMap?clamp(m.roughness,.72,1):clamp(m.roughness,.32,.43);
-    m.metalness=m.metalnessMap?clamp(m.metalness,.25,.65):.22;
-    m.envMapIntensity=1.12;
-    if(m.isMeshPhysicalMaterial){m.clearcoat=.12;m.clearcoatRoughness=.36;}
-    if(m.normalMap){m.normalScale.x=clamp(m.normalScale.x,-1,1);m.normalScale.y=clamp(m.normalScale.y,-1,1);}
-    counts.roof++;
-   }else{
-    // Matte, lightly finished cedar. Keep the existing grain and hewn bevels.
-    m.metalness=0;
-    m.roughness=m.roughnessMap?clamp(m.roughness,.82,1):clamp(m.roughness,.62,.76);
-    m.envMapIntensity=.86;
-    if(m.isMeshPhysicalMaterial){m.clearcoat=.06;m.clearcoatRoughness=.55;}
-    if(m.normalMap){m.normalScale.x=clamp(m.normalScale.x*1.10,-1,1);m.normalScale.y=clamp(m.normalScale.y*1.10,-1,1);}
-    counts.wood++;
-   }
-   m.needsUpdate=true;
-  }
- });
- scene.userData.cedarFinishR312=counts;
- window.FORMA_CEDAR_FINISH_R312=()=>({...counts,light:scene.userData.formaLightProfileR235});
 }
 function hasExteriorEditsR18(b){const e=b?.exterior;return Boolean(Object.keys(e?.finishes||{}).length||Object.keys(e?.surfaceOverrides||{}).length||e?.parts?.length);}
 function preserveCedarSourceR18(b){return cedarProjectV1&&b===doc.house&&Boolean(b.modelKey)&&b.importSplit!==true&&!hasExteriorEditsR18(b);}
@@ -3351,32 +3304,34 @@ function cedarFrameRepairR309(cameras){
  localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(KEY+':left-oak-r309',left.id);localStorage.setItem(rev,'1');
  return true;
 }
-function cedarFinishR311(cameras){
- const rev=KEY+':frame-finish-r311';if(localStorage.getItem(rev)==='1')return false;
+/* R31.3: approved single-oak composition, scoped migration with backup. */
+function cedarSpruceFrameR313(cameras){
+ const rev=KEY+':spruce-frame-r313';if(localStorage.getItem(rev)==='1')return false;
  const c=cameras.find(x=>x.id==='cedar-editorial-01');if(!c)return false;
  const W=doc.site.width,H=doc.site.height,px=c.position[0]+W/2,py=c.position[2]+H/2,dx=c.target[0]-c.position[0],dy=c.target[2]-c.position[2],L=Math.hypot(dx,dy)||1,fx=dx/L,fy=dy/L,rx=-fy,ry=fx;
- const id=localStorage.getItem(KEY+':left-oak-r309'),o=doc.objects.find(v=>v.id===id&&v.catalogId==='oak');
- const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-finish-r311',raw);
- if(o){
+ const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+':backup-before-spruce-r313',old);
+ const leftId=localStorage.getItem(KEY+':left-oak-r309');
+ const isLeft=o=>o.catalogId==='oak'&&(o.id===leftId||/^cedar-r(?:20-frame-0-left|308-frame-left|309-frame-left|19-oak-0--1)$/.test(o.id||''));
+ const before=doc.objects.filter(isLeft);
+ const fov=Number.isFinite(c.fov)?c.fov:360/Math.PI*Math.atan(18/((16/9)*(c.lens||25)));
+ const tan=Math.tan(fov*Math.PI/360)*(16/9)/(c.zoom||1);
+ doc.objects=doc.objects.filter(o=>!isLeft(o));
+ // Near-frame spruce: trunk beyond the visible left edge, branches enter it.
+ const d=6.6,side=-1.24*tan*d,x=px+fx*d+rx*side,y=py+fy*d+ry*side;
+ if(x>.65&&x<W-.65&&y>.65&&y<H-.65&&!doc.objects.some(o=>o.type==='trees'&&Math.hypot(o.x-x,o.y-y)<1.6)){
+  doc.objects.push({id:'cedar-r313-left-spruce',catalogId:'spruce',type:'trees',x,y,height:13.8,diameter:5.1,variant:2,rotation:73,spruce:{age:35}});
+ }else if(before.length){
+  const o=before[0];doc.objects.push({id:'cedar-r313-left-spruce',catalogId:'spruce',type:'trees',x:o.x,y:o.y,height:13.8,diameter:4.7,variant:2,rotation:73,spruce:{age:35}});
+ }
+ // Only replace oversized foreground broadleaf groundcovers, not other plants.
+ for(const o of doc.objects){
   const d=(o.x-px)*fx+(o.y-py)*fy;
-  const fov=Number.isFinite(c.fov)?c.fov:360/Math.PI*Math.atan(18/((16/9)*(c.lens||25)));
-  const tan=Math.tan(fov*Math.PI/360)*(16/9)/(c.zoom||1);
-  // Place trunk axis at the outer edge, not within facade; retain mature tree and moss.
-  if(d>1){const side=-.97*tan*d,x=px+fx*d+rx*side,y=py+fy*d+ry*side;if(x>.6&&x<W-.6&&y>.6&&y<H-.6){o.x=x;o.y=y;}}
+  if(d>=0&&d<13&&Math.hypot(o.x-px,o.y-py)<15&&o.catalogId==='hosta'){
+   o.catalogId='fern';o.height=.44;o.diameter=.76;
+  }
  }
- const b=doc.house,angle=-(b.rotation||0)*Math.PI/180,front=Math.abs(fx*Math.cos(angle)+fy*Math.sin(angle))*b.width/2+Math.abs(-fx*Math.sin(angle)+fy*Math.cos(angle))*b.height/2;
- const lateral=Math.abs(rx*Math.cos(angle)+ry*Math.sin(angle))*b.width/2+Math.abs(-rx*Math.sin(angle)+ry*Math.cos(angle))*b.height/2;
- // Keep the entry open; place rosehip on the front-right planted border only.
- for(let i=0;i<2;i++){
-  const id='cedar-r19-rosehip-r311-'+i,side=lateral*(.63+i*.23),d=front+1.6+i*.6,x=b.x-fx*d+rx*side,y=b.y-fy*d+ry*side;
-  if(doc.objects.some(v=>v.id===id)||x<.7||x>W-.7||y<.7||y>H-.7)continue;
-  if(doc.objects.some(v=>v.type==='trees'&&Math.hypot(v.x-x,v.y-y)<1.5))continue;
-  if(doc.objects.some(v=>v.type==='pavers'&&v.points?.some((p,j)=>{if(!j)return false;const a=v.points[j-1],dx=p.x-a.x,dy=p.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)<(v.width||1)/2+.7;})))continue;
-  const existing=doc.objects.find(v=>v.type==='shrubs'&&Math.hypot(v.x-x,v.y-y)<.8);
-  if(existing){if(/^cedar-r19-rosehip-/.test(existing.id||''))continue;continue;}
-  doc.objects.push({id,catalogId:'barberry',type:'shrubs',x,y,height:1.04+i*.12,diameter:1.35+i*.13,rotation:73+i*59,variant:i+1});
- }
- localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(rev,'1');return true;
+ localStorage.setItem(KEY,JSON.stringify(doc));localStorage.removeItem(KEY+':left-oak-r309');localStorage.setItem(rev,'1');
+ return true;
 }
 function cedarLeftOakAnchorR309(captured){
  if(!cedarForestSceneV15||wildlifeShotR21!=='cedar-editorial-01')return null;
@@ -3642,7 +3597,7 @@ function drawObject(o,entry,key){
   const compactSpeciesR29=({'willow-nana':'wild-shrub','ph-fir-sapling':'spruce','thuja-smaragd':'spruce'})[o.catalogId]||o.catalogId;
   // Only preview meshes: preserve original coordinates and saved species. Keep the two hero oaks.
   const protectedOakR29=o.catalogId==='oak'&&(/^cedar-r20-frame-0-|^cedar-r30[89]-frame-/.test(o.id||'')||Number(o.oak?.moss)>=85);
-  if(cedarForestSceneV15&&o.id?.startsWith('cedar-r19-rosehip-')&&!imported){g=rosehipR19(THREE,o,doc.atmosphere.season,['after-rain','rain'].includes(doc.atmosphere.weather));}else if(cedarForestSceneV15&&/^cedar-r31-back-/.test(o.id||'')&&!imported&&['pine','spruce','birch'].includes(o.catalogId)){g=cedarTreeProxyR31(o,o.catalogId,cedarLiteRollback?.24:.42);}else if(cedarPreviewR29()&&!imported&&(!protectedOakR29||gpuRecoveryR140)&&VEGETATION_SPECIES[compactSpeciesR29]){
+  if(cedarForestSceneV15&&/^cedar-r31-back-/.test(o.id||'')&&!imported&&['pine','spruce','birch'].includes(o.catalogId)){g=cedarTreeProxyR31(o,o.catalogId,cedarLiteRollback?.24:.42);}else if(cedarPreviewR29()&&!imported&&(!protectedOakR29||gpuRecoveryR140)&&VEGETATION_SPECIES[compactSpeciesR29]){
     const liteR303=gpuRecoveryR140||graphicsChoiceR105==='eco'||new URLSearchParams(location.search).get('lite')==='1';const framingR303=!liteR303&&o.type==='trees'&&/^forest-r15-(frame|canopy)-[01]$/.test(o.id||'');const q=liteR303?.23:framingR303?.42:o.catalogId==='spruce'?.42:o.catalogId==='pine'?.37:group==='shrubs'?.36:.30;const back=/^cedar-r31-back-/.test(o.id||'');g=group==='trees'&&['pine','spruce','birch'].includes(compactSpeciesR29)?cedarTreeProxyR31(o,compactSpeciesR29,back?.24:q):createVegetation(THREE,{...o,catalogId:compactSpeciesR29},{season:doc.atmosphere.season,quality:q,mode:'standard'});g.userData.formaPreviewOnlyR29=true;
   }else if(cedarForestSceneV15&&o.id?.startsWith('cedar-r19-rosehip-')){g=rosehipR19(THREE,o,doc.atmosphere.season,['after-rain','rain'].includes(doc.atmosphere.weather));}else if((cedarFastPreview||cedarTabletR25&&o.catalogId!=='oak'&&o.catalogId!=='willow-nana')&&!imported&&VEGETATION_SPECIES[o.catalogId]){g=createVegetation(THREE,o,{season:doc.atmosphere.season,quality:cedarTabletR25?.28:.42,mode:'standard'});}else{
   const nativeBirch=o.catalogId==='birch'&&!imported;
@@ -6035,16 +5990,6 @@ function updateSun(){
    root?.traverse(n=>{if(n.userData.sakuraSunLocalR229){n.userData.sakuraSunLocalR229.value.copy(worldSun).applyQuaternion(n.getWorldQuaternion(new THREE.Quaternion()).invert());n.userData.sakuraSunWeightR229.value=sat(direct*weatherDirect*cloudT);}});
   }
   if(!treeLineupMode)balanceOutdoorLighting(sky,bounced,{snow:snowBounce,weather});
-  // R31.2: sculptural Cedar daylight; keep camera and user sun direction.
-  // Existing sun, sky and environment only: no extra light, cube probe or post-process.
-  if(cedarForestSceneV15&&daylight&&season!=='winter'&&['sunny','overcast','after-rain'].includes(weather)&&state.view!=='2d'){
-   const keyBoost=weather==='overcast'?1.16:1.04;
-   sun.intensity*=keyBoost;sun.userData.formaUncloudedIntensity*=keyBoost;
-   if(sky)sky.intensity*=weather==='overcast'?.94:.90;
-   if(bounced)bounced.intensity*=.90;
-   scene.environmentIntensity*=1.08;
-   renderer.toneMappingExposure*=.97;
-  }
   scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounced?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,cloudT,winterSnow,winterDiffuse};
  }else{
   sun.userData.formaUncloudedIntensity=sun.intensity;
@@ -7271,7 +7216,7 @@ async function renderAi(series=null,precision=null,settings=null){
   const requestedGradeR29=cedarForestSceneV15&&state.view!=='2d'?normalizeGradeR27(gradeR26):'original';
   const groundEditorialR29=cedarForestSceneV15&&/^cedar-editorial-0[1234]$/.test(wildlifeShotR21||'')&&doc.atmosphere.season!=='winter'&&doc.atmosphere.time==='day';
   await prepareOriginalPhotoR29();
-  const captured=captureFramedR277(precision,{...(settings||{}),woodlandGrade:false});let image=captured.image;const leftOakR309=cedarLeftOakAnchorR309(captured);if(cedarForestSceneV15&&wildlifeShotR21==='cedar-editorial-01'&&Math.abs(captured.cameraMeta.cameraAspect-16/9)<.08&&(!leftOakR309||!leftOakR309.pixelMeasured||leftOakR309.pixels<30||leftOakR309.rootX>25||leftOakR309.rootX< -8))throw Error('Левый дуб не подтверждён в исходном кадре. Выберите камеру 01 и проверьте бесплатный предпросмотр. Платный запрос не отправлен.');
+  const captured=captureFramedR277(precision,{...(settings||{}),woodlandGrade:false});let image=captured.image;const leftOakR309=null; // User-approved single right oak; left oak no longer required.
   if(gpuLostR75||renderer.getContext().isContextLost())throw Error('Исходный кадр не создан: WebGL отключился. Платный запрос не отправлен.');
   const sourceCheck=new Image();sourceCheck.src=image;await sourceCheck.decode();const requestedRatio=captured.cameraMeta.cameraAspect;$('#aiProgress').dataset.frameRatio=String(requestedRatio);if(Math.abs(sourceCheck.naturalWidth/sourceCheck.naturalHeight/requestedRatio-1)>.015)throw Error('Исходный кадр не соответствует выбранному формату. Платный запрос НЕ отправлен.');
   const inputQuality=await inspectRenderDataURL(image,{season:doc.atmosphere.season});
@@ -7328,7 +7273,7 @@ async function renderAi(series=null,precision=null,settings=null){
   const sceneTrees=new Map(pickables.filter(g=>g.userData.key?.startsWith('object:')).map(g=>[g.userData.key.slice(7),g.userData]));
   // Use measurements of the rendered individual, not default age dimensions.
   const photoObjects=measuredPlan.objects.map(o=>{
-   const m=sceneTrees.get(o.id);if(cedarForestSceneV15&&o.id?.startsWith('cedar-r19-rosehip-'))return {...o,photoSpecies:'Rosa canina (wild rose / rosehip)',photoTreeModel:{preserveIndividualSilhouette:true,compoundSerratedLeaflets:true,redFruitWhenSeasonal:true}};if(['pine','ph-pine-sapling'].includes(o.catalogId)){const original=doc.objects.find(v=>v.id===o.id)||o;return {...o,pine:original.pine,variant:original.variant,rotation:original.rotation,photoTreeModel:{revision:'R306',preserveIndividualSilhouette:true}};}
+   const m=sceneTrees.get(o.id);if(['pine','ph-pine-sapling'].includes(o.catalogId)){const original=doc.objects.find(v=>v.id===o.id)||o;return {...o,pine:original.pine,variant:original.variant,rotation:original.rotation,photoTreeModel:{revision:'R306',preserveIndividualSilhouette:true}};}
    if(o.catalogId==='ph-fir-sapling'){const p=firStage(o.fir?.age??(Number(o.height)<6?10:45));return {...o,fir:{age:p.age},photoTreeModel:{revision:'R290',tiers:p.tiers,needleCount:m?.needleCount??null,continuousTrunk:true,coneCount:m?.coneCount??null}};}
    if(o.catalogId==='birch'&&m?.nativeBirchR56){const p=birchStage(m.birchAge);return {...o,birch:{age:p.age},photoTreeModel:{revision:'R295',trunkDiameterM:m.trunkDiameter,leafCards:m.leafCount,primaryBranches:p.limbs}};}
    if(o.catalogId==='willow'&&m?.nativeWillowR49)return {...o,willow:{age:m.willowAge},photoTreeModel:{trunkDiameterM:m.trunkDiameter,leafCards:m.leafCount}};
@@ -7384,10 +7329,10 @@ async function renderAi(series=null,precision=null,settings=null){
     const lightContract=groundEditorialR29?' LIGHTING PRIORITY: shaded woodland foreground with physically cast, irregular canopy and trunk shadows across the first several metres of grass, ferns and path. Foreground bark and understory are predominantly in deep OPEN SHADE, approximately 1–1.5 stops darker than the sunlit facade, not frontal fill. Keep small soft sun flecks and readable shadow detail. Middle-ground house is the brightest subject, slightly stronger natural side sunlight, restrained highlights, approximately ten percent more local tonal separation on wood, coherent contact shadows beneath roof, columns and plants. Restrained sky fill, no flat fill, no artificial black vignette. Background forest gently recedes. Never alter geometry or add trees.':' Keep the selected weather, time, and exact camera; retain natural local shadow and contact detail.';
     const strict=' ABSOLUTE SOURCE GEOMETRY PRIORITY: CEDAR V14 ROUND COLUMN LOCK: the vertical load-bearing porch and balcony support posts visible in the source are solid ROUND cedar logs. Keep each cylindrical, circular cross-section and existing taper, continuous curved shading and round outline from top to bottom. NO square, rectangular, faceted, chamfered or boxed-in columns; NO square timber, squared-off faces or straight angular edges added to the round columns. The horizontal wall lafet instruction never applies to these vertical round posts. Retain the source silhouette, column positions, count, diameter and connection points, roof profile and metal tile pattern, openings, windows, joints, hewn lafet courses and angled corner notches, rain chains, railings, slate base, original materials and texture placement. Never substitute or reshape any building component except the explicitly requested local reconstruction of mandatory zalyski at existing timber joints, defined below. Preserve existing trees, lawn, paths and objects. Photographic relighting and surface-detail reconstruction only. Any permitted peripheral foliage additions are limited to the separate frame instruction.';
     const grading=(requestedGradeR29==='original'?' Neutral photographic color.':' Neutral restrained photographic color, no HDR, no exaggerated green or orange, no baked sepia; final preset is applied by FORMA after generation.')+' CEDAR COLOR LOCK: use medium warm honey-brown cedar with restrained caramel-brown midtones, visibly richer and darker than pale beige cedar, natural reddish-brown grain. No bleached gray wood, pale beige, golden-yellow or orange cast. Neutral daylight white balance; keep sunlit timber warm brown, not yellow. Preserve fine natural grain, knots and tonal variation. Reduce excessive yellow-orange chroma locally on timber only; do not desaturate grass, forest, roofing, slate or glazing. Keep the existing photographic contrast and realistic contact shadows.';
-    const boughsR301=groundEditorialR29&&/^cedar-editorial-0[13]$/.test(wildlifeShotR21||'')&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'?' FRAME ONLY: add a few thin dark oak twigs with small natural leaves at the top left and top right as extensions of the existing foreground crowns, without new trunks, without covering the roof or facade. This tiny peripheral foliage detail is the only permitted addition; do not modify any other object.':'';const lafetR305=' WALL JOINERY PRIORITY: preserve the actual massive two-sided hewn cedar logs, flat wall faces with substantial curved upper and lower profiles and visible horizontal courses. MANDATORY ZALYSKI: render conspicuous broad angled carved relief planes on the individual horizontal logs at every visible existing interlocking corner and existing cut-back joint. Show diagonal shoulder lines, meaningful depth, changing curved-to-flat profile, exposed end grain and directional shadows. If a notch is obscured by flat source shading, reconstruct this local relief on the existing joinery; this is the only allowed architectural-detail correction and takes precedence over general source-geometry instructions. Never substitute tiny chamfers or uniform grooves. Do not straighten into rectangular profiled or glued beams. Do not invent new structural joints, move the corners or change the silhouette. Round vertical columns are a separate construction system and stay round, with their original taper. Keep the dark graphite profiled metal tile roof, black frames, slate plinth and actual rain chains.';const detailsR308=' Preserve the existing dark graphite two-tube snow retention rails and their small mounting brackets on the lower roof slopes, the actual moss-covered adult oaks and their differing trunk silhouettes; natural moss concentrated on shaded bark and roots, not fluorescent paint. Preserve any visible source birds at their actual tiny scale.'+(wildlifeShotR21==='cedar-editorial-03'?' ONE EXPLICIT WILDLIFE EXCEPTION FOR THIS CAMERA ONLY: add one small realistic red squirrel (body about 20 cm, bushy tail) sitting at the base of an existing foreground oak, naturally lit, not blocking architecture.':' No added squirrel in this camera.');const frameR309=leftOakR309?' COMPOSITION LOCK: retain the substantial LEFT foreground oak trunk with visible mossy roots and contrasting bark, its trunk base is at approximately '+Math.round(leftOakR309.rootX)+'% of image width from the left. Keep the existing RIGHT foreground oak as well. Do not remove, swap, shrink, replace with conifers, crop away, or turn either foreground trunk into a mere branch.':'';const seasonR309=' Match source season '+sceneInfo.atmosphere?.season+', time '+sceneInfo.atmosphere?.time+', weather '+sceneInfo.atmosphere?.weather+', exact source framing, camera and sunlight direction. Preserve source paths, grass, planting positions, and all visible architecture; photographic detail only. In winter retain actual snow cover; at blue hour use existing lit windows and no direct sun.';p.prompt=[strict,lafetR305,'CRITICAL ARCHITECTURAL DETAIL: authentic hand-hewn Norwegian-style two-sided cedar log construction, never rectangular profiled timber. At every visible existing interlocking corner the individual courses must show broad oblique axe-cut relief faces extending along the timber away from the protruding rounded end. Distinguish the diagonal carved shoulder, sloping face, rounded residual log section and end grain by real local shading; a thin uniform edge chamfer or horizontal seam is NOT a zalyska. These broad corner reliefs are mandatory even where source texture makes them hard to read. Do not cut into the cylindrical vertical posts or change their diameter. Keep all existing window sizes, roof and house proportions.',frameR309,detailsR308,lightContract,grading,seasonR309,boughsR301,' PHOTOGRAPHIC MATERIAL RESPONSE ONLY: preserve the approved cedar hue and all carved lafet geometry. Dry unvarnished cedar has subtle anisotropic diffuse grain, fine pores and realistic small-scale roughness variations, soft broad low-energy highlights instead of glossy varnish, natural slight tonal variation between courses. Keep existing sun direction, use realistic soft penumbra, subtle bounced light under balcony and eaves, contact shadows in carved relief and joints, never black outlines. Dark glazing reflects the existing forest and sky according to viewing angle with subtle interior visibility; graphite coated metal tile retains its exact profile and soft sky highlights. Preserve restrained natural colors and photographic exposure, no HDR, no excessive sharpness, no artificial saturation. Existing rosehip shrubs are real Rosa canina with many small serrated compound leaflets, arching fine stems and seasonal red hips, not large flat round leaves, hostas or barberry. Existing juniper is dense fine evergreen needle foliage, not broad leaf groundcover; preserve plant positions and species. RAIN CHAIN LOCK: all actual visible source rain chains are mandatory fine dark copper interlocking links hanging vertically from the short outlet fittings at the gutters, not downpipes, ropes or missing details. Preserve their exact existing number, position, length and attachment points; never erase thin chain silhouettes. Keep snow guards and metal post bases unchanged.',' Final acceptance: each existing visible corner must show broad individually carved diagonal zalyski, not tiny chamfers or flat rectangular wall boards. Keep the round columns and both visible foreground trunks. '+(precision?'Use depth and contour reference images to preserve the original source relief and geometry.':'Use the supplied source image as the geometry reference.')].join('\n\n');
+    const boughsR301=groundEditorialR29&&/^cedar-editorial-0[13]$/.test(wildlifeShotR21||'')&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'?' FRAME ONLY: retain a few dark natural spruce branches at the left edge and oak twigs at the right edge, matching existing crowns, without new trunks, without covering the roof or facade. This tiny peripheral foliage detail is the only permitted addition; do not modify any other object.':'';const lafetR305=' WALL JOINERY PRIORITY: preserve the actual massive two-sided hewn cedar logs, flat wall faces with substantial curved upper and lower profiles and visible horizontal courses. MANDATORY ZALYSKI: render conspicuous broad angled carved relief planes on the individual horizontal logs at every visible existing interlocking corner and existing cut-back joint. Show diagonal shoulder lines, meaningful depth, changing curved-to-flat profile, exposed end grain and directional shadows. If a notch is obscured by flat source shading, reconstruct this local relief on the existing joinery; this is the only allowed architectural-detail correction and takes precedence over general source-geometry instructions. Never substitute tiny chamfers or uniform grooves. Do not straighten into rectangular profiled or glued beams. Do not invent new structural joints, move the corners or change the silhouette. Round vertical columns are a separate construction system and stay round, with their original taper. Keep the dark graphite profiled metal tile roof, black frames, slate plinth and actual rain chains.';const detailsR308=' Preserve the existing dark graphite two-tube snow retention rails and their small mounting brackets on the lower roof slopes, the actual moss-covered adult oaks and their differing trunk silhouettes; natural moss concentrated on shaded bark and roots, not fluorescent paint. Preserve any visible source birds at their actual tiny scale.'+(wildlifeShotR21==='cedar-editorial-03'?' ONE EXPLICIT WILDLIFE EXCEPTION FOR THIS CAMERA ONLY: add one small realistic red squirrel (body about 20 cm, bushy tail) sitting at the base of an existing foreground oak, naturally lit, not blocking architecture.':' No added squirrel in this camera.');const frameR309=wildlifeShotR21==='cedar-editorial-01'?' COMPOSITION LOCK: one mature mossy oak trunk on the RIGHT edge only. The LEFT edge is framed by existing natural spruce branches with fine dark needles, ferns and low forest understory; no left foreground oak, no giant broad leaves or hostas, no invented trunks. Keep the facade unobstructed. The near foreground must remain naturally shaded, with irregular physically cast canopy and trunk shadows crossing the lawn, and restrained reflected light; sunlit house beyond.':'';const seasonR309=' Match source season '+sceneInfo.atmosphere?.season+', time '+sceneInfo.atmosphere?.time+', weather '+sceneInfo.atmosphere?.weather+', exact source framing, camera and sunlight direction. Preserve source paths, grass, planting positions, and all visible architecture; photographic detail only. In winter retain actual snow cover; at blue hour use existing lit windows and no direct sun.';p.prompt=[strict,lafetR305,'CRITICAL ARCHITECTURAL DETAIL: authentic hand-hewn Norwegian-style two-sided cedar log construction, never rectangular profiled timber. At every visible existing interlocking corner the individual courses must show broad oblique axe-cut relief faces extending along the timber away from the protruding rounded end. Distinguish the diagonal carved shoulder, sloping face, rounded residual log section and end grain by real local shading; a thin uniform edge chamfer or horizontal seam is NOT a zalyska. These broad corner reliefs are mandatory even where source texture makes them hard to read. Do not cut into the cylindrical vertical posts or change their diameter. Keep all existing window sizes, roof and house proportions.',frameR309,detailsR308,lightContract,grading,seasonR309,boughsR301,' Final acceptance: each existing visible corner must show broad individually carved diagonal zalyski, not tiny chamfers or flat rectangular wall boards. Keep the round columns and source tree composition, with only the right foreground oak in camera 01. Preserve every visible rain chain and its gutter attachment. '+(precision?'Use depth and contour reference images to preserve the original source relief and geometry.':'Use the supplied source image as the geometry reference.')].join('\n\n');
    }
    restoreLitePhotoR29();
-   const traceR11={build:'PHOTO R31.1 · FOREST FINISH',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:'PHOTO R31.3 · SPRUCE FRAME',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r16',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
@@ -8424,7 +8369,7 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  }
  localStorage.setItem(scaleRev,'1');
  }
- const changedPondR26=cedarWaterR26(doc,KEY),changedCamR26=cedarCamerasR26(doc,KEY,defaults);let cams26=defaults;try{cams26=JSON.parse(localStorage.getItem(cameraKey)||'[]')}catch{}const changedWildR26=wildlifeR26(doc,extra,EXTRA,cams26),changedFinishR308=cedarForestFinishR308(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedFrameR309=cedarFrameRepairR309(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedDroneR31=cedarDroneForestR31(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedFinishR311=cedarFinishR311(Array.isArray(cams26)&&cams26.length?cams26:defaults);if(changedFinishR311||changedDroneR31||changedFrameR309||changedFinishR308||changedR19||changedR20||changedR21||changedR23||removedSquirrelR24||changedPondR26||changedCamR26||changedWildR26){rebuild();renderProps();}let saved=[];try{saved=JSON.parse(localStorage.getItem(cameraKey)||'[]')}catch{}if(!Array.isArray(saved))saved=[];if(defaults.some(c=>!saved.some(old=>old?.id===c.id))){try{localStorage.setItem(cameraKey+':backup-before-cam11-repair',JSON.stringify(saved));localStorage.setItem(cameraKey,JSON.stringify([...defaults.map(c=>saved.find(old=>old?.id===c.id)||c),...saved.filter(c=>c?.id&&!defaults.some(d=>d.id===c.id))]));}catch(err){console.warn('Camera storage repair failed',err)}}}
+ const changedPondR26=cedarWaterR26(doc,KEY),changedCamR26=cedarCamerasR26(doc,KEY,defaults);let cams26=defaults;try{cams26=JSON.parse(localStorage.getItem(cameraKey)||'[]')}catch{}const changedWildR26=wildlifeR26(doc,extra,EXTRA,cams26),changedFinishR308=cedarForestFinishR308(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedFrameR309=cedarFrameRepairR309(Array.isArray(cams26)&&cams26.length?cams26:defaults),changedDroneR31=cedarDroneForestR31(Array.isArray(cams26)&&cams26.length?cams26:defaults);if(cedarSpruceFrameR313(Array.isArray(cams26)&&cams26.length?cams26:defaults)||changedDroneR31||changedFrameR309||changedFinishR308||changedR19||changedR20||changedR21||changedR23||removedSquirrelR24||changedPondR26||changedCamR26||changedWildR26){rebuild();renderProps();}let saved=[];try{saved=JSON.parse(localStorage.getItem(cameraKey)||'[]')}catch{}if(!Array.isArray(saved))saved=[];if(defaults.some(c=>!saved.some(old=>old?.id===c.id))){try{localStorage.setItem(cameraKey+':backup-before-cam11-repair',JSON.stringify(saved));localStorage.setItem(cameraKey,JSON.stringify([...defaults.map(c=>saved.find(old=>old?.id===c.id)||c),...saved.filter(c=>c?.id&&!defaults.some(d=>d.id===c.id))]));}catch(err){console.warn('Camera storage repair failed',err)}}}
  if(cedarForestSceneV15)try{migrateCamerasR27(KEY)}catch(e){console.warn('Camera preset migration skipped',e);}
  const defaults=()=>cedarForestSceneV15?editorialR19(doc,cedarEditorialCamerasR16(doc)).map(c=>({...c,gradeR26:cameraGradeR27(c)})):cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
  if(cedarProjectV1){$('#formaPlanSwitch').href='forma-landscape-2d.html?project=cedar-garden&v=media4';if(cedarForestSceneV15){$('#formaPlanSwitch').href='forma-landscape-3d.html?project=cedar-garden&direct=1';$('#formaPlanSwitch').textContent='Исходный сад';$('#formaPlanSwitch').title='Вернуться в исходную сцену без изменений';}let first=defaults()[0];try{if(cedarForestSceneV15){first=JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]').find(c=>c.id==='cedar-editorial-01')||first;}}catch{}mediaRestoreV1(first);if(cedarFastPreview)status('Облегчённый обзор Cedar · для детального рендера откройте полную сцену');}
