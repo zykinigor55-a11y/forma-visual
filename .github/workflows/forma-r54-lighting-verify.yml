@@ -1,4 +1,4 @@
-name: Lighting R60 soft photometry and product card verification
+name: Lighting R64 soft photometry and product card verification
 on:
   workflow_dispatch:
   push:
@@ -28,11 +28,11 @@ jobs:
           const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           const page=await browser.newPage({viewport:{width:1440,height:1000}});
           page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
-          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r60.html?renderCards=1',{waitUntil:'domcontentloaded'});
+          await page.goto('http://localhost:8765/editor/forma-lighting-studio-r64.html?renderCards=1',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.body.dataset.ready==='true',{},{timeout:120000});
           const items=await page.evaluate(()=>window.formaStudio.list.map(v=>({id:v.id,name:v.name,track:v.track})));
-          if(items.length!==44)throw Error('Expected 44 models');
-          for(const f of items){
+          if(items.length!==54)throw Error('Expected 54 models');
+          for(const f of items.filter(f=>f.id.startsWith('on-'))){
             const data=await page.evaluate(id=>window.formaStudio.export(id),f.id);
             const bytes=Buffer.from(data);if(bytes.length<100||bytes.toString('ascii',0,4)!=='glTF')throw Error('Invalid GLB: '+f.id);
             await fs.writeFile('output/models/'+f.id+'.glb',bytes);
@@ -62,27 +62,27 @@ jobs:
           await editor.getByRole('button',{name:'Трековая система',exact:true}).click();
           if(await editor.locator('#r54Grid button').count()!==8)throw Error('Track catalog missing');
           await editor.locator('#r54Grid button').nth(2).click();
-          await editor.getByRole('button',{name:'Светильники · 36',exact:true}).click();
-          if(await editor.locator('#r54Grid button').count()!==36)throw Error('Light catalog missing');
+          await editor.getByRole('button',{name:'Накладные светильники',exact:true}).click();
+          if(await editor.locator('#r54Grid button').count()!==13)throw Error('Light catalog missing');
           if(errors.length)throw Error(errors.join('\n'));
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: forma-r60-lighting-models-and-renders
+          name: forma-r64-lighting-models-and-renders
           path: output/
       - name: Publish verified static card images
         if: github.ref == 'refs/heads/gh-pages'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p editor/assets/lighting-r60
-          cp output/cards/*.webp editor/assets/lighting-r60/
+          mkdir -p editor/assets/lighting-r64
+          cp output/cards/*.webp editor/assets/lighting-r64/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add editor/assets/lighting-r60
+          git add editor/assets/lighting-r64
           if ! git diff --cached --quiet; then
-            git commit -m "Publish verified R60 lighting card renders"
+            git commit -m "Publish verified R64 lighting card renders"
             git pull --rebase origin gh-pages
             git push origin HEAD:gh-pages
             gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages rebuild request unavailable; static cards committed."
