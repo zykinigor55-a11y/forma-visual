@@ -30,3 +30,14 @@
 @keyframes ob-load{from{transform:translateX(0)}to{transform:translateX(185%)}}
 @media(max-width:280px){#obPower{width:210px}.ob-carrier{width:94px}.ob-on .ob-carrier{transform:translateX(99px)}.ob-symbol{right:30px}}
 @media(prefers-reduced-motion:reduce){.ob-start *{animation-duration:.01s!important;transition:none!important}}
+
+/* R36.10: same keycap, inexpensive paint and immediate interaction. */
+#forma-intro.ob-start{transition:opacity .25s ease,visibility .25s!important}
+#forma-intro.ob-start .ob-entry{transition:opacity .25s,transform .25s}
+#forma-intro.ob-start .ob-reveal{transition:opacity .25s,transform .25s}
+#obPower{appearance:none;-webkit-appearance:none;pointer-events:auto;flex:none}
+#obPower>*{pointer-events:none}
+.ob-cap:after{content:"";position:absolute;inset:2px;border-radius:inherit;background:repeating-linear-gradient(0deg,#ffffff02 0px,transparent 1px,transparent 3px);pointer-events:none}
+.ob-progress i{animation:none}
+.ob-running .ob-progress i{animation:ob-load 1s ease-in-out infinite alternate}
+.ob-running.ob-ready .ob-progress i{animation:none;width:100%}
