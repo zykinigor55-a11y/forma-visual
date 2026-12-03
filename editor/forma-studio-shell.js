@@ -3,7 +3,7 @@ import {mainNavIcon} from './forma-main-nav-icons.js?v=R178';
 /* A single active workspace; existing controls are moved, never duplicated. */
 const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 export const studioIcon=id=>premiumIcon(id);
-const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['frames','Детали и серии','Крупные планы и макро']];
+const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['frames','Детали и серии','Крупные планы · серии проекта']];
 let workspace=null,moves=[],active=null,bypass=false,origin=null;const confirmedSources=new Set();
 const bindingKey=snap=>snap?`${active}:${snap.projectId}:${snap.sourceKey}`:'';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
