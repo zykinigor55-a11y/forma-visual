@@ -18,11 +18,11 @@ export function mountLandscapeKinetic(host,openPhoto){
  `;document.head.append(style);
  const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),phase=host.querySelector('.flk-phase'),track=host.querySelector('.flk-track i'),pause=host.querySelector('.flk-pause');
  if(!g)return;
- let time=0,last=0,raf=0,visible=false,paused=false,drawLast=0;
+ const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<=900;let time=mobile?23:0,last=0,raf=0,visible=false,paused=mobile,drawLast=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function draw(seconds){
  const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
- const d=Math.min(devicePixelRatio||1,1.75),cw=Math.round(W*d),ch=Math.round(H*d);
+ const d=Math.min(devicePixelRatio||1,mobile?1:1.5),cw=Math.round(W*d),ch=Math.round(H*d);
  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
  const t=seconds%30,reverse=t>=25,raw=Math.min(25,t);
  const dissolve=smooth((t-25)/1.5),logoIn=smooth((t-25.5)/1.35),logoOut=smooth((t-28.2)/1.8),logoAlpha=logoIn*(1-logoOut);
@@ -111,15 +111,15 @@ export function mountLandscapeKinetic(host,openPhoto){
  for(let y=46;y<=219;y+=6)for(let x=24;x<=245;x+=6){if(!shapes.some(p=>inside(x,y,p)))continue;let i=n++,gx=W*.13+(i%31)*W*.74/30,gy=H*.16+(Math.floor(i/31)%23)*H*.68/22,tx=cx+x*scale,ty=cy+y*scale,px=gx+(tx-gx)*enter*(1-exit),py=gy+(ty-gy)*enter*(1-exit);g.beginPath();g.arc(px,py,.55+enter*.65*(1-exit),0,Math.PI*2);g.fillStyle='rgba('+ink+','+(.62*dissolve*(1-exit))+')';g.fill()}
  if(alpha>.001){g.save();g.globalAlpha=alpha*.91;g.fillStyle='rgb('+ink+')';for(const p of shapes){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(cx+x*scale,cy+y*scale):g.moveTo(cx+x*scale,cy+y*scale));g.closePath();g.fill()}g.textAlign='center';g.font='400 '+Math.max(15,23*scale)+'px Arial';g.fillText('F O R M A',W*.5,H*.79);g.globalAlpha=alpha*.7;g.font='400 '+Math.max(7,9*scale)+'px Arial';g.fillText('АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ',W*.5,H*.86);g.restore()}
  }
- function eligible(){return visible&&!paused&&!document.hidden&&!reduced.matches&&!document.querySelector('dialog[open]')}
- function tick(now){raf=0;if(!eligible()){last=0;return}if(last)time=(time+Math.min(.1,(now-last)/1000))%30;last=now;if(now-drawLast>=15){draw(time);drawLast=now}raf=requestAnimationFrame(tick)}
+ function eligible(){return visible&&!paused&&!document.hidden&&!reduced.matches&&!document.documentElement.classList.contains('forma-intro-pending')&&!document.body.classList.contains('fa-studio-tool-open')&&!document.querySelector('dialog[open]')}
+ function tick(now){raf=0;if(!eligible()){last=0;return}if(last)time=(time+Math.min(.1,(now-last)/1000))%30;last=now;if(now-drawLast>=(mobile?83:42)){draw(time);drawLast=now}raf=requestAnimationFrame(tick)}
  function sync(){if(eligible()){if(!raf){last=0;raf=requestAnimationFrame(tick)}}else{if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(reduced.matches)draw(23)}}
  const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.05});io.observe(host);
  new ResizeObserver(()=>draw(reduced.matches?23:time)).observe(canvas);
- new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',()=>{pause.hidden=reduced.matches;sync()});
  new MutationObserver(()=>draw(reduced.matches?23:time)).observe(document.documentElement,{attributes:true,attributeFilter:['data-forma-theme']});
  pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Продолжить анимацию':'Приостановить анимацию');sync()});
- if(reduced.matches){pause.hidden=true;draw(23)}else draw(0);
+ if(reduced.matches||mobile){pause.hidden=reduced.matches;pause.textContent='▶';pause.setAttribute('aria-label','Запустить анимацию');draw(23)}else draw(0);
 
 }
