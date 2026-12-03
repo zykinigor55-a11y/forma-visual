@@ -3,7 +3,7 @@ import {mainNavIcon} from './forma-main-nav-icons.js?v=R178';
 /* A single active workspace; existing controls are moved, never duplicated. */
 const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 export const studioIcon=id=>premiumIcon(id);
-const tasks=[['render','Экстерьеры','Скриншот → фотография'],['interior','Интерьеры','Свет, отделка и пространство'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['animation','FORMA CINEMA','Камера и видео'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['frames','Готовые кадры','Приближения и серии проекта']];
+const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['frames','Детали и серии','Крупные планы и макро']];
 let workspace=null,moves=[],active=null,bypass=false,origin=null;const confirmedSources=new Set();
 const bindingKey=snap=>snap?`${active}:${snap.projectId}:${snap.sourceKey}`:'';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -88,7 +88,7 @@ function init(){
  document.addEventListener('forma:project-updated',()=>{refreshHome();refreshSource();});
  const breadcrumb=$('#breadcrumbName');if(breadcrumb)new MutationObserver(()=>{refreshHome();refreshSource();}).observe(breadcrumb,{childList:true,subtree:true,characterData:true});
  document.addEventListener('change',e=>{if(e.target.id==='sourceFile'){const tick=setInterval(()=>{refreshSource();if(!workspace||!workspace.classList.contains('needs-source'))clearInterval(tick);},200);setTimeout(()=>clearInterval(tick),12000);}});
- document.querySelectorAll('[data-nav="variants"] .rail-name,[data-mobile="variants"] span').forEach(e=>e.textContent='Кадры');
+ document.querySelectorAll('[data-nav="variants"] .rail-name,[data-mobile="variants"] span').forEach(e=>e.textContent='Серии');
  document.querySelectorAll('[data-nav="animation"] .rail-name,[data-mobile="animation"] span').forEach(e=>e.textContent='Cinema');
  document.querySelectorAll('.fa-flow-rail .rail-name,.fa-flow-mobile span').forEach(e=>e.textContent='Сценарии');
  refreshHome();
