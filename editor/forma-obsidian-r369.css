@@ -1,0 +1,32 @@
+#forma-intro.ob-start{background:radial-gradient(ellipse at 34% 9%,#2b2e30,#1b1d1f 42%,#101112 92%)!important;font-family:system-ui;color:#c3c3c0;text-align:center}
+.ob-start .ob-entry,.ob-start .ob-reveal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,transform .5s}
+#obPower{position:relative;box-sizing:border-box;width:238px;height:90px;max-width:calc(100vw - 32px);border:1px solid #4a4d4e;border-top-color:#666968;border-radius:46px;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse at 18% -20%,#666b6b25,transparent 65%),linear-gradient(155deg,#333638,#191b1d 45%,#0c0d0e 80%,#26292a);box-shadow:0 2px 0 #0b0c0d,0 4px 0 #111213,0 12px 20px #0009,inset 0 1px 0 #ffffff12;opacity:1}
+.ob-frame{position:absolute;inset:3px 3px 4px;border-radius:42px;background:linear-gradient(127deg,#b6a99c,#7c6b5b 14%,#3b332c 31%,#67584a 49%,#a38e79 69%,#b8a898 83%,#5d5145);box-shadow:0 0 0 1px #090a0b}
+.ob-recess{position:absolute;inset:4.3px 4.3px 5.3px;border-radius:40px;background:radial-gradient(ellipse at 50% 110%,#2b2e2f,#17191b 40%,#050607 94%);box-shadow:inset 0 7px 14px #000f,inset 0 -1px 1px #b7a49240;border:1px solid #0b0c0d}
+.ob-symbol{position:absolute;right:38px;top:28px;width:30px;height:30px;fill:none;stroke:#656967;stroke-width:1.4;stroke-linecap:round;filter:drop-shadow(0 -1px 0 #000) drop-shadow(0 1px 0 #ffffff22);transition:opacity .25s}
+.ob-carrier{position:absolute;left:8px;top:7px;width:108px;height:73px;z-index:2;transition:transform .26s cubic-bezier(.25,.8,.3,1)}
+.ob-cap{position:absolute;inset:0;overflow:hidden;border-radius:38px;border:1px solid transparent;background:linear-gradient(#17191b,#101214) padding-box,linear-gradient(135deg,#b2a395,#74675b 22%,#302a25 44%,#827263 72%,#b5a28f 89%,#51463c) border-box;box-shadow:inset 0 0 0 1px #080a0b,0 3px 0 #0c0e10,0 6px 8px #000d;transition:transform .13s,box-shadow .13s,filter .13s}
+.ob-surface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ob-logo{position:absolute;width:54px;height:54px;top:7px;left:calc(50% - 27px)}
+.ob-lens{position:absolute;bottom:8px;left:calc(50% - 2.5px);width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#b9b9b3,#6a6e6d 20%,#313536 45%,#151819 85%);box-shadow:0 0 0 1px #050606,0 0 0 2px #585a57}
+#obPower:active .ob-cap,.ob-pressed .ob-cap{transform:translateY(4px) scale(.955);box-shadow:inset 0 5px 9px #000b,0 0 1px #000;filter:brightness(.81)}
+.ob-on .ob-carrier{transform:translateX(113px)}
+.ob-on .ob-cap{box-shadow:inset 0 1px 3px #0009,0 1px 2px #000c}
+.ob-on .ob-lens{background:radial-gradient(circle at 35% 25%,#fff,#e9e8df 55%,#92958e);box-shadow:0 0 0 1px #090a0a,0 0 3px #ffffff44}
+.ob-on .ob-symbol{opacity:.14}
+.ob-hint{font-size:11px;letter-spacing:1px;color:#989b98;margin-top:38px}
+.ob-start .ob-reveal{opacity:0;transform:scale(.99);pointer-events:none;transition:opacity .65s,transform .65s}
+.ob-reveal>svg{width:88px;height:88px;margin-bottom:17px}
+.ob-word{font-size:34px;font-weight:400;letter-spacing:12px;margin-left:12px;color:#dedfdb}
+.ob-sub{font-size:9px;letter-spacing:2.3px;color:#979b98;margin-top:15px}
+.ob-progress{height:1px;width:90px;background:#3d403f;margin-top:30px;overflow:hidden}
+.ob-progress i{width:35%;height:1px;display:block;background:#bdb5a8;animation:ob-load 1s ease-in-out infinite alternate}
+.ob-ready .ob-progress i{width:100%;animation:none}
+#obStatus{font-size:10px;color:#909491;margin-top:13px}
+.ob-running .ob-entry{opacity:0;transform:scale(.985);pointer-events:none}
+.ob-start.ob-running .ob-reveal{opacity:1;transform:none}
+#obRecover{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:9px 15px;border:1px solid #424645;border-radius:4px;background:#151718;color:#a1a4a0;font:11px system-ui;white-space:nowrap;cursor:pointer}
+#obRecover[hidden]{display:none!important}
+@keyframes ob-load{from{transform:translateX(0)}to{transform:translateX(185%)}}
+@media(max-width:280px){#obPower{width:210px}.ob-carrier{width:94px}.ob-on .ob-carrier{transform:translateX(99px)}.ob-symbol{right:30px}}
+@media(prefers-reduced-motion:reduce){.ob-start *{animation-duration:.01s!important;transition:none!important}}
