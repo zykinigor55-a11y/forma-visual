@@ -1,0 +1,22 @@
+/* R36.7 — independent image viewport and explicit workflow modes. */
+#formaStudioWorkspace[data-tool="frames"] .fs-mode-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 4px}
+#formaStudioWorkspace[data-tool="frames"] .fs-mode-tabs button{min-height:58px;text-align:left;padding:10px 12px;border:1px solid var(--fs-line);border-radius:9px;background:var(--fs-panel);color:var(--fs-text);font-weight:650;cursor:pointer}
+#formaStudioWorkspace[data-tool="frames"] .fs-mode-tabs button small{display:block;font-size:11px;font-weight:400;margin-top:5px;color:var(--fs-muted)}
+#formaStudioWorkspace[data-tool="frames"] .fs-mode-tabs button[aria-pressed="true"]{border-color:#ae9475;background:var(--fs-bg);box-shadow:inset 0 -3px 0 #ae9475}
+#formaStudioWorkspace[data-fs-mode="detail"] .fs-series-pane,#formaStudioWorkspace[data-fs-mode="series"] .fs-detail-actions{display:none!important}
+#formaStudioWorkspace .fs-series-pane{padding:15px;border:1px solid var(--fs-line);border-radius:12px;margin-top:14px}
+#formaStudioWorkspace .fs-series-heading small{font-size:10px;letter-spacing:1px;color:var(--fs-muted)}
+#formaStudioWorkspace .fs-series-heading h3{margin:8px 0 12px}
+#formaStudioWorkspace :is(.fs-series-pane,.fs-detail-actions)>button{display:block;width:100%;margin:10px 0;min-height:42px}
+#formaStudioWorkspace .fs-image-stage:not(.is-empty){width:min(100%,var(--fs-image-maxwidth,100%))!important;max-width:100%!important;min-height:0!important;aspect-ratio:var(--fs-image-ratio,auto);display:block!important}
+#formaStudioWorkspace .fs-image-stage>canvas#studioImageSource{width:100%!important;height:auto!important;max-height:none!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;filter:none!important;transform:none!important}
+#formaStudioWorkspace .fs-image-stage.is-empty{width:100%!important;min-height:clamp(180px,32vh,320px)!important;display:grid!important;place-items:center!important}
+#formaStudioWorkspace .fs-image-stage.is-empty:after{content:none!important;display:none!important}
+#formaStudioWorkspace .fs-image-stage>canvas[hidden],#formaStudioWorkspace .fs-image-stage.is-empty>canvas,#formaStudioWorkspace .fs-image-stage.is-empty>#studioImageSelect,#formaStudioWorkspace .fs-image-stage.is-empty>#studioImageSelection{display:none!important}
+#formaStudioWorkspace .fs-image-stage>#fsEmptyUpload{display:none!important}
+#formaStudioWorkspace .fs-image-stage.is-empty>#fsEmptyUpload{display:flex!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--fs-text);background:transparent!important;cursor:pointer!important;touch-action:manipulation!important;font-size:15px}
+#formaStudioWorkspace #fsEmptyUpload small{font-size:11px;color:var(--fs-muted)}
+#formaStudioWorkspace #studioImageSelect{position:absolute!important;inset:0!important;z-index:3!important;opacity:1!important;background:transparent!important;touch-action:none}
+#formaStudioWorkspace #studioImageSelection{z-index:2!important;border:2px solid #d5b68e!important;box-sizing:border-box!important}
+#formaStudioWorkspace .fs-image-stage.is-empty ~ :is(.fs-crop-numbers,.fs-selection-guide,.fs-detail-preview){display:none!important}
+@media(max-width:600px){#formaStudioWorkspace .fs-mode-tabs button{font-size:13px}#formaStudioWorkspace #studioWorkspaceTitle{font-size:18px!important;line-height:1.25}}
