@@ -32,17 +32,10 @@ function cacheAllowed(n,resumeNodes=new Set()){
 function checkPlan(g,target,resumeNodes=new Set()){
  if(!g?.nodes?.length||!target)throw Error('Сначала выберите ноду.');
  const nodes=new Map(g.nodes.map(n=>[n.id,n]));
- const path=[],seen=new Set();let id=target;
- while(id){
-  if(seen.has(id))throw Error('Обнаружена циклическая связь между нодами.');
-  const n=nodes.get(id);if(!n)throw Error('Связь ссылается на удалённую ноду.');
-  seen.add(id);path.push(n);
-  const incoming=g.edges.filter(e=>e.to===id);
-  if(incoming.length>1)throw Error('К ноде подключено несколько входов. Оставьте один.');
-  id=incoming[0]?.from||null;
- }
- path.reverse();
- if(path[0]?.type!=='source')throw Error('Цепочка должна начинаться с узла «Исходник».');
+ const path=[],seen=new Set(),visiting=new Set();
+ function visit(id){if(seen.has(id))return;if(visiting.has(id))throw Error('Обнаружена циклическая связь между нодами.');const n=nodes.get(id);if(!n)throw Error('Связь ссылается на удалённую ноду.');visiting.add(id);const incoming=g.edges.filter(e=>e.to===id);if(incoming.length>1)throw Error('Нода поддерживает только один вход.');if(incoming.length)visit(incoming[0].from);else if(n.type!=='source')throw Error('Подключите «'+(n.title||n.type)+'» к исходнику.');visiting.delete(id);seen.add(id);path.push(n);}
+ if(target==='__all__'){for(const n of g.nodes)visit(n.id)}else visit(target);
+ if(path.filter(n=>n.type==='source').length!==1)throw Error('Для общего запуска используйте один исходник. Другие исходники запускайте отдельными ветками.');
  const blocked=path.find(n=>BLOCKED_TYPES.has(n.type));
  if(blocked)throw Error('Нода «'+(blocked.title||blocked.type)+'» пока требует отдельного движка или ручного подтверждения — результат не имитируется.');
  const unknown=path.find(n=>!AVAILABLE_TYPES.has(n.type));
@@ -58,10 +51,12 @@ function checkPlan(g,target,resumeNodes=new Set()){
   if(o.time==='night'&&['sunny','clear'].includes(o.weather))throw Error('Нода «'+(n.title||n.type)+'»: солнечная погода и ночь несовместимы. Исправьте время суток или погоду.');
   if(['fog','overcast','cloud'].includes(o.weather)&&o.time==='golden')warnings.push('«'+(n.title||n.type)+'»: золотой час при плотной облачности может быть незаметен.');
  }
- const calls=path.filter(n=>AI_TYPES.has(n.type)&&!cacheAllowed(n,resumeNodes)).length;
- const videoCalls=path.filter(n=>n.type==='video'&&!cacheAllowed(n,resumeNodes)).length;
+ const cache=new Set(),dirty=new Set();
+ for(const n of path){const parent=g.edges.find(e=>e.to===n.id)?.from;const upstreamDirty=dirty.has(parent);if(!upstreamDirty&&cacheAllowed(n,resumeNodes))cache.add(n.id);else if(n.type!=='source'&&(upstreamDirty||AI_TYPES.has(n.type)||n.type==='video'))dirty.add(n.id);}
+ const calls=path.filter(n=>AI_TYPES.has(n.type)&&!cache.has(n.id)).length;
+ const videoCalls=path.filter(n=>n.type==='video'&&!cache.has(n.id)).length;
  if(calls>8)throw Error('Для контроля стоимости разрешено не более 8 AI-этапов в цепочке.');
- return {path,calls,videoCalls,warnings};
+ return {path,calls,videoCalls,warnings,cache};
 }
 function decorate(){
  const root=$('#faFlowBackdrop');if(!root)return;
@@ -78,7 +73,7 @@ function decorate(){
   }else label?.remove();
  }
  const run=$('#faFlowRunChain'),stop=$('#faFlowStopChain');
- if(run)run.disabled=busy||preparing;
+ if(run)run.disabled=busy||preparing;const all=$('#faFlowRunAll');if(all)all.disabled=busy||preparing;
  if(stop)stop.disabled=!busy;
  const retry=$('#faFlowRetryChain');if(retry){retry.hidden=busy||preparing||!lastFailure;retry.disabled=busy||preparing;}
  if(busy||preparing){$$('[data-node-option],[data-light-field],[data-fa-material-texture],[data-scenario-add-light],[data-scenario-delete-light]', $('#faFlowNodeSettings')||document).forEach(el=>el.disabled=true)}
@@ -167,7 +162,7 @@ function settingsHTML(n){
    controls.push('<p>Изменение передаётся в AI как локальная текстовая правка указанной зоны. Для точной кистевой маски используйте редактор материалов основного проекта.</p>');
  }
  if(n.type==='video'){
-   controls.push(group('Камера и видео'));
+   controls.push(group('Камера и видео'));controls.push('<label>Движок<select disabled aria-label="Видеодвижок"><option>Wan 2.6 · текущий</option><option>MAGI 2 · не подключён</option></select></label>');
    controls.push(select('cameraMove','Движение камеры',{'dolly':'Плавный наезд','pullback':'Плавный отъезд','truck':'Горизонтальный проезд','orbit':'Медленный облёт','static':'Статичная камера · движение окружения'},getOpt(n,'cameraMove','dolly')));
    controls.push(textarea('prompt','Уточнения к анимации',opts.prompt,'Например: шевелится листва и трава, вода движется, в чаше горит небольшой огонь. Не менять геометрию.',3));
    controls.push('<div class="fa-node-two-col">'+select('duration','Длительность',{'5':'5 секунд','10':'10 секунд'},getOpt(n,'duration','5'))+select('ratio','Формат',{'16:9':'16:9 · Горизонтальный','9:16':'9:16 · Вертикальный'},getOpt(n,'ratio','16:9'))+'</div>');
@@ -192,7 +187,7 @@ function settingsHTML(n){
   controls.push(select('overlay','Прозрачность линий исходника',{'0.25':'25% · Лёгкое','0.5':'50% · Среднее','0.75':'75% · Сильное'},getOpt(n,'overlay','0.5')));
   controls.push('<p>Наложение исходного CAD-скриншота для ручного сравнения. Не является автоматическим анализом геометрии.</p>');
  }
- if(n.type==='upscale'){controls.push(group('Размер итогового кадра'));controls.push(select('target','Длинная сторона',{'2048':'2K · до 2048 px','3840':'4K · до 3840 px'},getOpt(n,'target','3840')));controls.push('<p>Локальное увеличение средствами браузера. Это не AI-upscale: недостающая детализация не восстанавливается.</p>');}
+ if(n.type==='upscale'){controls.push(group('Размер итогового кадра'));controls.push('<label>Движок<select disabled aria-label="Движок апскейла"><option>Локальное масштабирование</option><option>FORMA AI Upscale · не подключён</option></select></label>');controls.push(select('target','Длинная сторона',{'2048':'2K · до 2048 px','3840':'4K · до 3840 px'},getOpt(n,'target','3840')));controls.push('<p>Локальное увеличение средствами браузера. Это не AI-upscale: недостающая детализация не восстанавливается.</p>');}
  if(n.type==='export'){controls.push(group('Сохранение результата'));controls.push(select('format','Формат изображения',{'original':'Оригинальный формат','png':'PNG · без потерь','jpeg':'JPEG · качество 94%','webp':'WebP'},getOpt(n,'format','original')));controls.push('<p>Видеорезультат сохраняется в MP4. Кадры AI остаются в проекте, экспорт скачивает итог выбранной ветки.</p>');}
  if(BLOCKED_TYPES.has(n.type)){controls.push(group('3D-модель'));controls.push('<p>Требуется отдельная интеграция 3D-движка. Фальшивый 3D-результат не создаётся.</p>');}
  const history=getAPI()?.historyFor?.(n.id)||[];
@@ -478,12 +473,12 @@ async function runTo(target,resume=false){
  preparing=false;showSelection();decorate();
  const steps=plan.path.map((n,i)=>{
   let step='локально';
-  if(AI_TYPES.has(n.type))step=cacheAllowed(n,resumeNodes)?'готовый кадр · без AI':'новая AI-генерация';
-  else if(n.type==='video')step=cacheAllowed(n,resumeNodes)?'готовое видео':'новое AI-видео';
+  if(AI_TYPES.has(n.type))step=plan.cache.has(n.id)?'готовый кадр · без AI':'новая AI-генерация';
+  else if(n.type==='video')step=plan.cache.has(n.id)?'готовое видео':'новое AI-видео';
   else if(n.type==='export')step='скачивание файла';
   return (i+1)+'. '+(n.title||n.type)+' — '+step;
  });
- const message='План цепочки ФОРМА\n\n'+steps.join('\n')+
+ const message='План '+(target==='__all__'?'всего сценария':'выбранной ветки')+' ФОРМА\n\n'+steps.join('\n')+
   '\n\nНовых изображений: '+plan.calls+' · новых видео: '+plan.videoCalls+
   (plan.warnings.length?'\n\nПроверьте условия:\n'+plan.warnings.join('\n'):'')+
   '\n\nТочная стоимость зависит от подключённого API. Отмена в браузере НЕ гарантирует отмены списания.\nЗапустить?';
@@ -494,37 +489,38 @@ async function runTo(target,resume=false){
  // Copy settings so they cannot change partway through an asynchronous request.
  plan.path=plan.path.map(n=>({...n,options:{...(n.options||{})}}));
  decorate();statuses.clear();decorate();
- let output=ctx.source,mode=ctx.brief?.sceneType||'exterior',currentBrief=ctx.brief,aiCompleted=0,videoCompleted=0,lastAI='',videoBlob=null;
+ let output=ctx.source,mode=ctx.brief?.sceneType||'exterior',currentBrief=ctx.brief,aiCompleted=0,videoCompleted=0,lastAI='',videoBlob=null;const results=new Map(),savedImages=[];let lastVideo=null;
  try{
   for(const [i,n] of plan.path.entries()){
    if(wasCancelled||runId!==openedRunId)throw Error('Запуск остановлен.');
    setState(n.id,'running');
    tell('Этап '+(i+1)+'/'+plan.path.length+': '+(n.title||n.type));
+   const parent=g.edges.find(e=>e.to===n.id)?.from,prev=results.get(parent);output=prev?.output||ctx.source;mode=prev?.mode||ctx.brief?.sceneType||'exterior';currentBrief=prev?.brief||ctx.brief;videoBlob=prev?.videoBlob||null;
    if(n.type==='source'){output=api.getSnapshot?.(n.id)||ctx.source}
    else if(AI_TYPES.has(n.type)){
     const brief=briefFor({...ctx,brief:currentBrief},mode,n);mode=brief.sceneType;currentBrief=brief;
-    const cached=cacheAllowed(n,resumeNodes)?api.getSnapshot?.(n.id):null;
+    const cached=plan.cache.has(n.id)?api.getSnapshot?.(n.id):null;
     if(cached){output=cached;tell('Готовый кадр: '+(n.title||n.type)+' · без нового AI-запроса');}
     else{
      const materialChoice=n.options?.materialSource!=='text'&&n.options?.materialSource!=='texture'&&n.options?.material&&n.options.material!=='custom'?MATERIALS[n.options.material]:'';
      const instruction=[materialChoice?'Заменить отделку на '+materialChoice+'. Не изменять другие элементы.':'',String(n.options?.instruction||''),n.options?.materialSource==='texture'?'Использовать приложенную фактуру как образец материала, сохранив освещение и геометрию. Масштаб рисунка '+(n.options.textureScale||100)+'%, поворот '+(n.options.textureRotation||0)+'°.':''].filter(Boolean).join(' ').slice(0,500);
      const opts=n.type==='materials'?{selectedZone:ZONES[n.options?.zone]||ZONES.custom,zoneId:n.options?.zone||'custom',editMode:'text',editAction:'material',materialInstruction:instruction,material:n.options?.materialSource==='texture'?api.getTexture?.(n.id):null,materialName:n.options?.textureName||materialChoice}:n.type==='orbit'?{cameraOrbit:{direction:n.options?.orbitDirection||'right',degrees:Number(n.options?.orbitDegrees||30),sourceMode:n.options?.orbitMode==='cad'?'cad':'inferred'},reference:n.options?.orbitMode==='cad'?api.getTexture?.(n.id):null}:{};
-     output=await imageAI(output,brief,ctx,opts);aiCompleted++;lastAI=n.title||n.type;
+     api.invalidateFrom?.(n.id);api.save?.();output=await imageAI(output,brief,ctx,opts);aiCompleted++;lastAI=n.title||n.type;savedImages.push({image:output,title:lastAI});
     }
    }else if(n.type==='video'){
-    const cached=cacheAllowed(n,resumeNodes)?api.getVideoBlob?.(n.id):null;
-    videoBlob=cached||await makeVideo(output,n.options);
+    const cached=plan.cache.has(n.id)?api.getVideoBlob?.(n.id):null;
+    if(!cached){api.invalidateFrom?.(n.id);api.save?.()}videoBlob=cached||await makeVideo(output,n.options);lastVideo=videoBlob;
     if(!cached){videoCompleted++;lastAI=n.title||n.type;await api.setVideoSnapshot?.(n.id,videoBlob)}
    }else if(n.type==='geometry'){output=await geometryOverlay(output,ctx.source,n.options?.overlay)}
    else if(n.type==='upscale'){output=await canvas4K(output,n.options?.target)}
    else if(n.type==='export'){if(videoBlob)downloadVideoBlob(videoBlob);else await downloadImage(output,n.options)}
    if(wasCancelled||runId!==openedRunId)throw Error('Запуск остановлен.');
    if(!videoBlob&&(!api.getSnapshot?.(n.id)||api.getSnapshot(n.id)!==output))await api.setSnapshot?.(n.id,output);
-   api.markFresh?.(n.id);
+   api.markFresh?.(n.id);results.set(n.id,{output,mode,brief:currentBrief,videoBlob});
    setState(n.id,'done');
   }
-  if(videoCompleted&&videoBlob){const url=URL.createObjectURL(videoBlob);window.FORMA_RESULT_FOCUS?.show?.({image:url,kind:'video',scene:'Видео сценария',onSave:()=>window.DOM_RENDER_GALLERY.saveGeneratedVideo(url,'Видео сценария')});}
-  if(aiCompleted)await window.FORMA_RENDER_BRIDGE.saveWorkflowResult(output,'Сценарий · '+lastAI,ctx.projectId,ctx.source);
+  if(videoCompleted&&lastVideo){const url=URL.createObjectURL(lastVideo);window.FORMA_RESULT_FOCUS?.show?.({image:url,kind:'video',scene:'Видео сценария',onSave:()=>window.DOM_RENDER_GALLERY.saveGeneratedVideo(url,'Видео сценария')});}
+  for(const item of savedImages){try{await window.FORMA_RENDER_BRIDGE.saveWorkflowResult(item.image,'Сценарий · '+item.title,ctx.projectId,ctx.source)}catch(error){console.warn('FORMA gallery save',error);tell('Кадр сохранён в ноде; не удалось добавить в проект.')}}
   tell('Готово: '+plan.path.length+' этапов · '+aiCompleted+' изображений · '+videoCompleted+' видео. Результаты сохранены в нодах и проекте.');
  }catch(err){
   const pending=plan.path.find(n=>statuses.get(n.id)==='running');

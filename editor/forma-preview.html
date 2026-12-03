@@ -220,7 +220,7 @@ html.forma-intro-pending{overflow:hidden!important}
 <script defer src="./forma-material-feedback-r365.js?v=368"></script>
 <link rel="stylesheet" href="./forma-reference-atelier-r366.css?v=366">
 <link rel="stylesheet" href="./forma-detail-series-r367.css?v=369">
-<meta name="forma-release" content="R36.11">
+<meta name="forma-release" content="R36.12">
 <link rel="stylesheet" href="./forma-signature-r368.css?v=368"><link rel="stylesheet" href="./forma-obsidian-r369.css?v=3610">
 <script defer src="./forma-app-update-r368.js?v=3610"></script>
 <style>
@@ -236,6 +236,31 @@ html[data-forma-theme] body.fa-unified-studio .mobile-nav .forma-nav-follow{posi
 html[data-forma-theme] body.fa-unified-studio .mobile-nav .forma-nav-follow.is-preview{background:#d3b897;box-shadow:0 0 6px #d0b28c80}
 html[data-forma-theme] body.fa-unified-studio .mobile-nav button.active:after{opacity:0!important}
 @media(prefers-reduced-motion:reduce){.mobile-nav .forma-nav-follow{transition:none!important}}
+</style>
+<style>
+/* FORMA CANVAS R36.12 */
+#faFlowViewport .fa-canvas-overview{position:absolute;z-index:20;bottom:12px;right:12px;display:grid;justify-items:end;gap:5px;pointer-events:auto}
+#faCanvasMapToggle{width:36px;height:36px;min-height:36px;border:1px solid #897961;border-radius:8px;background:#292a2c;color:#c9b69b;font-size:19px}
+#faCanvasMap{width:160px;height:100px;max-width:35vw;border:1px solid #8b7d6680;border-radius:8px;background:#242526d9;cursor:crosshair}
+#faCanvasMap[hidden]{display:none!important}
+html[data-forma-theme="light"] #faCanvasMap{background:#f0ede6e8}
+html[data-forma-theme="light"] #faCanvasMapToggle{background:#f1ede5;color:#79694e}
+
+html body #faFlowBackdrop #faFlowViewport{touch-action:none;overscroll-behavior:none}
+html body #faFlowBackdrop #faFlowWorld,html body #faFlowBackdrop #faFlowLines{overflow:visible!important}
+html body #faFlowBackdrop .fa-flow-link-hit{fill:none;stroke:transparent;stroke-width:18;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+html body #faFlowBackdrop .fa-flow-link{pointer-events:none;vector-effect:non-scaling-stroke;stroke-width:2;filter:none}
+html body #faFlowBackdrop .fa-flow-link.is-selected{stroke:#c6a471;stroke-width:3.5;opacity:1}
+html body #faFlowBackdrop .fa-flow-link-draft{pointer-events:none}
+html body #faFlowBackdrop .fa-node-port{touch-action:none;z-index:5}
+html body #faFlowBackdrop .fa-node-port:after{content:"";position:absolute;left:50%;top:50%;width:var(--fa-port-hit,44px);height:var(--fa-port-hit,44px);transform:translate(-50%,-50%);border-radius:50%;background:transparent;pointer-events:auto}
+html body #faFlowBackdrop .fa-flow-controls>div{min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+html body #faFlowBackdrop .fa-flow-controls button{flex:0 0 auto;min-width:34px;min-height:34px;width:auto;padding:5px 8px;white-space:nowrap}
+html body #faFlowBackdrop #faFlowShowLinks{width:auto!important;min-width:34px!important;font-size:11px!important}
+html body #faFlowBackdrop #faFlowZoom{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+html body #faFlowBackdrop .fa-flow-bottom{gap:8px}
+html body #faFlowBackdrop .fa-flow-bottom span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+@media(max-width:850px){html body #faFlowBackdrop .fa-flow-controls{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px!important;height:auto!important;min-height:0!important;flex-shrink:0}html body #faFlowBackdrop .fa-flow-controls>div{justify-content:flex-start;gap:5px;flex-wrap:wrap}html body #faFlowBackdrop .fa-flow-controls button{min-height:36px;font-size:12px!important}html body #faFlowBackdrop #faFlowShowLinks{font-size:0!important;width:36px!important}html body #faFlowBackdrop #faFlowShowLinks:before{content:"◌";font-size:18px}html body #faFlowBackdrop #faFlowShowLinks[aria-pressed=false]:before{content:"⊘"}html body #faFlowBackdrop #faFlowAddBlock{font-size:12px!important;width:auto!important}html body #faFlowBackdrop #faFlowCenter{padding:5px 8px!important}html body #faFlowBackdrop .fa-flow-bottom{min-height:52px}}
 </style>
 </head>
 <body>
@@ -1000,8 +1025,8 @@ html[data-forma-theme] body.fa-unified-studio .mobile-nav button.active:after{op
 <script defer src="forma-interior-light-canvas.js?v=distinct-beams-v3-20261117"></script>
 <script defer src="forma-camera-orbit-ui.js?v=site-locked-orbit-20261117"></script>
 <script defer src="forma-furniture-editor.js?v=local-object-replace-20261117"></script>
-<script defer src="forma-nodes.js?v=main-rail-icons-fix-20261119-v3"></script>
-<script defer src="forma-node-engine.js?v=camera-orbit-20261117"></script>
+<script defer src="forma-nodes.js?v=3612-canvas"></script>
+<script defer src="forma-node-engine.js?v=3612-canvas"></script>
 <script defer src="forma-pro-tools.js?v=20261114-pro-01"></script>
 <script defer src="forma-home-tools.js?v=20261115-premium-v25"></script>
 
@@ -1020,7 +1045,7 @@ html[data-forma-theme] body.fa-unified-studio .mobile-nav button.active:after{op
 <script type="module" src="forma-studio-shell.js?v=3611-gallery"></script>
 <script type="module" src="forma-site-premium-icons.js?v=R178-desktop-icons"></script>
 <script type="module" src="forma-image-workspace.js?v=369-detail-series"></script>
-<script defer src="forma-workflow-ux.js?v=camera-orbit-20261117"></script>
+<script defer src="forma-workflow-ux.js?v=3612-canvas"></script>
 <script defer src="forma-cinema-workspace.js?v=20261116-2"></script>
 </body>
 </html>

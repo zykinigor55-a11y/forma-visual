@@ -4,7 +4,7 @@ const KEY='forma-archviz-flow-v1';
 const WIRES_KEY='forma-archviz-flow-show-links-v1';
 let showWires=true;
 try{showWires=localStorage.getItem(WIRES_KEY)!=='false'}catch{}
-function setWiresVisible(next){
+function setWiresVisible(next){if(!next)edgeClear();
  showWires=Boolean(next);
  try{localStorage.setItem(WIRES_KEY,String(showWires))}catch{}
  const button=$('#faFlowShowLinks');
@@ -21,8 +21,8 @@ const TYPES={
  lighting:{title:'Свет / сезоны',icon:'☼',kind:'Сцена',input:'image',out:'image',action:'environment',text:'Дневной, пасмурный, вечер'},
  materials:{title:'Материалы',icon:'▤',kind:'Правки',input:'image',out:'image',action:'materials',text:'Маски и локальные изменения'},
  geometry:{title:'Контроль',icon:'⌗',kind:'Сравнение',input:'image',out:'image',action:'qa',text:'Визуальный контроль контуров'},
- upscale:{title:'Upscale 4K',icon:'↗',kind:'4K локально',input:'image',out:'image',action:'parameters',text:'3840 px · увеличение без AI-детализации'},
- video:{title:'Анимация',icon:'▶',kind:'Видео',input:'image',out:'video',action:'animation',text:'Камеры и движения'},
+ upscale:{title:'FORMA Upscale',icon:'↗',kind:'2K / 4K · локально',input:'image',out:'image',action:'parameters',text:'3840 px · увеличение без AI-детализации'},
+ video:{title:'Cinema / Видео',icon:'▶',kind:'Wan 2.6',input:'image',out:'video',action:'animation',text:'Камеры и движения'},
  image3d:{title:'Из фото в 3D',icon:'⬡',kind:'Интеграция',input:'image',out:'model',action:'image3d',text:'Требуется 3D API'},
  export:{title:'Экспорт',icon:'⇩',kind:'Результат',input:'any',action:'variants',text:'Файлы и галерея'}
 };
@@ -52,7 +52,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function project(){try{return JSON.parse(localStorage.getItem('domrender_mvp_projects_v1')||'{}').activeId||'demo'}catch{return 'demo'}}
 function initial(){return {nodes:START.map(n=>({...n,options:{}})),edges:START_EDGES.map(([from,to])=>({from,to})),pan:{x:70,y:35},zoom:.75,count:3,selected:'n3'}}
 let graph,modal=null,world=null,lines=null,nodeLayer=null,drag=null,pending=null,lastWireDrop=0;
-let undoStack=[],redoStack=[],lastGraphJSON='';
+let undoStack=[],redoStack=[],lastGraphJSON='',selectedEdge=null,dropPosition=null;const fingers=new Map();let pinch=null,suppressUntil=0;const locked=()=>!!(window.FORMA_NODE_ENGINE?.busy||window.FORMA_NODE_ENGINE?.preparing||window.FORMA_WORKFLOW_UI?.uploading);
 const textures=new Map(),snapshots=new Map(),videoBlobs=new Map(),videoURLs=new Map();let dbPromise=null;
 const HISTORY_PREFIX='forma-archviz-node-history-v1-';
 function historyIndex(){try{const arr=JSON.parse(localStorage.getItem(HISTORY_PREFIX+project())||'[]');return Array.isArray(arr)?arr.filter(x=>x&&/^n\d+$/.test(x.node)&&/^[a-z0-9_:-]{1,90}$/i.test(x.key)).slice(0,300):[]}catch{return []}}
@@ -73,7 +73,7 @@ async function recallHistory(id,key){
  const db=await mediaDB();if(!db){status('Хранилище версий недоступно.');return}
  const image=await new Promise(resolve=>{const tx=db.transaction('images','readonly');const req=tx.objectStore('images').get(mediaKey(key));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null)});
  if(!image){status('Этот кадр больше не хранится на устройстве.');return}
- await setSnapshot(id,image);status('Восстановлена версия ноды без AI-запроса.');
+ invalidateFrom(id);await setSnapshot(id,image);markFresh(id);status('Восстановлена версия ноды без AI-запроса.');
 }
 function mediaDB(){
  if(dbPromise)return dbPromise;
@@ -112,7 +112,7 @@ async function pinImage(id){
  if(!target||!ref||!ref.src){status('Нет изображения для сохранения в эту ноду');return}
  const image=ref.currentSrc||ref.src;
  if(!image){status('Сначала создайте или выберите изображение');return}
- await setSnapshot(id,image);
+ invalidateFrom(id);await setSnapshot(id,image);markFresh(id);
  status('Текущий кадр закреплён за нодой «'+target.title+'».');
 }
 async function setSnapshot(id,image){
@@ -167,17 +167,17 @@ function read(){
  try{const o=JSON.parse(localStorage.getItem(KEY+'-'+project())||'null');if(o&&Array.isArray(o.nodes)&&Array.isArray(o.edges)&&o.nodes.length<=100&&o.edges.length<=180&&o.nodes.every(n=>TYPES[n.type]&&Number.isFinite(n.x)&&Number.isFinite(n.y))){for(const n of o.nodes){normalizeOptions(n);if(n.type==='lighting'&&n.title==='Синий час')n.title='Свет и погода';}return o}}catch{}
  return initial();
 }
-function save(){
+function save(viewOnly=false){
  try{
   const json=JSON.stringify(graph);
-  if(lastGraphJSON&&json!==lastGraphJSON){undoStack.push(lastGraphJSON);if(undoStack.length>70)undoStack.shift();redoStack=[]}
+  if(!viewOnly&&lastGraphJSON&&json!==lastGraphJSON){undoStack.push(lastGraphJSON);if(undoStack.length>70)undoStack.shift();redoStack=[]}
   lastGraphJSON=json;localStorage.setItem(KEY+'-'+project(),json);
  }catch{status('Не удалось сохранить схему в браузере')}
 }
 function stepHistory(direction){
  const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
  if(!from.length){status(direction==='undo'?'Отменять больше нечего.':'Нет действий для повтора.');return}
- to.push(JSON.stringify(graph));graph=JSON.parse(from.pop());lastGraphJSON=JSON.stringify(graph);
+ to.push(JSON.stringify(graph));const count=graph.count;graph=JSON.parse(from.pop());graph.count=Math.max(count,graph.count);for(const n of graph.nodes)if(n.type!=='source')n.options={...n.options,reuse:false,needsRun:true};edgeClear();lastGraphJSON=JSON.stringify(graph);
  try{localStorage.setItem(KEY+'-'+project(),lastGraphJSON)}catch{}
  pending=null;redraw();
  status(direction==='undo'?'Последнее действие отменено.':'Действие восстановлено.');
@@ -208,13 +208,12 @@ function setNodeOptions(id,changes){
  const old=n.options||{};
  const changed=Object.entries(changes).some(([key,value])=>key!=='reuse'&&old[key]!==value);
  n.options={...old,...changes};
- if(changed)invalidateFrom(id);
+ if(changed)invalidateFrom(id);else if(changes.reuse===false&&old.reuse)graph.edges.filter(e=>e.from===id).forEach(e=>invalidateFrom(e.to));
  if(n.options.needsRun&&n.options.reuse){n.options.reuse=false;status('Настройки изменились: старый результат сохранён в истории, но его повторное использование отключено.')}
  save();
 }
 function markFresh(id){
- const n=node(id);if(!n||!n.options?.needsRun)return;
- n.options={...n.options,needsRun:false};save();redraw();
+ const n=node(id);if(!n)return;const reusable=['exterior','orbit','interior','lighting','materials','video'].includes(n.type);n.options={...n.options,needsRun:false,...(reusable?{reuse:true}:{})};save();redraw();
 }
 function redraw(){
  if(!modal)return;
@@ -255,40 +254,47 @@ function drawLines(){
   const x=a.x+230,y=a.y+80,xx=b.x,yy=b.y+80,ctrl=Math.max(70,Math.abs(xx-x)*.47);
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');
   p.setAttribute('d',`M${x} ${y} C${x+ctrl} ${y},${xx-ctrl} ${yy},${xx} ${yy}`);
-  p.setAttribute('class','fa-flow-link');lines.append(p);
+  const active=selectedEdge?.from===e.from&&selectedEdge?.to===e.to;p.setAttribute('class','fa-flow-link'+(active?' is-selected':''));lines.append(p);const hit=p.cloneNode(false);hit.setAttribute('class','fa-flow-link-hit');hit.dataset.edgeFrom=e.from;hit.dataset.edgeTo=e.to;lines.append(hit);
  }
 }
-function position(){if(world)world.style.transform=`translate(${graph.pan.x}px,${graph.pan.y}px) scale(${graph.zoom})`;if($('#faFlowZoom'))$('#faFlowZoom').textContent=Math.round(graph.zoom*100)+'%'}
+let overviewBounds=null;
+function drawOverview(){const c=$('#faCanvasMap'),view=$('#faFlowViewport');if(!c||c.hidden||!view||!graph?.nodes.length)return;const g=c.getContext('2d'),w=c.width,h=c.height,v=view.getBoundingClientRect(),z=graph.zoom,visible={x:-graph.pan.x/z,y:-graph.pan.y/z,w:v.width/z,h:v.height/z};const x=Math.min(visible.x,...graph.nodes.map(n=>n.x))-50,y=Math.min(visible.y,...graph.nodes.map(n=>n.y))-50,right=Math.max(visible.x+visible.w,...graph.nodes.map(n=>n.x+230))+50,bottom=Math.max(visible.y+visible.h,...graph.nodes.map(n=>n.y+215))+50,k=Math.min((w-10)/(right-x),(h-10)/(bottom-y));const ox=(w-(right-x)*k)/2,oy=(h-(bottom-y)*k)/2;overviewBounds={x,y,k,ox,oy};const tx=n=>ox+(n-x)*k,ty=n=>oy+(n-y)*k;g.clearRect(0,0,w,h);g.fillStyle='#7e746527';g.fillRect(0,0,w,h);g.strokeStyle='#ab987b';g.lineWidth=1;for(const e of graph.edges){const a=node(e.from),b=node(e.to);if(!a||!b)continue;g.beginPath();g.moveTo(tx(a.x+230),ty(a.y+80));g.lineTo(tx(b.x),ty(b.y+80));g.stroke()}for(const n of graph.nodes){g.fillStyle=n.id===graph.selected?'#c1ab89':'#77736b';g.fillRect(tx(n.x),ty(n.y),230*k,190*k)}g.strokeStyle='#ccb796';g.lineWidth=1.5;g.strokeRect(tx(visible.x),ty(visible.y),visible.w*k,visible.h*k)}
+function position(){if(world)world.style.setProperty('--fa-port-hit',Math.min(105,44/graph.zoom)+'px');if(world)world.style.transform=`translate(${graph.pan.x}px,${graph.pan.y}px) scale(${graph.zoom})`;if($('#faFlowZoom'))$('#faFlowZoom').textContent=Math.round(graph.zoom*100)+'%';drawOverview()}
 function centreOnSelected(){
  const view=$('#faFlowViewport'),n=node(graph.selected)||graph.nodes[0];if(!view||!n)return;
  const box=view.getBoundingClientRect();if(box.width<1||box.height<1)return;
  graph.zoom=Math.min(.85,Math.max(.3,(box.width-32)/230),(box.height-32)/210);
  graph.pan={x:box.width/2-(n.x+115)*graph.zoom,y:box.height/2-(n.y+95)*graph.zoom};position();
 }
+function fitGraph(){const view=$('#faFlowViewport');if(!view||!graph.nodes.length)return;const box=view.getBoundingClientRect();if(!box.width||!box.height)return;const x=Math.min(...graph.nodes.map(n=>n.x)),y=Math.min(...graph.nodes.map(n=>n.y)),r=Math.max(...graph.nodes.map(n=>n.x+230)),b=Math.max(...graph.nodes.map(n=>n.y+215));graph.zoom=Math.max(.12,Math.min(1,(box.width-40)/(r-x),(box.height-40)/(b-y)));graph.pan={x:box.width/2-(x+r)/2*graph.zoom,y:box.height/2-(y+b)/2*graph.zoom};position();save(true)}
+function zoomAt(scale,x,y){const r=$('#faFlowViewport').getBoundingClientRect(),z=graph.zoom,n=Math.max(.12,Math.min(2.5,z*scale));x-=r.left;y-=r.top;graph.pan={x:x-(x-graph.pan.x)*n/z,y:y-(y-graph.pan.y)*n/z};graph.zoom=n;position()}
+function edgeClear(){selectedEdge=null;const b=$('#faFlowDelete');if(b)b.textContent='Удалить ноду'}
+function edgeSelect(from,to){selectedEdge={from,to};graph.selected=null;pending=null;redraw();$('#faFlowDelete').textContent='Разорвать связь';status('Связь выбрана. Нажмите «Разорвать связь» или Delete.')}
+function unlink(from,to){if(locked())return;graph.edges=graph.edges.filter(e=>e.from!==from||e.to!==to);invalidateFrom(to);edgeClear();save();redraw();status('Связь разорвана. Готовые файлы сохранены.')}
 function add(type,from=null){
  if(window.FORMA_NODE_ENGINE?.busy||window.FORMA_NODE_ENGINE?.preparing){status('Дождитесь завершения обработки сценария');return;}
  if(graph.nodes.length>=100){status('Достигнут лимит 100 нод');return}
  const parent=node(from||graph.selected),id='n'+(++graph.count);
- const n={id,type,x:parent?parent.x+265:80,y:parent?parent.y+210:80,title:TYPES[type].title,options:{}};
+ const at=dropPosition;dropPosition=null;edgeClear();const n={id,type,x:at?at.x:parent?parent.x+265:80,y:at?at.y:parent?parent.y+210:80,title:TYPES[type].title,options:{}};
  graph.nodes.push(n);graph.selected=id;
  const source=from||parent?.id;if(source&&canLink(source,id))graph.edges.push({from:source,to:id});else if(!from&&parent?.type==='export'){const prior=graph.edges.find(e=>e.to===parent.id);if(prior&&canLink(prior.from,id)&&canLink(id,parent.id)){graph.edges=graph.edges.filter(e=>e!==prior);graph.edges.push({from:prior.from,to:id},{from:id,to:parent.id});}}
- save();redraw();centreOnSelected();save();status('Нода добавлена. Соединения сохраняются на этом устройстве.');
+ save();redraw();if(!at)centreOnSelected();save(true);status('Нода добавлена. Соединения сохраняются на этом устройстве.');
 }
 function link(a,b){
- if(!canLink(a,b)){status('Несовместимые данные или циклическая связь.');return}
+ if(locked())return;if(!canLink(a,b)){status('Несовместимые данные или циклическая связь.');return}if(graph.edges.some(e=>e.from===a&&e.to===b))return;
  graph.edges=graph.edges.filter(e=>e.to!==b);
- graph.edges.push({from:a,to:b});invalidateFrom(b);pending=null;save();redraw();status('Соединение создано. Зависимые результаты требуют нового запуска.');
+ graph.edges.push({from:a,to:b});invalidateFrom(b);pending=null;edgeClear();save();redraw();status('Соединение создано. Зависимые результаты требуют нового запуска.');
 }
 function remove(){
- if(!graph.selected)return;
- const id=graph.selected;
+ if(locked())return;if(selectedEdge){unlink(selectedEdge.from,selectedEdge.to);return}if(!graph.selected)return;
+ const id=graph.selected;graph.edges.filter(e=>e.from===id).forEach(e=>invalidateFrom(e.to));
  graph.nodes=graph.nodes.filter(n=>n.id!==id);
  graph.edges=graph.edges.filter(e=>e.from!==id&&e.to!==id);
- graph.selected=graph.nodes[0]?.id||null;pending=null;deleteImage(id);save();redraw();
+ graph.selected=graph.nodes[0]?.id||null;pending=null;edgeClear();save();redraw();
 }
 function openStep(id){
  const n=node(id);if(!n)return;
- graph.selected=id;save();redraw();
+ graph.selected=id;edgeClear();save(true);redraw();
  const inspector=$('#faFlowInspector');
  if(inspector){inspector.classList.add('fa-inspector-active');inspector.scrollTop=0;}
  window.FORMA_WORKFLOW_UI?.openSettings?.();status('Настройте «'+n.title+'» в окне блока.');
@@ -355,15 +361,26 @@ function arrange(){
  for(const [d,ns] of cols)ns.forEach((n,i)=>{n.x=55+d*267;n.y=45+i*215});
  graph.pan={x:60,y:40};graph.zoom=.78;save();redraw();
 }
+function appendTemplate(kind){
+ if(locked())return;
+ const recipes={portfolio:[['exterior','Главный фоторендер',{},-1],['lighting','Золотой час',{time:'golden',weather:'clear'},0],['upscale','Главный кадр 4K',{target:'3840'},0],['export','Сохранить основной кадр',{},2]],seasons:[['exterior','Лето',{season:'summer',time:'day',weather:'clear'},-1],['lighting','Осень',{season:'autumn',weather:'cloud'},0],['lighting','Зима',{season:'winter',weather:'snow'},0],['lighting','Весна',{season:'spring',weather:'clear'},0]],cinema:[['exterior','Первый кадр фильма',{},-1],['video','Cinema · Wan 2.6',{},0],['export','Скачать видео',{},1]]};
+ const recipe=recipes[kind];if(!recipe||graph.nodes.length+recipe.length+1>100)return;
+ if(!confirm('Добавить шаблон к текущей схеме? Существующие ноды и файлы останутся. Генерация не запускается.'))return;
+ let source=graph.nodes.find(n=>n.id===graph.selected&&n.type==='source')||graph.nodes.find(n=>n.type==='source');
+ const baseX=Math.max(40,...graph.nodes.map(n=>n.x+320)),baseY=Math.min(100,...graph.nodes.map(n=>n.y));
+ if(!source){source={id:'n'+(++graph.count),type:'source',title:'Исходник',x:baseX-300,y:baseY,options:{}};graph.nodes.push(source)}
+ const made=[];for(const [i,[type,title,options,parent]] of recipe.entries()){const p=parent<0?source:made[parent];const n={id:'n'+(++graph.count),type,title,x:parent<0?baseX:p.x+280,y:baseY+i*225,options:{...options,needsRun:true,reuse:false}};graph.nodes.push(n);graph.edges.push({from:p.id,to:n.id});made.push(n)}
+ graph.selected=made[0].id;edgeClear();save();redraw();fitGraph();status('Шаблон добавлен без запуска генерации.');
+}
 function click(e){
- const b=e.target.closest('button');if(!b)return;
+ if(Date.now()<suppressUntil&&e.target.closest('#faFlowViewport')){e.preventDefault();return}const b=e.target.closest('button');if(!b)return;
  const a=b.dataset;
  if(window.FORMA_NODE_ENGINE?.busy||window.FORMA_NODE_ENGINE?.preparing){
   const mutation=['faFlowUndo','faFlowRedo','faFlowImport','faFlowDelete','faFlowArrange'].includes(b.id)||
    !!(a.addNode||a.fork||a.portOut||a.portIn||a.pin||a.rename);
   if(mutation){status('Во время AI-запроса схема заблокирована. Остановите или завершите цепочку.');return}
  }
- if(b.id==='faFlowShowLinks'){setWiresVisible(!showWires);return}
+ if(a.canvasTemplate){appendTemplate(a.canvasTemplate);$('#faFlowMoreMenu').hidden=true;$('#faFlowMore').setAttribute('aria-expanded','false');return}if(b.id==='faFlowShowLinks'){setWiresVisible(!showWires);return}
  if(b.id==='faFlowMore'){const menu=$('#faFlowMoreMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));return}
  if(a.faFlowQuick){const action=$('#'+a.faFlowQuick);$('#faFlowMoreMenu').hidden=true;$('#faFlowMore').setAttribute('aria-expanded','false');if(action&&!action.disabled)action.click();return}
  if(b.id==='faFlowClose'){close();return}
@@ -376,87 +393,75 @@ function click(e){
  if(b.id==='faFlowImport'){$('#faFlowFile')?.click();return}
  if(b.id==='faFlowArrange'){arrange();return}
  if(b.id==='faFlowDelete'){remove();return}
- if(b.id==='faFlowCenter'){centreOnSelected();save();return}
+ if(b.id==='faFlowCenter'){fitGraph();return}if(b.id==='faFlowRunAll'){window.FORMA_NODE_ENGINE?.runTo?.('__all__');return}if(b.id==='faFlowDuplicate'){const n=node(graph.selected);if(!n||locked()||graph.nodes.length>=100)return;const id='n'+(++graph.count);graph.nodes.push({...n,id,x:n.x+35,y:n.y+235,options:{...n.options,reuse:false,needsRun:true}});const incoming=graph.edges.find(e=>e.to===n.id);if(incoming)graph.edges.push({from:incoming.from,to:id});graph.selected=id;edgeClear();save();redraw();return}
  if(b.id==='faFlowAddBlock'){window.FORMA_WORKFLOW_UI?.showAdd?.(graph.selected);return}
- if(b.id==='faFlowPlus'||b.id==='faFlowMinus'){graph.zoom=Math.max(.3,Math.min(1.5,graph.zoom*(b.id==='faFlowPlus'?1.2:1/1.2)));save();position();return}
+ if(b.id==='faFlowPlus'||b.id==='faFlowMinus'){const r=$('#faFlowViewport').getBoundingClientRect();zoomAt(b.id==='faFlowPlus'?1.2:1/1.2,r.left+r.width/2,r.top+r.height/2);save(true);return}
  if(a.addNode){add(a.addNode);return}
  if(a.fork){graph.selected=a.fork;save();redraw();window.FORMA_WORKFLOW_UI?.showAdd?.(a.fork);return}
  if(a.portOut){if(Date.now()-lastWireDrop<350)return;pending=a.portOut;redraw();status('Выберите вход другой ноды или нажмите Escape.');return}
- if(a.portIn){if(pending)link(pending,a.portIn);else status('Сначала нажмите выход исходной ноды.');return}
+ if(a.portIn){if(pending)link(pending,a.portIn);else{const edge=graph.edges.find(e=>e.to===a.portIn);if(edge)edgeSelect(edge.from,edge.to);else status('Сначала нажмите выход исходной ноды.')}return}
  if(a.runNode){window.FORMA_NODE_ENGINE?.runTo?.(a.runNode);return}
  if(a.openStep){openStep(a.openStep);return}
  if(a.pin){pinImage(a.pin);return}
  if(a.rename){const n=node(a.rename),title=prompt('Название ноды',n.title);if(title?.trim()){n.title=title.trim().slice(0,70);save();redraw()}return}
 }
 function down(e){
- if((window.FORMA_NODE_ENGINE?.busy||window.FORMA_NODE_ENGINE?.preparing)&&e.target.closest('[data-port-out],[data-move]')){
-  status('Перемещение и изменение соединений недоступны во время генерации.');return;
- }
- const output=e.target.closest('[data-port-out]');
- if(output&&e.button===0){
-  drag={kind:'wire',id:output.dataset.portOut};pending=null;
-  $('#faFlowViewport').setPointerCapture(e.pointerId);
-  status('Проведите соединение к входу нужной ноды.');
-  return;
- }
- if(e.button!==0||e.target.closest('button,video,select,textarea,input'))return;
- const head=e.target.closest('[data-move]'),n=head?node(head.dataset.move):null;
- if(n){graph.selected=n.id;drag={kind:'node',id:n.id,x:e.clientX,y:e.clientY,ox:n.x,oy:n.y};}
+ const view=$('#faFlowViewport');if(e.pointerType==='touch'){fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){if(drag?.kind==='node'){const n=node(drag.id);if(n){n.x=drag.ox;n.y=drag.oy;redraw()}}drag=null;pending=null;drawLines();const [a,b]=fingers.values(),r=view.getBoundingClientRect(),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;pinch={dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:graph.zoom,wx:(cx-graph.pan.x)/graph.zoom,wy:(cy-graph.pan.y)/graph.zoom};for(const id of fingers.keys())try{view.setPointerCapture(id)}catch{};e.preventDefault();return}if(fingers.size>2)return}
+ const hit=e.target.closest('[data-edge-from]');if(hit){if(!locked())edgeSelect(hit.dataset.edgeFrom,hit.dataset.edgeTo);return}
+ const out=e.target.closest('[data-port-out]'),input=e.target.closest('[data-port-in]');if(e.button!==0)return;
+ if((out||input||e.target.closest('[data-move]'))&&locked())return;
+ if(out||input){if(input&&pending){link(pending,input.dataset.portIn);suppressUntil=Date.now()+350;return}const incoming=input&&graph.edges.find(v=>v.to===input.dataset.portIn);if(input&&!incoming)return;drag={kind:out?'wire':'rewire',id:out?out.dataset.portOut:incoming.from,to:incoming?.to,x:e.clientX,y:e.clientY,moved:false};if(out)pending=null;view.setPointerCapture(e.pointerId);return}
+ if(e.target.closest('button,video,select,textarea,input'))return;
+ const head=e.target.closest('[data-move]'),n=head?node(head.dataset.move):null;edgeClear();
+ if(n){graph.selected=n.id;drag={kind:'node',id:n.id,x:e.clientX,y:e.clientY,ox:n.x,oy:n.y}}
  else if(!e.target.closest('.fa-node'))drag={kind:'pan',x:e.clientX,y:e.clientY,ox:graph.pan.x,oy:graph.pan.y};
- else {graph.selected=e.target.closest('[data-node]')?.dataset.node;redraw();return}
- if(drag)$('#faFlowViewport').setPointerCapture(e.pointerId);
+ else{graph.selected=e.target.closest('[data-node]')?.dataset.node;redraw();return}
+ if(drag)view.setPointerCapture(e.pointerId);
 }
 function move(e){
+ if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch){if(fingers.size<2)return;const [a,b]=fingers.values(),r=$('#faFlowViewport').getBoundingClientRect(),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;graph.zoom=Math.max(.12,Math.min(2.5,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.dist));graph.pan={x:cx-pinch.wx*graph.zoom,y:cy-pinch.wy*graph.zoom};position();return}
  if(!drag)return;
- if(drag.kind==='wire'){
-  const a=node(drag.id),rect=$('#faFlowViewport').getBoundingClientRect();if(!a)return;
-  const x=(e.clientX-rect.left-graph.pan.x)/graph.zoom,y=(e.clientY-rect.top-graph.pan.y)/graph.zoom;
-  const ax=a.x+230,ay=a.y+80,ctrl=Math.max(65,Math.abs(x-ax)*.4);
-  let ghost=lines.querySelector('.fa-flow-link-draft');
-  if(!ghost){ghost=document.createElementNS('http://www.w3.org/2000/svg','path');ghost.setAttribute('class','fa-flow-link-draft');lines.append(ghost)}
-  ghost.setAttribute('d','M'+ax+' '+ay+' C'+(ax+ctrl)+' '+ay+','+(x-ctrl)+' '+y+','+x+' '+y);
-  return;
+ if(drag.kind==='wire'||drag.kind==='rewire'){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7&&!drag.moved)return;drag.moved=true;const a=node(drag.id),b=drag.to&&node(drag.to),r=$('#faFlowViewport').getBoundingClientRect();if(!a)return;
+  const x=(e.clientX-r.left-graph.pan.x)/graph.zoom,y=(e.clientY-r.top-graph.pan.y)/graph.zoom,ax=b?x:a.x+230,ay=b?y:a.y+80,bx=b?b.x:x,by=b?b.y+80:y,c=Math.max(65,Math.abs(bx-ax)*.4);let ghost=lines.querySelector('.fa-flow-link-draft');if(!ghost){ghost=document.createElementNS('http://www.w3.org/2000/svg','path');ghost.setAttribute('class','fa-flow-link-draft');lines.append(ghost)}ghost.setAttribute('d','M'+ax+' '+ay+' C'+(ax+c)+' '+ay+','+(bx-c)+' '+by+','+bx+' '+by);return;
  }
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(drag.kind==='node'){
-  const n=node(drag.id);if(!n)return;
-  n.x=Math.round(drag.ox+dx/graph.zoom);n.y=Math.round(drag.oy+dy/graph.zoom);
-  const el=nodeLayer.querySelector('[data-node="'+n.id+'"]');if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}
-  drawLines();
- } else {graph.pan={x:drag.ox+dx,y:drag.oy+dy};position()}
+ if(drag.kind==='node'){const n=node(drag.id);if(!n)return;n.x=Math.round(drag.ox+dx/graph.zoom);n.y=Math.round(drag.oy+dy/graph.zoom);const el=nodeLayer.querySelector('[data-node="'+n.id+'"]');if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}drawLines();drawOverview()}
+ else{graph.pan={x:drag.ox+dx,y:drag.oy+dy};position()}
 }
+function portNear(x,y,selector){let nearest=null,best=28;for(const p of $$(selector)){const r=p.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(d<best){best=d;nearest=p}}return nearest}
 function up(e){
- if(drag?.kind==='wire'){
-  const from=drag.id;
-  const under=document.elementFromPoint(e.clientX,e.clientY);
-  const target=under?.closest?.('[data-port-in]');
-  drag=null;lastWireDrop=Date.now();
-  if(target){link(from,target.dataset.portIn)}
-  else {pending=from;redraw();status('Выход выбран. Нажмите вход другой ноды или перетащите соединение.')}
-  return;
+ fingers.delete(e.pointerId);
+ if(pinch){if(!fingers.size){pinch=null;save(true)}suppressUntil=Date.now()+350;return}
+ if(drag?.kind==='wire'||drag?.kind==='rewire'){
+  const d=drag;drag=null;drawLines();if(e.type==='pointercancel')return;lastWireDrop=Date.now();suppressUntil=Date.now()+350;
+  if(d.kind==='rewire'){const port=portNear(e.clientX,e.clientY,'[data-port-out]');if(d.moved&&port)link(port.dataset.portOut,d.to);else if(!d.moved&&pending)link(pending,d.to);else edgeSelect(d.id,d.to);return}
+  const port=portNear(e.clientX,e.clientY,'[data-port-in]');if(d.moved&&port){link(d.id,port.dataset.portIn);return}pending=d.id;redraw();
+  if(d.moved&&!document.elementFromPoint(e.clientX,e.clientY)?.closest('.fa-node')&&document.elementFromPoint(e.clientX,e.clientY)?.closest('#faFlowViewport')){const r=$('#faFlowViewport').getBoundingClientRect();dropPosition={x:Math.round((e.clientX-r.left-graph.pan.x)/graph.zoom),y:Math.round((e.clientY-r.top-graph.pan.y)/graph.zoom-80)};window.FORMA_WORKFLOW_UI?.showAdd?.(d.id)}else status('Выход выбран. Нажмите вход другой ноды.');return;
  }
- if(drag){save();redraw()}drag=null;
+ if(drag){const pan=drag.kind==='pan';if(e.type==='pointercancel'&&!pan){const n=node(drag.id);if(n){n.x=drag.ox;n.y=drag.oy}}save(pan);if(!pan)redraw()}drag=null;
 }
 function keydown(e){
  if(document.querySelector('.fa-workflow-settings[open],.fa-workflow-add[open]'))return;
  if(e.key==='Tab'&&modal){const buttons=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
  const editing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable;
  if(!editing&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();window.FORMA_NODE_ENGINE?.runTo?.(graph.selected);return;}
- if(!editing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();stepHistory(e.shiftKey?'redo':'undo');return}
- if(!editing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();stepHistory('redo');return}
- if(e.key==='Escape'){if(pending){pending=null;redraw()}else close()}
- if(e.key==='Delete'&&!editing)remove();
+ if(!editing&&!locked()&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();stepHistory(e.shiftKey?'redo':'undo');return}
+ if(!editing&&!locked()&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();stepHistory('redo');return}
+ if(e.key==='Escape'){if(pending||selectedEdge){pending=null;edgeClear();redraw()}else close()}
+ if((e.key==='Delete'||e.key==='Backspace')&&!editing&&!locked()){e.preventDefault();remove();}
 }
 function open(){
  if(modal)return;
- graph=read();lastGraphJSON=JSON.stringify(graph);undoStack=[];redoStack=[];
+ graph=read();lastGraphJSON=JSON.stringify(graph);undoStack=[];redoStack=[];selectedEdge=null;dropPosition=null;fingers.clear();pinch=null;
  modal=document.createElement('div');modal.id='faFlowBackdrop';modal.className='fa-flow-backdrop';
  modal.innerHTML=`<div class="fa-flow-shell" role="dialog" aria-modal="true" aria-label="Сценарии ФОРМА">
- <div class="fa-flow-head"><div class="fa-flow-logo"><img src="assets/brand/forma-fa-mark.svg" alt="" width="29" height="29"></div><div class="fa-flow-name"><b>ФОРМА <span>/ СЦЕНАРИИ</span></b><small>Последовательность обработки проекта</small></div>
- <div class="fa-flow-head-actions"><button type="button" id="faFlowMore" class="fa-flow-more" aria-haspopup="menu" aria-expanded="false" title="Дополнительные действия">···</button><button type="button" id="faFlowCompare" title="Сравнение двух результатов">Сравнение A/B</button><button type="button" id="faFlowRunChain" class="fa-flow-run-main" title="Запустить ветку до выделенной ноды">▶ Запустить</button><button type="button" id="faFlowStopChain" class="fa-flow-stop-main" disabled>Стоп</button><button type="button" id="faFlowArrange">Упорядочить</button><button type="button" id="faFlowExport">Экспорт JSON</button><button type="button" id="faFlowImport">Импорт</button><input type="file" id="faFlowFile" accept=".json,application/json" hidden><button type="button" id="faFlowClose" aria-label="Закрыть">×</button></div><div id="faFlowMoreMenu" class="fa-flow-more-menu" role="menu" hidden><button type="button" data-fa-flow-quick="faFlowCompare">Сравнить A/B</button><button type="button" data-fa-flow-quick="faFlowArrange">Упорядочить ноды</button><button type="button" data-fa-flow-quick="faFlowExport">Скачать схему</button><button type="button" data-fa-flow-quick="faFlowImport">Импортировать схему</button><button type="button" data-fa-flow-quick="faFlowStopChain">Остановить генерацию</button></div></div>
+ <div class="fa-flow-head"><div class="fa-flow-logo"><img src="assets/brand/forma-fa-mark.svg" alt="" width="29" height="29"></div><div class="fa-flow-name"><b>ФОРМА <span>/ CANVAS</span></b><small>Последовательность обработки проекта</small></div>
+ <div class="fa-flow-head-actions"><button type="button" id="faFlowMore" class="fa-flow-more" aria-haspopup="menu" aria-expanded="false" title="Дополнительные действия">···</button><button type="button" id="faFlowCompare" title="Сравнение двух результатов">Сравнение A/B</button><button type="button" id="faFlowRunChain" class="fa-flow-run-main" title="Запустить ветку до выделенной ноды">▶ Запустить</button><button type="button" id="faFlowStopChain" class="fa-flow-stop-main" disabled>Стоп</button><button type="button" id="faFlowArrange">Упорядочить</button><button type="button" id="faFlowExport">Экспорт JSON</button><button type="button" id="faFlowImport">Импорт</button><input type="file" id="faFlowFile" accept=".json,application/json" hidden><button type="button" id="faFlowClose" aria-label="Закрыть">×</button></div><div id="faFlowMoreMenu" class="fa-flow-more-menu" role="menu" hidden><button type="button" id="faFlowRunAll">▶ Запустить весь сценарий</button><button type="button" id="faFlowDuplicate">Дублировать ноду</button><button type="button" data-canvas-template="portfolio">Шаблон · Портфолио</button><button type="button" data-canvas-template="seasons">Шаблон · Четыре сезона</button><button type="button" data-canvas-template="cinema">Шаблон · Cinema</button><button type="button" data-fa-flow-quick="faFlowCompare">Сравнить A/B</button><button type="button" data-fa-flow-quick="faFlowArrange">Упорядочить ноды</button><button type="button" data-fa-flow-quick="faFlowExport">Скачать схему</button><button type="button" data-fa-flow-quick="faFlowImport">Импортировать схему</button><button type="button" data-fa-flow-quick="faFlowStopChain">Остановить генерацию</button></div></div>
  <div class="fa-flow-main"><aside class="fa-flow-sidebar"><h3>Блоки сценария</h3><small>Выберите задачу и добавьте её в цепочку</small><div class="fa-flow-palette-toolbar"><label for="faFlowGroup">Категория</label><select id="faFlowGroup" aria-label="Категория блоков"><option value="all">Все инструменты</option><option value="render">Визуализация</option><option value="edit">Обработка</option><option value="output">Результат</option></select></div><div id="faFlowPalette"></div><div class="fa-flow-note"><b>Как работать</b><p>Добавьте операцию и соедините её вход с выходом предыдущей. Один исходник может запускать несколько веток.</p><small>Нажмите «Настроить» у блока. Готовый кадр передаётся следующему по связи. Новые AI-этапы оплачиваются отдельно после подтверждения.</small></div></aside>
- <section class="fa-flow-center"><div class="fa-flow-controls"><span id="faFlowCount">0 нод</span><div><button type="button" id="faFlowAddBlock">＋ Добавить блок</button><button type="button" id="faFlowShowLinks" class="fa-flow-wires-toggle" aria-pressed="true" title="Показать или скрыть линии связи между нодами">◌ Связи: вкл.</button><button type="button" id="faFlowUndo" title="Отменить Ctrl+Z" aria-label="Отменить действие">↶</button><button type="button" id="faFlowRedo" title="Повторить Ctrl+Shift+Z" aria-label="Повторить действие">↷</button><button id="faFlowMinus" type="button">−</button><span id="faFlowZoom">75%</span><button id="faFlowPlus" type="button">+</button><button id="faFlowCenter" type="button">Центр</button></div></div>
- <div id="faFlowViewport" class="fa-flow-viewport" tabindex="0"><div id="faFlowWorld" class="fa-flow-world"><svg id="faFlowLines" width="2600" height="2100" xmlns="http://www.w3.org/2000/svg"></svg><div id="faFlowNodes"></div></div></div>
+ <section class="fa-flow-center"><div class="fa-flow-controls"><span id="faFlowCount">0 нод</span><div><button type="button" id="faFlowAddBlock">＋ Добавить блок</button><button type="button" id="faFlowShowLinks" class="fa-flow-wires-toggle" aria-pressed="true" title="Показать или скрыть линии связи между нодами">◌ Связи: вкл.</button><button type="button" id="faFlowUndo" title="Отменить Ctrl+Z" aria-label="Отменить действие">↶</button><button type="button" id="faFlowRedo" title="Повторить Ctrl+Shift+Z" aria-label="Повторить действие">↷</button><button id="faFlowMinus" type="button">−</button><span id="faFlowZoom">75%</span><button id="faFlowPlus" type="button">+</button><button id="faFlowCenter" type="button">Весь граф</button></div></div>
+ <div id="faFlowViewport" class="fa-flow-viewport" tabindex="0"><div id="faFlowWorld" class="fa-flow-world"><svg id="faFlowLines" width="2600" height="2100" xmlns="http://www.w3.org/2000/svg"></svg><div id="faFlowNodes"></div></div><div class="fa-canvas-overview"><button type="button" id="faCanvasMapToggle" aria-label="Мини-карта" aria-expanded="false">▦</button><canvas id="faCanvasMap" width="160" height="100" hidden aria-label="Мини-карта сценария"></canvas></div></div>
  <div class="fa-flow-bottom"><span id="faFlowStatus" role="status">Загрузите исходник → настройте обработку → запустите сценарий.</span><button type="button" id="faFlowDelete">Удалить ноду</button></div></section><aside class="fa-flow-inspector" id="faFlowInspector"><div class="fa-inspector-header"><small>ФОРМА / ПАРАМЕТРЫ</small><h3 id="faFlowInspectorTitle">Выберите этап</h3><p>Параметры, история и готовые результаты остаются на рабочем холсте.</p></div><div id="faFlowNodeSettings" class="fa-flow-node-settings" aria-label="Настройки выбранного этапа"></div></aside></div></div>`;
  document.body.append(modal);
  const wiresButton=$('#faFlowShowLinks');if(wiresButton){wiresButton.setAttribute('aria-pressed',String(showWires));wiresButton.textContent=showWires?'◌ Связи: вкл.':'◌ Связи: выкл.';}
@@ -469,11 +474,12 @@ function open(){
  modal.addEventListener('click',click);
  modal.addEventListener('pointerdown',e=>{if(e.target===modal)close()});
  const viewport=$('#faFlowViewport');
+ const overview=$('.fa-canvas-overview'),map=$('#faCanvasMap'),toggle=$('#faCanvasMapToggle');overview.addEventListener('pointerdown',e=>e.stopPropagation());overview.addEventListener('pointerup',e=>e.stopPropagation());toggle.addEventListener('click',e=>{e.stopPropagation();map.hidden=!map.hidden;toggle.setAttribute('aria-expanded',String(!map.hidden));drawOverview()});map.addEventListener('click',e=>{const q=overviewBounds,r=map.getBoundingClientRect();if(!q||!r.width||!r.height)return;const x=q.x+((e.clientX-r.left)*map.width/r.width-q.ox)/q.k,y=q.y+((e.clientY-r.top)*map.height/r.height-q.oy)/q.k;graph.pan={x:viewport.clientWidth/2-x*graph.zoom,y:viewport.clientHeight/2-y*graph.zoom};position();save(true)});if(innerWidth>850){map.hidden=false;toggle.setAttribute('aria-expanded','true')}
  viewport.addEventListener('pointerdown',down);viewport.addEventListener('pointermove',move);
- viewport.addEventListener('pointerup',up);viewport.addEventListener('pointercancel',up);
+ viewport.addEventListener('pointerup',up);viewport.addEventListener('pointercancel',up);viewport.addEventListener('wheel',e=>{if(e.target.closest('input,select,textarea,video'))return;e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);save(true)},{passive:false});
  $('#faFlowFile').addEventListener('change',e=>{importJSON(e.target.files?.[0]);e.target.value=''});
  document.addEventListener('keydown',keydown);
- redraw();requestAnimationFrame(centreOnSelected);restoreImages();$('#faFlowViewport')?.focus({preventScroll:true});
+ redraw();requestAnimationFrame(fitGraph);restoreImages();$('#faFlowViewport')?.focus({preventScroll:true});
  window.FORMA_NODE_ENGINE?.onOpen?.();
 }
 
@@ -521,7 +527,7 @@ function init(){
   const b=document.createElement('button');b.type='button';b.innerHTML='<svg class="ico"><use href="#i-layer"/></svg><span>Ноды</span>';
   b.className='fa-flow-mobile';b.addEventListener('click',open);mobile.append(b);
  }
- window.FORMA_NODES={open,openAndAdd,openFor,close,add,link,openStep,graph:()=>graph, getNode:id=>node(id),setOptions:setNodeOptions,markFresh,invalidateFrom, getTexture:id=>textures.get(id)||null,setTexture,getSnapshot:id=>snapshots.get(id)||null,setSnapshot,getVideoURL:id=>videoURLs.get(id)||null,getVideoBlob:id=>videoBlobs.get(id)||null,setVideoSnapshot,downloadVideo,restoreImages,historyFor,recallHistory,save,redraw,showStatus:status,addCompare,showCompare,isOpen:()=>!!modal};
+ window.FORMA_NODES={open,openAndAdd,openFor,close,add,link,openStep,graph:()=>graph, getNode:id=>node(id),setOptions:setNodeOptions,markFresh,invalidateFrom, getTexture:id=>textures.get(id)||null,setTexture,getSnapshot:id=>snapshots.get(id)||null,setSnapshot,getVideoURL:id=>videoURLs.get(id)||null,getVideoBlob:id=>videoBlobs.get(id)||null,setVideoSnapshot,downloadVideo,restoreImages,historyFor,recallHistory,save,redraw,showStatus:status,clearDrop:()=>{dropPosition=null},addCompare,showCompare,isOpen:()=>!!modal};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

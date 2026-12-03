@@ -3,7 +3,7 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 let uploading=false;let dialog=null,marker=null,settingsHost=null,lastFocus=null,uploadNode=null;
-const names={source:'Исходное изображение',exterior:'Экстерьер',orbit:'Другой ракурс · тот же участок',interior:'Интерьер',lighting:'Свет и сезон',materials:'Материалы',geometry:'Сравнение с исходником',upscale:'Увеличить до 4K',video:'Анимация',export:'Сохранить файл'};
+const names={source:'Исходное изображение',exterior:'Экстерьер',orbit:'Другой ракурс · тот же участок',interior:'Интерьер',lighting:'Свет и сезон',materials:'Материалы',geometry:'Сравнение с исходником',upscale:'Upscale · локально 2K/4K',video:'Видео · Wan 2.6',export:'Сохранить файл'};
 function openSettings(){
  if(dialog)return;const host=$('#faFlowInspector');if(!host)return;
  settingsHost=host;lastFocus=document.activeElement;marker=document.createComment('node-settings');host.before(marker);
@@ -15,7 +15,7 @@ function openSettings(){
 function closeSettings(){if(!dialog)return;marker?.replaceWith(settingsHost);settingsHost?.classList.remove('is-dialog');dialog.close();dialog.remove();dialog=null;lastFocus?.focus({preventScroll:true});}
 function showAdd(from){
  const d=document.createElement('dialog');d.className='fa-workflow-add';d.setAttribute('aria-label','Добавить следующий блок');d.innerHTML='<header><h2>Следующий шаг</h2><button type="button" data-dismiss aria-label="Закрыть">×</button></header><p>Блок подключится к выбранному выходу.</p><div>'+Object.entries(names).map(([k,v])=>`<button type="button" data-add="${k}">${v}<span>＋</span></button>`).join('')+'</div>';document.body.append(d);d.showModal();
- d.addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){window.FORMA_NODES.add(add.dataset.add,window.FORMA_NODES.getNode(from)?.type==='export'?null:from);d.close();d.remove();window.FORMA_NODES.openStep(window.FORMA_NODES.graph().selected);}if(e.target.closest('[data-dismiss]')){d.close();d.remove();}});d.addEventListener('cancel',()=>d.remove(),{once:true});
+ d.addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){window.FORMA_NODES.add(add.dataset.add,window.FORMA_NODES.getNode(from)?.type==='export'?null:from);d.close();d.remove();window.FORMA_NODES.openStep(window.FORMA_NODES.graph().selected);}if(e.target.closest('[data-dismiss]')){window.FORMA_NODES?.clearDrop?.();d.close();d.remove();}});d.addEventListener('cancel',()=>{window.FORMA_NODES?.clearDrop?.();d.remove()},{once:true});
 }
 async function uploadSource(node){
  const engine=window.FORMA_NODE_ENGINE;if(engine?.busy||engine?.preparing||uploading){window.FORMA_NODES?.showStatus('Дождитесь выполнения сценария или загрузки исходника.');return;}
