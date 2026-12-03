@@ -20,3 +20,9 @@
 #formaStudioWorkspace #studioImageSelection{z-index:2!important;border:2px solid #d5b68e!important;box-sizing:border-box!important}
 #formaStudioWorkspace .fs-image-stage.is-empty ~ :is(.fs-crop-numbers,.fs-selection-guide,.fs-detail-preview){display:none!important}
 @media(max-width:600px){#formaStudioWorkspace .fs-mode-tabs button{font-size:13px}#formaStudioWorkspace #studioWorkspaceTitle{font-size:18px!important;line-height:1.25}}
+
+/* R36.9: native image element for detail source, separate from AI results. */
+#formaStudioWorkspace[data-tool="frames"] .fs-image-stage>img#studioImageSource{width:100%!important;height:auto!important;max-height:none!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;object-fit:contain!important;filter:none!important;transform:none!important;pointer-events:none!important}
+#formaStudioWorkspace[data-tool="frames"] .fs-image-stage.is-empty>img#studioImageSource,#formaStudioWorkspace[data-tool="frames"] .fs-image-stage>img#studioImageSource[hidden]{display:none!important}
+#formaStudioWorkspace[data-tool="frames"] .fs-series-summary{padding:10px 12px;border:1px solid var(--fs-line);border-radius:6px;color:var(--fs-muted);font-size:12px}
+@media(max-width:600px){#formaStudioWorkspace[data-tool="frames"] .fs-image-stage:not(.is-empty){width:100%!important;max-width:100%!important}}
