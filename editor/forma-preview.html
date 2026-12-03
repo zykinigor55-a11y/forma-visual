@@ -223,6 +223,20 @@ html.forma-intro-pending{overflow:hidden!important}
 <meta name="forma-release" content="R36.10">
 <link rel="stylesheet" href="./forma-signature-r368.css?v=368"><link rel="stylesheet" href="./forma-obsidian-r369.css?v=3610">
 <script defer src="./forma-app-update-r368.js?v=3610"></script>
+<style>
+/* Home portfolio and low-glare moving navigation underline */
+html[data-forma-theme] body.fa-unified-studio #formaStudioHome .fa-studio-gallery-feature{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 22px;padding:clamp(18px,3vw,28px);background:var(--sg-face,#252628);border:1px solid var(--sg-rim,#766b5c);border-radius:9px;color:var(--sg-ink,#ddd7cf);box-shadow:0 4px 10px var(--sg-shadow,#0004)}
+.fa-studio-gallery-feature>div{display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:center;flex:1;min-width:170px}
+.fa-studio-gallery-feature>div>svg{grid-row:1/4;width:44px;height:44px;color:var(--sg-icon,#b9a58a)}
+.fa-studio-gallery-feature small{font-size:10px;letter-spacing:.15em;color:var(--sg-muted,#a7a19a)}
+.fa-studio-gallery-feature h2{font-size:24px!important;line-height:1.2;margin:4px 0!important;color:inherit!important}
+.fa-studio-gallery-feature p{margin:4px 0;color:var(--sg-muted,#a7a19a);font-size:12px}
+.fa-studio-gallery-feature button{padding:12px 15px;border:1px solid var(--sg-rim,#766b5c);border-radius:6px;background:var(--sg-well,#1b1d1e);color:var(--sg-ink,#ddd7cf);cursor:pointer}
+html[data-forma-theme] body.fa-unified-studio .mobile-nav .forma-nav-follow{position:absolute;pointer-events:none;left:0;bottom:calc(3px + env(safe-area-inset-bottom,0px));height:2px;width:var(--nav-w,0px);transform:translateX(var(--nav-x,0px));background:#bda384;border-radius:4px;box-shadow:0 0 4px #c2a98950;transition:transform .25s ease,width .25s ease,background .2s,box-shadow .2s;opacity:0;z-index:4}
+html[data-forma-theme] body.fa-unified-studio .mobile-nav .forma-nav-follow.is-preview{background:#d3b897;box-shadow:0 0 6px #d0b28c80}
+html[data-forma-theme] body.fa-unified-studio .mobile-nav button.active:after{opacity:0!important}
+@media(prefers-reduced-motion:reduce){.mobile-nav .forma-nav-follow{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="forma-intro" class="forma-launch-r180 ob-start" role="dialog" aria-modal="true" aria-label="Запуск FORMA" aria-hidden="true" hidden>
@@ -287,13 +301,13 @@ html.forma-intro-pending{overflow:hidden!important}
    <p class="eyebrow">ФОРМА <span class="forma-hero-rule"></span> АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ</p>
    <h1>Архитектура.<br><span>В кадре.</span></h1>
    <p class="subtitle">Из архитектурной модели — в выразительную фотографию.<br>Экстерьеры, интерьеры, материалы, свет и анимация в одной студии.</p>
-   <div class="forma-hero-actions"><a href="./forma-house11-r36.html?direct=1&amp;v=362" class="forma-hero-primary" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none">3D-редактор <span aria-hidden="true">↗</span></a><button type="button" class="forma-hero-primary" data-studio-action="upload"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Загрузить модель <span>↗</span></button><button type="button" class="forma-hero-secondary" data-studio-action="interior">Интерьеры <span aria-hidden="true">↗</span></button></div>
+   <div class="forma-hero-actions"><a href="./forma-house11-r36.html?direct=1&amp;v=3611" class="forma-hero-primary" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none">3D-редактор <span aria-hidden="true">↗</span></a><button type="button" class="forma-hero-primary" data-studio-action="upload"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Загрузить модель <span>↗</span></button><button type="button" class="forma-hero-secondary" data-studio-action="interior">Интерьеры <span aria-hidden="true">↗</span></button></div>
   </div>
   <div class="forma-hero-emblem" aria-hidden="true"><img src="assets/brand/forma-fa-mark.svg?v=ivory-logo-20261117" alt="" loading="eager" width="185" height="185"><strong>FORMA</strong><span>АРХИТЕКТУРНАЯ<br>ВИЗУАЛИЗАЦИЯ</span></div>
  </div>
  
  <section aria-label="Мои проекты FORMA" style="margin:18px 0;padding:clamp(14px,2.5vw,24px);border:1px solid #786b58;border-radius:16px;background:#262b2c;color:#eee9df">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><small style="letter-spacing:.14em;color:#d4b98a">FORMA / МОИ ПРОЕКТЫ</small><h2 style="font-size:21px;margin:7px 0">Продолжить работу</h2><p style="font-size:13px;color:#bfc4bf;margin:0">HOUSE 11-1 · Clean Workspace R36.2 · сохранённая сцена, камеры и настройки</p></div><a href="./forma-house11-r36.html?direct=1&amp;v=362" style="padding:12px 18px;display:inline-block;background:#d4c4a4;color:#202526;border-radius:9px;font-weight:700;text-decoration:none">Открыть проект ↗</a></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><small style="letter-spacing:.14em;color:#d4b98a">FORMA / МОИ ПРОЕКТЫ</small><h2 style="font-size:21px;margin:7px 0">Продолжить работу</h2><p style="font-size:13px;color:#bfc4bf;margin:0">HOUSE 11-1 · Clean Workspace R36.2 · сохранённая сцена, камеры и настройки</p></div><a href="./forma-house11-r36.html?direct=1&amp;v=3611" style="padding:12px 18px;display:inline-block;background:#d4c4a4;color:#202526;border-radius:9px;font-weight:700;text-decoration:none">Открыть проект ↗</a></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a href="./forma-house11-r36.html?direct=1&amp;gallery=1" style="color:#eee9df;border:1px solid #6b716d;padding:9px 12px;border-radius:8px;text-decoration:none">Моя галерея · HOUSE 11</a><a href="./forma-house11-r36.html?direct=1&amp;motion=1" style="color:#d5bf99;border:1px solid #89795f;padding:9px 12px;border-radius:8px;text-decoration:none">▶ FORMA CINEMA</a><a href="./forma-house11-daylight.html?direct=1" style="color:#d4b98a;border:1px solid #6b716d;padding:9px 12px;border-radius:8px;text-decoration:none">Daylight Original · R35.3</a></div>
   <small style="display:block;margin-top:10px;color:#bfc4bf">Проект и новые кадры сохраняются в этом браузере. Другие инструменты FORMA доступны ниже.</small>
  </section>
@@ -1003,7 +1017,7 @@ html.forma-intro-pending{overflow:hidden!important}
 <script type="module" src="forma-landscape-atmosphere.js?v=благоустройство-premium-v1-20261117-3d-icons-v4"></script>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p49">
 <script type="module" src="forma-landscape-project.js?v=R397"></script>
-<script type="module" src="forma-studio-shell.js?v=369-detail-series"></script>
+<script type="module" src="forma-studio-shell.js?v=3611-gallery"></script>
 <script type="module" src="forma-site-premium-icons.js?v=R178-desktop-icons"></script>
 <script type="module" src="forma-image-workspace.js?v=369-detail-series"></script>
 <script defer src="forma-workflow-ux.js?v=camera-orbit-20261117"></script>

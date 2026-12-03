@@ -1278,11 +1278,46 @@ html body #shell #aiProgress #aiStatusR336 #aiProgressDetail,html body #shell #a
 <div id="hint">ЛКМ — кисть или выбор объекта · ПКМ — вращение камеры · колесо — масштаб. Рельеф и озеленение сохраняются в метрах.</div>
 <div id="status">3D-модель загружается…</div>
 <dialog id="formaPlanR347" aria-labelledby="formaPlanTitleR347"><div class="fp-head"><div><small>FORMA / LANDSCAPE STUDIO</small><h2 id="formaPlanTitleR347">Альбом генплана</h2></div><button type="button" id="formaPlanCloseR347" aria-label="Закрыть">×</button></div><div class="fp-layout"><div class="fp-sheet"><img id="formaPlanPreviewR347" alt="Предпросмотр листа генплана"></div><aside class="fp-side"><div class="fp-kicker">ЛИСТЫ АЛЬБОМА</div><div class="fp-tabs" role="group" aria-label="Лист для предпросмотра"><button type="button" data-fp-mode="presentation" aria-pressed="true">01 · Презентационный</button><button type="button" data-fp-mode="technical" aria-pressed="false">02 · Размерный</button><button type="button" data-fp-mode="planting" aria-pressed="false">03 · Посадочный</button><button type="button" data-fp-mode="engineering" aria-pressed="false">04 · Инженерный</button></div><p>В PDF автоматически войдут обложка, планы и ведомости. Все размеры берутся из проекта.</p><div class="fp-kicker">ФОРМАТ ЛИСТА</div><div class="fp-formats" role="group" aria-label="Формат листа"><button type="button" data-fp-format="A3" aria-pressed="true">A3</button><button type="button" data-fp-format="A4" aria-pressed="false">A4</button></div><button type="button" id="formaPlanDownloadR347">↓ Скачать альбом PDF</button><small id="formaPlanStatusR347" role="status" aria-live="polite">Подготовка листа…</small></aside></div></dialog>
+<style>
+html body #shell #aiProgress{display:grid;place-items:center;padding:16px;background:#10111435!important;overflow:auto;touch-action:pan-y}
+html body #shell #aiProgress #aiStatusR336{position:relative!important;inset:auto!important;width:min(440px,100%)!important;max-width:none!important;max-height:calc(100dvh - 32px);overflow:auto;gap:10px;padding:22px!important;border:1px solid #55514b!important;border-radius:17px!important;background:#1c1d20!important;box-shadow:0 18px 60px #0005;color:#d9d6d0!important;grid-template-columns:minmax(0,1fr)}
+#aiProgress .soft-head,#aiProgress .soft-times,#aiProgress .soft-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#aiProgress .soft-brand{font-size:12px;letter-spacing:.22em;font-weight:650;color:#b8ab95}
+#aiProgress .soft-brand small{font-size:10px;letter-spacing:.12em;color:#a5a3a1}
+html body #shell #aiProgress #aiProgressHide{position:static!important;width:36px;height:36px;border:1px solid #47474a;border-radius:8px;background:#252629;color:#bcb8b0;font-size:20px}
+html body #shell #aiProgress #formaMaterializationR291{position:static!important;width:100%!important;height:102px!important;display:block;border-radius:0;opacity:1}
+#aiProgress #aiStageR336{text-align:center;color:#c8bba7;font-size:11px;letter-spacing:.09em}
+html body #shell #aiProgress #aiStatusR336 #aiProgressDetail{text-align:center!important;color:#c3c1be!important;box-shadow:none!important}
+html body #shell #aiProgress #aiStatusR336 #aiProgressClockR335{font-size:11px;color:#a4a2a0!important;text-align:center!important}
+#aiProgress .soft-times{margin-top:8px;align-items:end}
+#aiProgress .soft-times>div{display:grid;gap:5px}#aiProgress .soft-times>div:last-child{text-align:right}
+#aiProgress .soft-times small{font-size:10px;letter-spacing:.06em;color:#a5a3a0}
+#aiProgress .soft-times output{font-size:24px;font-weight:350;line-height:1.2;font-variant-numeric:tabular-nums;color:#d3cec6}
+#aiProgress #formaSoftRemain{color:#bfad91}
+#aiProgress #formaSoftTrack{height:4px;border-radius:4px;background:#3b3b3d;overflow:hidden}
+#aiProgress #formaSoftTrack i{display:block;height:100%;width:var(--forma-time,0%);background:#ab987b;border-radius:4px;transition:width .6s linear}
+#aiProgress #formaSoftScale{display:flex;justify-content:space-between;color:#95928d;font-size:10px;font-variant-numeric:tabular-nums}
+#aiProgress .soft-footer{flex-wrap:wrap;border-top:1px solid #38383b;padding-top:12px}
+#aiProgress #aiJobR336{color:#b0ada6;font-size:11px;line-height:1.5}
+#aiProgress #aiHistoryR336,#aiProgress #formaSoftMotion{min-height:34px;padding:6px 8px;border:1px solid #48484a;border-radius:7px;background:#252629;color:#c4c1bb;font-size:11px}
+html body #shell #aiResumeR336{right:14px;bottom:max(90px,env(safe-area-inset-bottom));max-width:calc(100vw - 28px);padding:10px 12px;border:1px solid #665d50;background:#202124;color:#c9c0b2;border-radius:10px;font-variant-numeric:tabular-nums}
+html body #shell #aiProgress[data-stage=failed] #aiStatusR336{border-color:#a77f70!important}
+html body #shell #aiProgress[data-stage=failed] #formaMaterializationR291{display:none}
+@media(max-width:850px){html body #shell #aiProgress #aiStatusR336{width:min(380px,100%)!important;padding:18px!important}}
+@media(max-width:480px){html body #shell #aiProgress #aiStatusR336{width:min(340px,100%)!important;padding:15px!important;gap:8px}}
+@media(max-height:520px){html body #shell #aiProgress #formaMaterializationR291{height:62px!important}}
+@media(prefers-reduced-motion:reduce){#aiProgress #formaSoftTrack i{transition:none}}
+</style>
 <div id="aiProgress" hidden role="dialog" aria-modal="true" aria-label="Фотореалистичный рендер" data-stage="queued">
- <canvas id="formaMaterializationR291" aria-hidden="true"></canvas>
- <section id="aiStatusR336" aria-label="Состояние рендера"><strong id="aiStageR336">ПОДГОТОВКА</strong><p id="aiProgressDetail" role="status" aria-live="polite"></p><span id="aiProgressClockR335"></span><small id="aiJobR336">Платный запрос ещё не отправлен</small><button id="aiHistoryR336" type="button">История / восстановить кадр</button></section>
- <button id="aiProgressHide" type="button" aria-label="Свернуть окно рендера" title="Свернуть окно"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 18h12M8 6h10v7"/></svg></button>
-</div>
+<section id="aiStatusR336" aria-label="Состояние рендера">
+<div class="soft-head"><div class="soft-brand">FORMA <small>/ RENDER</small></div><button id="aiProgressHide" type="button" aria-label="Свернуть окно рендера" title="Свернуть окно">−</button></div>
+<canvas id="formaMaterializationR291" aria-hidden="true"></canvas>
+<strong id="aiStageR336">ПОДГОТОВКА</strong><p id="aiProgressDetail" role="status" aria-live="polite"></p>
+<div class="soft-times"><div><small>ПРОШЛО</small><output id="formaSoftElapsed">00:00</output></div><div><small>ОСТАЛОСЬ ПРИМЕРНО</small><output id="formaSoftRemain">—</output></div></div>
+<div id="formaSoftTrack" aria-hidden="true"><i></i></div><div id="formaSoftScale"><span>00:00</span><span id="formaSoftEstimate">Оценка по истории</span></div>
+<span id="aiProgressClockR335"></span><small id="aiJobR336">Платный запрос ещё не отправлен</small>
+<div class="soft-footer"><button id="aiHistoryR336" type="button">История / восстановить кадр</button><select id="formaSoftMotion" aria-label="Анимация рендера"><option value="calm">Спокойная</option><option value="normal">Обычная</option><option value="off">Без анимации</option></select></div>
+</section></div>
 <button id="aiResumeR336" type="button" hidden>Рендер выполняется · открыть статус</button>
 <div id="aiResult" hidden role="dialog" aria-label="Фотореалистичный AI-результат">
  <div class="ai-result-card"><div class="ai-result-head"><strong>FORMA · РЕЗУЛЬТАТ</strong><button type="button" id="closeAiResult">× Закрыть</button></div>
@@ -7034,52 +7069,41 @@ function stopMaterializationR291(){if(formaMaterializationFrameR291){cancelAnima
 function startMaterializationR291(){
  stopMaterializationR291();
  const overlay=$('#aiProgress'),c=$('#formaMaterializationR291'),g=c?.getContext('2d');if(!g||overlay.hidden)return;
- const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const mode=$('#formaSoftMotion').value,reduce=mode==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
  formaMaterializationStartR291=performance.now();let last=-Infinity;
- // R303: restrained platinum dot matrix. One broad elliptical light field, no gold, blue, scan lines or dust.
- const palette=Array.from({length:32},(_,i)=>{const q=i/31;return 'rgb('+Math.round(48+183*q)+','+Math.round(48+179*q)+','+Math.round(49+173*q)+')';});
  function frame(now){
   formaMaterializationFrameR291=0;
-  if(overlay.hidden||overlay.dataset.stage==='failed'||!aiRenderActive)return;
+  if(overlay.hidden||['failed','completed'].includes(overlay.dataset.stage)||!aiRenderActive)return;
   if(!reduce)formaMaterializationFrameR291=requestAnimationFrame(frame);
-  if(!reduce&&now-last<33)return;last=now;
-  const ow=overlay.clientWidth,oh=overlay.clientHeight;if(!ow||!oh)return;
-  const source=canvas.getBoundingClientRect();
-  const ratio=Number(overlay.dataset.frameRatio)||source.width/Math.max(1,source.height)||16/9;
-  const margin=ow<600?24:56,maxW=Math.max(1,ow-margin*2),maxH=Math.max(1,oh-margin*2);
-  const w=Math.min(maxW,maxH*ratio),h=w/ratio,d=Math.min(window.devicePixelRatio||1,1.5);
-  c.style.left=(ow-w)/2+'px';c.style.top=(oh-h)/2+'px';c.style.width=w+'px';c.style.height=h+'px';
-  const cw=Math.max(1,Math.round(w*d)),ch=Math.max(1,Math.round(h*d));
-  if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
-  g.setTransform(d,0,0,d,0,0);g.fillStyle='#141416';g.fillRect(0,0,w,h);
-  const t=reduce?1.2:(now-formaMaterializationStartR291)/1000;
-  const angle=t*Math.PI*2/11;
-  const cx=.5+.32*Math.sin(angle),cy=.5+.27*Math.sin(angle+.85);
-  const step=Math.max(12,Math.min(25,Math.min(w,h)/24));
-  const nx=Math.max(1,Math.floor(w/step)),ny=Math.max(1,Math.floor(h/step));
-  const ox=(w-(nx-1)*step)/2,oy=(h-(ny-1)*step)/2;
-  const buckets=Array.from({length:32},()=>[]);
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-   const x=ox+i*step,y=oy+j*step;
-   const dx=(x/w-cx)/.33,dy=(y/h-cy)/.38;
-   const q=Math.exp(-1.65*(dx*dx+dy*dy));
-   const edge=Math.min(1,(i+1)/2,(nx-i)/2,(j+1)/2,(ny-j)/2);
-   const lift=q*edge,shade=Math.min(31,Math.round(31*Math.pow(lift,.78)));
-   const r=step*(.058+.205*Math.pow(lift,.82));
-   buckets[shade].push([x,y-step*.075*lift,r]);
-  }
-  for(let k=0;k<buckets.length;k++){
-   if(!buckets[k].length)continue;
-   g.fillStyle=palette[k];g.beginPath();
-   for(const [x,y,r] of buckets[k]){g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2);}
-   g.fill();
+  if(now-last<67)return;last=now;
+  const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,1.5);if(!w||!h)return;
+  const cw=Math.round(w*d),ch=Math.round(h*d);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const t=reduce?0:(now-formaMaterializationStartR291)/1000*Math.PI*2/(mode==='normal'?12:16);
+  for(let j=0;j<8;j++)for(let i=0;i<29;i++){
+   const x=(i+.5)*w/29,y=(j+.5)*h/8,edge=Math.sin(Math.PI*(i+.5)/29);
+   const q=Math.exp(-Math.pow((j-3.5-Math.sin(i*.29-t)*1.7)/2.0,2))*edge;
+   g.fillStyle='rgba(184,170,147,'+(.09+.40*q)+')';g.beginPath();g.arc(x,y,.55+1.25*q,0,Math.PI*2);g.fill();
   }
  }
  formaMaterializationFrameR291=requestAnimationFrame(frame);
 }
 function showAiPercent(){/* R291: no fabricated progress percentages. */}
 let aiClockR335=0,aiStartedR335=0,aiStageStartedR335=0;
-function tickAiClockR335(){const now=performance.now();const format=n=>{const t=Math.max(0,Math.floor(n/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};const el=$('#aiProgressClockR335');if(el)el.textContent='Всего '+format(now-aiStartedR335)+' · этап '+format(now-aiStageStartedR335);}
+const formaSoftHistoryKey='forma-render-duration-r36-v1';
+let formaSoftSamples=[],formaSoftEstimate=0,formaSoftSampleKey='';
+function softFormatR36(ms){const n=Math.max(0,Math.floor(ms/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function softReadR36(){try{const all=JSON.parse(localStorage.getItem(formaSoftHistoryKey)||'{}');return Array.isArray(all[formaSoftSampleKey])?all[formaSoftSampleKey].filter(n=>Number.isFinite(n)&&n>0):[]}catch{return []}}
+function softRecordR36(){const ms=performance.now()-aiStartedR335;if(!formaSoftSampleKey||ms<1000)return;try{const all=JSON.parse(localStorage.getItem(formaSoftHistoryKey)||'{}');all[formaSoftSampleKey]=[...softReadR36(),ms].slice(-12);localStorage.setItem(formaSoftHistoryKey,JSON.stringify(all))}catch{}}
+function tickAiClockR335(){const now=performance.now(),elapsed=Math.max(0,now-aiStartedR335),stage=$('#aiProgress').dataset.stage,complete=stage==='completed',failed=stage==='failed';
+ $('#formaSoftElapsed').textContent=softFormatR36(elapsed);$('#aiProgressClockR335').textContent='Текущий этап · '+softFormatR36(now-aiStageStartedR335);
+ const known=formaSoftEstimate>0,over=known&&elapsed>=formaSoftEstimate,remain=Math.max(0,formaSoftEstimate-elapsed);
+ const label=complete?'00:00':failed?'—':!known?'—':over?'Уточняется':'≈ '+softFormatR36(remain);
+ $('#formaSoftRemain').textContent=label;$('#formaSoftEstimate').textContent=complete?'Готово':failed?'Проверьте статус':!known?'Пока нет истории':over?'Дольше обычного':'Оценка всего · '+softFormatR36(formaSoftEstimate);
+ $('#formaSoftTrack').style.setProperty('--forma-time',(complete?100:known?Math.min(95,elapsed/formaSoftEstimate*100):0)+'%');
+ $('#aiResumeR336').textContent='Рендер · '+softFormatR36(elapsed)+(known&&!over&&!failed?' / '+label:'')+' · открыть';
+}
+$('#formaSoftMotion').addEventListener('change',startMaterializationR291);
 function resetAiProgress(aspect='auto'){
  clearInterval(aiClockR335);aiStartedR335=aiStageStartedR335=performance.now();tickAiClockR335();aiClockR335=setInterval(tickAiClockR335,1000);
  const overlay=$('#aiProgress'),parts=String(aspect).split(':').map(Number);
@@ -7455,7 +7479,7 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
  if(aiRenderActive||btn.disabled||(!dryR33&&!series&&!confirm('Создать фотореалистичный рендер именно этого 3D-ракурса через '+(model==='nano-banana-2.1'?'Фотографический':'Сбалансированный')+'? '+(settings?'Разрешение '+settings.resolution+' · формат '+settings.aspect+' · '+(precision?'точный':'стандартный')+'. ':'')+'Один запуск расходует платный запрос. Ориентир CoreInfra 4,44–24,68 ₽; точная стоимость после ответа. Геометрия и исходная 3D-модель не изменятся.')))return;
  aiRenderActive=true;btn.disabled=true;
  $('#aiResult').hidden=true;$('#aiProgress').hidden=false;
- resetAiProgress(settings?.aspect||'auto');
+ formaSoftSampleKey=JSON.stringify([model,settings?.resolution||'default',settings?.aspect||'auto',precision]);formaSoftSamples=softReadR36().sort((a,b)=>a-b);formaSoftEstimate=formaSoftSamples.length?formaSoftSamples[Math.floor(formaSoftSamples.length/2)]:0;resetAiProgress(settings?.aspect||'auto');
  setAiProgress('preparing',series?'Кадр '+series.label:'Готовим фотореалистичный рендер текущего ракурса…');
  status('AI-рендер: подготовка исходной 3D-сцены и запрос в очередь…');
  let dispatchedR363=false,fatalR363=false,billingUnknownR363=false;
@@ -7656,6 +7680,7 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
   if(resultMeta)resultMeta.textContent='R33 · '+(precision?'FORMA Precision':modelName)+billing+' · '+(resultFile?resultFile.width+' × '+resultFile.height+' px · запрошено '+settings.resolution+' · ':'')+
    (aspectMismatch?'ВНИМАНИЕ: поставщик вернул другой формат (запрошено '+(settings?.aspect||'auto')+'). Исходный AI-файл сохранён без обрезки. ':'')+(incomplete?'ВНИМАНИЕ: AI вернул неполный/пустой низ кадра. Автоматический платный повтор отключён.':
     'Результат AI; размеры и координаты — только из 3D-модели.');
+  if(!incomplete)softRecordR36();
   setAiProgress('completed',incomplete?'Получен кадр с возможным дефектом композиции. Повторный платный запрос не запускался.':'Фотографический рендер получен от '+modelName+'.');
   showAiPercent(100,{estimated:false});
   $('#aiResultImage').src=url;$('#downloadAiResult').href=url;$('#downloadAiResult').download='FORMA-landscape-3d-ai.'+(url.startsWith('data:image/jpeg')?'jpg':url.startsWith('data:image/webp')?'webp':'png');

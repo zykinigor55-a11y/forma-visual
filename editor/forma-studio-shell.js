@@ -41,12 +41,13 @@ export async function openWorkspace(id,mode='detail'){
  if(id==='landscape-project'){active=null;window.location.assign('forma-landscape-2d.html?v=56');return;}
  if(id==='landscape'||id==='atmosphere'){active=null;window.FORMA_ART_DIRECTION?.[id==='landscape'?'openLandscape':'openAtmosphere']();return;}
  if(id==='nodes'){active=null;window.FORMA_NODES?.open();return;}
- const task=tasks.find(t=>t[0]===id);mountDialog(id,task?.[1]||({project:'Проект',settings:'Настройки'}[id]||id));
+ const task=tasks.find(t=>t[0]===id);mountDialog(id,id==='render'?'Рендер':task?.[1]||({project:'Проект',settings:'Настройки'}[id]||id));
  const isCustom=['frames','plan'].includes(id);
  if(isCustom){workspace.classList.remove('needs-source');document.dispatchEvent(new CustomEvent('forma:workspace-open',{detail:{id,mode,view:$('#studioView'),controls:$('#studioControls')}}));return;}
  if(id==='interior'){bypass=true;window.FORMA_INTERIORS?.open();bypass=false;}else{
   if(id==='render')window.FORMA_INTERIORS?.setScene?.('exterior');
   nativeClick(`[data-nav="${{render:'environment',settings:'parameters'}[id]||id}"]`);
+  if(id==='render')window.FORMA_INTERIORS?.setScene?.('exterior');
  }
  move($('.viewer-card'),$('#studioView'));
  if(id==='project')workspace.classList.remove('needs-source');
@@ -64,13 +65,29 @@ function refreshHome(){
  const host=$('#studioRecent');if(!host)return;let data={};try{data=JSON.parse(localStorage.getItem('domrender_mvp_projects_v1')||'{}')}catch{}
  const projects=(data.projects||[]).filter(p=>!p.demo).slice(0,6);
  host.innerHTML=projects.length?projects.map(p=>`<button type="button" class="fa-studio-recent" data-studio-project="${escape(p.id)}"><span>${studioIcon('project')}</span><b>${escape(p.name||'Проект')}</b><small>${(p.renders||[]).length} кадров</small><i>↗</i></button>`).join(''):'<div class="fa-studio-empty"><span>Ваш первый проект</span><p>Загрузите скриншот модели или готовый рендер. Все дальнейшие кадры останутся вместе.</p><button type="button" data-studio-new>Создать проект</button></div>';
- for(const p of projects)window.FORMA_ART_BRIDGE?.projectPreview?.(p.id).then(src=>{if(!src)return;const card=host.querySelector('[data-studio-project="'+CSS.escape(p.id)+'"]');if(!card)return;const image=document.createElement('img');image.src=src;image.alt='';card.querySelector('span')?.replaceWith(image);}).catch(()=>{});
+ // Project cards use the studio icons; photos are available inside the gallery.
 }
 function init(){
  document.body.classList.add('fa-unified-studio');
- const home=document.createElement('section');home.id='formaStudioHome';home.innerHTML=`<div class="fa-studio-home-heading"><div><small>ФОРМА / РАБОЧАЯ СТУДИЯ</small><h1>Пространство для архитектуры.</h1><p>От первого скриншота до готовой подачи проекта.</p></div><div class="fa-studio-main-actions"><button type="button" class="fa-studio-gallery-launch" data-studio-gallery>▤ Галерея</button><button type="button" class="fa-studio-primary" data-studio-new>＋ Новый проект</button></div></div><section class="flk-card" id="formaLandscapeKinetic" aria-label="Ландшафтная архитектура"><div><small>ПРОЕКТНАЯ СТУДИЯ</small><h2>Ландшафтная архитектура</h2><p>Генеральный план, 3D и инженерия.</p><a href="forma-landscape-2d.html?v=56">Открыть редактор ↗</a></div></section><div class="fa-studio-task-grid"><a class="fa-studio-task" href="./forma-house11-r36.html?direct=1&amp;v=363" aria-label="3D-редактор: дом и окружение">${mainNavIcon('build')}<strong>3D-редактор</strong><small>Дом и окружение</small><span>↗</span></a><a class="fa-studio-task" href="./forma-landscape-2d.html?v=56" aria-label="Ландшафт: генплан и участок">${mainNavIcon('trees')}<strong>Ландшафт</strong><small>Генплан и участок</small><span>↗</span></a>${tasks.filter(([id])=>!['landscape','landscape-project','atmosphere'].includes(id)).map(([id,name,desc])=>`<button id="faStudioTool-${id}" type="button" data-studio-tool="${id}" aria-label="${name}: ${desc}" class="fa-studio-task">${studioIcon(id)}<strong>${name}</strong><small>${desc}</small><span>↗</span></button>`).join('')}</div><div class="fa-studio-section-title"><h2>Последние проекты</h2><button type="button" data-studio-tool="project">Все проекты ↗</button></div><div id="studioRecent"></div><div class="fa-studio-utilities"><button type="button" data-studio-tool="nodes">${studioIcon('nodes')}Сценарии<span>Соберите цепочку обработки</span></button><button type="button" data-studio-tool="settings">${studioIcon('settings')}Настройки<span>Формат и качество</span></button></div>`;
+ const home=document.createElement('section');home.id='formaStudioHome';home.innerHTML=`<div class="fa-studio-home-heading"><div><small>ФОРМА / РАБОЧАЯ СТУДИЯ</small><h1>Пространство для архитектуры.</h1><p>От первого скриншота до готовой подачи проекта.</p></div><div class="fa-studio-main-actions"><button type="button" class="fa-studio-gallery-launch" data-studio-gallery>▤ Галерея</button><button type="button" class="fa-studio-primary" data-studio-new>＋ Новый проект</button></div></div><section class="fa-studio-gallery-feature" aria-label="Галерея работ"><div>${mainNavIcon('gallery')}<small>FORMA / PORTFOLIO</small><h2>Галерея</h2><p>Готовые рендеры, серии кадров и видео проектов.</p></div><button type="button" data-studio-gallery>Открыть галерею ↗</button></section><div class="fa-studio-task-grid"><a class="fa-studio-task" href="./forma-house11-r36.html?direct=1&amp;v=3611" aria-label="3D-редактор: дом и окружение">${mainNavIcon('build')}<strong>3D-редактор</strong><small>Дом и окружение</small><span>↗</span></a><a class="fa-studio-task" href="./forma-landscape-2d.html?v=56" aria-label="Ландшафт: генплан и участок">${mainNavIcon('trees')}<strong>Ландшафт</strong><small>Генплан и участок</small><span>↗</span></a>${tasks.filter(([id])=>!['landscape','landscape-project','atmosphere'].includes(id)).map(([id,name,desc])=>`<button id="faStudioTool-${id}" type="button" data-studio-tool="${id}" aria-label="${name}: ${desc}" class="fa-studio-task">${studioIcon(id)}<strong>${name}</strong><small>${desc}</small><span>↗</span></button>`).join('')}</div><div class="fa-studio-section-title"><h2>Последние проекты</h2><button type="button" data-studio-tool="project">Все проекты ↗</button></div><div id="studioRecent"></div><div class="fa-studio-utilities"><button type="button" data-studio-tool="nodes">${studioIcon('nodes')}Сценарии<span>Соберите цепочку обработки</span></button><button type="button" data-studio-tool="settings">${studioIcon('settings')}Настройки<span>Формат и качество</span></button></div>`;
  $('.topline')?.after(home);
- import('./forma-landscape-kinetic.js?v=361').then(m=>m.mountLandscapeKinetic(home.querySelector('#formaLandscapeKinetic'),()=>openWorkspace('landscape'))).catch(error=>console.warn('FORMA landscape preview:',error));
+ const bottom=$('.mobile-nav');if(bottom){
+ const indicator=document.createElement('i');indicator.className='forma-nav-follow';indicator.setAttribute('aria-hidden','true');bottom.append(indicator);
+ let selected=bottom.querySelector('button.active')||bottom.querySelector('button'),hover=null;
+ const position=(target,preview=false)=>{if(!target||!target.getClientRects().length){indicator.style.opacity='0';return;}const r=target.getBoundingClientRect(),p=bottom.getBoundingClientRect();indicator.style.setProperty('--nav-x',(r.left-p.left+bottom.scrollLeft+r.width*.19)+'px');indicator.style.setProperty('--nav-w',r.width*.62+'px');indicator.classList.toggle('is-preview',preview);indicator.style.opacity='1';};
+ const show=()=>position(hover||selected,!!hover);
+ bottom.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType!=='touch'){hover=b;show()}});
+ bottom.addEventListener('pointerleave',()=>{hover=null;show()});
+ bottom.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){hover=b;show()}});
+ bottom.addEventListener('pointerup',()=>{hover=null;show()});
+ bottom.addEventListener('pointercancel',()=>{hover=null;show()});
+ bottom.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b){hover=b;show()}});
+ bottom.addEventListener('focusout',()=>{hover=null;show()});
+ document.addEventListener('click',e=>{const b=e.target.closest('.mobile-nav button');if(b){selected=b;hover=null;show()}},true);
+ new ResizeObserver(show).observe(bottom);bottom.addEventListener('scroll',show,{passive:true});requestAnimationFrame(show);
+ }
+
+ // Portfolio is intentionally static on the home screen; all landscape tools remain in the grid.
  // Расширенный каталог находится в отдельной вкладке «Инструменты» кабинета.
  document.addEventListener('click',e=>{
   if(bypass)return;if(e.target.closest('[data-studio-enhance]')){e.preventDefault();e.stopImmediatePropagation();openWorkspace('enhance');return;}if(e.target.closest('[data-studio-gallery]')){e.preventDefault();e.stopImmediatePropagation();if(closeWorkspace()){window.FORMA_CABINET?.open('gallery');}return;}if(e.target.closest('.top-actions [data-studio-action=commands]')){e.preventDefault();e.stopImmediatePropagation();closeWorkspace();$('#formaStudioHome').scrollIntoView({behavior:'smooth'});return;}const tool=e.target.closest('[data-studio-tool]');
