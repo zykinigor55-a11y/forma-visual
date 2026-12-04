@@ -41,3 +41,15 @@
 .ob-progress i{animation:none}
 .ob-running .ob-progress i{animation:ob-load 1s ease-in-out infinite alternate}
 .ob-running.ob-ready .ob-progress i{animation:none;width:100%}
+
+/* R399: deliberate mechanical motion, full brand reveal, then gentle exit. */
+@media(prefers-reduced-motion:no-preference){
+#forma-intro.ob-start{transition:opacity .65s ease,visibility .65s!important}
+#forma-intro.ob-start .ob-entry{transition:opacity .65s ease,transform .65s cubic-bezier(.22,1,.36,1)}
+#forma-intro.ob-start .ob-reveal{transition:opacity .85s ease,transform .85s cubic-bezier(.22,1,.36,1)}
+#forma-intro .ob-carrier{transition:transform .65s cubic-bezier(.22,.75,.25,1)}
+#forma-intro .ob-cap{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+#forma-intro .ob-symbol{transition:opacity .5s ease}
+#forma-intro .ob-running .ob-progress i{animation-duration:1.55s}
+#forma-intro .ob-running.ob-ready .ob-progress i{animation:none;transform:none;width:100%}
+}
