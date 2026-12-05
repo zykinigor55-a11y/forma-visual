@@ -140,3 +140,16 @@ export function buildIowaNaturalPhotoR9(info={},opts={},authored={}){
  'Photograph with professional full-frame architectural optics, natural exposure, controlled highlight roll-off, realistic material microdetail and atmospheric depth. Preserve the exact camera framing and aspect ratio. No plastic foliage, excessive saturation, fake HDR, heavy color cast or oversharpening. The building and its color stay true to the source; the landscape is free to become convincingly photographic.'
  ].filter(Boolean).join('\n\n');
 }
+
+// R10: retain R9 / original R14 and append Iowa-only editorial composition.
+export function buildIowaEditorialPhotoR10(info={},opts={},authored={}){
+ const a=info.atmosphere||{},winter=a.season==='winter',sunny=a.weather==='sunny'&&a.time==='day'&&!info.liveAtmosphere?.storm;
+ const original=buildIowaNaturalPhotoR9(info,opts,authored).replace(/^IOWA PHOTO R9 — NATURAL LANDSCAPE FREEDOM\./,'IOWA PHOTO R10 — R14 EDITORIAL GARDEN.');
+ const art=[
+ 'ART DIRECTION — premium landscape architecture: enrich the existing garden into a sophisticated, naturally composed private estate with layered planting, organic asymmetry and believable botanical variety. Create an inviting, lived-in architectural photograph, not a showroom render. Preserve the house, vehicle, fixed hardscape, camera and selected weather. Favor restrained natural colors and quality over quantity.',
+ 'FOREGROUND DEPTH: where the camera composition allows, frame the outer left and right edges with the naturally cropped trunks and sweeping branches of mature trees and a few low planting groups along the bottom corners. The closest foliage should feel close to the lens, with readable bark and real leaves or seasonally bare twigs, naturally softer than the sharply resolved house; do not fake heavy bokeh. Use an asymmetrical, airy frame, keep the center open, and never obscure the architecture, entrance, vehicle or paths.',
+ sunny?'LIGHTING COMPOSITION: put the nearest trees and branches into natural shade, with deeper but readable foreground tones. Let real dappled shadows cross the lawn and paving, while beautiful coherent side sunlight illuminates the facade and middle-ground planting. Create clear separation from the softly receding distant forest, using a single physically plausible sun and neutral reflected light. No crushed blacks or painted shadows.':'LIGHTING COMPOSITION: create foreground, middle-ground and distant woodland separation with natural tonal and atmospheric depth appropriate to the selected time and weather. Do not introduce sunlight inconsistent with the scene.',
+ winter?'WINTER GARDEN: shape the composition with authentic dormant branching, evergreen structure and the selected snow state; do not add summer leaves, blooms or green turf.':'GARDEN DETAIL: compose refined groups of clipped small-leaf shrubs, low juniper, ornamental grasses, natural flowering perennials and mature deciduous trees where appropriate. Blend beds into a professionally maintained lawn with realistic fine blades, subtle natural variations and delicate contact shadows. Add plantings only in suitable green or planted areas; no clutter or vegetation on paving. Keep the distant woodland natural and multilayered.'
+ ].join('\n\n');
+ return original+'\n\n'+art;
+}
