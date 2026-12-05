@@ -116,3 +116,114 @@ export function refineIowaEditorialR17(project,key,storage=localStorage){
  }
  storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return changed;
 }
+
+// Editorial garden R17.2: real editable objects, three depth layers, existing hardscape preserved.
+export function buildIowaWoodlandR172(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects))return 0;
+ const marker=key+':iowa-woodland-r172';if(storage.getItem(marker))return 0;
+ const existing=project.objects,added=[];
+ const segmentDistance=(x,y,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a.x-dx*t,y-a.y-dy*t)};
+ const inside=(x,y,pts)=>{let hit=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit};
+ const blocked=(x,y,r,tree=false)=>{
+  if(x-r<.5||x+r>39.5||y-r<.5||y+r>47.5)return true;
+  // Preserve the known imported footprint, front driveway, terrace and side path corridors.
+  if(x+r>12.2&&x-r<27.5&&y+r>8.6&&y-r<35.7)return true;
+  if(y+r>34.2&&x+r>15.6&&x-r<26.9)return true;
+  if(x+r>27.8&&x-r<30&&y+r>11&&y-r<35)return true;
+  if(y+r>4.7&&y-r<8.7&&x+r>10.2&&x-r<18.4)return true;
+  for(const o of [...existing,...added]){
+   if(Array.isArray(o.points)&&o.points.length>=2){
+    const pts=o.points;if(pts.length>=3&&inside(x,y,pts))return true;
+    for(let i=1;i<pts.length;i++)if(segmentDistance(x,y,pts[i-1],pts[i])<r+(Number(o.width)||.5)*.5+.2)return true;
+    if(pts.length>=3&&segmentDistance(x,y,pts[pts.length-1],pts[0])<r+.2)return true;
+   }else if(Number.isFinite(o.x)&&Number.isFinite(o.y)){
+    const high=Number(o.height)>4;
+    if(Math.hypot(o.x-x,o.y-y)<(tree&&high?3.3:r+(high?.65:Math.max(.22,(Number(o.diameter)||Number(o.width)||.4)*.5))+.18))return true;
+   }
+  }return false;
+ };
+ const add=(id,catalogId,x,y,height,diameter,rotation,tree=false)=>{
+  if(existing.some(o=>o.id===id)||blocked(x,y,tree?.55:diameter*.5,tree))return;
+  added.push({id,catalogId,x,y,height,diameter,rotation,variant:1+(added.length%3)});
+ };
+ // Irregularly staggered mid-ground silhouettes; keep open sightlines down the drive.
+ for(const [s,x,y,h,d,rot] of [
+  ['birch',3.0,10.1,10.8,4.6,18],['maple',5.0,22.3,9.4,5.8,84],['oak',3.7,38.2,11.5,6.8,145],
+  ['birch',36.9,11.0,11.8,4.2,36],['linden',35.9,28.7,9.5,5.5,118],['maple',36.8,40.5,10.7,5.8,207],
+  ['oak',10.2,2.6,11.4,6.6,30],['birch',24.1,3.0,10.2,4.1,95],['maple',33.4,4.0,9.7,5.3,164]
+ ])add('iowa-r172-tree-'+s+'-'+x,s,x,y,h,d,rot,true);
+ // Low asymmetrical groundcover at the edges; no wall of shrubs across the facade.
+ for(const [s,x,y,h,d,rot] of [
+  ['juniper',4.4,43.1,.30,1.15,21],['fern-02',5.5,42.7,.47,.76,61],['boxwood',6.2,44.2,.60,.80,17],
+  ['pennisetum',8.0,43.3,.69,.62,91],['willow-nana',10.2,42.4,.62,.93,32],
+  ['juniper',33.3,45.0,.28,1.14,113],['fern-02',34.4,44.8,.46,.74,36],['boxwood',35.7,42.8,.56,.77,57],
+  ['pennisetum',32.0,40.4,.67,.62,74],['hydrangea',35.8,38.9,.78,.98,19],
+  ['granite-boulder',6.5,41.6,.40,.85,38],['granite-boulder',34.6,41.4,.32,.73,119],
+  ['juniper',6.3,17.4,.32,1.02,88],['fern-02',5.4,16.7,.44,.75,62],['spirea',34.2,16.4,.61,.89,12]
+ ])add('iowa-r172-understory-'+s+'-'+x,s,x,y,h,d,rot);
+ storage.setItem(key+':backup-before-woodland-r172',JSON.stringify(project));
+ existing.push(...added);storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return added.length;
+}
+
+// Parking is resolved from the actual imported GLB on the user's device, never guessed from an image.
+// Require a complete overhead footprint, unobstructed body envelope, and a ground-level approach.
+export function parkIowaUnderCanopyR172(T,project,extra,house,terrainAt,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||!house||!Array.isArray(extra))return {ok:false,reason:'no model'};
+ const marker=key+':iowa-carport-r172';if(storage.getItem(marker))return {ok:false,reason:'already applied'};
+ const car=extra.find(o=>o.id==='iowa-vogue-r6'&&o.type==='life-vogue')||extra.find(o=>o.type==='life-vogue');
+ if(!car||!Number.isFinite(car.x)||!Number.isFinite(car.y))return {ok:false,reason:'no vehicle'};
+ house.updateMatrixWorld(true);
+ const meshes=[],roof=[];
+ const label=n=>{let s='';for(let p=n;p&&p!==house;p=p.parent)s+=' '+(p.name||'');return s+' '+(Array.isArray(n.material)?n.material:[n.material]).map(m=>m?.name||'').join(' ')};
+ house.traverseVisible(n=>{if(!n.isMesh||!n.geometry)return;const box=new T.Box3().setFromObject(n);if(box.isEmpty())return;const name=label(n),size=box.getSize(new T.Vector3());
+  const entry={n,box,name};meshes.push(entry);
+  if(/carport|canopy|awning|porte.?coch|навес|козыр/i.test(name)||(/roof|soffit|кровл|подшив/i.test(name)&&size.x>=2.4&&size.z>=2.4&&size.y<1.1))roof.push(entry);
+ });
+ if(!roof.length)return {ok:false,reason:'no identified canopy mesh'};
+ const x0=car.x-project.site.width/2,z0=car.y-project.site.height/2,scale=Math.max(.25,Math.min(4,(Number(car.width)||2.08)/2.08));
+ const w=1.23*scale+.12,l=2.57*scale+.15,h=1.84*scale+.16,ray=new T.Raycaster();
+ const hit=(x,y,z,dx,dy,dz,far,list)=>{ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz));ray.near=.005;ray.far=far;return ray.intersectObjects(list,false)[0]||null};
+ const candidates=[];
+ for(const r of roof){
+  const b=r.box,c=b.getCenter(new T.Vector3());if(Math.hypot(c.x-x0,c.z-z0)>20)continue;
+  for(const yaw of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+   const cs=Math.cos(yaw),sn=Math.sin(yaw),rx=Math.abs(cs)*w+Math.abs(sn)*l,rz=Math.abs(sn)*w+Math.abs(cs)*l;
+   if(b.max.x-b.min.x<2*rx||b.max.z-b.min.z<2*rz)continue;
+   for(let x=b.min.x+rx;x<=b.max.x-rx+.001;x+=.55)for(let z=b.min.z+rz;z<=b.max.z-rz+.001;z+=.55){
+    const dist=Math.hypot(x-x0,z-z0);if(dist>16)continue;
+    const named=/carport|навес/i.test(r.name),score=dist+(named?0:1)+Math.abs(Math.sin(yaw-(Number(car.rotation)||0)*Math.PI/180))*.4;
+    candidates.push({x,z,yaw,score,rx,rz});
+   }
+  }
+ }
+ candidates.sort((a,b)=>a.score-b.score);
+ for(const c of candidates.slice(0,160)){
+  const {x,z,yaw,rx,rz}=c,ground=terrainAt(x,z),cs=Math.cos(yaw),sn=Math.sin(yaw);
+  const at=(u,v)=>[x+u*cs+v*sn,z-u*sn+v*cs];
+  const cover=roof.filter(o=>o.box.max.x>=x-rx&&o.box.min.x<=x+rx&&o.box.max.z>=z-rz&&o.box.min.z<=z+rz).map(o=>o.n);
+  let ok=true;for(const u of [-w,0,w])for(const v of [-l,0,l]){
+   const [px,pz]=at(u,v),g=terrainAt(px,pz),over=hit(px,g+7,pz,0,-1,0,7,cover);
+   if(Math.abs(g-ground)>.16||!over||over.point.y-ground<h+.20||over.point.y-ground>5.5)ok=false;
+  }if(!ok)continue;
+  const solid=meshes.filter(o=>o.box.max.y>ground+.14&&o.box.min.y<ground+h&&o.box.max.x>x-rx-.1&&o.box.min.x<x+rx+.1&&o.box.max.z>z-rz-.1&&o.box.min.z<z+rz+.1);
+  // Conservatively reject any physical low mesh overlapping the vehicle rectangle.
+  for(const o of solid){const b=o.box;if(b.max.y-ground<.18)continue;if(/lawn|grass|ground|terrain|paving|driveway|path|плит|газон/i.test(o.name)&&b.max.y-ground<.35)continue;ok=false;break;}
+  if(!ok)continue;
+  // Confirm that at least one end opens towards a traversable approach, not an enclosed room.
+  let open=false;
+  for(const side of [-1,1]){const [sx,sz]=at(0,side*(l+.04)),dx=sn*side,dz=cs*side;
+   const obstacles=meshes.filter(o=>o.box.max.y>ground+.25&&o.box.min.y<ground+h).map(o=>o.n);
+   if(!hit(sx,ground+.65,sz,dx,0,dz,3.2,obstacles)&&!hit(sx,ground+1.45,sz,dx,0,dz,3.2,obstacles))open=true;
+  }
+  if(!open)continue;
+  const nextX=x+project.site.width/2,nextY=z+project.site.height/2;
+  if(nextX<0||nextX>project.site.width||nextY<0||nextY>project.site.height)continue;
+  const overlap=project.objects.some(o=>!o.points&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&Math.abs(o.x-nextX)<rx+.3&&Math.abs(o.y-nextY)<rz+.3);
+  if(overlap)continue;
+  storage.setItem(key+':backup-before-carport-r172',JSON.stringify(extra));
+  car.x=+nextX.toFixed(3);car.y=+nextY.toFixed(3);car.rotation=Math.round(yaw*180/Math.PI)%360;
+  storage.setItem('forma-landscape-3d-extra-v1-'+IOWA_ID,JSON.stringify(extra));storage.setItem(marker,'1');
+  return {ok:true,x:car.x,y:car.y,rotation:car.rotation};
+ }
+ return {ok:false,reason:'no verified clear parking envelope'};
+}

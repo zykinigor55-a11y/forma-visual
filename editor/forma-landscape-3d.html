@@ -1423,8 +1423,8 @@ import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './for
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
 import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=iowa-classic-r14-36151';
-import {IOWA_ID,iowaCameras,restoreIowaLocal,enrichIowaGarden,seedIowaPanorama,refineIowaEditorialR17} from './forma-iowa-r3.js?v=17-editorial-r1';
-import {buildPremiumPrompt,buildIowaHybridPhotoR12,isIowaPhotoProject,photoOptions,mountPhotoOptions,isAlphaR17,buildEditorialR17} from './forma-render-photo-profiles.js?v=17-editorial-r1';
+import {IOWA_ID,iowaCameras,restoreIowaLocal,enrichIowaGarden,seedIowaPanorama,refineIowaEditorialR17,buildIowaWoodlandR172,parkIowaUnderCanopyR172} from './forma-iowa-r3.js?v=17-editorial-r2';
+import {buildPremiumPrompt,buildIowaHybridPhotoR12,isIowaPhotoProject,photoOptions,mountPhotoOptions,isAlphaR17,buildEditorialR17} from './forma-render-photo-profiles.js?v=17-editorial-r2';
 import {createIowaEditorialOak} from './forma-iowa-editorial-oak.js?v=1';
 import {createEditorialForeground} from './forma-iowa-editorial-foreground.js?v=2';
 import {REFERENCE_SOLAR,REFERENCE_AMBIENT,referenceDay,referenceLighting,temporaryReferenceSurfaces,captureRigSnapshot,referenceWoodland} from './forma-iowa-house11-reference.js?v=2';
@@ -2396,7 +2396,7 @@ function initialize(){
  });
  try{doc=normalizeProject(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{doc=freshProject()}
  try{extra=JSON.parse(localStorage.getItem(EXTRA)||'[]');if(!Array.isArray(extra))extra=[]}catch{extra=[]}
- if(pid===IOWA_ID){try{if(restoreIowaLocal(pid,doc,KEY))doc=normalizeProject(doc);seedIowaLifestyle(doc,extra,KEY);seedIowaVehicle(doc,extra,KEY);enrichIowaGarden(doc,KEY);seedIowaPanorama(doc,KEY);refineIowaEditorialR17(doc,KEY);}catch(e){console.warn('Iowa R5 migration',e);}}
+ if(pid===IOWA_ID){try{if(restoreIowaLocal(pid,doc,KEY))doc=normalizeProject(doc);seedIowaLifestyle(doc,extra,KEY);seedIowaVehicle(doc,extra,KEY);enrichIowaGarden(doc,KEY);seedIowaPanorama(doc,KEY);refineIowaEditorialR17(doc,KEY);buildIowaWoodlandR172(doc,KEY);}catch(e){console.warn('Iowa R5 migration',e);}}
  if(treeLineupMode){doc=makeTreeLineup();extra=fenceTestMode?[{id:'fence-demo',type:'fence',perimeter:true,points:perimeterPoints(doc.site),x:0,y:0,rotation:0,fence:normalizeFence({sideStyles:{0:'profile',1:'brick-mixed',2:'louver',3:'wood-slat'},sideFinishes:{0:{color:'graphite'},1:{color:'brown',brick:'beige',infill:'picket'},2:{color:'graphite'},3:{wood:'larch',color:'graphite'}},openings:[{side:2,kind:'gate',offset:4,width:4,direction:'right'},{side:2,kind:'wicket',offset:1.5,width:1}]})}]:[];if(firTestMode)$('#terrainBuildTag').textContent='R107';if(birchTestMode)$('#terrainBuildTag').textContent='R56';if(lawnTestMode)$('#terrainBuildTag').textContent='R107';}
  if(materialLabV1&&!localStorage.getItem(KEY)){const lab=createMaterialLab(freshProject());doc=normalizeProject(lab.project);extra=lab.extras.map(o=>({...o,basin:normalizeBasin(o.basin)}));}
  if(!localStorage.getItem(KEY)){const demo=seed(pid,freshProject,GRID);if(demo){doc=normalizeProject(demo.project);extra=demo.extras.map(o=>o.type==='sea'?{...o,basin:normalizeBasin(o)}:o);localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(TERRAIN,JSON.stringify(demo.terrain));localStorage.setItem(SOLAR,JSON.stringify({time:doc.atmosphere.time,settings:demo.solar}));localStorage.setItem(SOLAR+'-sakura-light-r257','1');localStorage.setItem(ATMO,JSON.stringify(demo.ambient));if(demo.live)localStorage.setItem(ATMO+'-live-fog-r216',JSON.stringify(demo.live));if(demo.panorama){localStorage.setItem('forma-panorama-r198-'+pid,JSON.stringify(demo.panorama));localStorage.setItem(KEY+':woodland-panorama-r352','1')}}}
@@ -4009,7 +4009,7 @@ async function restoreHouseGlbs(){
    if(bytes)await parseGlb(b.modelKey,bytes);
   }catch(error){console.warn('GLB unavailable',b.modelKey,error?.message)}
  }
- if(list.length){rebuild();renderHouseLibrary();}
+ if(list.length){rebuild();renderHouseLibrary();if(pid===IOWA_ID&&importedHouseModels.has(doc.house.modelKey)){try{const parking=parkIowaUnderCanopyR172(THREE,doc,extra,pickables.find(g=>g.userData.key==='house:main'),terrainAt,KEY);if(parking.ok){rebuild();status('Iowa R17 · автомобиль под навесом');}else if(parking.reason!=='already applied')console.info('Iowa carport: '+parking.reason);}catch(error){console.warn('Iowa carport placement skipped',error);}}}
 }
 async function parseImportedGlb(bytes){
  const ktx2=new KTX2Loader().setTranscoderPath('./assets/three-basis/').setWorkerLimit(2);
