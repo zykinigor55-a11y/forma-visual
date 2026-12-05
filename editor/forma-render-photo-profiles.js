@@ -230,3 +230,45 @@ export function buildIowaHybridPhotoR12(info={},opts={},authored={}){
  'FINAL IMAGE — a real high-end full-frame architectural photograph, not a rendered illustration. Natural exposure, controlled highlight roll-off, tactile microdetail, subtle realistic optical depth, no excessive saturation, HDR, artificial vignette, oversharpening, waxy foliage or flat artificial lawn. Architecture and fixtures stay exact; planted identities and composition stay recognizable; photographic surfaces are entirely reconstructed.'
  ].filter(Boolean).join('\n\n');
 }
+
+
+// R17 adaptation: House11 camera-specific photography, adapted to actual authored materials.
+// No white-house material, fence, lawn or species assumptions are imported.
+export function isAlphaR17(info={}) {
+ const a=info.atmosphere||{};
+ return info.house?.archStyle==='alpha' && !info.house?.modelKey && ['evening','blue-hour','night','sunset'].includes(a.time) && !info.liveAtmosphere?.storm && !(info.basins||[]).length && !(info.rivers||[]).length;
+}
+export function buildEditorialR17(info={},opts={},authored={}) {
+ const a=info.atmosphere||{},s=info.solarAngles||{},iowa=isIowaPhotoProject(info.projectId,info.house?.modelKey)||info.house?.modelKey==='import-iowa-graphite-r1';
+ const p=info.cameraPosition||{}, winter=a.season==='winter', sun=a.time==='day'&&a.weather==='sunny'&&!info.liveAtmosphere?.storm;
+ const twilight=['evening','blue-hour','night','sunset'].includes(a.time);
+ const shots=[
+ [[9,1.25,23],'Main facade and car: keep both fully readable when they are fully visible in the source; frame with existing foliage only.'],
+ [[-1.64,1,20.03],'Front facade: reveal entry depth, exact brick piers, black fascia and distinct soffit.'],
+ [[-15.92,1,18.48],'Left facade: show actual brick, plaster and graphite material transitions.'],
+ [[15.92,1,-20.56],'Garden facade: layered existing planting, readable architectural silhouette.'],
+ [[-14.1,1,-20.46],'Private garden: preserve existing clear sightlines and quiet landscape composition.'],
+ [[-3.2,1,21.2],'Entry detail: exact stepping slabs, joints and recessed entrance.'],
+ [[10.1,1.25,22.8],'Vehicle detail: real production bodywork, tires, paint, glass and grounded contact.'],
+ [[11.1,1,9.5],'Luminaire detail: exact existing fixture body, scale and optics.'],
+ [[-10.1,1,1.7],'Plant and brick detail: fine petals, true foliage and masonry relief.'],
+ [[14.5,1,14.7],'Garden detail: fine existing grass and plants; irrigation only if enabled.']];
+ let shot='Preserve the authored lens, crop, scale and camera position. Keep the intended subject legible.';
+ if(iowa&&[p.x,p.y,p.z].every(Number.isFinite)){let best=1.1;for(const [q,t] of shots){const d=Math.hypot(p.x-q[0],p.y-q[1],p.z-q[2]);if(d<best){best=d;shot=t;}}}
+ const anchors=iowaVisiblePlantPassportR11(info);
+ const fixtures=iowaFixturePassportR12(info);
+ const weather=authored.weather||'Preserve actual weather and season.';
+ const material=authored.finish||'Preserve every actual architectural material assignment and base color.';
+ return [
+ 'FORMA PHOTO R17 — EDITORIAL ADAPTATION. Photorealistic professional architectural photograph of the EXACT supplied RGB source. Reconstruct photographic lighting, surface microdetail and plant biology, not the building design.',
+ 'ARCHITECTURE AND CAMERA: Preserve original position, perspective, framing, every silhouette, roof pitch, cladding profile, fascia, soffit, canopy, openings, glazing bars, porch, masonry supports, plinth, steps and paving. Keep all surface colors and material families separately. A black graphite fascia must stay black graphite even under warm lights; never turn it white. Existing fixtures retain exact shape, count, scale and placement. No geometry alteration, no new objects, no architectural redesign. '+material,
+ 'CAMERA-SPECIFIC ART DIRECTION — '+shot+' Existing cropped nearby branches and low shrubs provide edge depth. Preserve their approximate footprint, scale and crop, never enlarge over entrance, vehicle or windows. Foreground shade is darker but readable; subject is clear, distant woodland progressively softer. No zoom-out, new framing or fake vignette.',
+ 'BOTANICAL RECONSTRUCTION: the simple source crowns, trunks, branches and rounded shrubs are proxies, not final materials. Completely reconstruct their internal biological detail: real species-correct fine irregular leaves, branching, bark, natural crown gaps and grounded contact shadows. Existing mature oaks have irregular spreading limbs and coarse fissured bark; birches fine foliage and pale marked trunks; clipped boxwood tiny oval matte leaves; willow nana small narrow leaves; juniper fine scale or needle foliage. Apply only to species actually present. Preserve planted roots, approximate dimensions and growth habit, NOT square leaf cards, polygon contours or plastic texture. '+(winter?'Honor existing winter snow and dormant vegetation.':'Real fine varied rooted grass blades, restrained olive greens, no repeated turf texture; retain mowing marks only if present. Existing shrub beds retain boundaries and natural darker interiors.'),
+ anchors.count?'VISIBLE PLANT PASSPORT (placement and dimensions only, never draw labels): '+anchors.text:'',
+ iowa?'WOODLAND PRIORITY: reconstruct the existing two deciduous photographic horizon rings as believable layered continuous woodland. Existing foreground oak/maple and lower shrubs remain the framing; do not invent new on-site trees, pines, paths, water, furniture or fences. Keep existing visible SUV the same color, make, position and orientation.':'WOODLAND PRIORITY: preserve existing garden and background type; reconstruct actual visible vegetation photographically without adding new plants or hardscape.',
+ 'LIGHTING PRIORITY: '+(sun?'Reconstruct natural real-world directional sunlight with physically credible bounce and contact shadows. Contrast sunlit facade planes with deeper readable shade below eaves and crowns, natural dappled light, protected highlights and subtle atmospheric depth.':twilight?'Photograph the actual selected evening or night: realistic cool or warm sky according to source time, natural graduated shadow depth, subtle reflected sky fill, warm light only from existing enabled windows, garlands and garden fixtures. Preserve their authored temperature and intensity, small credible pools of light and restrained falloff. No invented lights, artificial daylight, neon blue, orange wash or flat CGI illumination.':'Honor selected weather and time; reconstruct physically plausible sky fill, contact shadows and natural tonal modelling without invented sunshine.')+' Preserve authored solar direction '+s.azimuth+' / '+s.elevation+' degrees and existing fixture on/off states.',
+ fixtures?'FIXTURE PASSPORT: '+fixtures:'',
+ weather,
+ 'Real full-frame architectural photography, natural exposure, film-like highlight rolloff, physically realistic material microrelief, readable shadows, restrained natural colors. No fake HDR, extra saturation, plastic foliage or sharpening of polygon meshes. Source image remains authoritative for all architecture, objects and composition. Preserve aspect ratio.'
+ ].filter(Boolean).join('\n\n');
+}

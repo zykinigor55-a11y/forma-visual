@@ -97,3 +97,22 @@ export function seedIowaPanorama(project,key,storage=localStorage){
  storage.setItem(key+':nature-r8',JSON.stringify({enabled:false,preview:false}));
  storage.setItem(marker,'1');return true;
 }
+
+
+// R17: refine only the previously generated planting groups, never authored objects.
+// Existing planted positions, paths, house, lights, panorama and cameras stay intact.
+export function refineIowaEditorialR17(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects))return 0;
+ const marker=key+':iowa-editorial-garden-r17';if(storage.getItem(marker))return 0;
+ storage.setItem(key+':backup-before-editorial-garden-r17',JSON.stringify(project));
+ let changed=0;
+ const habits={boxwood:[.58,.86],juniper:[.30,1.10],hydrangea:[.79,1.03],spirea:[.62,.90],pennisetum:[.72,.62],'willow-nana':[.68,.96],'fern-02':[.49,.70]};
+ for(const o of project.objects){
+  if(!/^iowa-r6-shrub-/.test(o.id||'')||!habits[o.catalogId]||!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;
+  const [h,d]=habits[o.catalogId],front=o.y>=38,variation=((Number(String(o.id).split('-').pop())||0)%3-1)*.09;
+  o.height=+(h*(1+variation)*(front?1.08:1)).toFixed(2);
+  // Never enlarge existing planted footprint; retain safe hardscape clearance.
+  o.diameter=+Math.min(Number(o.diameter)||d,d*(1+variation)).toFixed(2);changed++;
+ }
+ storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return changed;
+}
