@@ -1380,7 +1380,7 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
-import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=house11-lab-r3';
+import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=house11-lab-r4';
 import {IOWA_ID,iowaCameras,restoreIowaLocal,enrichIowaGarden,seedIowaPanorama} from './forma-iowa-r3.js?v=9';
 import {buildPremiumPrompt,photoOptions,mountPhotoOptions} from './forma-render-photo-profiles.js?v=4-rooflock';
 import {createIowaEditorialOak} from './forma-iowa-editorial-oak.js?v=1';
@@ -6794,13 +6794,13 @@ function captureFramedR277(precision=false,settings={}){
   if(referenceLab){referenceSurfaces=temporaryReferenceSurfaces(THREE,root,renderer,{terrain:terrainMesh,winter:doc.atmosphere.season==='winter'});/* R4: retain the existing photographic panorama; do not overlay low-poly woodland. */if(useRefDay){solarSettings=normalizeSolarSettings(REFERENCE_SOLAR,'day');sceneAtmosphere=normalizeSceneAtmosphere({...sceneAtmosphere,...REFERENCE_AMBIENT});updateSun();referenceLighting(THREE,scene,renderer,solarSettings,sceneAtmosphere);}}
   if(referenceLab&&doc.atmosphere.season==='summer'&&!groundClose&&eyeHeight<2.6&&(settings.photo||photoOptions(KEY)).composition!=='standard'&&c.isPerspectiveCamera){
    root.updateMatrixWorld(true);c.updateMatrixWorld(true);
-   const protectedBoxes=[],hardMeshes=[],trees=[],occupied=[];
+   const protectedBoxes=[],hardMeshes=[],trees=[],occupied=[],pavingMeshes=[];
    for(const g of pickables){if(!g.visible)continue;const ref=selectable(g.userData.key),o=ref?.obj;
     if(['house','building'].includes(ref?.type)||g.userData.key==='house:main'){
      hardMeshes.push(g);
      // Imported GLB may contain the entire plot. Do not treat its lawn and driveway as a house silhouette.
      const buildingBounds=new THREE.Box3(),fallback=[];
-     g.traverseVisible(n=>{if(!n.isMesh||!n.geometry)return;const names=[n.name,n.parent?.name,...(Array.isArray(n.material)?n.material:[n.material]).map(m=>m?.name)].join(' ');
+     g.traverseVisible(n=>{if(!n.isMesh||!n.geometry)return;const names=[n.name,...(Array.isArray(n.material)?n.material:[n.material]).map(m=>m?.name)].join(' ');
       if(/lawn|grass|turf|ground|terrain|garden|landscape|pavement|paving|driveway|path|fence|shrub|tree|plant|mulch|газон|трава|земля|дорож|растен|куст|дерев/i.test(names))return;
       const box=new THREE.Box3().setFromObject(n),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());if(box.isEmpty()||box.max.y-terrainAt(center.x,center.z)<.75||size.x>doc.site.width*.75||size.z>doc.site.height*.75)return;
       if(/roof|fascia|soffit|wall|brick|plaster|stucco|column|window|glaz|door|porch|canopy|кровл|карниз|стен|кирпич|штукатур|колон|окн|двер|навес/i.test(names))buildingBounds.union(box);
@@ -6809,11 +6809,12 @@ function captureFramedR277(precision=false,settings={}){
      if(!buildingBounds.isEmpty())protectedBoxes.push(buildingBounds);else protectedBoxes.push(...fallback.slice(0,160));continue;
     }
     if(o?.type&&realModelById(o.type)?.id==='life-vogue'){protectedBoxes.push(new THREE.Box3().setFromObject(g));hardMeshes.push(g);continue;}
+    if(o?.points&&['pavers','fills','ponds','pools'].includes(catalog(o.catalogId)?.group))pavingMeshes.push(g);
     if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||o.points)continue;
     const p=pos(o.x,o.y),radius=Math.max(.16,Math.min(1.8,(Number(o.diameter)||Number(o.width)||.4)/2));occupied.push({x:p.x,z:p.z,radius});
     if(catalog(o.catalogId)?.group==='trees'&&Number(o.height)>4)trees.push({x:p.x,z:p.z,height:Number(o.height),radius:Math.max(1.6,(Number(o.diameter)||5)/2)});
    }
-   const ray=new THREE.Raycaster(),groundCache=new Map(),targets=[...hardMeshes,terrainMesh].filter(Boolean);
+   const ray=new THREE.Raycaster(),groundCache=new Map(),explicitGroundMasks=turfMasks().slice(1+doc.buildings.length),targets=[...hardMeshes,...pavingMeshes,terrainMesh].filter(Boolean);
    const allowed=(x,z)=>{const k=Math.round(x*20)+':'+Math.round(z*20);if(groundCache.has(k))return groundCache.get(k);
     let result=false;
     if(inParcel({x:x+doc.site.width/2,y:z+doc.site.height/2},doc.site)){
@@ -6821,11 +6822,11 @@ function captureFramedR277(precision=false,settings={}){
      const hit=ray.intersectObjects(targets,true).find(h=>h.object.visible&&h.point.y>=y-.15);
      if(hit&&hit.point.y-y<.32){
       const mesh=hit.object,mat=Array.isArray(mesh.material)?mesh.material[hit.face?.materialIndex||0]:mesh.material;
-      const names=[mesh.name,mesh.parent?.name,mat?.name,mat?.map?.name].join(' '),color=mat?.color;
+      const names=[mesh.name,mat?.name,mat?.map?.name].join(' '),color=mat?.color;
       const nonGarden=/pavement|paving|driveway|concrete|asphalt|road|stone|granite|tile|step|deck|brick|плит|мощен|бетон|асфальт|ступен/i.test(names);
       const grass=/lawn|grass|turf|газон|трава/i.test(names)||(!nonGarden&&color&&color.g>color.r*1.12&&color.g>color.b*1.12);
       // Trust the actual imported lawn hit even if the coarse rectangular building mask covers it.
-      result=!nonGarden&&(mesh===terrainMesh?lawnAllowedR90(x,z):!!grass);
+      result=!nonGarden&&(mesh===terrainMesh?(lawnAllowedR90(x,z)||(!riverWaterAtR219(x,z)&&!bareShoreR301(x,z)&&!explicitGroundMasks.some(m=>!m.lawn&&turfContains(m,x+doc.site.width/2,z+doc.site.height/2)))):!!grass);
      }
     }
     groundCache.set(k,result);return result;};
