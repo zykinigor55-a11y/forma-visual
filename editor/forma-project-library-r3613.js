@@ -2,7 +2,7 @@
 const P='forma-landscape-masterplan-v1-',W='house11-white-light-r1',S='forma-alpha-storm-r3613',E='forma-alpha-evening-r3613';
 export const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,75}$/i.test(id);
 const demos=[[W,'Белый дом','Основная сцена','⌂'],[S,'АЛЬФА · Шторм','Море, скалы, дождь, молнии','ϟ'],[E,'АЛЬФА · Вечер','Туи, самшиты, гирлянды','✦']];
-function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','3613');if(id!==W)u.searchParams.set('pid',id);return u.href}
+function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','3614');if(id!==W)u.searchParams.set('pid',id);return u.href}
 export function seed(id,fresh,grid){
  if(id!==S&&id!==E)return null;
  const storm=id===S,d=fresh();d.title=storm?'АЛЬФА · Шторм':'АЛЬФА · Вечер';d.site={width:46,height:50,orientation:0,boundary:null};d.house={...d.house,x:25,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:storm?90:0,garland:{enabled:!storm,type:'retro',temperature:'warm',brightness:85,placement:'perimeter'}};d.buildings=[];
