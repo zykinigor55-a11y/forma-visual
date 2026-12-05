@@ -42,7 +42,7 @@ async function handler(req,res){
  res.setHeader("Referrer-Policy","no-referrer");
  res.setHeader("Permissions-Policy","microphone=(self)");
  const pathname=new URL(req.url||"/","http://localhost").pathname;
- if(pathname==="/oleg-voice"||pathname==="/oleg-voice/api/speech")return olegVoiceStudio(req,res);
+ if(["/oleg-voice","/oleg-voice/","/oleg-voice.html","/oleg-voice/api/speech"].includes(pathname))return olegVoiceStudio(req,res);
  const previewRoute=pathname==="/"||pathname==="/index.html"||pathname==="/plux-v5.html";
  res.setHeader("Content-Security-Policy",previewRoute?previewCsp:"default-src 'self'; connect-src 'self' wss://api.elevenlabs.io; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
  if(pathname==="/api/health")return reply(res,200,{ready:Boolean(process.env.ELEVENLABS_API_KEY&&process.env.PLUH_DEMO_CODE),agentConfigured:!!agentId});
@@ -259,8 +259,9 @@ const json=(res,status,error)=>{res.writeHead(status,{'Content-Type':'applicatio
 const hits=new Map();
 async function handle(req,res){
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
-if(req.url==='/oleg-voice'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
-if(req.url!=='/oleg-voice/api/speech'||req.method!=='POST')return json(res,404,'Маршрут не найден');
+const path=new URL(req.url,'http://localhost').pathname;
+if(['/oleg-voice','/oleg-voice/','/oleg-voice.html'].includes(path)&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
+if(path!=='/oleg-voice/api/speech'||req.method!=='POST')return json(res,404,'Маршрут не найден');
 if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return json(res,403,'Источник не разрешён');
 const auth=req.headers.authorization||'';if(!/^Bearer [^\s]{8,500}$/.test(auth))return json(res,401,'Нужен API-ключ CoreInfra');
 const ip=req.socket.remoteAddress||'unknown';const now=Date.now();for(const [k,v] of hits)if(now-v[0]>60000)hits.delete(k);const h=hits.get(ip)||[now,0];if(h[1]>=10)return json(res,429,'Слишком много запросов');h[1]++;hits.set(ip,h);
