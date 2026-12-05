@@ -1390,7 +1390,7 @@ function solarPreset(time){return time==='day'&&!treeLineupMode?{...SAKURA_DAY_R
 import {duplicateLandscapeObject,rotatedLandscapeObject,validatedLandscapeProps} from './forma-landscape-3d-editing.js';
 import {modelPath} from './forma-landscape-3d-premium.js';
 import {REAL_3D_OBJECTS,REAL_3D_NON_BOTANICAL,REAL_3D_CATEGORIES,REAL_3D_TOTAL,realModelById as stockRealModelById} from './forma-landscape-3d-library40.js';
-import {LIFESTYLE,LIFESTYLE_PRESETS,lifestyleById,lifestyleCard,lifestylePlacements,createLifestyle} from './forma-lifestyle-v1.js?v=1';
+import {LIFESTYLE,LIFESTYLE_PRESETS,lifestyleById,lifestyleCard,lifestylePlacements,createLifestyle,seedIowaLifestyle} from './forma-lifestyle-v1.js?v=2';
 const realModelById=id=>lifestyleById(id)||stockRealModelById(id);
 import {CREATURE_ASSETS,creatureById,isCreatureId} from './forma-landscape-3d-creatures.js?v=R182';
 import {loadHsrdPerson} from './forma-landscape-3d-hsrd-r182.js?v=R182';
@@ -2321,7 +2321,7 @@ function initialize(){
  });
  try{doc=normalizeProject(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{doc=freshProject()}
  try{extra=JSON.parse(localStorage.getItem(EXTRA)||'[]');if(!Array.isArray(extra))extra=[]}catch{extra=[]}
- if(pid===IOWA_ID){try{if(restoreIowaLocal(pid,doc,KEY))doc=normalizeProject(doc);}catch(e){console.warn('Iowa R3 migration',e);}}
+ if(pid===IOWA_ID){try{if(restoreIowaLocal(pid,doc,KEY))doc=normalizeProject(doc);seedIowaLifestyle(doc,extra,KEY);}catch(e){console.warn('Iowa R5 migration',e);}}
  if(treeLineupMode){doc=makeTreeLineup();extra=fenceTestMode?[{id:'fence-demo',type:'fence',perimeter:true,points:perimeterPoints(doc.site),x:0,y:0,rotation:0,fence:normalizeFence({sideStyles:{0:'profile',1:'brick-mixed',2:'louver',3:'wood-slat'},sideFinishes:{0:{color:'graphite'},1:{color:'brown',brick:'beige',infill:'picket'},2:{color:'graphite'},3:{wood:'larch',color:'graphite'}},openings:[{side:2,kind:'gate',offset:4,width:4,direction:'right'},{side:2,kind:'wicket',offset:1.5,width:1}]})}]:[];if(firTestMode)$('#terrainBuildTag').textContent='R107';if(birchTestMode)$('#terrainBuildTag').textContent='R56';if(lawnTestMode)$('#terrainBuildTag').textContent='R107';}
  if(materialLabV1&&!localStorage.getItem(KEY)){const lab=createMaterialLab(freshProject());doc=normalizeProject(lab.project);extra=lab.extras.map(o=>({...o,basin:normalizeBasin(o.basin)}));}
  if(!localStorage.getItem(KEY)){const demo=seed(pid,freshProject,GRID);if(demo){doc=normalizeProject(demo.project);extra=demo.extras.map(o=>o.type==='sea'?{...o,basin:normalizeBasin(o)}:o);localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(TERRAIN,JSON.stringify(demo.terrain));localStorage.setItem(SOLAR,JSON.stringify({time:doc.atmosphere.time,settings:demo.solar}));localStorage.setItem(SOLAR+'-sakura-light-r257','1');localStorage.setItem(ATMO,JSON.stringify(demo.ambient));if(demo.live)localStorage.setItem(ATMO+'-live-fog-r216',JSON.stringify(demo.live));if(demo.panorama){localStorage.setItem('forma-panorama-r198-'+pid,JSON.stringify(demo.panorama));localStorage.setItem(KEY+':woodland-panorama-r352','1')}}}
@@ -4981,7 +4981,8 @@ function renderProps(){
  }
  $('#applyProps').onclick=()=>{
   const fields=Object.fromEntries([...el.querySelectorAll('[data-prop]')].map(n=>[n.dataset.prop,n.value]));
-  const updated=validatedLandscapeProps(o,fields,{plot:doc.site,kind:ref.type,model:Boolean(real),contains:p=>inParcel(p,doc.site)});
+  const nativeWidth=real?.native?Number(fields.width):null;const validFields=real?.native?Object.fromEntries(Object.entries(fields).filter(([k])=>k!=='width')):fields;
+  const updated=validatedLandscapeProps(o,validFields,{plot:doc.site,kind:ref.type,model:Boolean(real),contains:p=>inParcel(p,doc.site)});if(updated&&real?.native){if(!Number.isFinite(nativeWidth)||nativeWidth<real.width*.25||nativeWidth>real.width*4)return status('Допустимый масштаб предмета: 25–400%.');updated.width=nativeWidth;}
   if(!updated)return status('Проверьте значения: размеры должны быть положительными, координаты внутри участка.');
   if(o.type==='pools'){Object.assign(updated,poolDimensions(updated));if(!poolFootprint(updated,.2).every(p=>inParcel(p,doc.site)))return status('Вся чаша должна помещаться внутри участка.');}
   if(real?.native){const v=Number(el.querySelector('#lifeElevation')?.value);if(!Number.isFinite(v)||v<-.2||v>20)return status('Проверьте высоту предмета.');updated.elevation=v;}
@@ -6069,7 +6070,7 @@ function hitTerrainHeightfield(ray){
 }
 function hitPrimitivePlacementR194(e){
  mousePosition(e);camera.updateMatrixWorld();raycaster.setFromCamera(mouse,camera);
- const groups=pickables.filter(g=>g.visible&&(/^(house|building):/.test(g.userData.key||'')||isSurfacePrimitive(selectable(g.userData.key)?.obj)));
+ const groups=pickables.filter(g=>g.visible&&(/^(house|building):/.test(g.userData.key||'')||isSurfacePrimitive(selectable(g.userData.key)?.obj)||(state.tool==='lifestyle'&&!!lifestyleById(selectable(g.userData.key)?.obj?.type))));
  const hits=raycaster.intersectObjects(groups,true);
  for(const hit of hits){if(!hit.face)continue;const n=hit.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld));if(n.y>.90&&inParcel(fromWorld(hit.point),doc.site))return hit.point;}
  return hitGround(e);
