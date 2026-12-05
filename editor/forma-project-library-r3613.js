@@ -1,7 +1,7 @@
 
 const P='forma-landscape-masterplan-v1-',W='house11-white-light-r1',S='forma-alpha-storm-r3613',E='forma-alpha-evening-r3613',I='iowa-premium-garden-r1';
 export const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,75}$/i.test(id);
-const demos=[[W,'Белый дом','Основная сцена','⌂'],[I,'02 · АЙОВА · Golden Woodland R17.5','Кирпичный дом, лесной сад, 10 камер','▤'],[S,'АЛЬФА · Шторм','Море, скалы, дождь, молнии','ϟ'],[E,'АЛЬФА · Вечер','Туи, самшиты, гирлянды','✦']];
+const demos=[[W,'Белый дом','Основная сцена','⌂'],[I,'02 · АЙОВА · Golden Woodland R17.6','Кирпичный дом, лесной сад, 12 камер','▤'],[S,'АЛЬФА · Шторм','Море, скалы, дождь, молнии','ϟ'],[E,'АЛЬФА · Вечер','Туи, самшиты, гирлянды','✦']];
 export async function iowaModelAvailable(){
  try{const p=JSON.parse(localStorage.getItem(P+I)||'null');if(p?.house?.modelKey!=='import-iowa-graphite-r1')return false;
  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('FORMA_LANDSCAPE_MODELS_V1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('models'))r.result.createObjectStore('models')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Database blocked'));});

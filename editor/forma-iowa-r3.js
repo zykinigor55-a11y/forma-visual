@@ -287,3 +287,39 @@ export function installIowaReferenceR175(project,extra,key,storage=localStorage)
  let custom=[];try{custom=JSON.parse(storage.getItem(ck)||'[]').filter(c=>!/^iowa-camera-\\d+$/.test(c?.id||''))}catch{}
  const views=iowaReferenceCamerasR175();storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(views[0]));storage.setItem(key+':iowa-camera-r8','1');storage.setItem(sk,JSON.stringify({time:'evening',settings:GOLD_R175}));storage.setItem(sk+'-sakura-light-r257','1');storage.setItem(ak,JSON.stringify(FILL_R175));storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
 }
+
+// R17.6: composition authored as real scene objects, not synthetic camera overlays.
+export function iowaCinematicCamerasR176(){
+ const views=iowaReferenceCamerasR175(),copy=v=>JSON.parse(JSON.stringify(v));
+ const make=(id,name,position,target,lens,changes={})=>({...copy(views[0]),id:'iowa-camera-'+id,name,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),...changes});
+ views[0]=make('01','01 · Золотой час · сквозь ветви',[9.5,1.45,20.5],[.4,3.25,-.5],26);
+ views[1]=make('02','02 · Парадный фасад · в тени дуба',[-10.8,1.4,20.1],[0,3.2,-1],28);
+ views[7]=make('08','08 · Гортензия и графит',[11.4,1.05,14.8],[12.7,.72,12],58);
+ views[8]=make('09 · detail'.split(' ')[0],'09 · Камень, трава и тёплый свет',[11.3,.85,19.3],[12.4,.55,17.4],55);
+ views.push(make('11','11 · Автополив · капли в контровом свете',[12.1,.9,14.3],[12.4,.65,11.5],55,{irrigation:true}));
+ views.push(make('12','12 · Синий час · свет из дома',[9.5,1.45,20.5],[.4,3.25,-.5],26,{atmosphere:{...copy(views[0].atmosphere),time:'blue-hour'},solar:{...views[0].solar,elevation:-4},ambient:{...views[0].ambient,globalFill:30,clouds:22},exposure:1.06}));
+ return views;
+}
+export function installIowaCinematicR176(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects)||!Array.isArray(extra))return false;
+ const marker=key+':cinematic-r176',ck=key+':media-v1',ek='forma-landscape-3d-extra-v1-'+IOWA_ID;
+ if(storage.getItem(marker))return false;
+ storage.setItem(key+':backup-before-cinematic-r176',JSON.stringify({project,extra,cameras:storage.getItem(ck),view:storage.getItem(key+':saved-view-r36')}));
+ // Replace only previous generated near-camera objects, keep authored trees and hardscape.
+ project.objects=project.objects.filter(o=>!['iowa-editorial-oak-r175-left','iowa-editorial-oak-r175-right'].includes(o.id));
+ const add=(id,catalogId,x,y,height,diameter,rotation)=>{if(!project.objects.some(o=>o.id===id))project.objects.push({id,catalogId,x,y,height,diameter,rotation,variant:2});};
+ // Framing trunks are outside the hero camera cone; wide asymmetric crowns enter above and at edges.
+ add('iowa-editorial-oak-r176-left','oak',26.9,42.1,9.9,8.7,72);
+ add('iowa-editorial-oak-r176-right','oak',33.3,42.8,11.3,9.1,212);
+ // Left alternate camera (-10.8,20.1) has a near garden frame, clear of the entry path x=16.8.
+ add('iowa-editorial-oak-r176-alt','oak',5.7,42.2,11.4,8.4,125);
+ const foreground=[['hydrangea',27.1,43.0,.96,1.36,37],['fern-02',27.9,42.6,.57,.95,142],['juniper',27.2,44.2,.38,1.16,87],['boxwood',32.3,42.4,.81,1.30,64],['willow-nana',33.0,43.6,.84,1.35,133],['pennisetum',31.8,42.1,.91,.81,185],['hydrangea',33.1,41.5,.95,1.25,20],['granite-boulder',32.5,42.0,.42,1.08,110],['fern-02',7.4,42.9,.61,.96,44],['hydrangea',7.8,41.8,1.04,1.28,186],['juniper',10.8,42.9,.39,1.16,97]];
+ foreground.forEach((r,i)=>add('iowa-r176-foreground-'+i,...r));
+ // Source has an existing right-side sprinkler; retain its identity and author a lawn-only spray sector.
+ let sprinkler=extra.find(o=>o.id==='iowa-sprinkler');if(!sprinkler){sprinkler={id:'iowa-sprinkler',type:'sprinkler',x:31.9,y:35.5,rotation:27,width:.6};extra.push(sprinkler);}
+ Object.assign(sprinkler,{type:'sprinkler',x:31.9,y:35.5,rotation:80,width:.09,radius:2.15,sector:65,active:false});
+ // Keep the continuous path from R17.5; connect the existing rear terrace route instead of dead ends.
+ const side=project.objects.find(o=>o.id==='iowa-r175-side-path');if(side){side.points=side.points.slice(0,7).concat([{x:28.9,y:10.9},{x:27.7,y:10.9},{x:25.9,y:10.9}]);}
+ let custom=[];try{custom=JSON.parse(storage.getItem(ck)||'[]').filter(c=>!/^iowa-camera-\d+$/.test(c?.id||''));}catch{}
+ const views=iowaCinematicCamerasR176();storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(views[0]));storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
+}
