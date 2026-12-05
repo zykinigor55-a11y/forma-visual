@@ -111,7 +111,7 @@ export function mountLandscapeKinetic(host,openPhoto){
  for(let y=46;y<=219;y+=6)for(let x=24;x<=245;x+=6){if(!shapes.some(p=>inside(x,y,p)))continue;let i=n++,gx=W*.13+(i%31)*W*.74/30,gy=H*.16+(Math.floor(i/31)%23)*H*.68/22,tx=cx+x*scale,ty=cy+y*scale,px=gx+(tx-gx)*enter*(1-exit),py=gy+(ty-gy)*enter*(1-exit);g.beginPath();g.arc(px,py,.55+enter*.65*(1-exit),0,Math.PI*2);g.fillStyle='rgba('+ink+','+(.62*dissolve*(1-exit))+')';g.fill()}
  if(alpha>.001){g.save();g.globalAlpha=alpha*.91;g.fillStyle='rgb('+ink+')';for(const p of shapes){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(cx+x*scale,cy+y*scale):g.moveTo(cx+x*scale,cy+y*scale));g.closePath();g.fill()}g.textAlign='center';g.font='400 '+Math.max(15,23*scale)+'px Arial';g.fillText('F O R M A',W*.5,H*.79);g.globalAlpha=alpha*.7;g.font='400 '+Math.max(7,9*scale)+'px Arial';g.fillText('АРХИТЕКТУРНАЯ ЛАБОРАТОРИЯ',W*.5,H*.86);g.restore()}
  }
- function eligible(){return visible&&!paused&&!document.hidden&&!reduced.matches&&!document.querySelector('dialog[open]')}
+ function eligible(){return visible&&!paused&&!document.hidden&&!reduced.matches&&(host.closest('dialog')?.open!==false)&&![...document.querySelectorAll('dialog[open]')].some(d=>!d.contains(host))}
  function tick(now){raf=0;if(!eligible()){last=0;return}if(last)time=(time+Math.min(.1,(now-last)/1000))%30;last=now;if(now-drawLast>=15){draw(time);drawLast=now}raf=requestAnimationFrame(tick)}
  function sync(){if(eligible()){if(!raf){last=0;raf=requestAnimationFrame(tick)}}else{if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(reduced.matches)draw(23)}}
  const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.05});io.observe(host);

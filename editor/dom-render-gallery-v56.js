@@ -62,7 +62,7 @@
   $('cabinetGalleryVideos').textContent=String(clips.length);
   const select=$('cabinetGalleryProject'),current=select.value||selectedProject;
   select.replaceChildren(new Option('Все проекты','all'));
-  const byProject=new Map(allItems.map(i=>[i.projectId,i.projectName]));
+  const byProject=new Map(sourceProjects().filter(p=>p&&!p.demo&&p.id).map(p=>[p.id,safeText(p.name||'Проект')]));for(const i of allItems)if(!byProject.has(i.projectId))byProject.set(i.projectId,i.projectName);
   [...byProject].sort((a,b)=>a[1].localeCompare(b[1],'ru')).forEach(([id,name])=>select.add(new Option(name,id)));
   select.value=byProject.has(current)?current:'all';
   selectedProject=select.value;
@@ -247,7 +247,7 @@
    if(b.dataset.cabinetTab!=='gallery'){closeViewer();$('cabinetCover').classList.remove('is-gallery')}
   }));
   window.addEventListener('storage',e=>{if([PROJECTS_KEY,VIDEOS_KEY].includes(e.key)&&!$('cabinetGallery').hidden)activate()});
-  window.DOM_RENDER_GALLERY={activate,async saveGeneratedVideo(url,name='AI-видео'){
+  window.DOM_RENDER_GALLERY={activate,openProject(id){if(!$('cabinetGallery')||$('cabinetGallery').hidden)return;collect();const select=$('cabinetGalleryProject');select.value=[...select.options].some(o=>o.value===id)?id:'all';selectedProject=select.value;setFilter('all')},async saveGeneratedVideo(url,name='AI-видео'){
    const response=await fetch(url);if(!response.ok)throw Error('Не удалось загрузить готовое видео');const blob=await response.blob();
    if(blob.size>MAX_VIDEO)throw Error('Видео превышает 160 МБ. Скачайте файл на устройство.');
    const id=crypto.randomUUID();await dbOp(VIDEO_DB,'videos','put',id,blob);
