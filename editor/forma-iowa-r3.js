@@ -1,16 +1,16 @@
 // IOWA R4: 5 full-house and 5 detail shots at 1m; keep R3 landscape migration.
 export const IOWA_ID='iowa-premium-garden-r1';
-const solar={azimuth:28,elevation:37,strength:1.14,softness:1.65};
-const ambient={globalFill:34,clouds:12,cloudDensity:12};
+const solar={azimuth:39,elevation:29,strength:1.10,softness:1.65};
+const ambient={globalFill:30,clouds:15,cloudDensity:15};
 const atmosphere={time:'day',season:'summer',weather:'sunny',effects:{rainIntensity:0,surfaceWetness:0,puddles:0,rainMist:0,snowfall:0},interior:{lightsEnabled:false,autoWeather:false}};
 export function iowaCameras(){return [
- ["Главный · дом и машина через листву",[12.74,1,20.3],[-1.04,3.6,-1.31],38],
+ ["Главный · дом и автомобиль целиком",[9.0,1.25,23.0],[0,2.55,-1.2],28],
  ["Парадный фасад · дом целиком",[-1.64,1,20.03],[2.7,2.97,-1.63],26.5],
  ["Левый фасад · дом целиком",[-15.92,1,18.48],[1.85,2.38,-.48],28.8],
  ["Правый фасад со стороны сада · дом целиком",[15.92,1,-20.56],[-1.77,3.4,-3.49],26.5],
  ["Приватный сад · дом целиком",[-14.1,1,-20.46],[2.41,3.78,-3.99],27.2],
  ["Шаговые плиты и вход",[-3.2,1,21.2],[-3.2,1.7,10],35],
- ["Машина, навес и входная группа",[9.5,1,20.3],[3.25,1.25,15.7],38],
+ ["Автомобиль целиком · три четверти",[10.1,1.25,22.8],[3.25,1.05,15.7],40],
  ["Чёрный светильник · крупный план",[11.1,1,9.5],[10.03,0.46,7.1],65],
  ["Гортензии и кирпич · крупный план",[-10.1,1,1.7],[-7.55,0.72,-0.98],58],
  ["Автополив и сад · крупный план",[14.5,1,14.7],[11.9,0.55,11.5],50]
@@ -40,7 +40,7 @@ export function upgradeIowa(project){
 }
 export function restoreIowaLocal(pid,project,key,storage=localStorage){
  if(pid!==IOWA_ID||!project?.house?.modelKey)return false;
- const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r7';const ck=key+':media-v1';
+ const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r8';const ck=key+':media-v1';
  let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]')}catch{}if(!Array.isArray(old))old=[];
  const missing=!old.some(c=>Array.isArray(c?.position)&&Array.isArray(c?.target));
  if(!storage.getItem(marker)){
@@ -53,7 +53,7 @@ export function restoreIowaLocal(pid,project,key,storage=localStorage){
   storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');return true;
  }
  if(!storage.getItem(cameraMarker)||missing){
-  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r7',JSON.stringify(old));
+  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r8',JSON.stringify(old));
   const custom=old.filter(c=>c?.id&&!String(c.id).startsWith('iowa-camera-')&&Array.isArray(c.position)&&Array.isArray(c.target));
   storage.setItem(ck,JSON.stringify([...iowaCameras(),...custom].slice(0,30)));
   storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');
@@ -63,6 +63,12 @@ export function restoreIowaLocal(pid,project,key,storage=localStorage){
 
 export function enrichIowaGarden(project,key,storage=localStorage){
  if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects))return 0;
+ const frameMarker=key+':iowa-frame-r8';
+ if(!storage.getItem(frameMarker)){
+  const frameTrees=[['oak',12.5,41.5,12.8,8.0],['maple',33.8,36.5,12.2,8.3]];
+  for(const [catalogId,x,y,height,diameter] of frameTrees){if(!project.objects.some(o=>Number(o.height)>4&&Math.hypot(o.x-x,o.y-y)<2.6))project.objects.push({id:'iowa-frame-r8-'+catalogId,catalogId,x,y,height,diameter,rotation:catalogId==='oak'?62:149});}
+  storage.setItem(key,JSON.stringify(project));storage.setItem(frameMarker,'1');
+ }
  const marker=key+':iowa-garden-r6';if(storage.getItem(marker))return 0;
  const existing=project.objects,added=[];
  const species=[['hydrangea',.95,1.18],['boxwood',.72,.85],['spirea',.69,.93],['pennisetum',.76,.78],['willow-nana',.8,1.05],['juniper',.43,1.1],['fern-02',.52,.75]];

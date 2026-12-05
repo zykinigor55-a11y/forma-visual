@@ -1381,7 +1381,7 @@ import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './for
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
 import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=36148';
-import {IOWA_ID,iowaCameras,restoreIowaLocal,enrichIowaGarden,seedIowaPanorama} from './forma-iowa-r3.js?v=7';
+import {IOWA_ID,iowaCameras,restoreIowaLocal,enrichIowaGarden,seedIowaPanorama} from './forma-iowa-r3.js?v=8';
 import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=7';
 import {NATURE_TYPES,normalizeNature,naturePrompt,installNature,photoFreedomR10,photoFreedomR12,photoFreedomR13,photoFreedomR14} from './forma-nature-environment-r8.js?v=14';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
@@ -1390,7 +1390,7 @@ function solarPreset(time){return time==='day'&&!treeLineupMode?{...SAKURA_DAY_R
 import {duplicateLandscapeObject,rotatedLandscapeObject,validatedLandscapeProps} from './forma-landscape-3d-editing.js';
 import {modelPath} from './forma-landscape-3d-premium.js';
 import {REAL_3D_OBJECTS,REAL_3D_NON_BOTANICAL,REAL_3D_CATEGORIES,REAL_3D_TOTAL,realModelById as stockRealModelById} from './forma-landscape-3d-library40.js';
-import {LIFESTYLE,LIFESTYLE_PRESETS,lifestyleById,lifestyleCard,lifestylePlacements,createLifestyle,seedIowaLifestyle,seedIowaVehicle} from './forma-lifestyle-v1.js?v=6';
+import {LIFESTYLE,LIFESTYLE_PRESETS,lifestyleById,lifestyleCard,lifestylePlacements,createLifestyle,seedIowaLifestyle,seedIowaVehicle} from './forma-lifestyle-v1.js?v=8';
 const realModelById=id=>lifestyleById(id)||stockRealModelById(id);
 import {CREATURE_ASSETS,creatureById,isCreatureId} from './forma-landscape-3d-creatures.js?v=R182';
 import {loadHsrdPerson} from './forma-landscape-3d-hsrd-r182.js?v=R182';
@@ -7990,7 +7990,7 @@ function mediaLensV1(mm){if(!camera?.isPerspectiveCamera)throw Error('Выбер
 function mediaRestoreV1(c){
  const stayWalk=!(pid===IOWA_ID&&String(c.id||'').startsWith('iowa-camera-'))&&state.view==='walk'&&c.position[1]-terrainAt(c.position[0],c.position[2])<3;if(!stayWalk&&state.view!=='3d')setView('3d');
  if(c.atmosphere){const changed=doc.atmosphere.season!==c.atmosphere.season||doc.atmosphere.weather!==c.atmosphere.weather;doc.atmosphere=JSON.parse(JSON.stringify(c.atmosphere));solarSettings=normalizeSolarSettings(c.solar||{},doc.atmosphere.time);sceneAtmosphere=normalizeSceneAtmosphere(c.ambient);syncSolarControls();syncAtmosphereControls();if(changed)rebuild();updateSun();}
- camera.position.fromArray(c.position);controls.target.fromArray(c.target);if(pid===IOWA_ID&&String(c.id||'').startsWith('iowa-camera-')){camera.position.y=terrainAt(camera.position.x,camera.position.z)+1;camera.userData.iowaSavedShot=c.id;controls.maxPolarAngle=Math.PI-.02;}camera.zoom=c.zoom||1;if(Number.isFinite(c.fov))camera.fov=c.fov;else mediaLensV1(c.lens||35);camera.updateProjectionMatrix();camera.lookAt(controls.target);if(stayWalk){const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');walkYaw=e.y;walkPitch=e.x;walkFocalLength=Math.max(14,Math.min(85,Math.round(c.lens||24)));applyWalkLens();}else controls.update();if(Number.isFinite(c.exposure))renderer.toneMappingExposure=c.exposure;syncCameraHeight();renderGate.invalidate();
+ camera.position.fromArray(c.position);controls.target.fromArray(c.target);if(pid===IOWA_ID&&String(c.id||'').startsWith('iowa-camera-')){camera.position.y=terrainAt(camera.position.x,camera.position.z)+Math.max(1,Math.min(1.5,Number(c.position[1])||1));camera.userData.iowaSavedShot=c.id;controls.maxPolarAngle=Math.PI-.02;}camera.zoom=c.zoom||1;if(Number.isFinite(c.fov))camera.fov=c.fov;else mediaLensV1(c.lens||35);camera.updateProjectionMatrix();camera.lookAt(controls.target);if(stayWalk){const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');walkYaw=e.y;walkPitch=e.x;walkFocalLength=Math.max(14,Math.min(85,Math.round(c.lens||24)));applyWalkLens();}else controls.update();if(Number.isFinite(c.exposure))renderer.toneMappingExposure=c.exposure;syncCameraHeight();renderGate.invalidate();
 }
 if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  const defaults=()=>pid===IOWA_ID?iowaCameras():cameras(pid).length?cameras(pid):cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
