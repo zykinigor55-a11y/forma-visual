@@ -1380,7 +1380,7 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
-import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=3614';
+import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=36141';
 import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=7';
 import {NATURE_TYPES,normalizeNature,naturePrompt,installNature,photoFreedomR10,photoFreedomR12,photoFreedomR13,photoFreedomR14} from './forma-nature-environment-r8.js?v=14';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
@@ -6801,6 +6801,18 @@ async function renderFourSeasonsR362(settings,precision){
  }catch(e){info.textContent='Серия остановлена: '+(e?.message||e);}
  finally{try{changeSeason(original);}catch(e){info.textContent+=' · Не удалось восстановить сезон: '+e.message;}if(controls)controls.enabled=enabled;stop.disabled=false;stop.textContent='Закрыть';stop.onclick=()=>{dialog.close();dialog.remove();};}
 }
+// R36.14.1: preserve authored water/atmosphere controls in every photo mode.
+function authoredWeatherWaterR36141(input){
+ const a=input.atmosphere||{},winter=a.season==='winter';
+ const rivers=(input.rivers||[]).map(o=>({...o,river:winter?winterEffectiveWaterR308(normalizeRiver(o),'river','winter'):normalizeRiver(o)}));
+ const basins=(input.basins||[]).map(o=>({...o,basin:winter?winterEffectiveWaterR308(normalizeBasin(o),o.type==='sea'?'sea':'lake','winter'):normalizeBasin(o)}));
+ const live=input.liveAtmosphere||{};
+ const effective={...input,rivers,basins};
+ const waterControls=basins.map(o=>{const {shorePaint,...controls}=o.basin;return {id:o.id,type:o.type,shoreline:o.points,controls,localShorePaintCount:Array.isArray(shorePaint)?shorePaint.length:0}});
+ const explicitBolt=live.storm===true&&a.weather==='rain'&&live.lightning===true&&Number(live.lightningPower)>0;
+ const bolt=explicitBolt?'STILL PHOTO ACCEPTANCE: every frame in this enabled thunderstorm must capture at least one unmistakable realistic branched lightning bolt in the existing visible sky, at the selected brightness. Do not omit it because the reference was captured between flashes. Keep the house, water boundaries, camera and horizon unchanged; if sky is fully outside the frame, do not invent sky or reframe. Lightning is a captured instant, not a new fixture.':(live.storm===true&&a.weather==='rain'?'Lightning is disabled or zero power: do not add a bolt.':'No invented lightning outside authored thunderstorm mode.');
+ return [photoWeatherWaterPriorityR306(effective),photoWaterLockR299(effective),winterWaterPromptR308(input),openWinterSeaLockR310(input),liveAtmospherePrompt(live,'photo'),waterControls.length?'CURRENT PARAMETRIC WATER SETTINGS (authoritative relative UI controls, not physical units unless specified): '+JSON.stringify(waterControls)+'. Apply every selected setting and retain the existing shore geometry and water type; never replace open sea with a pond, lake, or river. Do not invent an opposite bank. Preserve existing visible crop; no camera shift to reveal horizon. Local painted shore materials follow the source image.':'',bolt].filter(Boolean).join('\n\n');
+}
 async function renderAi(series=null,precision=null,settings=null){
  const btn=$('#renderAi');
  const model=precision===true?'nano-banana-2.1':series?.model||$('#aiRenderModel').value;
@@ -6923,7 +6935,11 @@ async function renderAi(series=null,precision=null,settings=null){
    if(!usePhotoFreedomR10){if(cedarMaterialLockV1)p.prompt+='\n\n'+cedarMaterialLockV1;
    if(importedPassportV2.length)p.prompt+='\n\n'+importedPhotorealLockV2+'\nSOURCE MATERIAL DATA (descriptive only): '+JSON.stringify(importedPassportV2).slice(0,16000);
    const natureContractR8=naturePrompt(sceneInfo.naturalEnvironment,sceneInfo);if(natureContractR8)p.prompt=natureContractR8+'\n\n'+p.prompt+'\n\n'+natureContractR8;}
-   const traceR11={build:'PHOTO R14',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   // The short R14 prompt previously bypassed R299/R306. Apply the real UI settings
+   // before and after any photo-mode guidance, including Precision.
+   const authoredR36141=authoredWeatherWaterR36141(sceneInfo);
+   p.prompt=authoredR36141+'\n\n'+p.prompt+'\n\nFINAL AUTHOR SETTINGS — these override generic photographic guidance.\n'+authoredR36141;
+   const traceR11={build:'PHOTO R14 · R36.14.1 WATER / WEATHER',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
