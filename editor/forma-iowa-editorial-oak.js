@@ -38,12 +38,12 @@ export function createIowaEditorialOak(THREE,o,{mobile=false}={}){
  function oak(x,z,H,span,lean,hero){
   const o=V(x,0,z),inward=0,D=(a,r,y)=>o.clone().add(V(Math.cos(a)*r,y,Math.sin(a)*r));
   const t0=D(inward,0,0),t1=D(inward+.52,lean*.40,H*.18),t2=D(inward-.28,lean*.82,H*.35),t3=D(inward+.12,lean*1.3,H*.60),t4=D(inward+.46,lean*.85,H*.81);
-  const trunk=hero?.45:.36;
+  const reference=/r182/.test(String(o.id));const trunk=reference?.47:hero?.45:.36;
   const trunkCurve=tube([t0,t1,t2,t3,t4],trunk,.09,10);
   for(let i=0;i<5;i++){const a=inward+i*Math.PI*2/5+j(.22);tube([D(a,trunk*1.8,.015),D(a,trunk*.8,.18),D(a,trunk*.24,.66)],.11,.07,6);}
   if(hero){
    // Real attached low sweeping limbs, kept high and to the sides of the camera sightline.
-   const sx=-1,sz=-1,base=trunkCurve.getPointAt(.38),mid=D(inward+.12,span*.42,H*.36),end=D(inward-.12,span*1.12,H*.53);
+   const sx=-1,sz=-1,base=trunkCurve.getPointAt(reference?.29:.38),mid=D(inward+.12,span*.42,H*(reference?.29:.36)),end=D(inward-.12,span*1.12,H*(reference?.39:.53));
    const arm=tube([base,mid,mid.clone().lerp(end,.58).add(V(0,.12,sz*.22)),end],.18,.027,8);
    for(let k=0;k<7;k++){const start=arm.getPointAt(.25+k*.115),dir=k%2?1:-1,tip=start.clone().add(V(-sx*(.42+random()*.65),.34+random()*.6,dir*(.46+random()*.65)));const twig=tube([start,start.clone().lerp(tip,.5).add(V(0,-.08,0)),tip],.025,.0035,5);for(let n=0;n<4;n++)tuft(twig.getPointAt(.4+n*.19),.20+random()*.18,18,.82);}
   }

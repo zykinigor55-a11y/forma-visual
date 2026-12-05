@@ -35,7 +35,7 @@ export function lifestyleParts(id){return id==='life-set-relax'?[
  P('life-coffee',-.12,.49,-.06),P('life-coffee',.12,.49,.06),P('life-book',0,.49,.11,12)
  ]:lifestyleById(id)?[P(id,0,0,0)]:[]}
 export function lifestylePlacements(id,x,y,idFactory,base=0){return lifestyleParts(id).map(p=>({id:idFactory(),type:p.type,x:x+p.x,y:y+p.z,elevation:base+p.y,width:lifestyleById(p.type).width,rotation:p.rotation}));}
-export function createLifestyle(T,id,{mobile=false}={}){
+export function createLifestyle(T,id,{mobile=false,vehicleStyle='legacy'}={}){
  if(!lifestyleById(id))return null;
  const g=new T.Group();g.name=id;const seg=mobile?20:36,clothSeg=mobile?16:30;
  const M=(color,roughness=.8,metalness=0,other={})=>new T.MeshStandardMaterial({color,roughness,metalness,...other});
@@ -108,7 +108,7 @@ export function createLifestyle(T,id,{mobile=false}={}){
  }else if(id==='life-vogue'){
   // Authored SUV approximation: 5.05 x 2.08 x 1.84 m, full wheel geometry,
   // separate glazed cabin, panel shutlines, grilles, lamps, mirrors and rims.
-  const paint=new T.MeshPhysicalMaterial({color:'#464b4e',roughness:.25,metalness:.66,clearcoat:1,clearcoatRoughness:.13,envMapIntensity:1.25}),trim=M('#171b1c',.34,.45),rubber=M('#222322',.87),rim=M('#a6a9a7',.28,.83),tint=new T.MeshPhysicalMaterial({color:'#263235',roughness:.13,metalness:.18,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:1.2}),red=M('#792d2f',.22,.1),led=M('#e0e5df',.2,.12);
+  const modern=vehicleStyle==='l460';const paint=new T.MeshPhysicalMaterial({color:modern?'#23282a':'#464b4e',roughness:.25,metalness:.66,clearcoat:1,clearcoatRoughness:.13,envMapIntensity:1.25}),trim=M('#171b1c',.34,.45),rubber=M('#222322',.87),rim=M('#a6a9a7',.28,.83),tint=new T.MeshPhysicalMaterial({color:'#263235',roughness:.13,metalness:.18,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:1.2}),red=M('#792d2f',.22,.1),led=M('#e0e5df',.2,.12);
   materials.push(paint,trim,rubber,rim,tint,red,led);
   const loft=(sections,mat)=>{const vs=[],ix=[];for(const [z,w,lo,hi] of sections){const r=.10;vs.push(-w+r,lo,z,w-r,lo,z,w,lo+r,z,w,hi-r,z,w-r,hi,z,-w+r,hi,z,-w,hi-r,z,-w,lo+r,z);}for(let i=0;i<sections.length-1;i++)for(let j=0;j<8;j++){const a=i*8+j,b=i*8+(j+1)%8;ix.push(a,b,a+8,b,b+8,a+8);}for(let j=1;j<7;j++){ix.push(0,j+1,j);const k=(sections.length-1)*8;ix.push(k,k+j,k+j+1)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));geo.setIndex(ix);geo.computeVertexNormals();const m=mat.clone();m.side=T.DoubleSide;materials.push(m);mesh(geo,m)};
   // Fine longitudinal cross-sections with curved shoulders and actual wheel openings.
@@ -133,7 +133,7 @@ export function createLifestyle(T,id,{mobile=false}={}){
   shell([[-1.24,.85,1.72,1.77],[-.8,.88,1.76,1.83],[1.65,.85,1.73,1.81],[1.95,.79,1.70,1.76]],paint);
   for(const x of [-1,1]){
    const sx=x*.998;box(sx,.55,0,.045,.10,2.0,trim);box(x*.997,1.095,.35,.023,.033,3.05,rim);
-   for(const z of [-.73,.61,1.60]){box(x*.859,1.46,z,.036,.53,.065,trim);box(sx,.98,z+.24,.025,.035,.17,trim)}
+   for(const z of [-.73,.61,1.60]){box(x*.859,1.46,z,.036,.53,.065,trim);box(sx,.98,z+.24,modern?.009:.025,modern?.022:.035,.17,modern?paint:trim)}
    for(const z of [-1.55,1.52]){
     cyl(x*.91,.395,z,.395,.395,.235,rubber,0,0,Math.PI/2);ring(x*1.011,.395,z,.355,.036,rubber,0,Math.PI/2);
     cyl(x*1.037,.39,z,.285,.285,.035,rim,0,0,Math.PI/2);
@@ -143,12 +143,11 @@ export function createLifestyle(T,id,{mobile=false}={}){
     for(let i=0;i<=24;i++){const a=Math.PI*i/24;const y=.39+.43*Math.sin(a),zz=z+.43*Math.cos(a);const b=Math.PI*(i+1)/24;if(i<24)rod([x*1.025,y,zz],[x*1.025,.39+.43*Math.sin(b),z+.43*Math.cos(b)],.021,trim);}
    }
    rod([x*.85,1.28,-.99],[x*1.10,1.32,-1.04],.035,trim);cushion(x*1.11,1.35,-1.05,.22,.13,.30,paint);box(x*1.13,1.35,-.91,.17,.08,.012,rim);
-   box(x*.72,.97,-2.495,.42,.13,.045,trim);box(x*.72,.98,-2.522,.36,.071,.018,led);
-   box(x*.79,.99,2.485,.22,.19,.034,red);box(x*.79,.99,2.505,.18,.04,.012,led);
+   if(modern){box(x*.735,.995,-2.49,.45,.105,.046,trim);box(x*.735,1.015,-2.524,.405,.032,.015,led);box(x*.91,.98,2.497,.055,.29,.045,trim);box(x*.91,.98,2.523,.023,.255,.009,red);}else{box(x*.72,.97,-2.495,.42,.13,.045,trim);box(x*.72,.98,-2.522,.36,.071,.018,led);box(x*.79,.99,2.485,.22,.19,.034,red);box(x*.79,.99,2.505,.18,.04,.012,led);}
   }
-  box(0,.96,-2.48,.85,.21,.06,trim);for(let i=0;i<8;i++)box(0,.88+i*.024,-2.518,.81,.008,.018,rim);box(0,.56,-2.51,1.24,.16,.055,trim);box(0,.60,2.50,1.40,.12,.06,trim);
-  box(0,.71,2.527,.46,.11,.018,ivory);box(0,.69,-2.53,.46,.11,.018,ivory);box(0,.98,2.51,.75,.027,.022,rim);
-  for(const x of [-.62,.62])box(x,1.821,.43,.036,.026,2.38,trim);
+  box(0,.96,-2.48,.85,.21,.06,trim);if(modern){for(let r=0;r<4;r++)for(let k=0;k<11;k++)box(-.37+k*.074,.892+r*.044,-2.516,.055,.018,.017,metal);box(0,1.063,-2.51,.97,.018,.018,trim);box(0,1.08,2.508,1.69,.045,.025,trim);}else for(let i=0;i<8;i++)box(0,.88+i*.024,-2.518,.81,.008,.018,rim);box(0,.56,-2.51,1.24,.16,.055,trim);box(0,.60,2.50,1.40,.12,.06,trim);
+  box(0,.71,2.527,.46,.11,.018,ivory);box(0,.69,-2.53,.46,.11,.018,ivory);if(!modern)box(0,.98,2.51,.75,.027,.022,rim);
+  if(!modern)for(const x of [-.62,.62])box(x,1.821,.43,.036,.026,2.38,trim);
   box(0,1.828,.08,1.12,.009,1.85,tint);
  }else if(id==='life-lantern'){
   box(0,.018,0,.22,.036,.22,metal);box(0,.31,0,.22,.03,.22,metal);for(const x of [-.095,.095])for(const z of [-.095,.095])box(x,.165,z,.014,.29,.014,metal);
