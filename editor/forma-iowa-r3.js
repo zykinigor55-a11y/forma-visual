@@ -1,19 +1,19 @@
-// IOWA R3: isolated upgrade, no geometry/material changes.
+// IOWA R4: 5 full-house and 5 detail shots at 1m; keep R3 landscape migration.
 export const IOWA_ID='iowa-premium-garden-r1';
 const solar={azimuth:236,elevation:37,strength:1.28,softness:1.65};
 const ambient={globalFill:32,clouds:18,cloudDensity:22};
 const atmosphere={time:'day',season:'summer',weather:'sunny',effects:{rainIntensity:0,surfaceWetness:0,puddles:0,rainMist:0,snowfall:0},interior:{lightsEnabled:false,autoWeather:false}};
 export function iowaCameras(){return [
- ['Главный кадр · через листву',[-11.7,1.65,19.7],[0,3.8,0],30],
- ['Парадный фасад',[10.6,1.65,20.1],[1.5,3.6,.8],32],
- ['Боковой фасад и сад',[17,1.7,5],[1.2,3.5,-3.2],28],
- ['Приватный сад',[-11.8,1.7,-19],[-.8,3.5,-7.4],30],
- ['Въезд и кирпичные столбы',[7,1.55,21.5],[3.6,2.5,4],35],
- ['Шаговые плиты',[8.9,.78,10.4],[7.7,1.7,-2.7],35],
- ['Навес и вход',[8.8,1.58,14.2],[3.4,2.2,6.8],35],
- ['Чёрный светильник · макро',[8.5,.55,7.2],[7.65,.42,6.5],65],
- ['Посадки у отмостки · макро',[-9.6,.7,1.4],[-7.7,.55,.1],65],
- ['Участок · высокий диагональный',[-25,27,28],[0,1,-2],30]
+ ["Главный · дом целиком",[13,1,22.5],[-0.77,3.94,-1.4],42],
+ ["Парадный фасад · дом целиком",[2.8,1,22.5],[0.59,3.91,-1.89],35],
+ ["Левый фасад · дом целиком",[-17,1,19.5],[1.6,4.5,-0.33],30],
+ ["Правый фасад со стороны сада · дом целиком",[16,1,-22.5],[-1.64,4.88,-3.79],28],
+ ["Приватный сад · дом целиком",[-14,1,-22.5],[2.33,4.67,-4.17],29],
+ ["Шаговые плиты и вход",[-3.2,1,21.2],[-3.2,1.7,10],35],
+ ["Навес и входная группа",[6.8,1,13.8],[2.5,2.2,6.8],35],
+ ["Чёрный светильник · крупный план",[11.1,1,9.5],[10.03,0.46,7.1],65],
+ ["Гортензии и кирпич · крупный план",[-10.1,1,1.7],[-7.55,0.72,-0.98],58],
+ ["Автополив и сад · крупный план",[14.5,1,14.7],[11.9,0.55,11.5],50]
  ].map(([name,position,target,lens],i)=>({id:'iowa-camera-'+String(i+1).padStart(2,'0'),name:String(i+1).padStart(2,'0')+' · '+name,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),zoom:1,aspect:'16:9',twoPoint:true,atmosphere:structuredClone(atmosphere),solar:{...solar},ambient:{...ambient},exposure:1}))}
 export function iowaAdditions(){
  const arr=[];const add=(catalogId,x,y,height,diameter,extra={})=>arr.push({id:'iowa-r3-'+arr.length,catalogId,x,y,height,diameter,rotation:arr.length*37%360,...extra});
@@ -40,7 +40,7 @@ export function upgradeIowa(project){
 }
 export function restoreIowaLocal(pid,project,key,storage=localStorage){
  if(pid!==IOWA_ID||!project?.house?.modelKey)return false;
- const marker=key+':iowa-r3';const ck=key+':media-v1';
+ const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r4';const ck=key+':media-v1';
  let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]')}catch{}if(!Array.isArray(old))old=[];
  const missing=!old.some(c=>Array.isArray(c?.position)&&Array.isArray(c?.target));
  if(!storage.getItem(marker)){
@@ -49,8 +49,14 @@ export function restoreIowaLocal(pid,project,key,storage=localStorage){
   storage.setItem(key,JSON.stringify(project));
   const custom=old.filter(c=>c?.id&&!String(c.id).startsWith('iowa-camera-')&&Array.isArray(c.position)&&Array.isArray(c.target));
   storage.setItem(ck,JSON.stringify([...iowaCameras(),...custom].slice(0,30)));
-  storage.setItem(marker,'1');return true;
+  storage.setItem(marker,'1');
+  storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');return true;
  }
- if(missing)storage.setItem(ck,JSON.stringify(iowaCameras()));
+ if(!storage.getItem(cameraMarker)||missing){
+  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r4',JSON.stringify(old));
+  const custom=old.filter(c=>c?.id&&!String(c.id).startsWith('iowa-camera-')&&Array.isArray(c.position)&&Array.isArray(c.target));
+  storage.setItem(ck,JSON.stringify([...iowaCameras(),...custom].slice(0,30)));
+  storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');
+ }
  return true;
 }
