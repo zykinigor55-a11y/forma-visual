@@ -1380,7 +1380,7 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
-import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=36142';
+import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=36143';
 import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=7';
 import {NATURE_TYPES,normalizeNature,naturePrompt,installNature,photoFreedomR10,photoFreedomR12,photoFreedomR13,photoFreedomR14} from './forma-nature-environment-r8.js?v=14';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
@@ -3387,7 +3387,7 @@ function drawPavingRibbon(o,entry,rows){
   const row=rows[i];
   for(let j=0;j<=cols;j++){
    const t=j/cols,x=row.left.x+(row.right.x-row.left.x)*t,z=row.left.y+(row.right.y-row.left.y)*t,p=pos(x,z);
-   positions.push(p.x,terrainAt(p.x,p.z)+.025,p.z);uvs.push(x/tile,z/tile);
+   positions.push(p.x,terrainAt(p.x,p.z)+(pid==='iowa-premium-garden-r1'?.008:.025),p.z);uvs.push(x/tile,z/tile);
    if(i<rows.length-1&&j<cols){const a=i*stride+j,b=a+stride;indices.push(a,b,a+1,a+1,b,b+1);}
   }
  }
