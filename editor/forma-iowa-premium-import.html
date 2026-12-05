@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FORMA · Айова</title><style>body{margin:0;background:#1a1d1c;color:#eae8e1;font:16px system-ui;display:grid;place-items:center;min-height:100vh}main{max-width:480px;padding:28px}h1{font-weight:550}p{color:#b5b9b2;line-height:1.55}input,button{box-sizing:border-box;width:100%;padding:14px;border:1px solid #716f63;border-radius:10px;background:#2d302e;color:#f3eee3;margin:8px 0}button{background:#d8c6a8;color:#222;font-weight:700}a{color:#d8c6a8}small{color:#b5b9b2}</style></head><body><main><small>FORMA VISUAL · PROJECT INSTALLER</small><h1>Айова · Premium Garden</h1><p>При первом открытии выберите Iowa_Premium_Garden_Project.glb. Внутри уже есть дом, ландшафт и десять камер. Проект сохранится отдельно на этом устройстве, без изменения белого дома.</p><input id="files" type="file" accept=".glb,.json" multiple><button id="install">Открыть в 3D-редакторе</button><p id="status" role="status"></p><a href="./forma-house11-r36.html?direct=1">Вернуться к белому дому</a></main><script type="module">
-import {upgradeIowa,iowaCameras,enrichIowaGarden} from './forma-iowa-r3.js?v=6';
+import {upgradeIowa,iowaCameras,enrichIowaGarden,seedIowaPanorama} from './forma-iowa-r3.js?v=7';
 import {seedIowaLifestyle,seedIowaVehicle} from './forma-lifestyle-v1.js?v=6';
 const pid='iowa-premium-garden-r1', key='forma-landscape-masterplan-v1-'+pid, model='import-iowa-graphite-r1', status=document.getElementById('status'), btn=document.getElementById('install');
 btn.onclick=async()=>{btn.disabled=true;try{
@@ -12,7 +12,7 @@ btn.onclick=async()=>{btn.disabled=true;try{
  try{await new Promise((ok,fail)=>{const t=db.transaction('models','readwrite');t.objectStore('models').put({format:'glb',bytes,unit:1},pid+':'+model);t.oncomplete=ok;t.onerror=()=>fail(t.error);t.onabort=()=>fail(t.error)})}finally{db.close()}
  const data={[key]:p,['forma-landscape-3d-extra-v1-'+pid]:d.extra||[],['forma-landscape-3d-terrain-v1-'+pid]:d.terrain?.values||[],['forma-landscape-3d-sun-v1-'+pid]:{time:'day',settings:d.solar||d.cameras[0].solar},['forma-landscape-3d-sun-v1-'+pid+'-sakura-light-r257']:'1',['forma-landscape-3d-atmosphere-v1-'+pid]:d.ambient,[key+':media-v1']:d.cameras,[key+':saved-view-r36']:d.cameras[0],[key+':iowa-r3']:'1',[key+':iowa-camera-r4']:'1'};
  for(const [k,v] of Object.entries(data))localStorage.setItem(k,JSON.stringify(v));
- localStorage.removeItem(key+':lifestyle-r5');seedIowaLifestyle(p,d.extra||[],key);localStorage.removeItem(key+':vehicle-r6');localStorage.removeItem(key+':iowa-garden-r6');seedIowaVehicle(p,d.extra||[],key);enrichIowaGarden(p,key);
- location.assign('./forma-landscape-3d.html?pid='+pid+'&direct=1&v=36147');
+ localStorage.removeItem(key+':lifestyle-r5');seedIowaLifestyle(p,d.extra||[],key);localStorage.removeItem(key+':vehicle-r6');localStorage.removeItem(key+':iowa-garden-r6');seedIowaVehicle(p,d.extra||[],key);enrichIowaGarden(p,key);localStorage.removeItem(key+':iowa-panorama-r7');seedIowaPanorama(p,key);
+ location.assign('./forma-landscape-3d.html?pid='+pid+'&direct=1&v=36148');
  }catch(e){status.textContent=e.message}finally{btn.disabled=false}};
 </script></body></html>
