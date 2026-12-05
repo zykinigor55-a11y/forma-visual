@@ -1256,11 +1256,53 @@ html body #shell #aiProgress[hidden]{display:none!important}
 <div id="hint">ЛКМ — кисть или выбор объекта · ПКМ — вращение камеры · колесо — масштаб. Рельеф и озеленение сохраняются в метрах.</div>
 <div id="status">3D-модель загружается…</div>
 <dialog id="formaPlanR347" aria-labelledby="formaPlanTitleR347"><div class="fp-head"><div><small>FORMA / LANDSCAPE STUDIO</small><h2 id="formaPlanTitleR347">Альбом генплана</h2></div><button type="button" id="formaPlanCloseR347" aria-label="Закрыть">×</button></div><div class="fp-layout"><div class="fp-sheet"><img id="formaPlanPreviewR347" alt="Предпросмотр листа генплана"></div><aside class="fp-side"><div class="fp-kicker">ЛИСТЫ АЛЬБОМА</div><div class="fp-tabs" role="group" aria-label="Лист для предпросмотра"><button type="button" data-fp-mode="presentation" aria-pressed="true">01 · Презентационный</button><button type="button" data-fp-mode="technical" aria-pressed="false">02 · Размерный</button><button type="button" data-fp-mode="planting" aria-pressed="false">03 · Посадочный</button><button type="button" data-fp-mode="engineering" aria-pressed="false">04 · Инженерный</button></div><p>В PDF автоматически войдут обложка, планы и ведомости. Все размеры берутся из проекта.</p><div class="fp-kicker">ФОРМАТ ЛИСТА</div><div class="fp-formats" role="group" aria-label="Формат листа"><button type="button" data-fp-format="A3" aria-pressed="true">A3</button><button type="button" data-fp-format="A4" aria-pressed="false">A4</button></div><button type="button" id="formaPlanDownloadR347">↓ Скачать альбом PDF</button><small id="formaPlanStatusR347" role="status" aria-live="polite">Подготовка листа…</small></aside></div></dialog>
+<style id="forma-render-status-house11">
+html body #shell #aiProgress{display:grid;place-items:center;padding:16px;background:#10111435!important;overflow:auto;touch-action:pan-y}
+html body #shell #aiProgress #aiStatusR336{position:relative!important;inset:auto!important;width:min(440px,100%)!important;max-width:none!important;max-height:calc(100dvh - 32px);overflow:auto;gap:10px;padding:22px!important;border:1px solid #55514b!important;border-radius:17px!important;background:#1c1d20!important;box-shadow:0 18px 60px #0005;color:#d9d6d0!important;grid-template-columns:minmax(0,1fr)}
+#aiProgress .soft-head,#aiProgress .soft-times,#aiProgress .soft-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#aiProgress .soft-brand{font-size:12px;letter-spacing:.22em;font-weight:650;color:#b8ab95}
+#aiProgress .soft-brand small{font-size:10px;letter-spacing:.12em;color:#a5a3a1}
+html body #shell #aiProgress #aiProgressHide{position:static!important;width:36px;height:36px;border:1px solid #47474a;border-radius:8px;background:#252629;color:#bcb8b0;font-size:20px}
+html body #shell #aiProgress #formaMaterializationR291{position:static!important;width:100%!important;height:102px!important;display:block;border-radius:0;opacity:1}
+#aiProgress #aiStageR336{text-align:center;color:#c8bba7;font-size:11px;letter-spacing:.09em}
+html body #shell #aiProgress #aiStatusR336 #aiProgressDetail{text-align:center!important;color:#c3c1be!important;box-shadow:none!important}
+html body #shell #aiProgress #aiStatusR336 #aiProgressClockR335{font-size:11px;color:#a4a2a0!important;text-align:center!important}
+#aiProgress .soft-times{margin-top:8px;align-items:end}
+#aiProgress .soft-times>div{display:grid;gap:5px}#aiProgress .soft-times>div:last-child{text-align:right}
+#aiProgress .soft-times small{font-size:10px;letter-spacing:.06em;color:#a5a3a0}
+#aiProgress .soft-times output{font-size:24px;font-weight:350;line-height:1.2;font-variant-numeric:tabular-nums;color:#d3cec6}
+#aiProgress #formaSoftRemain{color:#bfad91}
+#aiProgress #formaSoftTrack{height:4px;border-radius:4px;background:#3b3b3d;overflow:hidden}
+#aiProgress #formaSoftTrack i{display:block;height:100%;width:var(--forma-time,0%);background:#ab987b;border-radius:4px;transition:width .6s linear}
+#aiProgress #formaSoftScale{display:flex;justify-content:space-between;color:#95928d;font-size:10px;font-variant-numeric:tabular-nums}
+#aiProgress .soft-footer{flex-wrap:wrap;border-top:1px solid #38383b;padding-top:12px}
+#aiProgress #aiJobR336{color:#b0ada6;font-size:11px;line-height:1.5}
+#aiProgress #aiHistoryR336,#aiProgress #formaSoftMotion{min-height:34px;padding:6px 8px;border:1px solid #48484a;border-radius:7px;background:#252629;color:#c4c1bb;font-size:11px}
+html body #shell #aiResumeR336{right:14px;bottom:max(90px,env(safe-area-inset-bottom));max-width:calc(100vw - 28px);padding:10px 12px;border:1px solid #665d50;background:#202124;color:#c9c0b2;border-radius:10px;font-variant-numeric:tabular-nums}
+html body #shell #aiProgress[data-stage=failed] #aiStatusR336{border-color:#a77f70!important}
+html body #shell #aiProgress[data-stage=failed] #formaMaterializationR291{display:none}
+@media(max-width:850px){html body #shell #aiProgress #aiStatusR336{width:min(380px,100%)!important;padding:18px!important}}
+@media(max-width:480px){html body #shell #aiProgress #aiStatusR336{width:min(340px,100%)!important;padding:15px!important;gap:8px}}
+@media(max-height:520px){html body #shell #aiProgress #formaMaterializationR291{height:62px!important}}
+@media(prefers-reduced-motion:reduce){#aiProgress #formaSoftTrack i{transition:none}}
+
+html body #shell #aiProgress[hidden],html body #shell #aiResumeR336[hidden]{display:none!important}
+html body #shell #aiProgress #aiStatusR336{display:grid!important;box-sizing:border-box}
+html body #shell #aiProgress #aiStatusR336 #aiProgressDetail,html body #shell #aiProgress #aiStatusR336 #aiProgressClockR335{position:static!important;display:block!important;visibility:visible!important;transform:none!important;width:auto!important;max-width:none!important;min-height:0!important;padding:0!important;margin:0!important;clip-path:none!important;background:none!important;border:0!important;white-space:normal!important}
+html body #shell #aiResumeR336{position:fixed;z-index:100000;cursor:pointer}
+html body #shell #aiProgress #aiProgressHide{transform:none!important;inset:auto!important}
+</style>
 <div id="aiProgress" hidden role="dialog" aria-modal="true" aria-label="Фотореалистичный рендер" data-stage="queued">
- <canvas id="formaMaterializationR291" aria-hidden="true"></canvas>
- <p id="aiProgressDetail" role="status" aria-live="polite"></p>
- <button id="aiProgressHide" type="button" aria-label="Свернуть окно рендера" title="Свернуть окно"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 18h12M8 6h10v7"/></svg></button>
-</div>
+<section id="aiStatusR336" aria-label="Состояние рендера">
+<div class="soft-head"><div class="soft-brand">FORMA <small>/ RENDER</small></div><button id="aiProgressHide" type="button" aria-label="Свернуть окно рендера" title="Свернуть окно">−</button></div>
+<canvas id="formaMaterializationR291" aria-hidden="true"></canvas>
+<strong id="aiStageR336">ПОДГОТОВКА</strong><p id="aiProgressDetail" role="status" aria-live="polite"></p>
+<div class="soft-times"><div><small>ПРОШЛО</small><output id="formaSoftElapsed">00:00</output></div><div><small>ОСТАЛОСЬ ПРИМЕРНО</small><output id="formaSoftRemain">—</output></div></div>
+<div id="formaSoftTrack" aria-hidden="true"><i></i></div><div id="formaSoftScale"><span>00:00</span><span id="formaSoftEstimate">Оценка по истории</span></div>
+<span id="aiProgressClockR335"></span><small id="aiJobR336">Платный запрос ещё не отправлен</small>
+<div class="soft-footer"><button id="aiHistoryR336" type="button">История / восстановить кадр</button><select id="formaSoftMotion" aria-label="Анимация рендера"><option value="calm">Спокойная</option><option value="normal">Обычная</option><option value="off">Без анимации</option></select></div>
+</section></div>
+<button id="aiResumeR336" type="button" hidden>Рендер выполняется · открыть статус</button>
 <div id="aiResult" hidden role="dialog" aria-label="Фотореалистичный AI-результат">
  <div class="ai-result-card"><div class="ai-result-head"><strong>FORMA · РЕЗУЛЬТАТ</strong><button type="button" id="closeAiResult">× Закрыть</button></div>
  <img id="aiResultImage" alt="Фотореалистичный рендер текущего 3D-ракурса">
@@ -1299,7 +1341,7 @@ const FORMA_DURABLE_QUEUE_URL='https://dom-render-nanobanana.onrender.com';
 const useDurableQueueR364=true;
 const durableQueueR364=createDurableRenderClient({base:FORMA_DURABLE_QUEUE_URL,getToken:()=>formaAccessTokenR274,storageKey:'forma-render-r318-jobs',retrySubmission:false,requestTimeoutMs:75000,submissionTimeoutMs:180000,missingGraceMs:90000,onStatus:(phase,j)=>{
  const labels={queued:'Задание сохранено на сервере',running:'AI генерирует на сервере',recovering:'Связь потеряна. Восстанавливаем то же задание',completed:'Загружаем сохранённый кадр',unknown:'Проверить списание CoreInfra'};
- setAiProgress(phase, (labels[phase]||phase)+' · '+(j.jobId||''));
+ setAiProgress(phase, (j.detail||labels[phase]||phase));const job=$('#aiJobR336');if(job){const confirmed=['queued','running','completed'].includes(phase);job.textContent=(confirmed?'Сервер подтвердил задание':phase==='recovering'?'Проверяем то же задание, без повторного запуска':'Состояние задания: '+phase)+(j.jobId?' · '+j.jobId:'');}
 }});
 const formaTokenKeyR300='forma-render-device-token-r300';
 let formaAccessTokenR274='';try{formaAccessTokenR274=localStorage.getItem(formaTokenKeyR300)||'';}catch{}
@@ -1380,9 +1422,9 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
-import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=house11-lab-r4';
+import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=house11-lab-r5';
 import {IOWA_ID,iowaCameras,restoreIowaLocal,enrichIowaGarden,seedIowaPanorama} from './forma-iowa-r3.js?v=9';
-import {buildPremiumPrompt,photoOptions,mountPhotoOptions} from './forma-render-photo-profiles.js?v=4-rooflock';
+import {buildPremiumPrompt,photoOptions,mountPhotoOptions} from './forma-render-photo-profiles.js?v=5-house11';
 import {createIowaEditorialOak} from './forma-iowa-editorial-oak.js?v=1';
 import {createEditorialForeground} from './forma-iowa-editorial-foreground.js?v=2';
 import {REFERENCE_SOLAR,REFERENCE_AMBIENT,referenceDay,referenceLighting,temporaryReferenceSurfaces,captureRigSnapshot,referenceWoodland} from './forma-iowa-house11-reference.js?v=2';
@@ -2121,7 +2163,7 @@ function openRenderMenuR75(reason=''){
  overlay.style.cssText='position:fixed;inset:0;z-index:100001;background:#101216b8;display:grid;place-items:center;padding:16px';
  const card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','AI-рендер');
  card.style.cssText='box-sizing:border-box;width:min(400px,100%);max-height:90dvh;overflow:auto;background:#24282a;color:#edf0ef;border:1px solid #505b56;border-radius:14px;padding:20px;display:grid;gap:12px;box-shadow:0 20px 80px #0006';
- card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:20px">Рендер</strong><button data-close aria-label="Закрыть">✕</button></div><small style="color:#b6c0bc">Текущий ракурс · FORMA AI · HOUSE11 R4</small><label>Режим<select data-mode style="width:100%;margin-top:5px;padding:10px"><option value="photo" selected>Премиум фото · House 11</option><option value="precision">FORMA Precision · точная геометрия</option></select></label><small data-mode-info></small><label>Пропорции кадра<select data-aspect style="width:100%;margin-top:5px;padding:10px"><option value="auto" selected>Как в текущем ракурсе</option><option value="16:9">16:9 · широкий</option><option value="3:2">3:2 · фотография</option><option value="4:3">4:3 · классический</option><option value="1:1">1:1 · квадрат</option><option value="4:5">4:5 · портрет</option><option value="3:4">3:4 · портрет</option><option value="2:3">2:3 · портрет</option><option value="9:16">9:16 · вертикальный</option><option value="21:9">21:9 · панорама</option></select></label><small data-crop-info>По умолчанию сохраняется текущий кадр. Другой формат меняет поле зрения; проверьте бесплатный предпросмотр.</small><label class="roof-garland-toggle"><input type="checkbox" data-fit-house> Дом целиком (расширить объектив, не двигать камеру)</label><button data-preview-frame style="min-height:42px">Предпросмотр кадра · бесплатно</button><label>Разрешение результата<select data-resolution style="width:100%;margin-top:5px;padding:10px"><option value="1K">1K · быстрый</option><option value="2K" selected>2K · стандарт</option><option value="4K">4K · максимальное</option></select></label><label>Файл<select data-file style="width:100%;margin-top:5px;padding:10px"><option value="png">PNG</option><option value="jpeg">JPEG · 95%</option></select></label><button data-api-check style="min-height:42px">Проверить API · бесплатно</button><button data-ai class="primary" style="min-height:48px">Создать рендер</button><small style="color:#b6c0bc">CoreInfra · ориентир 4,44–24,68 ₽ за кадр; фактическая стоимость после генерации.</small><small data-info style="color:#b6c0bc"></small>';
+ card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:20px">Рендер</strong><button data-close aria-label="Закрыть">✕</button></div><small style="color:#b6c0bc">Текущий ракурс · FORMA AI · HOUSE11 R5</small><label>Режим<select data-mode style="width:100%;margin-top:5px;padding:10px"><option value="photo" selected>Премиум фото · House 11</option><option value="precision">FORMA Precision · точная геометрия</option></select></label><small data-mode-info></small><label>Пропорции кадра<select data-aspect style="width:100%;margin-top:5px;padding:10px"><option value="auto" selected>Как в текущем ракурсе</option><option value="16:9">16:9 · широкий</option><option value="3:2">3:2 · фотография</option><option value="4:3">4:3 · классический</option><option value="1:1">1:1 · квадрат</option><option value="4:5">4:5 · портрет</option><option value="3:4">3:4 · портрет</option><option value="2:3">2:3 · портрет</option><option value="9:16">9:16 · вертикальный</option><option value="21:9">21:9 · панорама</option></select></label><small data-crop-info>По умолчанию сохраняется текущий кадр. Другой формат меняет поле зрения; проверьте бесплатный предпросмотр.</small><label class="roof-garland-toggle"><input type="checkbox" data-fit-house> Дом целиком (расширить объектив, не двигать камеру)</label><button data-preview-frame style="min-height:42px">Предпросмотр кадра · бесплатно</button><label>Разрешение результата<select data-resolution style="width:100%;margin-top:5px;padding:10px"><option value="1K">1K · быстрый</option><option value="2K" selected>2K · стандарт</option><option value="4K">4K · максимальное</option></select></label><label>Файл<select data-file style="width:100%;margin-top:5px;padding:10px"><option value="png">PNG</option><option value="jpeg">JPEG · 95%</option></select></label><button data-api-check style="min-height:42px">Проверить API · бесплатно</button><button data-ai class="primary" style="min-height:48px">Создать рендер</button><small style="color:#b6c0bc">CoreInfra · ориентир 4,44–24,68 ₽ за кадр; фактическая стоимость после генерации.</small><small data-info style="color:#b6c0bc"></small>';
  const unavailable=!renderer||gpuLostR75||!!renderer.getContext().isContextLost();
  const mode=card.querySelector('[data-mode]');if(!camera?.isPerspectiveCamera){mode.value='photo';mode.querySelector('[value="precision"]').disabled=true;}const syncMode=()=>{card.querySelector('[data-mode-info]').textContent=mode.value==='precision'?'Фотореконструкция с картами глубины и контуров для точности архитектуры.':'Фотографический стандарт белого дома: естественный свет, глубина, живые материалы и реконструкция 3D-прокси. Материалы и архитектура текущего дома сохраняются.';};const photoUI=mountPhotoOptions(card,KEY);
  const labToggle=document.createElement('input');labToggle.type='checkbox';labToggle.checked=referenceLabDefault();
@@ -2135,7 +2177,7 @@ function openRenderMenuR75(reason=''){
  card.querySelector('[data-api-check]').onclick=async()=>{const b=card.querySelector('[data-api-check]'),out=card.querySelector('[data-info]');b.disabled=true;try{out.textContent='Проверяем сервер очереди · без генерации…';const q=await checkRenderQueueR3614();if(!q.ready)throw Error(q.detail);if(!requestFormaTokenR300()){out.textContent='Проверка отменена.';return;}const c=document.createElement('canvas');c.width=1024;c.height=576;const ctx=c.getContext('2d');ctx.fillStyle='#809080';ctx.fillRect(0,0,1024,576);await durableQueueR364.test(JSON.stringify({landscapeModel:'nano-banana-2.1',quantity:1,prompt:'FREE TRANSPORT TEST',image:c.toDataURL('image/png')}));out.textContent='Сервер, авторизация и очередь проверены. Генерация не запускалась.';}catch(e){out.textContent='Бесплатная проверка не пройдена: '+e.message+'. Платный запрос не отправлен.';}finally{b.disabled=false;}};
  const frameSettings=()=>({resolution:card.querySelector('[data-resolution]').value,aspect:card.querySelector('[data-aspect]').value,file:card.querySelector('[data-file]').value,fitHouse:card.querySelector('[data-fit-house]').checked,photo:photoUI.read(),precision:mode.value==='precision',referenceLab:pid===IOWA_ID&&labToggle.checked&&mode.value!=='precision'});
  card.querySelector('[data-preview-frame]').disabled=unavailable;
- card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(s.precision,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);const tag=document.createElement('small');tag.textContent=shot.referenceLab?'HOUSE11 LAB R4 · передний план: '+shot.referenceForegroundCounts.shrubs+' кустов / '+shot.referenceForegroundCounts.branches+' ветвей · '+shot.referencePipeline+(shot.referenceForegroundCounts.diagnostics?' · проверено мест: '+shot.referenceForegroundCounts.diagnostics.groundCandidates+', грунт: '+shot.referenceForegroundCounts.diagnostics.blockedGround+', занято: '+shot.referenceForegroundCounts.diagnostics.occupied+', перекрытие: '+shot.referenceForegroundCounts.diagnostics.blockedSubjects:''):'PHOTO V3 · обычный захват';host.append(tag);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
+ card.querySelector('[data-preview-frame]').onclick=()=>{try{const s=frameSettings(),shot=captureFramedR277(s.precision,s),img=document.createElement('img');img.src=shot.image;img.style.cssText='width:100%;display:block;border-radius:8px';let host=card.querySelector('[data-preview-image]');if(!host){host=document.createElement('div');host.dataset.previewImage='';card.querySelector('[data-preview-frame]').after(host);}host.replaceChildren(img);const tag=document.createElement('small');tag.textContent=shot.referenceLab?'HOUSE11 LAB R5 · передний план: '+shot.referenceForegroundCounts.shrubs+' кустов / '+shot.referenceForegroundCounts.branches+' ветвей · '+shot.referencePipeline+(shot.referenceForegroundCounts.diagnostics?' · проверено мест: '+shot.referenceForegroundCounts.diagnostics.groundCandidates+', грунт: '+shot.referenceForegroundCounts.diagnostics.blockedGround+', занято: '+shot.referenceForegroundCounts.diagnostics.occupied+', перекрытие: '+shot.referenceForegroundCounts.diagnostics.blockedSubjects:''):'PHOTO V3 · обычный захват';host.append(tag);card.querySelector('[data-info]').textContent='Исходник для AI: '+shot.width+' × '+shot.height+' px · '+s.aspect+' · высота камеры '+shot.cameraMeta.cameraHeightAboveGroundM.toFixed(2)+' м. '+(s.fitHouse&&!shot.cameraMeta.houseFits?'Дом не полностью входит без перемещения камеры. ':'')+'Платный запрос не отправлен.';}catch(e){card.querySelector('[data-info]').textContent=e.message;}};
  card.querySelector('[data-ai]').onclick=()=>{const settings=frameSettings();const precise=mode.value==='precision';$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,precise,settings);};
  const dryBtn=document.createElement('button');dryBtn.textContent='Показать итоговый промт · бесплатно';dryBtn.disabled=unavailable||aiRenderActive;dryBtn.onclick=()=>{const settings=frameSettings();$('#aiRenderModel').value='nano-banana-2.1';closeRenderMenuR75();renderAi(null,settings.precision,settings,true);};card.querySelector('[data-ai]').before(dryBtn);
  if(pid===IOWA_ID){const compare=document.createElement('button');compare.textContent='Сравнить V3 / House 11 · бесплатно';compare.style.cssText='min-height:44px;border:1px solid #bca17b';compare.disabled=unavailable||aiRenderActive;compare.onclick=()=>{try{
@@ -2302,7 +2344,7 @@ function applyLandscapeLightR9(p){
 function openLandscapeLightR9(){openLandscapePresets({getMode:landscapeLightModeR9,setMode:landscapeSetLightR9,apply:applyLandscapeLightR9,manual:()=>{activateMobilePanel('scene');setSceneClimateTab('sun');setSceneClimateOpen(true)}})}
 function setupAtelierP47(){
  const lightBtn=document.createElement('button');lightBtn.type='button';lightBtn.textContent='Свет · 28 пресетов';lightBtn.onclick=()=>openLandscapeLightR9();$('#sceneClimatePanel').prepend(lightBtn);
- const build=document.createElement('small');build.textContent=referenceLabDefault()?'HOUSE11 LAB · R4':'PHOTO V3 · R4';build.title='House11 botanical / 28 presets';build.style.cssText='display:block;font-size:9px;color:#c9b18d;letter-spacing:.06em;line-height:1.2';document.querySelector('#formaBrandThemeR254 .brand')?.append(build);
+ const build=document.createElement('small');build.textContent=referenceLabDefault()?'HOUSE11 LAB · R5':'PHOTO V3 · R5';build.title='House11 botanical / 28 presets';build.style.cssText='display:block;font-size:9px;color:#c9b18d;letter-spacing:.06em;line-height:1.2';document.querySelector('#formaBrandThemeR254 .brand')?.append(build);
  for(const e of ['input','change'])document.addEventListener(e,ev=>{if(ev.isTrusted&&/^(quick(Time|Season|Weather|Sun|GlobalFill|Cloud|AerialHaze|Night)|time$|season$|weather$|sun(Azimuth|Elevation|Strength|Softness)$|globalFill$|cloud|aerialHaze$|nightGlow$)/i.test(ev.target?.id||''))landscapeSetLightR9('manual')},true);
  if(pid===IOWA_ID){const b=document.createElement('button');b.dataset.p47Action='formaMediaOpenV1';b.textContent='10 сохранённых камер';document.querySelector('#atelierMoreP47 .p47-grid')?.prepend(b);}
  const body=document.body,nav=$('#atelierNavP47'),more=$('#atelierMoreP47'),left=$('#left');
@@ -6521,63 +6563,56 @@ function stopMaterializationR291(){if(formaMaterializationFrameR291){cancelAnima
 function startMaterializationR291(){
  stopMaterializationR291();
  const overlay=$('#aiProgress'),c=$('#formaMaterializationR291'),g=c?.getContext('2d');if(!g||overlay.hidden)return;
- const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const mode=$('#formaSoftMotion').value,reduce=mode==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
  formaMaterializationStartR291=performance.now();let last=-Infinity;
- // R303: restrained platinum dot matrix. One broad elliptical light field, no gold, blue, scan lines or dust.
- const palette=Array.from({length:32},(_,i)=>{const q=i/31;return 'rgb('+Math.round(48+183*q)+','+Math.round(48+179*q)+','+Math.round(49+173*q)+')';});
  function frame(now){
   formaMaterializationFrameR291=0;
-  if(overlay.hidden||overlay.dataset.stage==='failed'||!aiRenderActive)return;
+  if(overlay.hidden||['failed','completed'].includes(overlay.dataset.stage)||!aiRenderActive)return;
   if(!reduce)formaMaterializationFrameR291=requestAnimationFrame(frame);
-  if(!reduce&&now-last<33)return;last=now;
-  const ow=overlay.clientWidth,oh=overlay.clientHeight;if(!ow||!oh)return;
-  const source=canvas.getBoundingClientRect();
-  const ratio=Number(overlay.dataset.frameRatio)||source.width/Math.max(1,source.height)||16/9;
-  const margin=ow<600?24:56,maxW=Math.max(1,ow-margin*2),maxH=Math.max(1,oh-margin*2);
-  const w=Math.min(maxW,maxH*ratio),h=w/ratio,d=Math.min(window.devicePixelRatio||1,1.5);
-  c.style.left=(ow-w)/2+'px';c.style.top=(oh-h)/2+'px';c.style.width=w+'px';c.style.height=h+'px';
-  const cw=Math.max(1,Math.round(w*d)),ch=Math.max(1,Math.round(h*d));
-  if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
-  g.setTransform(d,0,0,d,0,0);g.fillStyle='#141416';g.fillRect(0,0,w,h);
-  const t=reduce?1.2:(now-formaMaterializationStartR291)/1000;
-  const angle=t*Math.PI*2/11;
-  const cx=.5+.32*Math.sin(angle),cy=.5+.27*Math.sin(angle+.85);
-  const step=Math.max(12,Math.min(25,Math.min(w,h)/24));
-  const nx=Math.max(1,Math.floor(w/step)),ny=Math.max(1,Math.floor(h/step));
-  const ox=(w-(nx-1)*step)/2,oy=(h-(ny-1)*step)/2;
-  const buckets=Array.from({length:32},()=>[]);
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-   const x=ox+i*step,y=oy+j*step;
-   const dx=(x/w-cx)/.33,dy=(y/h-cy)/.38;
-   const q=Math.exp(-1.65*(dx*dx+dy*dy));
-   const edge=Math.min(1,(i+1)/2,(nx-i)/2,(j+1)/2,(ny-j)/2);
-   const lift=q*edge,shade=Math.min(31,Math.round(31*Math.pow(lift,.78)));
-   const r=step*(.058+.205*Math.pow(lift,.82));
-   buckets[shade].push([x,y-step*.075*lift,r]);
-  }
-  for(let k=0;k<buckets.length;k++){
-   if(!buckets[k].length)continue;
-   g.fillStyle=palette[k];g.beginPath();
-   for(const [x,y,r] of buckets[k]){g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2);}
-   g.fill();
+  if(now-last<67)return;last=now;
+  const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,1.5);if(!w||!h)return;
+  const cw=Math.round(w*d),ch=Math.round(h*d);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const t=reduce?0:(now-formaMaterializationStartR291)/1000*Math.PI*2/(mode==='normal'?12:16);
+  for(let j=0;j<8;j++)for(let i=0;i<29;i++){
+   const x=(i+.5)*w/29,y=(j+.5)*h/8,edge=Math.sin(Math.PI*(i+.5)/29);
+   const q=Math.exp(-Math.pow((j-3.5-Math.sin(i*.29-t)*1.7)/2.0,2))*edge;
+   g.fillStyle='rgba(184,170,147,'+(.09+.40*q)+')';g.beginPath();g.arc(x,y,.55+1.25*q,0,Math.PI*2);g.fill();
   }
  }
  formaMaterializationFrameR291=requestAnimationFrame(frame);
 }
 function showAiPercent(){/* R291: no fabricated progress percentages. */}
+let aiClockR335=0,aiStartedR335=0,aiStageStartedR335=0;
+const formaSoftHistoryKey='forma-render-duration-r36-v1';
+let formaSoftSamples=[],formaSoftEstimate=0,formaSoftSampleKey='';
+function softFormatR36(ms){const n=Math.max(0,Math.floor(ms/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function softReadR36(){try{const all=JSON.parse(localStorage.getItem(formaSoftHistoryKey)||'{}');return Array.isArray(all[formaSoftSampleKey])?all[formaSoftSampleKey].filter(n=>Number.isFinite(n)&&n>0):[]}catch{return []}}
+function softRecordR36(){const ms=performance.now()-aiStartedR335;if(!formaSoftSampleKey||ms<1000)return;try{const all=JSON.parse(localStorage.getItem(formaSoftHistoryKey)||'{}');all[formaSoftSampleKey]=[...softReadR36(),ms].slice(-12);localStorage.setItem(formaSoftHistoryKey,JSON.stringify(all))}catch{}}
+function tickAiClockR335(){const now=performance.now(),elapsed=Math.max(0,now-aiStartedR335),stage=$('#aiProgress').dataset.stage,complete=stage==='completed',failed=stage==='failed';
+ $('#formaSoftElapsed').textContent=softFormatR36(elapsed);$('#aiProgressClockR335').textContent='Текущий этап · '+softFormatR36(now-aiStageStartedR335);
+ const known=formaSoftEstimate>0,over=known&&elapsed>=formaSoftEstimate,remain=Math.max(0,formaSoftEstimate-elapsed);
+ const label=complete?'00:00':failed?'—':!known?'—':over?'Уточняется':'≈ '+softFormatR36(remain);
+ $('#formaSoftRemain').textContent=label;$('#formaSoftEstimate').textContent=complete?'Готово':failed?'Проверьте статус':!known?'Пока нет истории':over?'Дольше обычного':'Оценка всего · '+softFormatR36(formaSoftEstimate);
+ $('#formaSoftTrack').style.setProperty('--forma-time',(complete?100:known?Math.min(95,elapsed/formaSoftEstimate*100):0)+'%');
+ $('#aiResumeR336').textContent='Рендер · '+softFormatR36(elapsed)+(known&&!over&&!failed?' / '+label:'')+' · открыть';
+}
+$('#formaSoftMotion').addEventListener('change',startMaterializationR291);
 function resetAiProgress(aspect='auto'){
+ clearInterval(aiClockR335);aiStartedR335=aiStageStartedR335=performance.now();tickAiClockR335();aiClockR335=setInterval(tickAiClockR335,1000);
  const overlay=$('#aiProgress'),parts=String(aspect).split(':').map(Number);
  overlay.dataset.frameRatio=parts.length===2&&parts.every(v=>Number.isFinite(v)&&v>0)?String(parts[0]/parts[1]):'';
- overlay.dataset.stage='preparing';
+ overlay.dataset.stage='preparing';$('#aiJobR336').textContent='Платный запрос ещё не отправлен';$('#aiResumeR336').hidden=true;
  renderCleanR293(true);
  startMaterializationR291();
 }
 function setAiProgress(stage,message){
+ if($('#aiProgress').dataset.stage!==stage)aiStageStartedR335=performance.now();
  $('#aiProgress').dataset.stage=stage;
- $('#aiProgressDetail').textContent=message;
- if(stage==='failed'||stage==='completed')stopMaterializationR291();
+ $('#aiProgressDetail').textContent=message;const names={preparing:'ПОДГОТОВКА / ПРОВЕРКА', 'loading-models':'ЗАГРУЗКА МОДЕЛЕЙ',capturing:'ЗАХВАТ 3D-КАДРА',checking:'ПРОВЕРКА КАДРА',queued:'ОЧЕРЕДЬ',submitting:'ОТПРАВКА',running:'ГЕНЕРАЦИЯ AI',recovering:'ВОССТАНОВЛЕНИЕ СВЯЗИ',completed:'ПОЛУЧЕНИЕ РЕЗУЛЬТАТА',failed:'ОШИБКА / ПРОВЕРКА ЗАДАНИЯ'};$('#aiStageR336').textContent=names[stage]||stage; if(stage==='submitting')$('#aiJobR336').textContent='Отправка началась · подтверждение ещё не получено';if(stage==='failed')$('#aiJobR336').textContent='Смотрите сообщение выше. Не запускайте повтор без проверки.';tickAiClockR335();
+ if(stage==='failed'||stage==='completed'){stopMaterializationR291();clearInterval(aiClockR335);}
 }
-new MutationObserver(()=>{if($('#aiProgress').hidden){stopMaterializationR291();renderCleanR293(false);}}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if($('#aiProgress').hidden){stopMaterializationR291();renderCleanR293(false);$('#aiResumeR336').hidden=!aiRenderActive;}else{$('#aiResumeR336').hidden=true;}}).observe($('#aiProgress'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('forma:render-job-status',event=>{
  if(!aiRenderActive)return;
  const state=event.detail||{};
@@ -6919,7 +6954,7 @@ function authoredBuildingFinishR36142(input,premium=false){
  if(premium){
   const compact=rows.map(b=>({building:b.building,materials:b.materials.map(m=>({name:m.name,color:m.color,surfaces:m.surfaces})).filter(m=>m.name||m.surfaces.length).slice(0,45)}));
   const edited=extPassportR373().filter(b=>b.finishes?.length||b.parts?.length);
-  return ['AUTHORED FINISH DATA (descriptive; visible RGB takes priority): '+JSON.stringify(compact).slice(0,6500),edited.length?'USER-EDITED FINISHES AND COMPONENTS: '+JSON.stringify(edited).slice(0,8500):'',fixtures].filter(Boolean).join('\n\n');
+  return ['AUTHORED FINISH DATA (base-color swatches before lighting; retain each named surface assignment, not its shaded RGB tone; ignore placeholder plant data): '+JSON.stringify(compact).slice(0,6500),edited.length?'USER-EDITED FINISHES AND COMPONENTS: '+JSON.stringify(edited).slice(0,8500):'',fixtures].filter(Boolean).join('\n\n');
  }
  return ['ARCHITECTURAL MATERIAL AND CAMERA LOCK — mandatory for general and close-up frames. Image 1 and the authored materials below are authoritative. Preserve exact material family, original color, grain direction, cladding profile, seams, joints, thicknesses, glazing, trim and hardware; no substitution, recoloring, added furniture, decorative fixtures, or invented wood panels. A dark painted or metal surface must not turn into stained wood. Keep matte and satin finishes matte and satin; rain creates physically plausible droplets and thin water films on exposed surfaces only, never a glossy varnish or change of underlying material. Preserve selected lighting, fixture on/off, temperature, intensity, shadows, and existing weather; no exposure or color-grade change that alters the material identity. Exact camera position, orientation, lens, crop and object scale: no reframing, zoom, perspective shift, added background or macro blur. Improve only realistic microtexture and optics. Material swatches are base colors before scene lighting; do not flatten or repaint textured surfaces.',
  'BUILDING SETTINGS: '+JSON.stringify(specs).slice(0,10000),
@@ -6946,7 +6981,7 @@ async function renderAi(series=null,precision=null,settings=null,dryPhoto=false)
  if(aiRenderActive||btn.disabled||(!dryPhoto&&!series&&!confirm('Создать фотореалистичный рендер именно этого 3D-ракурса через '+(model==='nano-banana-2.1'?'Фотографический':'Сбалансированный')+'? '+(settings?'Разрешение '+settings.resolution+' · формат '+settings.aspect+' · '+(precision?'точный':'стандартный')+'. ':'')+'Один запуск расходует платный запрос. Ориентир CoreInfra 4,44–24,68 ₽; точная стоимость после ответа. Геометрия и исходная 3D-модель не изменятся.')))return;
  aiRenderActive=true;btn.disabled=true;
  $('#aiResult').hidden=true;$('#aiProgress').hidden=false;
- resetAiProgress(settings?.aspect||'auto');
+ formaSoftSampleKey=JSON.stringify([model,settings?.resolution||'default',settings?.aspect||'auto',precision]);formaSoftSamples=softReadR36().sort((a,b)=>a-b);formaSoftEstimate=formaSoftSamples.length?formaSoftSamples[Math.floor(formaSoftSamples.length/2)]:0;resetAiProgress(settings?.aspect||'auto');
  setAiProgress('preparing',series?'Кадр '+series.label:'Готовим фотореалистичный рендер текущего ракурса…');
  status('AI-рендер: подготовка исходной 3D-сцены и запрос в очередь…');
  let dispatchedR363=false,fatalR363=false,billingUnknownR363=false;
@@ -7066,11 +7101,11 @@ async function renderAi(series=null,precision=null,settings=null,dryPhoto=false)
    const natureContractR8=naturePrompt(sceneInfo.naturalEnvironment,sceneInfo);if(natureContractR8)p.prompt=natureContractR8+'\n\n'+p.prompt+'\n\n'+natureContractR8;}
    // The short R14 prompt previously bypassed R299/R306. Apply the real UI settings
    // before and after any photo-mode guidance, including Precision.
-   const weatherContract=authoredWeatherWaterR36141(sceneInfo);
+   const aPhoto=sceneInfo.atmosphere||{};const simpleDryPhoto=premiumPhoto&&aPhoto.season!=='winter'&&aPhoto.weather==='sunny'&&!sceneInfo.rivers?.length&&!sceneInfo.basins?.length&&!sceneInfo.liveAtmosphere?.storm;const weatherContract=simpleDryPhoto?'Selected season: '+aPhoto.season+'; time: '+aPhoto.time+'; clear dry weather. No rain, snow or invented lightning. Preserve actual authored water and light fixtures if visible.':authoredWeatherWaterR36141(sceneInfo);
    if(premiumPhoto){p.prompt=buildPremiumPrompt(sceneInfo,selectedPhoto,{weather:weatherContract,finish:authoredBuildingFinishR36142(sceneInfo,true)});}else{const authoredR36141=weatherContract+'\n\n'+authoredBuildingFinishR36142(sceneInfo);p.prompt=authoredR36141+'\n\n'+p.prompt+'\n\nFINAL AUTHOR SETTINGS — these override generic photographic guidance.\n'+authoredR36141;}
    if(dryPhoto){$('#aiProgress').hidden=true;const d=document.createElement('dialog');d.style.cssText='width:min(94vw,900px);max-height:85dvh;overflow:auto;background:#24282a;color:#eee;border:1px solid #706655;border-radius:12px;padding:16px';const h=document.createElement('h3');h.textContent='Итоговый промт · без списания';const b=document.createElement('button');b.textContent='Закрыть';b.onclick=()=>d.close();const im=document.createElement('img');im.src=p.image;im.style.cssText='width:100%;display:block;margin:12px 0';const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';pre.textContent=p.prompt;d.append(h,b,im,pre);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();status('Промт собран локально · платный запрос не отправлен');return;}
    dispatchedR363=true;billingUnknownR363=true;
-   const traceR11={build:premiumPhoto?(captured.referenceLab?'HOUSE11 REFERENCE LAB R4 · ROOF LOCK':'FORMA PREMIUM PHOTO V3 · HOUSE11 BOTANICAL'):'PHOTO R14 · R36.14.2 WATER / WEATHER / MATERIALS',mode:precision?'Precision':premiumPhoto?'Premium':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:premiumPhoto?(captured.referenceLab?'HOUSE11 REFERENCE LAB R5 · PHOTO / FINISH LOCK':'FORMA PREMIUM PHOTO V3 · HOUSE11 BOTANICAL'):'PHOTO R14 · R36.14.2 WATER / WEATHER / MATERIALS',mode:precision?'Precision':premiumPhoto?'Premium':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
@@ -7100,6 +7135,7 @@ async function renderAi(series=null,precision=null,settings=null,dryPhoto=false)
   if(resultMeta)resultMeta.textContent=(precision?'FORMA Precision':modelName)+billing+' · '+(resultFile?resultFile.width+' × '+resultFile.height+' px · запрошено '+settings.resolution+' · ':'')+
    (aspectMismatch?'ВНИМАНИЕ: поставщик вернул другой формат (запрошено '+(settings?.aspect||'auto')+'). Исходный AI-файл сохранён без обрезки. ':'')+(incomplete?'ВНИМАНИЕ: AI вернул неполный/пустой низ кадра. Автоматический платный повтор отключён.':
     'Результат AI; размеры и координаты — только из 3D-модели.');
+  if(!incomplete)softRecordR36();
   setAiProgress('completed',incomplete?'Получен кадр с возможным дефектом композиции. Повторный платный запрос не запускался.':'Фотографический рендер получен от '+modelName+'.');
   showAiPercent(100,{estimated:false});
   $('#aiResultImage').src=url;$('#downloadAiResult').href=url;$('#downloadAiResult').download='FORMA-landscape-3d-ai.'+(url.startsWith('data:image/jpeg')?'jpg':url.startsWith('data:image/webp')?'webp':'png');
@@ -7112,7 +7148,7 @@ async function renderAi(series=null,precision=null,settings=null,dryPhoto=false)
   const message='Ошибка AI: '+reason+(billingUnknownR363?' · Списание не подтверждено. Проверьте историю CoreInfra. Повтор автоматически не отправлен.':(!dispatchedR363?' · Платный запрос не отправлен.':' · Повтор автоматически не отправлен.'));
   setAiProgress('failed',message);$('#aiProgress').hidden=!!series;status(message);
   if(series)return {error:message,billingUnknown:billingUnknownR363,fatal:fatalR363};
- }finally{aiRenderActive=false;btn.disabled=false;
+ }finally{aiRenderActive=false;btn.disabled=false;clearInterval(aiClockR335);$('#aiResumeR336').hidden=true;
   if(aiProgressTicker!==null){clearInterval(aiProgressTicker);aiProgressTicker=null}
  }
 }
@@ -7809,7 +7845,7 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  $('#formaPlanR347').querySelectorAll('[data-fp-format]').forEach(b=>b.onclick=()=>{planFormatR347=b.dataset.fpFormat;$('#pdfPaper').value=planFormatR347;$('#formaPlanR347').querySelectorAll('[data-fp-format]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)));refreshPlanR347();});
  $('#formaPlanDownloadR347').onclick=export3dPdf;
  $('#clearCustomHouse').onclick=()=>{const h=activeHouseTarget();if(!h.modelKey)return status('Вы уже используете встроенный 3D-стиль.');push();h.modelKey=null;save();rebuild();renderHouseLibrary();status('Возврат к 3D-стилю. Исходная модель остаётся в локальном хранилище.')};
- $('#screenshot').onclick=saveScreenshot;$('#renderAi').onclick=()=>renderAi();$('#aiProgressHide').onclick=()=>{$('#aiProgress').hidden=true};$('#closeAiResult').onclick=()=>{$('#aiResult').hidden=true};
+ $('#screenshot').onclick=saveScreenshot;$('#renderAi').onclick=()=>renderAi();$('#aiProgressHide').onclick=()=>{$('#aiProgress').hidden=true};$('#aiResumeR336').onclick=()=>{if(!aiRenderActive){$('#aiResumeR336').hidden=true;return;}$('#aiProgress').hidden=false;renderCleanR293(true);startMaterializationR291();};$('#aiHistoryR336').onclick=()=>{$('#aiProgress').hidden=true;renderCleanR293(false);openDurableHistoryR364();};$('#closeAiResult').onclick=()=>{$('#aiResult').hidden=true};
  $('#export3dPdf').onclick=openPlanR347;
  $('#sourceDrawing').onchange=e=>importUnderlay(e.target.files?.[0]);
  $('#underlayOpacity').onchange=()=>{if(underlayTexture)rebuild()};
