@@ -47,22 +47,29 @@ export function garlandLayout({width=8,depth=8,height=3,rise=2,overhang=.36,styl
 }
 const distance=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
 function sampledSegments(paths,spacing,cap){
- const samples=[],segments=[];
+ const samples=[],segments=[],normals=[],cableSpans=[];
  for(const path of paths){
   for(let i=1;i<path.length;i++){
    const a=path[i-1],b=path[i],length=distance(a,b);
    const steps=Math.max(1,Math.round(length/spacing));
    segments.push([a,b]);
+   const sideRun=Math.abs(b[2]-a[2])>Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);
+   const normal=sideRun?[Math.sign(a[0])||1,0,0]:[0,0,Math.sign(a[2])||1];
+   for(let j=0;j<steps;j++){
+    const at=t=>a.map((v,k)=>v+(b[k]-v)*t);
+    cableSpans.push([at(j/steps),at((j+1)/steps)]);
+   }
    for(let j=0;j<=steps;j++){
     if(samples.length>=cap)break;
     // avoid duplicating the corner fixture between adjacent slopes
     if(i>1&&j===0)continue;
     const t=j/steps;
     samples.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);
+    normals.push(normal);
    }
   }
  }
- return {samples,segments};
+ return {samples,segments,normals,cableSpans};
 }
 export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='barn',rise=2,overhang=.36,night=false}={}){
  const cfg=normalizeRoofGarland(building?.garland);
@@ -74,36 +81,89 @@ export function addRoofGarland(T,building,{width,depth,eave,roof='gable',style='
  const hue=cfg.temperature==='cool'?'#D7EEFF':'#FFAD3F';
  const pitch=cfg.type==='retro'?.63:cfg.type==='icicle'?.32:.24;
  const paths=garlandLayout({width,depth,height:eave,rise,overhang,roof,style,placement:cfg.placement});
- const {samples,segments}=sampledSegments(paths,pitch,340);
+ const {samples,normals,cableSpans}=sampledSegments(paths,pitch,340);
  if(!samples.length)return null;
- const wireMat=new T.LineBasicMaterial({color:0x343439});
- const wirePositions=[];
- for(const [a,b] of segments)wirePositions.push(...a,...b);
+ // R398: physical cable and mount hardware; preserve all bulb/light transforms.
+ const wireMat=new T.MeshStandardMaterial({color:'#292B2A',metalness:.05,roughness:.86});
+ const hardwareMat=new T.MeshStandardMaterial({color:'#252729',metalness:.38,roughness:.64});
+ const cablePieces=[];
+ const addCable=(a,b,radius)=>{if(distance(a,b)>.0001)cablePieces.push({a,b,radius});};
+ const retroCable=cfg.type==='retro';
+ const cableRadius=retroCable?.0045:.0028;
+ for(const [a,b] of cableSpans){
+  // Small sag between actual clips, not a long unsupported span.
+  const sag=Math.min(.012,distance(a,b)*.022);
+  let last=a;
+  for(let j=1;j<=4;j++){
+   const t=j/4,p=a.map((v,k)=>v+(b[k]-v)*t);
+   p[1]-=4*sag*t*(1-t);
+   addCable(last,p,cableRadius);last=p;
+  }
+ }
  const socketGeometry=new T.CylinderGeometry(cfg.type==='retro'?.028:.011,cfg.type==='retro'?.028:.011,
   cfg.type==='retro'?.065:.032,7);
  const socketMat=new T.MeshStandardMaterial({color:'#292B2A',metalness:.25,roughness:.65});
  const socket= new T.InstancedMesh(socketGeometry,socketMat,samples.length);
  const dummy=new T.Object3D();
  const maxDrop=cfg.type==='retro'?.15:.055;
+ const socketHeight=retroCable?.065:.032;
+ const mountGeo=new T.BoxGeometry(1,1,1);
+ const mounts=new T.InstancedMesh(mountGeo,hardwareMat,samples.length);
+ mounts.name='roof-garland-fascia-clips';
+ const glandGeo=new T.CylinderGeometry(1,1,1,8);
+ const glands=new T.InstancedMesh(glandGeo,wireMat,samples.length);
+ glands.name='roof-garland-socket-strain-relief';
+ const strapGeo=new T.BoxGeometry(1,1,1);
+ const straps=new T.InstancedMesh(strapGeo,hardwareMat,samples.length);
+ straps.name='roof-garland-cable-retaining-straps';
  for(let i=0;i<samples.length;i++){
-  const p=samples[i];dummy.position.set(p[0],p[1]-maxDrop*.4,p[2]);
-  dummy.updateMatrix();socket.setMatrixAt(i,dummy.matrix);
-  wirePositions.push(p[0],p[1],p[2],p[0],p[1]-maxDrop*.8,p[2]);
+  const p=samples[i],n=normals[i],socketY=p[1]-maxDrop*.4;
+  dummy.position.set(p[0],socketY,p[2]);
+  dummy.scale.set(1,1,1);dummy.updateMatrix();socket.setMatrixAt(i,dummy.matrix);
+  // On Alpha the closed roof cassette face lies 22 mm behind the front
+  // cable (6 mm behind side runs). A small clip bridges to the solid face.
+  const reach=n[2]!==0?.022:.006,clipDepth=reach+.014;
+  const clipWidth=retroCable?.032:.021;
+  dummy.position.set(p[0]-n[0]*reach*.5,p[1],p[2]-n[2]*reach*.5);
+  dummy.scale.set(n[0]?clipDepth:clipWidth,.026,n[2]?clipDepth:clipWidth);
+  dummy.updateMatrix();mounts.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(p[0]+n[0]*.003,p[1],p[2]+n[2]*.003);
+  dummy.scale.set(n[0]?.012:clipWidth*.66,.018,n[2]?.012:clipWidth*.66);
+  dummy.updateMatrix();straps.setMatrixAt(i,dummy.matrix);
+  const top=socketY+socketHeight*.5,gl=retroCable?.012:.005;
+  dummy.position.set(p[0],top+gl*.35,p[2]);
+  dummy.scale.set(retroCable?.009:.005,gl,retroCable?.009:.005);
+  dummy.updateMatrix();glands.setMatrixAt(i,dummy.matrix);
+  // Drop ends at the cable gland, never passes through socket or glass.
+  addCable(p,[p[0],top+gl*.65,p[2]],cableRadius);
  }
- socket.instanceMatrix.needsUpdate=true;group.add(socket);
+ socket.name='roof-garland-weatherproof-sockets';
+ for(const m of [socket,mounts,glands,straps]){m.instanceMatrix.needsUpdate=true;group.add(m);}
+ dummy.scale.set(1,1,1);
  const bulbs=[];
  if(cfg.type==='icicle'){
   // Individual short curtains suspended from the *existing* roof trim.
   // Staggered but deterministic: no animation needed to read as "дождик".
   samples.forEach((p,i)=>{
    const drop=.19+((i*7)%6)*.09,counts=2+((i*5)%3);
-   wirePositions.push(p[0],p[1]-.04,p[2],p[0],p[1]-drop,p[2]);
+   addCable([p[0],p[1]-.04,p[2]],[p[0],p[1]-drop,p[2]],cableRadius*.8);
    for(let j=1;j<=counts;j++)bulbs.push([p[0],p[1]-.04-drop*j/(counts+1),p[2]]);
   });
  }else samples.forEach(p=>bulbs.push([p[0],p[1]-maxDrop,p[2]]));
- const geometry=new T.BufferGeometry();
- geometry.setAttribute('position',new T.Float32BufferAttribute(wirePositions,3));
- const cables=new T.LineSegments(geometry,wireMat);cables.name='garland-attached-cables';group.add(cables);
+ const cableGeo=new T.CylinderGeometry(1,1,1,6);
+ const cables=new T.InstancedMesh(cableGeo,wireMat,cablePieces.length);
+ const up=new T.Vector3(0,1,0),direction=new T.Vector3();
+ for(let i=0;i<cablePieces.length;i++){
+  const {a,b,radius}=cablePieces[i];
+  direction.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+  const len=direction.length();
+  dummy.position.set((a[0]+b[0])*.5,(a[1]+b[1])*.5,(a[2]+b[2])*.5);
+  dummy.quaternion.setFromUnitVectors(up,direction.normalize());
+  dummy.scale.set(radius,len+.001,radius);dummy.updateMatrix();
+  cables.setMatrixAt(i,dummy.matrix);
+ }
+ cables.instanceMatrix.needsUpdate=true;cables.name='garland-attached-cables';group.add(cables);
+ dummy.quaternion.identity();dummy.scale.set(1,1,1);
  const retro=cfg.type==='retro';
  const bulbRadius=retro?.058:cfg.type==='icicle'?.014:.023;
  const bulbGeo=retro?new T.SphereGeometry(bulbRadius,8,6):new T.IcosahedronGeometry(bulbRadius,0);
@@ -149,5 +209,5 @@ export function roofGarlandPhotoContract(building){
  const color=g.temperature==='warm'?(g.type==='retro'?'Warm amber incandescent-style appearance, approximately 2200–2400 K.':'Warm white appearance, not cool blue.'):'Cool white appearance, not amber; retain the selected cool hue.';
  return 'R284 ROOF GARLAND FIXTURE IDENTITY — HARD LOCK: '+placement+' '+type+' '+color+
  ' Authored relative brightness '+g.brightness+'%. '+(g.brightness===0?'Bulbs are off; retain glass, sockets and cable with no glow. ':'Match the visible source on/off state and exposure; prevent clipping and excessive bloom from obscuring bulb shape. ')+
- ' Preserve actual roof structure, silhouette, windows and all fixture locations. No additional or detached light fixtures. Physical dimensions and spacing describe the existing model, not permission to resize or add fixtures. This fixture-specific identity takes priority over any generic lighting or glow instruction.';
+ ' MECHANICAL ATTACHMENT HARD LOCK: the dark main cable is fixed to the existing solid roof fascia / closed verge cassette by discrete small weatherproof clips, with only a slight natural sag between adjacent clips. Each visible socket has a short cable drop entering its upper strain-relief gland; the glass envelope seats in the lower socket. Every visible cable must be continuous to the actual roof-mounted main cable; no unexplained cable disappearing into empty space, unattached socket, giant pendant or unsupported hanging lamp. If the attachment falls outside the authored camera crop, do not reframe or invent a support. Preserve actual roof structure, silhouette, windows and all fixture locations. No additional or detached light fixtures. Physical dimensions and spacing describe the existing model, not permission to resize or add fixtures. This fixture-specific identity takes priority over any generic lighting or glow instruction.';
 }
