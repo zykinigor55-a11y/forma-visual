@@ -35,3 +35,66 @@ export function buildPremiumPrompt(info,opts={},authored={}){
  'Final result must read as a real premium residential architecture photograph. Exact architectural construction, original material assignments, fixture identity and site geometry are nonnegotiable; plant microgeometry and photographic shading are not. Preserve source aspect ratio.'
  ].filter(Boolean).join('\n\n');
 }
+
+// Iowa-only House11 adaptation R6. Other project photo prompts remain unchanged.
+export function buildIowaPremiumPrompt(info={},opts={},authored={}){
+ const o=normalizePhotoOptions(opts),a=info.atmosphere||{},s=info.solarAngles||{};
+ const profile=o.profile==='auto'?'mixed':o.profile;
+ const close=!!info.groundClose||(info.cameraHeightAboveGroundM!=null&&Number(info.cameraHeightAboveGroundM)<.65);
+ const anchors=Array.isArray(info.photoAnchors)?info.photoAnchors:[];
+ const vehicle=anchors.filter(x=>x.kind==='vehicle');
+ const winter=a.season==='winter',sunny=a.time==='day'&&a.weather==='sunny'&&!info.liveAtmosphere?.storm;
+ const p=info.cameraPosition||{};
+ // Known Iowa R4 saved camera positions; use only when near a saved camera.
+ const shots=[
+  [[9,1.25,23],'MAIN HERO: keep the whole building and any fully visible SUV at their original projected sizes and positions. The residence is the hero; establish depth with the existing side foliage, not enlarged foreground props.'],
+  [[-1.64,1,20.03],'FRONT ELEVATION: emphasize the dimensional entry recess, brick supports, canopy soffit and clean vertical lines. Do not flatten shadows or hide any visible openings.'],
+  [[-15.92,1,18.48],'LEFT FACADE: preserve the corner and exact layered roof/fascia profile; give brick and plaster their own realistic relief and lateral light.'],
+  [[15.92,1,-20.56],'GARDEN FACADE: maintain the exact architecture and garden sightlines, naturally layered planting and the existing path.'],
+  [[-14.1,1,-20.46],'PRIVATE GARDEN: keep the original planting rhythm and garden architecture, with fine natural leaf clusters and grounded shadows.'],
+  [[-3.2,1,21.2],'PATH AND ENTRY DETAIL: preserve step spacing and paving joints, fine mineral grain, crisp construction edges and the existing planting borders.'],
+  [[10.1,1.25,22.8],'CAR DETAIL: retain the actual SUV model, body geometry, wheels, orientation and full existing crop; emphasize optical reflections and real automotive surface detail.'],
+  [[11.1,1,9.5],'BOLLARD DETAIL: reproduce the exact fixture profile, cap, openings, metal finish and scale. Keep the original on/off state and show realistic coated metal, glass if present, and contact with the ground.'],
+  [[-10.1,1,1.7],'PLANTING AND BRICK DETAIL: resolve small leaves, hydrangea florets where present, individual brick grains and recessed mortar, never enlarge the plants or change masonry.'],
+  [[14.5,1,14.7],'GARDEN DETAIL: preserve the current lawn, planting and irrigation hardware. Visible spray only when irrigation is actually authored and visible or specifically required by the supplied weather/effects contract.']
+ ];
+ let shot='CUSTOM CAMERA: preserve the actual viewpoint, focal length, aspect, framing and existing occlusions. Use natural photographic depth appropriate to the supplied view.';
+ if([p.x,p.y,p.z].every(Number.isFinite)){
+  let best=1.0;for(const [q,t] of shots){const d=Math.hypot(p.x-q[0],p.y-q[1],p.z-q[2]);if(d<best){best=d;shot=t;}}
+ }
+ const names=new Set([...(info.objects||[]),...(info.extra3dObjects||[])].map(x=>String(x.catalogId||x.speciesLatin||x.type||'').toLowerCase()));
+ const visibleSpecies=[...names].join(' ');
+ const botany=[
+  [/oak|quercus/,'OAK: real coarse fissured gray-brown bark, forked irregular structural limbs and species-appropriate lobed leaves, layered leaf sprays, airy natural gaps; avoid identical spherical crowns.'],
+  [/maple|acer/,'MAPLE: thin branching twigs and naturally sized lobed leaves arranged in overlapping irregular layers, not flat polygon cards.'],
+  [/birch|betula/,'BIRCH: preserve slender trunk proportions and fine hanging branchlets, realistic pale bark with dark markings and small delicate leaves.'],
+  [/linden|tilia/,'LINDEN: individual small heart-shaped leaves and naturally layered rounded branching, not a solid green ball.'],
+  [/boxwood|buxus/,'BOXWOOD: dense clipped masses of tiny oval matte leaves, irregular fine surface edges, darker interior and grounded shadows below.'],
+  [/juniper/,'JUNIPER: low, fine needle or scale foliage in layered spreading branchlets, subtle natural green-gray variation.'],
+  [/hydrangea/,'HYDRANGEA: retain actual bloom color and bloom state; small individual florets form naturally irregular flower heads with veined leaves, not solid plastic spheres.'],
+  [/spirea|spiraea/,'SPIREA: fine branching sprays and small leaves; retain only actual visible flower clusters.'],
+  [/willow|salix/,'WILLOW: fine flexible twigs, naturally narrow leaves and airy layers, preserve the existing shrub habit.'],
+  [/pennisetum|miscanthus|grass-tuft|ornamental-grass/,'ORNAMENTAL GRASSES: slender individual arching blades, naturally layered clumps and fine seed heads only where already visible.'],
+  [/fern/,'FERNS: detailed tapering pinnate fronds, fine leaflet silhouettes and soft shaded overlaps.']
+ ].filter(([re])=>re.test(visibleSpecies)).map(([,t])=>t);
+ const lawn=info.lawnTemplate||{};
+ const blade=Number(lawn.bladeHeightM);
+ const lawnText=winter?'Preserve the actual snow coverage, dormant plants and visible ground. Do not turn snow into summer lawn or invent green foliage.':('LAWN: reconstruct visible real turf blade by blade, not the proxy texture. '+(lawn.visible!==false&&Number.isFinite(blade)&&blade>0?'Respect authored grass height about '+Math.round(blade*1000)+' mm and lawn type '+String(lawn.profile||'as selected')+'. ':'Respect existing lawn type, height and coverage. ')+'Vary blade angle, length and subtle olive tones, with fine overlapping shadows, matte surfaces and believable rooting. Retain existing mowing marks only if present; no artificial shine, repeating carpet or invented bare patches.');
+ const solar=[['azimuth',s.azimuth],['elevation',s.elevation],['strength',s.strength],['softness',s.softness]].filter(([,v])=>v!=null&&Number.isFinite(Number(v))).map(([k,v])=>k+' '+Number(v)).join(', ');
+ const lighting=sunny?'Reconstruct coherent natural directional sunlight, physically credible soft-edged cast shadows and indirect sky/ground bounce. Let illuminated facade planes contrast with deep but readable shadows under the projecting canopy, recessed entrance, eaves and existing crowns. Existing leaves create fine irregular dappled shadows on actual receiving surfaces. No flat ambient wash, no painted AO lines; do not rotate the sun.': 'Reconstruct the selected time, season and weather faithfully. Use physically plausible diffuse sky, indirect light and contact shadows. At night or blue hour no direct daylight; in overcast conditions no invented hard sun. Keep fixture state and all authored effects. Never replace selected atmosphere with generic summer daylight.';
+ const composition=close||o.composition==='standard'?'Preserve the exact intentional crop, including clipped leaves; do not introduce new framing branches.': 'Use the actual near-edge branches and low shrubs as a darker, dimensional foreground; naturally resolve individual leaves and keep the house and any visible vehicle clear. Midground architecture stays sharp, distant wooded layers have gently reduced contrast and saturation; no added trees or invented occlusions. '+(o.composition==='hero'?'Favor a quiet editorial hero image with the house dominant, not a dramatic invented scene.':'Maintain the existing deep layered garden view.');
+ const car=vehicle.length?'VISIBLE VEHICLE: reconstruct the real production appearance of the exact source SUV (Range Rover Vogue where identified), preserving wheelbase, body shape, trim, wheel design, paint color, parking position, orientation and projected size. Show plausible clearcoat reflections of the actual sky and vegetation, correct curved glazing, dark rubber tire microtexture, grounded tire contact shadows and believable wheel materials. '+(o.vehicle==='hero'?'Give automotive finish and reflections extra photographic attention.':o.vehicle==='neutral'?'Keep the car secondary to the house.':'Integrate the car naturally into the scene.')+' Never crop or move a fully visible vehicle.':'If a vehicle is visible in the source reconstruct only that vehicle; never add one to an empty view.';
+ return [
+  'FORMA IOWA PHOTO R6 — House11 photographic reconstruction, adapted to the exact Iowa source image. Produce a genuine premium architectural photograph, never a polished CG illustration. Source RGB is authoritative for visible composition and geometry, not for polygonal microgeometry or simplified shading.',
+  'FIXED ARCHITECTURE: retain the exact stepped contemporary volumes, projecting canopy, roof outline and pitch, all fascia/soffit layers and thicknesses, columns, masonry piers, recessed entrance, glazing, door and window divisions, steps, fence, paving geometry and fixture identity. Preserve original camera, lens, perspective, crop and aspect. No redesign, extra architecture, changed roof construction, new cladding seams or added site objects. Never repaint the existing roof edge or replace light fixture designs.',
+  'MATERIAL FIDELITY: '+(guidance[profile]||guidance.mixed)+' Apply this guidance ONLY to materials actually present; the current source and authored finish data override assumptions. Keep distinct brick, plaster, concrete, coated metal, glass and paving surfaces in their original places and base colors. Real fired-brick microrelief and fine recessed mortar, subtle mineral plaster grain, fine concrete texture and physically plausible painted-metal edges only where those materials exist. Preserve smooth surfaces where smooth; do not turn metal into wood, spread brick onto plaster or add fake weathering. Preserve original dark/light fascia layers separately. Neutral white balance, no recoloring.',
+  'SITE DETAILS: preserve individual paving shapes, widths, joint layout, existing wear and material color; realistic tiny joint shadows. Existing garden lights retain exact body/cap/optical slots, dimensions, material and location, with true painted-metal or glass optics only where present. No extra lamp glow or switched-on daylight fixtures unless authored. Keep the actual fence construction and planting positions.',
+  'BOTANICAL RECONSTRUCTION: the source trees, branches, grass and shrub meshes are proxies, not final textures. Retain species, trunks, roots, approximate canopy extents and all existing object placements; reconstruct only visible plants with natural secondary branching, species-appropriate leaf sizes, fine translucent edges and overlapping shadows. Eliminate polygonal leaves, waxy oversized leaf cards, repeated crown silhouettes and hard synthetic green shine. '+(winter?'Use the selected winter dormancy and actual snow on branches; no summer foliage.': 'Use the selected seasonal leaf and bloom state. '+botany.join(' ')),
+  lawnText,
+  'COMPOSITION AND OPTICS: '+composition+' '+shot+' Real full-frame architectural photography, corrected optics and natural depth of field. Keep construction detail and main subject legible; gentle near-edge or distant softness only when optically motivated. No exaggerated bokeh, oversharpening, vignette or fake HDR.',
+  car,
+  'LIGHT AND EXPOSURE: '+lighting+(solar?' Authored solar settings: '+solar+'.':'')+(info.referenceCapture==='HOUSE11-LAB'&&sunny?' Retain the actual House11 reference capture light direction and shaded-foreground tonal separation.':'')+' Protected highlights, subtle film-like highlight rolloff, readable shadow detail, restrained neutral natural color, no increased saturation, no orange cast unless the selected atmosphere requires it.',
+  authored.finish||'',authored.weather||'',
+  'FINAL PRIORITY: authored materials, atmosphere, light states, geometry and source camera are authoritative. Reconstruct realistic botanical microgeometry, physical shading and material optics without introducing unseen objects, altering architecture, changing material colors, widening the frame or copying CGI leaf polygons. Return the original aspect and composition.'
+ ].filter(Boolean).join('\n\n');
+}
