@@ -13,6 +13,6 @@ btn.onclick=async()=>{btn.disabled=true;try{
  const data={[key]:p,['forma-landscape-3d-extra-v1-'+pid]:d.extra||[],['forma-landscape-3d-terrain-v1-'+pid]:d.terrain?.values||[],['forma-landscape-3d-sun-v1-'+pid]:{time:'day',settings:d.solar||d.cameras[0].solar},['forma-landscape-3d-sun-v1-'+pid+'-sakura-light-r257']:'1',['forma-landscape-3d-atmosphere-v1-'+pid]:d.ambient,[key+':media-v1']:d.cameras,[key+':saved-view-r36']:d.cameras[0],[key+':iowa-r3']:'1',[key+':iowa-camera-r4']:'1'};
  for(const [k,v] of Object.entries(data))localStorage.setItem(k,JSON.stringify(v));
  localStorage.removeItem(key+':lifestyle-r5');seedIowaLifestyle(p,d.extra||[],key);localStorage.removeItem(key+':vehicle-r8');localStorage.removeItem(key+':iowa-frame-r8');localStorage.removeItem(key+':iowa-garden-r6');seedIowaVehicle(p,d.extra||[],key);enrichIowaGarden(p,key);localStorage.removeItem(key+':iowa-panorama-r7');seedIowaPanorama(p,key);
- location.assign('./forma-landscape-3d.html?pid='+pid+'&direct=1&house11Lab=1&v=iowa-photo-r10-36147');
+ location.assign('./forma-landscape-3d.html?pid='+pid+'&direct=1&house11Lab=1&v=iowa-photo-r11-36148');
  }catch(e){status.textContent=e.message}finally{btn.disabled=false}};
 </script></body></html>

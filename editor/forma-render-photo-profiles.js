@@ -153,3 +153,46 @@ export function buildIowaEditorialPhotoR10(info={},opts={},authored={}){
  ].join('\n\n');
  return original+'\n\n'+art;
 }
+
+// R11: semantic botanical control with complete photographic regeneration; R10 remains intact.
+function iowaVisiblePlantPassportR11(info={}){
+ const names={poplar:'Lombardy poplar (Populus nigra Italica)','willow-nana':'dwarf purple willow Nana (Salix purpurea Nana)',oak:'oak (Quercus)',birch:'birch (Betula)',maple:'maple (Acer)',linden:'linden (Tilia)',boxwood:'boxwood (Buxus sempervirens)',juniper:'juniper (Juniperus)',hydrangea:'panicle hydrangea (Hydrangea paniculata)',spirea:'spirea (Spiraea)',pennisetum:'ornamental fountain grass (Pennisetum)',aspen:'European aspen (Populus tremula)'};
+ const groups=new Map(),seen=new Set();
+ const clean=v=>String(v||'').replace(/[^\p{L}\p{N} .,'()_-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,100);
+ const number=v=>v!=null&&v!==''&&Number.isFinite(Number(v));
+ const fmt=v=>number(v)?Math.round(Number(v)):'?';
+ const clip=v=>number(v)?Math.round(Math.min(100,Math.max(0,Number(v)))):'?';
+ for(const a of Array.isArray(info.photoAnchors)?info.photoAnchors:[]){
+  if(!['tree','shrub','plant','ornamental-grass'].includes(a.kind)||a.id&&seen.has(a.id))continue;
+  if(![a.left,a.top,a.right,a.bottom].every(number))continue;
+  if(a.right<0||a.left>100||a.bottom<0||a.top>100)continue;
+  if(a.id)seen.add(a.id);
+  const label=clean(a.speciesLatin)||names[a.catalogId]||clean(a.label)||clean(a.catalogId)||'unidentified existing plant';
+  const bounds=[a.left,a.top,a.right,a.bottom].map(clip).join(',');
+  const dimensions=fmt(a.heightCm)+'x'+fmt(a.diameterCm);
+  const fragment=a.fragmentOnly||a.rootInFrame===false;
+  const root=fragment?'edge fragment, keep root off-frame':number(a.rootX)&&number(a.rootY)?'root '+fmt(a.rootX)+','+fmt(a.rootY):'root follows source';
+  const row='['+bounds+'; '+dimensions+'; '+root+']';
+  if(!groups.has(label))groups.set(label,[]);groups.get(label).push(row);
+ }
+ return {count:[...groups.values()].reduce((n,v)=>n+v.length,0),text:[...groups].map(([k,v])=>k+': '+v.join(' ')).join('\n')};
+}
+export function buildIowaPhotographicIdentityR11(info={},opts={},authored={}){
+ const a=info.atmosphere||{},winter=a.season==='winter',sunny=a.weather==='sunny'&&a.time==='day'&&!info.liveAtmosphere?.storm;
+ const old=buildIowaEditorialPhotoR10(info,opts,authored);
+ const passport=iowaVisiblePlantPassportR11(info);
+ const lines=old.split('\n\n').map(p=>{
+  if(p.startsWith('IOWA PHOTO R10'))return p.replace(/^IOWA PHOTO R10 — R14 EDITORIAL GARDEN\./,'IOWA PHOTO R11 — TRUE PHOTOGRAPH / BOTANICAL IDENTITY.');
+  if(p.startsWith('LANDSCAPE —'))return 'LANDSCAPE — PHOTO RECONSTRUCTION, NOT A CGI RETOUCH: completely redraw every existing visible tree, shrub, grass tuft and groundcover as a real photographed specimen of the same species and cultivar. Preserve the planted root location, approximate overall height and crown width, growth habit and scene scale; retain the same arrangement of plants. The source mesh is only a placement guide, not a shape, material or texture to copy. Replace every polygon, leaf card, procedural branch, artificial grass texture and plastic surface with organic branching, real leaf morphology and subtle natural irregularity. Redraw the entire plant, not just its surface. '+(winter?'Respect actual dormant branching, evergreen species and the selected snow/ground state.':'Use species-correct leaves, twig structure, crown volume, natural density, fine turf blades and authentic seasonal flowering.')+' No species substitutions or invented on-site plants. Do not alter paths or the planting layout.';
+  if(p.startsWith('ART DIRECTION —'))return 'ART DIRECTION — premium landscape architecture: achieve the quality of a professionally photographed private garden through authentic botanical detail, elegant light, believable material response and natural depth, rather than by redesigning the planted scheme. Maintain the original camera, house, vehicle, site construction and selected weather. Restrained natural color.';
+  if(p.startsWith('FOREGROUND DEPTH:'))return 'FOREGROUND DEPTH: completely regenerate the existing edge trunks, cropped branches and low foreground shrubs as real organic botanical subjects. Keep their approximate screen position, size, directional sweep and crop, not their polygon contours. An off-frame root stays outside the frame; do not grow a new whole tree from a visible fragment. Retain the shaded, airy foreground and open central view. Do not add extra framing trees or hide the building, car, entrance or paths. The closest foliage may be naturally slightly softer than the house, without artificial heavy blur.';
+  if(p.startsWith('GARDEN DETAIL:'))return 'GARDEN DETAIL: reconstruct the actual planted groups with the correct named species and cultivar, real fine foliage, natural overlapping stems and grounded shadows. Rebuild the existing lawn as real turf of the selected type and scale, subtle natural tonal and blade variation, not a uniform texture. Preserve bed boundaries, paths and planted positions. Do not add or relocate plants on the plot.';
+  if(p.startsWith('WINTER GARDEN:'))return 'WINTER GARDEN: preserve the existing plant identities and placement while regenerating dormant branching, evergreen foliage and the selected snow state. Do not add summer leaves, blooms or green turf.';
+  return p;
+ });
+ lines.push('IMAGE CONTROL: keep the original camera perspective, framing, architecture, material colors, object placement and approximate plant footprint. Control refers to semantic identity, placement and scale, not pixel-for-pixel copying of render silhouettes. Photographic reconstruction of the whole image is required. The distant PNG forest is exempt from individual plant placement control: regenerate it completely as natural layered woodland.');
+ if(passport.count)lines.push('VISIBLE PLANT PASSPORT — '+passport.count+' known visible specimens or clipped fragments. This is a placement and species reference only, never draw labels, boxes or numbers in the image. Each entry gives [visible frame bounds left,top,right,bottom in percent; height x crown width in cm; root position in frame percent or cropped fragment]. Bounds are approximate visual envelopes, not contours to trace. Maintain each listed species, location and scale while fully rebuilding the real plant. If a crop overlaps other plants, preserve the visible composition. Unlisted plants already visible in the source should also be photorealistically rebuilt in place; do not guess their species if unclear.\n'+passport.text);
+ else lines.push('No reliable named plant anchors are available for this view. Use the visible source for species where identifiable, placement, scale and crop; do not guess a different species or add unseen vegetation.');
+ if(sunny)lines.push('FINAL PHOTOGRAPHIC INTENT: shaded near-camera foliage, naturally lit house and middle ground, softly receding real woodland, coherent natural sunlight and believable neutral exposure. Look like a real premium architectural photograph, not a rendered image.');
+ return lines.join('\n\n');
+}
