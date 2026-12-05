@@ -1,20 +1,20 @@
 // IOWA R4: 5 full-house and 5 detail shots at 1m; keep R3 landscape migration.
 export const IOWA_ID='iowa-premium-garden-r1';
-const solar={azimuth:236,elevation:37,strength:1.28,softness:1.65};
-const ambient={globalFill:32,clouds:18,cloudDensity:22};
+const solar={azimuth:328,elevation:37,strength:1.14,softness:1.65};
+const ambient={globalFill:32,clouds:12,cloudDensity:12};
 const atmosphere={time:'day',season:'summer',weather:'sunny',effects:{rainIntensity:0,surfaceWetness:0,puddles:0,rainMist:0,snowfall:0},interior:{lightsEnabled:false,autoWeather:false}};
 export function iowaCameras(){return [
- ["Главный · дом целиком",[13,1,22.5],[-0.77,3.94,-1.4],42],
- ["Парадный фасад · дом целиком",[2.8,1,22.5],[0.59,3.91,-1.89],35],
- ["Левый фасад · дом целиком",[-17,1,19.5],[1.6,4.5,-0.33],30],
- ["Правый фасад со стороны сада · дом целиком",[16,1,-22.5],[-1.64,4.88,-3.79],28],
- ["Приватный сад · дом целиком",[-14,1,-22.5],[2.33,4.67,-4.17],29],
+ ["Главный · дом и машина через листву",[14,1,22.5],[0,3.9,-1.9],30],
+ ["Парадный фасад · дом целиком",[-1.8,1,22.2],[0,3.9,-1.9],30],
+ ["Левый фасад · дом целиком",[-17.5,1,20.5],[0,3.9,-1.9],26],
+ ["Правый фасад со стороны сада · дом целиком",[17.5,1,-22.4],[0,3.9,-1.9],26],
+ ["Приватный сад · дом целиком",[-15.5,1,-22.3],[0,3.9,-1.9],27],
  ["Шаговые плиты и вход",[-3.2,1,21.2],[-3.2,1.7,10],35],
- ["Навес и входная группа",[6.8,1,13.8],[2.5,2.2,6.8],35],
+ ["Машина, навес и входная группа",[9.5,1,20.3],[3.25,1.25,15.7],38],
  ["Чёрный светильник · крупный план",[11.1,1,9.5],[10.03,0.46,7.1],65],
  ["Гортензии и кирпич · крупный план",[-10.1,1,1.7],[-7.55,0.72,-0.98],58],
  ["Автополив и сад · крупный план",[14.5,1,14.7],[11.9,0.55,11.5],50]
- ].map(([name,position,target,lens],i)=>({id:'iowa-camera-'+String(i+1).padStart(2,'0'),name:String(i+1).padStart(2,'0')+' · '+name,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),zoom:1,aspect:'16:9',twoPoint:true,atmosphere:structuredClone(atmosphere),solar:{...solar},ambient:{...ambient},exposure:1}))}
+ ].map(([name,position,target,lens],i)=>({id:'iowa-camera-'+String(i+1).padStart(2,'0'),name:String(i+1).padStart(2,'0')+' · '+name,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),zoom:1,aspect:'16:9',twoPoint:true,atmosphere:structuredClone(atmosphere),solar:{...solar},ambient:{...ambient},exposure:.93}))}
 export function iowaAdditions(){
  const arr=[];const add=(catalogId,x,y,height,diameter,extra={})=>arr.push({id:'iowa-r3-'+arr.length,catalogId,x,y,height,diameter,rotation:arr.length*37%360,...extra});
  // Keep the walking routes and driveway open; plant outside imported footprint.
@@ -40,7 +40,7 @@ export function upgradeIowa(project){
 }
 export function restoreIowaLocal(pid,project,key,storage=localStorage){
  if(pid!==IOWA_ID||!project?.house?.modelKey)return false;
- const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r4';const ck=key+':media-v1';
+ const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r6';const ck=key+':media-v1';
  let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]')}catch{}if(!Array.isArray(old))old=[];
  const missing=!old.some(c=>Array.isArray(c?.position)&&Array.isArray(c?.target));
  if(!storage.getItem(marker)){
@@ -53,10 +53,22 @@ export function restoreIowaLocal(pid,project,key,storage=localStorage){
   storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');return true;
  }
  if(!storage.getItem(cameraMarker)||missing){
-  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r4',JSON.stringify(old));
+  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r6',JSON.stringify(old));
   const custom=old.filter(c=>c?.id&&!String(c.id).startsWith('iowa-camera-')&&Array.isArray(c.position)&&Array.isArray(c.target));
   storage.setItem(ck,JSON.stringify([...iowaCameras(),...custom].slice(0,30)));
   storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');
  }
  return true;
+}
+
+export function enrichIowaGarden(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects))return 0;
+ const marker=key+':iowa-garden-r6';if(storage.getItem(marker))return 0;
+ const existing=project.objects,added=[];
+ const species=[['hydrangea',.95,1.18],['boxwood',.72,.85],['spirea',.69,.93],['pennisetum',.76,.78],['willow-nana',.8,1.05],['juniper',.43,1.1],['fern-02',.52,.75]];
+ const trees=[['oak',2.9,46.1,14.5,8.1],['maple',37.4,46.1,12,6.5],['birch',2.8,20.2,14,6.4],['linden',37.2,19.1,13,7.2],['maple',3.3,3.0,10.5,6.0],['oak',37.3,3.7,13.5,7.5]];
+ for(const [catalogId,x,y,height,diameter] of trees){if(!existing.some(o=>Number(o.height)>4&&Math.hypot(o.x-x,o.y-y)<3.2))added.push({id:'iowa-r6-tree-'+added.length,catalogId,x,y,height,diameter,rotation:37*added.length%360})}
+ const centers=[[5.7,44.5],[10,45],[32,44.6],[36.4,45.3],[7.5,40.4],[33.3,39.7],[8,28.5],[33.5,28.5],[7.8,15],[34,13.2],[4.7,5.4],[24.8,4.6],[3.4,20.7],[37.0,19.2],[4.0,33.9],[36.8,33.0],[10.4,36.7],[30.8,36.9]];
+ for(let k=0;k<centers.length;k++){const [cx,cy]=centers[k];for(let j=0;j<7;j++){const a=j*2.399963+k*.53,r=.65+Math.sqrt(j)*.52,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;const [catalogId,h,d]=species[(j+k*3)%species.length];const diameter=d*(.86+.08*((j+k)%4));if(x<.7||x>39.3||y<.7||y>47.3)continue;if(x>12.2&&x<27.5&&y>8.6&&y<35.7)continue;if(y>34.2&&x>15.6&&x<26.9)continue;if(x>27.8&&x<30&&y>11&&y<35)continue;if(y<8.7&&y>4.7&&x>10.2&&x<18.4)continue;if([...existing,...added].some(o=>Number.isFinite(o.x)&&Number.isFinite(o.y)&&!o.points&&Math.hypot(o.x-x,o.y-y)<(Number(o.height)>4?.5:Math.max(.54,diameter*.47+(Number(o.diameter)||.3)*.35))))continue;added.push({id:'iowa-r6-shrub-'+k+'-'+j,catalogId,x:Math.round(x*100)/100,y:Math.round(y*100)/100,height:h*(.85+.08*((j+k)%4)),diameter,rotation:(k*31+j*53)%360,variant:1+(j%3)})}}
+ const ids=new Set(existing.map(o=>o.id));const fresh=added.filter(o=>!ids.has(o.id));existing.push(...fresh);storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return fresh.length;
 }
