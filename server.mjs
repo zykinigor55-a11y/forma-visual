@@ -578,7 +578,39 @@ async function coreQueueHandleR318(req,res){
  finally{if(!dryRun&&!accepted)coreQueueBusyR318=false;}
 }
 
+
+/* Isolated MAGI API proxy. Never expose the shared server API key. */
+async function magiAPI(req,res,route){
+ if(!sameOrigin(req))return json(res,403,{error:'Недопустимый источник'});
+ const auth=String(req.headers.authorization||'');
+ if(!/^Bearer [!-~]{10,512}$/.test(auth))return json(res,401,{error:'Подключите личный API-ключ KovAPI'});
+ let upstream,body;
+ try{
+ if(route==='/api/magi/balance'&&req.method==='GET')upstream='/usage';
+ else if(route==='/api/magi/submit'&&req.method==='POST'){
+ const p=await readJSON(req);
+ if(!Number.isInteger(p.duration)||p.duration<4||p.duration>30||!['16:9','9:16','1:1','4:3','3:4','21:9'].includes(p.size)||typeof p.prompt!=='string'||!p.prompt.trim()||p.prompt.length>15000)return json(res,400,{error:'Проверьте длительность, формат и промпт'});
+ const imgs=p.images||[],audio=p.audio_reference||[];
+ if(!Array.isArray(imgs)||imgs.length>10||imgs.some(x=>typeof x!=='string'||x.length>22*1024*1024||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x)))return json(res,400,{error:'До 10 локальных фото JPG/PNG/WebP'});
+ if(!Array.isArray(audio)||audio.length>1||audio.some(x=>typeof x!=='string'||x.length>20*1024*1024||!/^data:audio\/(?:mpeg|mp3|wav|x-wav|mp4|m4a|x-m4a);base64,[A-Za-z0-9+/=]+$/.test(x))||(audio.length&&!imgs.length))return json(res,400,{error:'Нужны допустимый аудиофайл и фото'});
+ body=JSON.stringify({model:'magi-2',prompt:p.prompt,duration:p.duration,size:p.size,resolution:'1080P',...(imgs.length?{images:imgs}:{}),...(audio.length?{audio_reference:audio}:{})});
+ upstream='/videos/generations';
+ }else if(req.method==='GET'&&/^\/api\/magi\/jobs\/[A-Za-z0-9_-]{1,128}$/.test(route))upstream='/videos/jobs/'+route.split('/').pop();
+ else return json(res,404,{error:'Маршрут не найден'});
+ }catch(e){return json(res,e.status||400,{error:'Некорректный запрос'})}
+ try{
+ const r=await fetch('https://kovapi.com/v1'+upstream,{method:body?'POST':'GET',headers:{Authorization:auth,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(body?110000:20000)});
+ const x=await r.json().catch(()=>null);
+ if(!r.ok||!x){return json(res,r.ok?502:r.status,{error:String(x?.error?.message||x?.message||'KovAPI HTTP '+r.status).slice(0,300),uncertain:!!body&&(r.status>=500||r.ok)});}
+ if(upstream==='/usage'){let usd=x.balance?.usd;return typeof usd==='number'?json(res,200,{usd}):json(res,502,{error:'Не удалось определить баланс'});}
+ if(body){if(typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(x.id))return json(res,502,{error:'Нет номера задания, проверьте кабинет KovAPI',uncertain:true});return json(res,202,{id:x.id,status:x.status||'queued'});}
+ let url=x.data?.[0]?.url; if(typeof url!=='string'||!/^https:\/\/img\.kovapi\.com\//.test(url))url=null;
+ return json(res,200,{id:x.id,status:x.status,url,error:String(x.error?.message||'').slice(0,300)});
+ }catch{return json(res,502,{error:body?'Ответ при отправке не получен. Проверьте задания KovAPI, не повторяйте оплату.':'Не удалось получить статус KovAPI',uncertain:!!body});}
+}
+
 const server=http.createServer(async(req,res)=>{
+ if((req.url||'').startsWith('/api/magi/'))return magiAPI(req,res,(req.url||'').split('?')[0]);
  // Isolated MAGI Studio frontend. No changes to FORMA routes; no paid API calls.
  const magiPath=(req.url||'').split('?')[0];
  if(magiPath==='/magi-studio'&&(req.method==='GET'||req.method==='HEAD')){res.writeHead(302,{Location:'/magi-studio/'});return res.end();}
