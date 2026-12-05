@@ -8,7 +8,7 @@ import {treeInstancePhotoDetail} from './forma-landscape-tree-photo-identity.js'
 import {photoLightingContract} from './forma-landscape-3d-lighting-photo.js';
 import {weatherPhotoContract} from './forma-landscape-weather-effects.js';
 import {nightInteriorPhotoContract} from './forma-landscape-3d-night-interior.js';
-import {roofGarlandPhotoContract} from './forma-landscape-roof-garlands.js?v=R284';
+import {roofGarlandPhotoContract} from './forma-landscape-roof-garlands.js?v=R398';
 import {creaturePhotoDescription} from './forma-landscape-3d-creatures.js';
 /** FORMA / plan illustration via GPT Image 2.6.
  * Exact geometric SVG masterplan is the legal/source plan; AI output is
