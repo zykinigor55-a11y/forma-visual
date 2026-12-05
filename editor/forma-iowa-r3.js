@@ -255,3 +255,35 @@ export function installIowaWoodlandR174(project,extra,key,storage=localStorage){
  let custom=[];try{custom=JSON.parse(oldCameras||'[]').filter(c=>!/^iowa-camera-\\d+$/.test(c?.id||''));}catch{}const views=iowaWoodlandCamerasR174();storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(views[0]));
  storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
 }
+
+// Iowa R17.5: approved golden-hour reference. Only the Iowa demonstration project is migrated.
+const GOLD_R175={azimuth:78,elevation:13.5,strength:1.32,softness:2.15};
+const FILL_R175={...ambient,globalFill:23,clouds:9,cloudDensity:12};
+const TIME_R175={...atmosphere,time:'evening',interior:{...atmosphere.interior,lightsEnabled:true,autoWeather:false,brightness:65,temperature:'warm',windowGlow:35}};
+export function iowaReferenceCamerasR175(){return iowaWoodlandCamerasR174().map((c,i)=>({...c,...(i===0?{name:'01 · Золотой час · лесная фотография',position:[9.5,1.45,20.5],target:[.4,3.25,-.5],lens:26,fov:360/Math.PI*Math.atan(18/(16/9*26))}:{}),solar:{...GOLD_R175},ambient:{...FILL_R175},atmosphere:JSON.parse(JSON.stringify(TIME_R175)),exposure:1.02}));}
+export function installIowaReferenceR175(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects))return false;
+ const marker=key+':reference-r175';if(storage.getItem(marker))return false;
+ const copy=v=>JSON.parse(JSON.stringify(v)),ck=key+':media-v1',ek='forma-landscape-3d-extra-v1-'+IOWA_ID,sk='forma-landscape-3d-sun-v1-'+IOWA_ID,ak='forma-landscape-3d-atmosphere-v1-'+IOWA_ID;
+ storage.setItem(key+':backup-before-reference-r175',JSON.stringify({project,extra,cameras:storage.getItem(ck),solar:storage.getItem(sk),ambient:storage.getItem(ak),view:storage.getItem(key+':saved-view-r36')}));
+ // Remove scattered demo globes, leave custom lights alone. One small sculptural group in right garden.
+ const demo=o=>/^iowa-/.test(o.id||'');
+ project.objects=project.objects.filter(o=>!(demo(o)&&o.catalogId==='globe')&&!/^iowa-pave-(?:1[1-9]|2[0-9]|3[0-5])$/.test(o.id||''));
+ const add=(catalogId,x,y,height,diameter,rotation=0,more={})=>project.objects.push({id:'iowa-r175-'+project.objects.length,catalogId,x,y,height,diameter,rotation,variant:1+project.objects.length%3,...more});
+ // Link right-side walking route directly to the actual driveway (right edge x=25.95).
+ project.objects.push({id:'iowa-r175-side-path',catalogId:'concrete-pavers',width:1.35,geometry:'strip',points:[{x:25.75,y:39.2},{x:27.15,y:39.2},{x:28.45,y:38.55},{x:29.05,y:37.2},{x:29.1,y:34.3},{x:28.9,y:31.2},{x:28.9,y:11.1},{x:27.7,y:9.7},{x:25.9,y:9.3}]});
+ // Clear generated plants on the new continuous path, but do not touch user plants.
+ const route=project.objects.find(o=>o.id==='iowa-r175-side-path').points;
+ const dist=(o,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(o.x-a.x-t*dx,o.y-a.y-t*dy)};
+ project.objects=project.objects.filter(o=>!(/^iowa-(?:r174-understory-|r174-light-)/.test(o.id||'')&&Number.isFinite(o.x)&&route.slice(1).some((b,i)=>dist(o,route[i],b)<.78+(Number(o.diameter)||.15)/2)));
+ for(const [x,y,d] of [[32.2,35.4,.46],[32.7,35.0,.32],[32.8,35.65,.24]])add('globe',x,y,d,d,0,{brightness:.75,kelvin:2700});
+ // Genuine close foreground at the hero-camera position (world x=9.5,z=20.5).
+ // Place trunks on the two flanks, never across driveway; low foreground understory remains editable.
+ const nearest=(x,y,r)=>project.objects.some(o=>Number(o.height)>4&&Math.hypot(o.x-x,o.y-y)<r);
+ if(!nearest(26.9,46.5,1.4))project.objects.push({id:'iowa-editorial-oak-r175-left',catalogId:'oak',x:26.9,y:46.5,height:10.4,diameter:9.1,rotation:28,variant:2});
+ if(!nearest(34.2,45.7,1.7))project.objects.push({id:'iowa-editorial-oak-r175-right',catalogId:'oak',x:34.2,y:45.7,height:11.6,diameter:9.6,rotation:176,variant:3});
+ for(const row of [['hydrangea',27.1,45.2,.88,1.24,16],['juniper',27.9,44.5,.4,1.15,48],['fern-02',28.0,45.75,.52,.78,91],['boxwood',31.9,44.9,.67,1.12,70],['willow-nana',32.9,45.7,.7,1.2,147],['pennisetum',31.7,43.7,.83,.75,10],['granite-boulder',32.1,43.2,.38,1.02,54],['hydrangea',33.4,43.9,.9,1.18,31]])add(...row);
+ project.atmosphere={...project.atmosphere,...copy(TIME_R175),effects:{...project.atmosphere?.effects,...TIME_R175.effects},interior:{...project.atmosphere?.interior,...TIME_R175.interior}};
+ let custom=[];try{custom=JSON.parse(storage.getItem(ck)||'[]').filter(c=>!/^iowa-camera-\\d+$/.test(c?.id||''))}catch{}
+ const views=iowaReferenceCamerasR175();storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(views[0]));storage.setItem(key+':iowa-camera-r8','1');storage.setItem(sk,JSON.stringify({time:'evening',settings:GOLD_R175}));storage.setItem(sk+'-sakura-light-r257','1');storage.setItem(ak,JSON.stringify(FILL_R175));storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
+}
