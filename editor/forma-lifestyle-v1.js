@@ -13,8 +13,9 @@ export const LIFESTYLE=[
  ['life-basket','Плетёная корзина с полотенцем',.44],
  ['life-bike','Городской велосипед',1.94],
  ['life-lantern','Фонарь со свечой',.22],
- ['life-cushion','Льняная подушка',.45]
-].map(([id,name,width])=>({id,name,width,group:'lifestyle',native:true}));
+ ['life-cushion','Льняная подушка',.45],
+ ['life-vogue','Range Rover Vogue · графит (процедурная модель)',2.08]
+].map(([id,name,width])=>({id,name,width,group:id==='life-vogue'?'transport':'lifestyle',native:true}));
 export const lifestyleById=id=>LIFESTYLE.find(o=>o.id===id)||null;
 export const LIFESTYLE_PRESETS=[
  {id:'life-set-relax',name:'Отдых на террасе',description:'Два шезлонга, плед, столик, бокал, книга, фонарь'},
@@ -104,6 +105,34 @@ export function createLifestyle(T,id,{mobile=false}={}){
   rod([C[0],C[1]+.095,.055],[A[0],A[1]+.048,.055],.0035,black);rod([C[0],C[1]-.095,.055],[A[0],A[1]-.048,.055],.0035,black);
   for(const z of [-.12,.12]){rod([C[0],C[1],0],[C[0]+.095*(z>0?1:-1),C[1]-.12,z],.01,steel);box(C[0]+.095*(z>0?1:-1),C[1]-.12,z,.10,.025,.08,black)}
   tube([[.45,1.02,0],[.32,.94,.035],[-.05,.81,.04],[-.35,.72,.04]],.003,black);
+ }else if(id==='life-vogue'){
+  // Authored SUV approximation: 5.05 x 2.08 x 1.84 m, full wheel geometry,
+  // separate glazed cabin, panel shutlines, grilles, lamps, mirrors and rims.
+  const paint=M('#333638',.27,.7),trim=M('#15191a',.32,.55),rubber=M('#1c1d1c',.95),rim=M('#a6a9a7',.31,.85),tint=M('#29363a',.15,.4),red=M('#792d2f',.22,.1),led=M('#e0e5df',.2,.12);
+  materials.push(paint,trim,rubber,rim,tint,red,led);
+  const loft=(sections,mat)=>{const vs=[],ix=[];for(const [z,w,lo,hi] of sections){const r=.10;vs.push(-w+r,lo,z,w-r,lo,z,w,lo+r,z,w,hi-r,z,w-r,hi,z,-w+r,hi,z,-w,hi-r,z,-w,lo+r,z);}for(let i=0;i<sections.length-1;i++)for(let j=0;j<8;j++){const a=i*8+j,b=i*8+(j+1)%8;ix.push(a,b,a+8,b,b+8,a+8);}for(let j=1;j<7;j++){ix.push(0,j+1,j);const k=(sections.length-1)*8;ix.push(k,k+j,k+j+1)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));geo.setIndex(ix);geo.computeVertexNormals();const m=mat.clone();m.side=T.DoubleSide;materials.push(m);mesh(geo,m)};
+  loft([[-2.52,.83,.48,.91],[-2.38,.98,.39,1.03],[-1.6,1.02,.41,1.08],[-.4,1.015,.45,1.12],[1.55,1.015,.42,1.12],[2.36,.97,.40,1.05],[2.52,.86,.49,.94]],paint);
+  loft([[-2.20,.83,1.03,1.16],[-1.23,.86,1.07,1.77],[-.78,.86,1.09,1.82],[1.72,.83,1.10,1.78],[2.21,.79,1.09,1.29]],tint);
+  loft([[-1.24,.86,1.73,1.78],[-.8,.87,1.77,1.84],[1.65,.84,1.74,1.82],[1.95,.80,1.71,1.77]],paint);
+  for(const x of [-1,1]){
+   const sx=x*.998;box(sx,.55,0,.045,.13,3.05,trim);box(x*.997,1.095,.35,.023,.033,3.05,rim);
+   for(const z of [-.73,.61,1.60]){box(x*.859,1.46,z,.036,.53,.065,trim);box(sx,.98,z+.24,.025,.035,.17,trim)}
+   for(const z of [-1.55,1.52]){
+    cyl(x*.91,.39,z,.395,.395,.235,rubber,0,0,Math.PI/2);
+    cyl(x*1.037,.39,z,.285,.285,.035,rim,0,0,Math.PI/2);
+    cyl(x*1.058,.39,z,.255,.255,.015,trim,0,0,Math.PI/2);
+    for(let i=0;i<10;i++){const a=i*Math.PI/5;rod([x*1.069,.39+Math.cos(a)*.073,z+Math.sin(a)*.073],[x*1.069,.39+Math.cos(a+.15)*.255,z+Math.sin(a+.15)*.255],.018,rim)}
+    cyl(x*1.076,.39,z,.064,.064,.018,rim,0,0,Math.PI/2);
+    for(let i=0;i<=24;i++){const a=Math.PI*i/24;const y=.39+.43*Math.sin(a),zz=z+.43*Math.cos(a);const b=Math.PI*(i+1)/24;if(i<24)rod([x*1.025,y,zz],[x*1.025,.39+.43*Math.sin(b),z+.43*Math.cos(b)],.021,trim);}
+   }
+   rod([x*.85,1.28,-.99],[x*1.10,1.32,-1.04],.035,trim);cushion(x*1.11,1.35,-1.05,.22,.13,.30,paint);box(x*1.13,1.35,-.91,.17,.08,.012,rim);
+   box(x*.72,.97,-2.495,.42,.13,.045,trim);box(x*.72,.98,-2.522,.36,.071,.018,led);
+   box(x*.79,.99,2.485,.22,.19,.034,red);box(x*.79,.99,2.505,.18,.04,.012,led);
+  }
+  box(0,.96,-2.48,.85,.21,.06,trim);for(let i=0;i<8;i++)box(0,.88+i*.024,-2.518,.81,.008,.018,rim);box(0,.56,-2.51,1.24,.16,.055,trim);box(0,.60,2.50,1.40,.12,.06,trim);
+  box(0,.71,2.527,.46,.11,.018,ivory);box(0,.69,-2.53,.46,.11,.018,ivory);box(0,.98,2.51,.75,.027,.022,rim);
+  for(const x of [-.62,.62])box(x,1.821,.43,.036,.026,2.38,trim);
+  box(0,1.828,.08,1.12,.009,1.85,tint);
  }else if(id==='life-lantern'){
   box(0,.018,0,.22,.036,.22,metal);box(0,.31,0,.22,.03,.22,metal);for(const x of [-.095,.095])for(const z of [-.095,.095])box(x,.165,z,.014,.29,.014,metal);
   for(const x of [-.099,.099])box(x,.165,0,.003,.255,.18,glass);for(const z of [-.099,.099])box(0,.165,z,.18,.255,.003,glass);cyl(0,.085,0,.042,.042,.10,wax);cyl(0,.138,0,.0018,.0018,.012,black);ring(0,.37,0,.042,.007,metal,0);
@@ -132,4 +161,14 @@ export function seedIowaLifestyle(project,extra,key,storage=localStorage){
  if(extra.some(o=>lifestyleById(o.type)&&!String(o.id).startsWith('iowa-life-r5-')&&o.x>10.5&&o.x<18&&o.y>4.5&&o.y<8.7)){storage.setItem(marker,'1');return false;}
  extra.push(...added);storage.setItem('forma-landscape-3d-extra-v1-iowa-premium-garden-r1',JSON.stringify(extra));storage.setItem(marker,'1');
  return added.length>0;
+}
+
+export function seedIowaVehicle(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||!Array.isArray(extra))return false;
+ const marker=key+':vehicle-r6';if(storage.getItem(marker))return false;
+ if(!extra.some(o=>o.type==='life-vogue'||o.type==='car')){
+  extra.push({id:'iowa-vogue-r6',type:'life-vogue',x:23.25,y:39.7,width:2.08,rotation:0,elevation:.008});
+  storage.setItem('forma-landscape-3d-extra-v1-iowa-premium-garden-r1',JSON.stringify(extra));
+ }
+ storage.setItem(marker,'1');return true;
 }
