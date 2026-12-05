@@ -263,7 +263,7 @@ const path=new URL(req.url,'http://localhost').pathname;
 if(['/oleg-voice','/oleg-voice/','/oleg-voice.html'].includes(path)&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
 if(path!=='/oleg-voice/api/speech'||req.method!=='POST')return json(res,404,'Маршрут не найден');
 if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return json(res,403,'Источник не разрешён');
-const access=String(req.headers['x-voice-access']||'');if(access.length>128||!compare(createHash('sha256').update(access).digest('hex'),'9b9b0cb8e2899ea795d9641af241261a9d7a768140efca8ef4a190e3fe8962ee'))return json(res,401,'Открой персональную ссылку');
+const access=String(req.headers['x-voice-access']||'');if(access.length>128||!compare(createHash('sha256').update(access).digest('hex'),'85542709414ca8a606da5eb70e569c8bbc3743c77cd2adb16b3c7acaf848f33e'))return json(res,401,'Открой персональную ссылку');
 const key=String(process.env.COREINFRA_API_KEY||'').trim();if(!key)return json(res,503,'CoreInfra не подключён на сервере');const auth='Bearer '+key;
 const ip=req.socket.remoteAddress||'unknown';const now=Date.now();for(const [k,v] of hits)if(now-v[0]>60000)hits.delete(k);const h=hits.get(ip)||[now,0];if(h[1]>=10)return json(res,429,'Слишком много запросов');h[1]++;hits.set(ip,h);
 let raw='';for await(const c of req){raw+=c;if(Buffer.byteLength(raw)>40000)return json(res,413,'Слишком длинный запрос')}
