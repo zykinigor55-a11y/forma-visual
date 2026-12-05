@@ -1340,7 +1340,7 @@ import {fitImportedClone,isolateImportedShells} from './forma-import-normalize-r
 import {inspectImportedWall,importedWindowPose,importedWallPoint} from './forma-imported-wall-r375.js?v=R396';
 import {outline as windowOutlineR374,normalizeContour as windowContourR374,bounds as windowBoundsR374} from './forma-windows-v5.js?v=5';
 import {heightAt, inParcel, terrainTriangles,squareTerrainSide,squareTerrainTriangles} from './forma-landscape-3d-geometry.js?v=square-ground-v2-20261126';
-import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r374.js?v=R397';
+import {HOUSE_PRESETS,housePreset,createArchitecturalBuilding} from './forma-landscape-3d-buildings-r36142.js?v=36142';
 import {createDetailedFir,woodTexture,adoptFirPhotoMaps,firStage} from './forma-landscape-3d-fir-r106.js?v=R290';
 import {createVegetation,createRock,createGardenLight,VEGETATION_SPECIES} from './forma-landscape-3d-vegetation.js?v=botany-tablet-v1';
 import {createNaturalAppleR314,appleStageR314,appleSettingsR314,appleInspectorR314} from './forma-landscape-3d-apple-r314.js?v=R326';
@@ -1380,7 +1380,7 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-v1.js?v=6';
-import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=36141';
+import {installLibrary,seed,cameras,validId} from './forma-project-library-r3613.js?v=36142';
 import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=7';
 import {NATURE_TYPES,normalizeNature,naturePrompt,installNature,photoFreedomR10,photoFreedomR12,photoFreedomR13,photoFreedomR14} from './forma-nature-environment-r8.js?v=14';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
@@ -1418,7 +1418,7 @@ import {mountLiveWeatherPreviewR217} from './forma-live-weather-preview-r217.js?
 import {attachTreeSnowPreview,refreshAllTreeSnowPreview} from './forma-landscape-3d-snow-canopy.js?v=R248';
 import {attachObjectSnowPreview,refreshAllObjectSnowPreview} from './forma-landscape-3d-object-snow-r243.js?v=R339';
 import {normalizeNightInterior,nightInteriorMode,effectiveInteriorR271} from './forma-landscape-3d-night-interior.js?v=R273';
-import {normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R273';
+import {normalizeRoofGarland,roofGarlandPhotoContract} from './forma-landscape-roof-garlands-r36142.js?v=36142';
 import {createOutdoorReflectionMap,updateOutdoorReflectionMap} from './forma-landscape-3d-environment.js';
 import {TERRAIN_GRID,resampleTerrainGrid,sampledTerrainNormals} from './forma-landscape-3d-terrain-grid.js?v=grid192-20261126';
 import {walkStep,walkMovementKey,walkCanOccupy,WALK_EYE_HEIGHT} from './forma-landscape-3d-walk.js';
@@ -6802,6 +6802,18 @@ async function renderFourSeasonsR362(settings,precision){
  finally{try{changeSeason(original);}catch(e){info.textContent+=' · Не удалось восстановить сезон: '+e.message;}if(controls)controls.enabled=enabled;stop.disabled=false;stop.textContent='Закрыть';stop.onclick=()=>{dialog.close();dialog.remove();};}
 }
 // R36.14.1: preserve authored water/atmosphere controls in every photo mode.
+function authoredBuildingFinishR36142(input){
+ const specs=[input.house,...(input.buildings||[])].filter(Boolean).map(b=>({id:b.id||'house:main',archStyle:b.archStyle,roof:b.roof,roofColor:b.roofColor,selectedPreset:b.modelKey?null:housePreset(b.archStyle),exterior:b.exterior?.finishes||b.exterior?.finish||null}));
+ const rows=[];
+ for(const mesh of pickables){const ref=selectable(mesh.userData.key);if(!['house','building'].includes(ref?.type))continue;const materials=new Map();mesh.traverse(n=>{if(!n.isMesh||!n.visible||n.userData?.editorOnly||n.userData?.selectionProxy)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m||m.visible===false||m.colorWrite===false)continue;const k=m.uuid||m.id;if(!materials.has(k))materials.set(k,{name:m.name||'',color:m.color?.isColor?'#'+m.color.getHexString():null,roughness:m.roughness,metalness:m.metalness,opacity:m.opacity,transmission:m.transmission,textured:!!m.map,surfaces:[]});const v=materials.get(k),label=n.userData?.architecturePart||n.name;if(label&&!v.surfaces.includes(label)&&v.surfaces.length<5)v.surfaces.push(label);}});rows.push({building:mesh.userData.key,materials:[...materials.values()].slice(0,80)});}
+ const fixtures=[input.house,...(input.buildings||[])].filter(Boolean).map(roofGarlandPhotoContract).join('\n');
+ return ['ARCHITECTURAL MATERIAL AND CAMERA LOCK — mandatory for general and close-up frames. Image 1 and the authored materials below are authoritative. Preserve exact material family, original color, grain direction, cladding profile, seams, joints, thicknesses, glazing, trim and hardware; no substitution, recoloring, added furniture, decorative fixtures, or invented wood panels. A dark painted or metal surface must not turn into stained wood. Keep matte and satin finishes matte and satin; rain creates physically plausible droplets and thin water films on exposed surfaces only, never a glossy varnish or change of underlying material. Preserve selected lighting, fixture on/off, temperature, intensity, shadows, and existing weather; no exposure or color-grade change that alters the material identity. Exact camera position, orientation, lens, crop and object scale: no reframing, zoom, perspective shift, added background or macro blur. Improve only realistic microtexture and optics. Material swatches are base colors before scene lighting; do not flatten or repaint textured surfaces.',
+ 'BUILDING SETTINGS: '+JSON.stringify(specs).slice(0,10000),
+ 'CURRENT MESH MATERIALS: '+JSON.stringify(rows).slice(0,17000),
+ input.importedMaterialPassport?.length?'IMPORTED MATERIALS: '+JSON.stringify(input.importedMaterialPassport).slice(0,14000):'',
+ 'AUTHORED EXTERIOR FINISHES: '+JSON.stringify(extPassportR373()).slice(0,14000),
+ fixtures].filter(Boolean).join('\n\n');
+}
 function authoredWeatherWaterR36141(input){
  const a=input.atmosphere||{},winter=a.season==='winter';
  const rivers=(input.rivers||[]).map(o=>({...o,river:winter?winterEffectiveWaterR308(normalizeRiver(o),'river','winter'):normalizeRiver(o)}));
@@ -6937,9 +6949,9 @@ async function renderAi(series=null,precision=null,settings=null){
    const natureContractR8=naturePrompt(sceneInfo.naturalEnvironment,sceneInfo);if(natureContractR8)p.prompt=natureContractR8+'\n\n'+p.prompt+'\n\n'+natureContractR8;}
    // The short R14 prompt previously bypassed R299/R306. Apply the real UI settings
    // before and after any photo-mode guidance, including Precision.
-   const authoredR36141=authoredWeatherWaterR36141(sceneInfo);
+   const authoredR36141=authoredWeatherWaterR36141(sceneInfo)+'\n\n'+authoredBuildingFinishR36142(sceneInfo);
    p.prompt=authoredR36141+'\n\n'+p.prompt+'\n\nFINAL AUTHOR SETTINGS — these override generic photographic guidance.\n'+authoredR36141;
-   const traceR11={build:'PHOTO R14 · R36.14.1 WATER / WEATHER',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
+   const traceR11={build:'PHOTO R14 · R36.14.2 WATER / WEATHER / MATERIALS',mode:precision?'Precision':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
    response=useDurableQueueR364?await durableQueueR364.submit(JSON.stringify(p),{season:sceneInfo.atmosphere?.season}):await fetch(FORMA_COREINFRA_URL+'/api/render',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+formaAccessTokenR274},body:JSON.stringify(p),signal:AbortSignal.timeout(200000)});
    if(response.status===401){clearFormaTokenR300();fatalR363=true;}
   }else{
