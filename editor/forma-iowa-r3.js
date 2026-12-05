@@ -1,14 +1,14 @@
 // IOWA R4: 5 full-house and 5 detail shots at 1m; keep R3 landscape migration.
 export const IOWA_ID='iowa-premium-garden-r1';
-const solar={azimuth:328,elevation:37,strength:1.14,softness:1.65};
-const ambient={globalFill:32,clouds:12,cloudDensity:12};
+const solar={azimuth:28,elevation:37,strength:1.14,softness:1.65};
+const ambient={globalFill:34,clouds:12,cloudDensity:12};
 const atmosphere={time:'day',season:'summer',weather:'sunny',effects:{rainIntensity:0,surfaceWetness:0,puddles:0,rainMist:0,snowfall:0},interior:{lightsEnabled:false,autoWeather:false}};
 export function iowaCameras(){return [
- ["Главный · дом и машина через листву",[14,1,22.5],[0,3.9,-1.9],30],
- ["Парадный фасад · дом целиком",[-1.8,1,22.2],[0,3.9,-1.9],30],
- ["Левый фасад · дом целиком",[-17.5,1,20.5],[0,3.9,-1.9],26],
- ["Правый фасад со стороны сада · дом целиком",[17.5,1,-22.4],[0,3.9,-1.9],26],
- ["Приватный сад · дом целиком",[-15.5,1,-22.3],[0,3.9,-1.9],27],
+ ["Главный · дом и машина через листву",[12.74,1,20.3],[-1.04,3.6,-1.31],38],
+ ["Парадный фасад · дом целиком",[-1.64,1,20.03],[2.7,2.97,-1.63],26.5],
+ ["Левый фасад · дом целиком",[-15.92,1,18.48],[1.85,2.38,-.48],28.8],
+ ["Правый фасад со стороны сада · дом целиком",[15.92,1,-20.56],[-1.77,3.4,-3.49],26.5],
+ ["Приватный сад · дом целиком",[-14.1,1,-20.46],[2.41,3.78,-3.99],27.2],
  ["Шаговые плиты и вход",[-3.2,1,21.2],[-3.2,1.7,10],35],
  ["Машина, навес и входная группа",[9.5,1,20.3],[3.25,1.25,15.7],38],
  ["Чёрный светильник · крупный план",[11.1,1,9.5],[10.03,0.46,7.1],65],
@@ -40,7 +40,7 @@ export function upgradeIowa(project){
 }
 export function restoreIowaLocal(pid,project,key,storage=localStorage){
  if(pid!==IOWA_ID||!project?.house?.modelKey)return false;
- const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r6';const ck=key+':media-v1';
+ const marker=key+':iowa-r3';const cameraMarker=key+':iowa-camera-r7';const ck=key+':media-v1';
  let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]')}catch{}if(!Array.isArray(old))old=[];
  const missing=!old.some(c=>Array.isArray(c?.position)&&Array.isArray(c?.target));
  if(!storage.getItem(marker)){
@@ -53,7 +53,7 @@ export function restoreIowaLocal(pid,project,key,storage=localStorage){
   storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');return true;
  }
  if(!storage.getItem(cameraMarker)||missing){
-  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r6',JSON.stringify(old));
+  if(old.length&&!storage.getItem(cameraMarker))storage.setItem(ck+':backup-before-r7',JSON.stringify(old));
   const custom=old.filter(c=>c?.id&&!String(c.id).startsWith('iowa-camera-')&&Array.isArray(c.position)&&Array.isArray(c.target));
   storage.setItem(ck,JSON.stringify([...iowaCameras(),...custom].slice(0,30)));
   storage.setItem(key+':saved-view-r36',JSON.stringify(iowaCameras()[0]));storage.setItem(cameraMarker,'1');
@@ -71,4 +71,15 @@ export function enrichIowaGarden(project,key,storage=localStorage){
  const centers=[[5.7,44.5],[10,45],[32,44.6],[36.4,45.3],[7.5,40.4],[33.3,39.7],[8,28.5],[33.5,28.5],[7.8,15],[34,13.2],[4.7,5.4],[24.8,4.6],[3.4,20.7],[37.0,19.2],[4.0,33.9],[36.8,33.0],[10.4,36.7],[30.8,36.9]];
  for(let k=0;k<centers.length;k++){const [cx,cy]=centers[k];for(let j=0;j<7;j++){const a=j*2.399963+k*.53,r=.65+Math.sqrt(j)*.52,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;const [catalogId,h,d]=species[(j+k*3)%species.length];const diameter=d*(.86+.08*((j+k)%4));if(x<.7||x>39.3||y<.7||y>47.3)continue;if(x>12.2&&x<27.5&&y>8.6&&y<35.7)continue;if(y>34.2&&x>15.6&&x<26.9)continue;if(x>27.8&&x<30&&y>11&&y<35)continue;if(y<8.7&&y>4.7&&x>10.2&&x<18.4)continue;if([...existing,...added].some(o=>Number.isFinite(o.x)&&Number.isFinite(o.y)&&!o.points&&Math.hypot(o.x-x,o.y-y)<(Number(o.height)>4?.5:Math.max(.54,diameter*.47+(Number(o.diameter)||.3)*.35))))continue;added.push({id:'iowa-r6-shrub-'+k+'-'+j,catalogId,x:Math.round(x*100)/100,y:Math.round(y*100)/100,height:h*(.85+.08*((j+k)%4)),diameter,rotation:(k*31+j*53)%360,variant:1+(j%3)})}}
  const ids=new Set(existing.map(o=>o.id));const fresh=added.filter(o=>!ids.has(o.id));existing.push(...fresh);storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return fresh.length;
+}
+
+// Existing FORMA photographic horizon geometry, same distances as House11; deciduous only.
+export function seedIowaPanorama(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1')return false;
+ const marker=key+':iowa-panorama-r7';if(storage.getItem(marker))return false;
+ const pk='forma-panorama-r198-'+IOWA_ID;
+ const old=storage.getItem(pk);if(old)storage.setItem(pk+':backup-before-r7',old);
+ storage.setItem(pk,JSON.stringify({near:{type:'deciduous',distance:52,height:22,rotation:18},far:{type:'deciduous',distance:260,height:35,rotation:81},haze:9,blur:2,season:'summer'}));
+ storage.setItem(key+':nature-r8',JSON.stringify({enabled:false,preview:false}));
+ storage.setItem(marker,'1');return true;
 }
