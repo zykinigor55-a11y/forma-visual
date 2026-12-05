@@ -579,6 +579,15 @@ async function coreQueueHandleR318(req,res){
 }
 
 const server=http.createServer(async(req,res)=>{
+ // Isolated MAGI Studio frontend. No changes to FORMA routes; no paid API calls.
+ const magiPath=(req.url||'').split('?')[0];
+ if(magiPath==='/magi-studio'&&(req.method==='GET'||req.method==='HEAD')){res.writeHead(302,{Location:'/magi-studio/'});return res.end();}
+ const magiFiles={'/magi-studio/':['index.html','text/html; charset=utf-8'],'/magi-studio/index.html':['index.html','text/html; charset=utf-8'],'/magi-studio/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],'/magi-studio/icon.svg':['icon.svg','image/svg+xml'],'/magi-studio/sw.js':['sw.js','text/javascript; charset=utf-8']};
+ if(Object.hasOwn(magiFiles,magiPath)){
+  if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'Метод запрещён'});
+  try{const [name,type]=magiFiles[magiPath];const body=await readFile(path.join(ROOT,'magi-studio',name));res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});return res.end(req.method==='HEAD'?undefined:body);}catch{return json(res,404,{error:'Не найдено'});}
+ }
+
  if(req.url?.startsWith('/api/queue/')){try{return await coreQueueHandleR318(req,res);}catch(e){return coreQueueJSONR318(res,500,{error:'Ошибка очереди. Проверьте номер задания.'});}}
  if(req.url?.startsWith('/api/creatures/'))return serveCreatureGLB(req,res);
  if(req.url?.startsWith('/api/wan3/'))return wan3Video.handle(req,res);
