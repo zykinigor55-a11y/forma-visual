@@ -63,6 +63,14 @@ export function restoreIowaLocal(pid,project,key,storage=localStorage){
 
 export function enrichIowaGarden(project,key,storage=localStorage){
  if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects))return 0;
+ const editorialMarker=key+':iowa-editorial-frame-r9';
+ if(!storage.getItem(editorialMarker)){
+  storage.setItem(key+':backup-before-editorial-frame-r9',JSON.stringify(project));
+  for(const [id,x,y,h,d,rotation] of [['left',14.0,44.0,10.6,10.2,0],['right',34.0,43.0,11.1,10.0,180]]){
+   if(!project.objects.some(o=>o.id==='iowa-editorial-oak-'+id||Number(o.height)>4&&Math.hypot(o.x-x,o.y-y)<2.3))project.objects.push({id:'iowa-editorial-oak-'+id,catalogId:'oak',x,y,height:h,diameter:d,rotation});
+  }
+  storage.setItem(key,JSON.stringify(project));storage.setItem(editorialMarker,'1');
+ }
  const frameMarker=key+':iowa-frame-r8';
  if(!storage.getItem(frameMarker)){
   const frameTrees=[['oak',12.5,41.5,12.8,8.0],['maple',33.8,36.5,12.2,8.3]];
