@@ -7,7 +7,7 @@ import {masterplanPrompt,perspectiveLandscapePrompt,topDownRoofPrompt} from './f
  * Keeps API keys on the server, not in the browser. Prototype, not public multi-tenant service.
  */
 import http from 'node:http';
-import {createHash} from 'node:crypto';
+import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import path from 'node:path';
 import {readFile, stat} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
@@ -582,8 +582,24 @@ async function coreQueueHandleR318(req,res){
 /* Isolated MAGI API proxy. Never expose the shared server API key. */
 async function magiAPI(req,res,route){
  if(!sameOrigin(req))return json(res,403,{error:'Недопустимый источник'});
- const auth=String(req.headers.authorization||'');
- if(!/^Bearer [!-~]{10,512}$/.test(auth))return json(res,401,{error:'Подключите личный API-ключ KovAPI'});
+ const secret=process.env.MAGI_ACTIVATION_TOKEN||'';
+ const key=process.env.KOVAPI_API_KEY||'';
+ if(secret.length<40||!key)return json(res,503,{error:'Личный доступ ещё не настроен на сервере'});
+ const sign=v=>createHmac('sha256',secret).update(v).digest('hex');
+ const eq=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y)};
+ if(route==='/api/magi/activate'&&req.method==='POST'){
+   if(!req.headers.origin)return json(res,403,{error:'Активация доступна только в приложении'});
+   let p;try{p=await readJSON(req)}catch{return json(res,400,{error:'Некорректная активация'})}
+   if(typeof p.token!=='string'||!eq(p.token,secret))return json(res,401,{error:'Неверная ссылка активации'});
+   const exp=String(Math.floor(Date.now()/1000)+30*86400),value=exp+'.'+sign('magi-v1:'+exp);
+   res.setHeader('Set-Cookie','__Secure-magi_session='+value+'; Path=/api/magi/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict');
+   return json(res,200,{ok:true});
+ }
+ const cookie=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Secure-magi_session='))?.slice('__Secure-magi_session='.length)||'';
+ const m=cookie.match(/^(\d{10})\.([a-f0-9]{64})$/);
+ if(!m||Number(m[1])<=Date.now()/1000||!eq(m[2],sign('magi-v1:'+m[1])))return json(res,401,{error:'Открой персональную ссылку активации из чата'});
+ if(req.method==='POST'&&!req.headers.origin)return json(res,403,{error:'Запрос разрешён только из студии'});
+ const auth='Bearer '+key;
  let upstream,body;
  try{
  if(route==='/api/magi/balance'&&req.method==='GET')upstream='/usage';
