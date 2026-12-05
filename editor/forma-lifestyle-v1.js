@@ -116,3 +116,20 @@ export function createLifestyle(T,id,{mobile=false}={}){
  return g;
 }
 export function lifestyleCard(id){const s=lifestyleById(id),p=LIFESTYLE_PRESETS.find(x=>x.id===id);return s||p}
+
+// Iowa: use the existing paved garden terrace, not the entrance or driveway.
+// One-time migration: never duplicate or move user-edited objects on reopening.
+export function seedIowaLifestyle(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(extra))return false;
+ const marker=key+':lifestyle-r5';
+ if(storage.getItem(marker))return false;
+ const patio=project.objects?.find(o=>o.id==='iowa-pave-37'&&o.catalogId==='concrete-pavers');
+ if(!patio||!Array.isArray(patio.points)||patio.points.length!==2||Math.abs(patio.points[0].x-11.1)>.3||Math.abs(patio.points[0].y-6.7)>.3||Math.abs(patio.points[1].x-17.5)>.3||Math.abs(patio.points[1].y-6.7)>.3)return false;
+ let n=0;const makeId=()=> 'iowa-life-r5-'+(++n);
+ const items=[...lifestylePlacements('life-set-relax',12.65,6.15,makeId,.008),...lifestylePlacements('life-set-dining',16.05,6.15,makeId,.008)];
+ const existing=new Set(extra.map(o=>o.id));
+ const added=items.filter(o=>!existing.has(o.id));
+ if(extra.some(o=>lifestyleById(o.type)&&!String(o.id).startsWith('iowa-life-r5-')&&o.x>10.5&&o.x<18&&o.y>4.5&&o.y<8.7)){storage.setItem(marker,'1');return false;}
+ extra.push(...added);storage.setItem('forma-landscape-3d-extra-v1-iowa-premium-garden-r1',JSON.stringify(extra));storage.setItem(marker,'1');
+ return added.length>0;
+}
