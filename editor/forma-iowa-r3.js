@@ -323,3 +323,35 @@ export function installIowaCinematicR176(project,extra,key,storage=localStorage)
  let custom=[];try{custom=JSON.parse(storage.getItem(ck)||'[]').filter(c=>!/^iowa-camera-\d+$/.test(c?.id||''));}catch{}
  const views=iowaCinematicCamerasR176();storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(views[0]));storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
 }
+
+// R18: neutral editorial daylight, real site objects, per-camera settings.
+export function iowaPhotographyCamerasR18(){
+ const views=iowaCinematicCamerasR176(),copy=v=>JSON.parse(JSON.stringify(v));
+ const optics=(lens,aperture,focus,ev=0,verticals=true)=>({lens,aperture,focus,ev,verticals});
+ const cfg=[[28,8,22],[28,5.6,22],[28,8,18],[28,8,20],[35,5.6,10],[38,4,6],[45,4,7],[58,2.8,3],[55,4,2.4],[30,8,38],[55,2.8,3],[26,8,22]];
+ for(let i=0;i<views.length;i++){const [lens,f,focus]=cfg[i];const c=views[i];c.lens=lens;c.fov=360/Math.PI*Math.atan(18/(16/9*lens));c.photoOptics=optics(lens,f,focus,0,i<5||i===9||i===11);
+  if(c.atmosphere.time==='evening'){c.solar={...c.solar,azimuth:78,elevation:20,strength:1.10,softness:2.4};c.ambient={...c.ambient,globalFill:28,clouds:15,cloudDensity:18};c.exposure=1.0;}}
+ views[0].name='01 · Лесная фотография · нейтральный свет';
+ const make=(id,name,position,target,lens,f,focus,over={})=>({...copy(views[0]),id:'iowa-camera-'+id,name,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),photoOptics:optics(lens,f,focus,0,false),...over});
+ views.push(make('13','13 · После летнего дождя',[9.5,1.45,20.5],[.4,3.25,-.5],28,8,22,{photoOptics:optics(28,8,22),atmosphere:{...copy(views[0].atmosphere),weather:'after-rain',effects:{...views[0].atmosphere.effects,surfaceWetness:70,puddles:20,rainIntensity:0,rainMist:0}},ambient:{...views[0].ambient,clouds:40,cloudDensity:35}}));
+ views.push(make('14','14 · Кофе на террасе',[-8.7,1.25,-16.3],[-7.35,.55,-18.2],50,2.8,2.3));
+ views.push(make('15','15 · Бабочка и гортензия',[12.1,.92,19],[13.4,1.02,17.5],85,4,2));
+ return views;
+}
+export function installIowaPhotographyR18(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!Array.isArray(project.objects)||!Array.isArray(extra))return false;
+ const marker=key+':photography-r18',ck=key+':media-v1',ek='forma-landscape-3d-extra-v1-'+IOWA_ID,sk='forma-landscape-3d-sun-v1-'+IOWA_ID,ak='forma-landscape-3d-atmosphere-v1-'+IOWA_ID;
+ if(storage.getItem(marker))return false;
+ storage.setItem(key+':backup-before-photography-r18',JSON.stringify({project,extra,cameras:storage.getItem(ck),view:storage.getItem(key+':saved-view-r36'),solar:storage.getItem(sk),ambient:storage.getItem(ak)}));
+ for(const o of project.objects)if(/^iowa-/.test(o.id||'')&&o.catalogId==='oak')o.oak={...o.oak,moss:36};
+ const patio=project.objects.find(o=>o.id==='iowa-pave-37'&&o.catalogId==='concrete-pavers'&&o.points?.length===2&&Math.abs(o.points[0].x-11.1)<.3&&Math.abs(o.points[0].y-6.7)<.3&&Math.abs(o.points[1].x-17.5)<.3);
+ if(patio&&!extra.some(o=>/^life-(?:lounger|chair|dining|side-table)/.test(o.type||'')&&!/^iowa-life-r5-/.test(o.id||'')&&o.x>10.5&&o.x<18&&o.y>4.5&&o.y<8.7)){
+  if(!extra.some(o=>/^iowa-life-r5-/.test(o.id||''))){
+   for(const [i,type,x,y,width,elevation,rotation] of [[1,'life-lounger-throw',11.95,6.15,.78,.008,0],[2,'life-lounger',13.65,6.15,.78,.008,0],[3,'life-side-table',12.8,5.8,.56,.008,0],[4,'life-book',12.9,5.8,.34,.498,-15],[5,'life-coffee',12.68,5.76,.17,.498,0]])extra.push({id:'iowa-r18-life-'+i,type,x,y,width,elevation,rotation});
+  }else if(!extra.some(o=>o.type==='life-coffee'&&Math.hypot(o.x-12.65,o.y-5.8)<.4))extra.push({id:'iowa-r18-coffee',type:'life-coffee',x:12.48,y:5.83,width:.17,elevation:.498,rotation:0});
+ }
+ if(!extra.some(o=>o.id==='iowa-r18-life-garden'))extra.push({id:'iowa-r18-life-garden',type:'iowa-garden-life-r18',x:33.4,y:41.5,width:1,rotation:0,enabled:true});
+ let custom=[];try{custom=JSON.parse(storage.getItem(ck)||'[]').filter(c=>!/^iowa-camera-\d+$/.test(c?.id||''))}catch{}
+ const views=iowaPhotographyCamerasR18(),hero=views[0];project.atmosphere=JSON.parse(JSON.stringify(hero.atmosphere));
+ storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(hero));storage.setItem(sk,JSON.stringify({time:hero.atmosphere.time,settings:hero.solar}));storage.setItem(ak,JSON.stringify(hero.ambient));storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
+}
