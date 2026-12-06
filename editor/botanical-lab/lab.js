@@ -2,6 +2,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {Tree} from './vendor/tree.js';
+import {birchPrototype} from './birch-shared-r56.js?v=2';
 import {createVegetation,foliageProfile,barkTexture,VEGETATION_SPECIES,isEvergreen} from '../forma-landscape-3d-vegetation.js';
 import {createPhotoFoliageTexture} from '../forma-landscape-3d-photo-foliage.js';
 import {setFoliageTier} from '../forma-landscape-3d-foliage-lod.js';
@@ -53,8 +54,8 @@ function measure(){const seen=new Set();let bytes=0;const add=a=>{if(a&&!seen.ha
 async function build(){
  if(active)return;active=true;$('build').disabled=true;$('save').disabled=true;$('state').textContent='Построение…';await new Promise(r=>requestAnimationFrame(r));const start=performance.now();
  try{
-  clear();const s=spec(),h=readNumber('height',.2,30),w=readNumber('width',.2,25),seed=Math.round(readNumber('seed',1,999999)),detail=$('detail').value,season=$('season').value,native=$('engine').value==='native';
-  let count=Number($('count').value);if(native&&count>100){count=100;$('count').value='100'}
+  clear();const s=spec(),h=readNumber('height',.2,30),w=readNumber('width',.2,25),seed=Math.round(readNumber('seed',1,999999)),detail=$('detail').value,season=$('season').value,native=$('engine').value==='native',sharedBirch=$('engine').value==='birch-shared';
+  let count=Number($('count').value);if(sharedBirch&&s[0]!=='birch')throw Error('Выберите берёзу для режима R56.');if(sharedBirch&&detail==='near'&&count>25)throw Error('Для 100 и более берёз выберите среднюю или дальнюю детализацию.');if(native&&count>100){count=100;$('count').value='100'}
   const step=Math.max(w*1.35,1),spread=Math.ceil(Math.sqrt(count))*step,shadow=$('shadows').value==='yes';renderer.shadowMap.enabled=shadow;sun.castShadow=shadow;
   if(native){
    for(let i=0;i<count;i++){
@@ -64,7 +65,7 @@ async function build(){
    }
   }else{
    const variants=Math.min(3,count);for(let v=0;v<variants;v++){
-    const parts=ezPrototype(s,h,w,seed+v*7919,detail,season);
+    const parts=sharedBirch?birchPrototype(T,{height:h,diameter:w,seed:seed+v*7919,detail,season,age:35}).map(p=>({geometry:addGeo(p.geometry),material:addMat(p.material)})):ezPrototype(s,h,w,seed+v*7919,detail,season);
     const ids=Array.from({length:count},(_,i)=>i).filter(i=>i%variants===v);
     if(v===0){exportPlant=new T.Group();for(const part of parts)exportPlant.add(new T.Mesh(part.geometry,part.material))}
     for(const part of parts){
@@ -76,11 +77,12 @@ async function build(){
   const extent=Math.max(5,h,spread);sun.position.set(extent*.6,extent*1.1,extent*.65);sun.target.position.set(0,0,0);sun.shadow.camera.left=-extent;sun.shadow.camera.right=extent;sun.shadow.camera.top=extent;sun.shadow.camera.bottom=-extent;sun.shadow.camera.near=.1;sun.shadow.camera.far=extent*4;sun.shadow.camera.updateProjectionMatrix();
   scene.fog.near=Math.max(50,extent*1.5);scene.fog.far=Math.max(180,extent*5);
   controls.target.set(0,h*.42,0);const distance=count===1?Math.max(h,w)*1.65:Math.max(extent*1.08,h*2);camera.position.set(distance*.8,Math.max(h*.75,distance*.6),distance);controls.update();
-  $('mem').textContent=measure().toFixed(2);$('ms').textContent=n(performance.now()-start);$('state').textContent=(native?'FORMA · индивидуальные модели, лимит 100':'EZ-Tree · до 3 вариантов общей геометрии')+' · '+n(count)+' растений · '+(shadow?'тени включены':'без теней');$('save').disabled=!exportPlant;
+  $('mem').textContent=measure().toFixed(2);$('ms').textContent=n(performance.now()-start);$('state').textContent=(native?'FORMA · индивидуальные модели, лимит 100':sharedBirch?'FORMA Birch R56 · общая геометрия':'EZ-Tree · до 3 вариантов общей геометрии')+' · '+n(count)+' растений · '+(shadow?'тени включены':'без теней');$('save').disabled=!exportPlant;
  }catch(e){$('state').textContent='Ошибка построения: '+e.message;console.error(e)}finally{active=false;$('build').disabled=false}
 }
-$('species').onchange=()=>{$('height').value=spec()[3];$('width').value=spec()[4]};
+$('species').onchange=()=>{$('height').value=spec()[3];$('width').value=spec()[4];if($('engine').value==='birch-shared'&&spec()[0]!=='birch')$('engine').value='ez'};
+$('engine').onchange=()=>{if($('engine').value==='birch-shared'&&spec()[0]!=='birch'){$('species').value=String(specs.findIndex(s=>s[0]==='birch'));$('species').onchange()}};
 $('build').onclick=build;
 $('save').onclick=async()=>{if(!exportPlant||active)return;try{const src=exportPlant.clone(true);src.position.set(0,0,0);src.rotation.set(0,0,0);const out=await new GLTFExporter().parseAsync(src,{binary:true,onlyVisible:true});const u=URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}));const a=document.createElement('a');a.href=u;a.download='FORMA-plant.glb';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}catch(e){$('state').textContent='Ошибка экспорта: '+e.message}};
 new ResizeObserver(()=>{const r=$('view').getBoundingClientRect();if(r.width>0&&r.height>0){renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}}).observe($('view'));
-let time=performance.now(),frames=0;function tick(t){requestAnimationFrame(tick);controls.update();renderer.render(scene,camera);frames++;if(t-time>=750){$('fps').textContent=(frames*1000/(t-time)).toFixed(0);$('tri').textContent=n(renderer.info.render.triangles);$('draw').textContent=n(renderer.info.render.calls);frames=0;time=t}}requestAnimationFrame(tick);$('species').onchange();$('build').disabled=false;build();
+let time=performance.now(),frames=0;function tick(t){requestAnimationFrame(tick);controls.update();renderer.render(scene,camera);frames++;if(t-time>=750){$('fps').textContent=(frames*1000/(t-time)).toFixed(0);$('tri').textContent=n(renderer.info.render.triangles);$('draw').textContent=n(renderer.info.render.calls);frames=0;time=t}}requestAnimationFrame(tick);if(new URLSearchParams(location.search).get('birch')==='1'){$('species').value=String(specs.findIndex(s=>s[0]==='birch'));$('engine').value='birch-shared';$('detail').value='middle';}$('species').onchange();$('build').disabled=false;build();
