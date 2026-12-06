@@ -1429,8 +1429,8 @@ import {createIowaEditorialOak} from './forma-iowa-editorial-oak.js?v=18-referen
 import {createEditorialForeground} from './forma-iowa-editorial-foreground.js?v=2';
 import {REFERENCE_SOLAR,REFERENCE_AMBIENT,referenceDay,referenceLighting,temporaryReferenceSurfaces,captureRigSnapshot,referenceWoodland} from './forma-iowa-house11-reference.js?v=2';
 import {correctedCameraR20 as referenceCameraR20} from './forma-cedar-frame-r20.js?v=20b';
-import {showPresets as openLandscapePresets,PRESETS as landscapeLightPresets} from './forma-landscape-light-presets.js?v=3-cinematic-natural';
-import {foliageGradeR192} from './forma-cinematic-foliage-r192.js?v=1';
+import {showPresets as openLandscapePresets,PRESETS as landscapeLightPresets} from './forma-landscape-light-presets.js?v=4-clear-day';
+import {foliageGradeR192} from './forma-cinematic-foliage-r192.js?v=2-depth';
 import {seedCedar,cedarCameras} from './forma-landscape-cedar-v1.js?v=7';
 import {NATURE_TYPES,normalizeNature,naturePrompt,installNature,photoFreedomR10,photoFreedomR12,photoFreedomR13,photoFreedomR14} from './forma-nature-environment-r8.js?v=14';
 // R257: exact side-light preset from the sakura R229–R252 comparison.
@@ -2334,17 +2334,20 @@ async function exportMotionR156(){
 }
 function landscapeLightModeR9(){try{return localStorage.getItem(KEY+':light-presets-r9')||'manual'}catch{return 'manual'}}
 function landscapeSetLightR9(v){try{localStorage.setItem(KEY+':light-presets-r9',v)}catch{}}
-function cinematicDaylightR19(){return landscapeLightModeR9()==='cinematic-daylight'&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny';}
-function syncCinematicFoliageR192(force=false){foliageGradeR192(root,cinematicDaylightR19()&&state.view!=='2d'&&doc.atmosphere.season!=='winter'&&!treeLineupMode,{terrain:terrainMesh,turf:turfDetail,force,isPlant:key=>{const ref=selectable(key),o=ref?.obj;if(!o)return false;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:'';return ['trees','shrubs','plants','lawns'].includes(kind);}});}
+function clearDayR193(){return landscapeLightModeR9()==='cinematic-clear-day'&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny';}
+function scandiPhotoR193(){return landscapeLightModeR9()==='scandi'&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='overcast';}
+function cinematicDaylightR19(){return ['cinematic-daylight','cinematic-clear-day'].includes(landscapeLightModeR9())&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny';}
+function authoredPhotoLightR193(){return cinematicDaylightR19()||scandiPhotoR193();}
+function syncCinematicFoliageR192(force=false){foliageGradeR192(root,authoredPhotoLightR193()&&state.view!=='2d'&&doc.atmosphere.season!=='winter'&&!treeLineupMode,{terrain:terrainMesh,turf:turfDetail,force,chroma:scandiPhotoR193()?.16:.28,depth:clearDayR193()?.15:scandiPhotoR193()?.17:0,isPlant:key=>{const ref=selectable(key),o=ref?.obj;if(!o)return false;const kind=ref.type==='object'?catalog(o.catalogId)?.group:ref.type==='extra'?realModelById(o.type)?.group:'';return ['trees','shrubs','plants','lawns'].includes(kind);}});}
 function applyLandscapeLightR9(p){
  if(aiRenderActive||!camera||!renderer)return;push();
- if(p.id==='cinematic-daylight'){
-  const weatherChanged=doc.atmosphere.weather!=='sunny',azimuth=pid===IOWA_ID?p.solar.azimuth:solarSettings.azimuth;
-  doc.atmosphere.time='day';doc.atmosphere.weather='sunny';
+ if(['cinematic-daylight','cinematic-clear-day','scandi'].includes(p.id)){
+  const weatherChanged=doc.atmosphere.weather!==p.weather,azimuth=pid===IOWA_ID&&p.id!=='scandi'?p.solar.azimuth:solarSettings.azimuth;
+  doc.atmosphere.time='day';doc.atmosphere.weather=p.weather;
   if(weatherChanged)doc.atmosphere.effects=normalizeWeatherEffects({...doc.atmosphere.effects,rainIntensity:0,rainMist:0,surfaceWetness:0,puddles:0,snowfall:0});
   liveFogR216.storm=false;saveLiveAtmosphereR267();
   solarSettings=normalizeSolarSettings({...p.solar,azimuth},'day');sceneAtmosphere=normalizeSceneAtmosphere({...sceneAtmosphere,...p.ambient});
-  $('#time').value='day';$('#weather').value='sunny';landscapeSetLightR9(p.id);syncSolarControls();syncAtmosphereControls();saveSolarSettings();saveAtmosphereControls();save();if(weatherChanged)rebuild();updateSun();syncQuickClimateControls();syncNightHomeControls();renderGate.invalidate();status('CINEMATIC DAYLIGHT · нейтральное солнце и глубокие тени');return;
+  $('#time').value='day';$('#weather').value=p.weather;landscapeSetLightR9(p.id);syncSolarControls();syncAtmosphereControls();saveSolarSettings();saveAtmosphereControls();save();if(weatherChanged)rebuild();updateSun();syncQuickClimateControls();syncNightHomeControls();renderGate.invalidate();status(p.name+' · свет и естественная глубина');return;
  }
  landscapeSetLightR9(p.id);const seasonChanged=doc.atmosphere.season!==p.season;
  Object.assign(doc.atmosphere,{season:p.season,time:p.time,weather:p.weather});
@@ -5667,7 +5670,7 @@ function fitSiteShadowsR249(sun,softness){
  return true;
 }
 function updateSun(){
- const sig265=JSON.stringify([solarSettings,doc.atmosphere,panoramaSettingsR193,stormActiveR267(),liveFogR216.cloudDarkness]);if(sig265!==reflectionR265.signature){if(reflectionR265.target||reflectionR265.pending)clearLocalReflectionR265();reflectionR265.signature=sig265;reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();reflectionR265.blocked=false;}
+ const sig265=JSON.stringify([solarSettings,doc.atmosphere,panoramaSettingsR193,stormActiveR267(),liveFogR216.cloudDarkness,landscapeLightModeR9()]);if(sig265!==reflectionR265.signature){if(reflectionR265.target||reflectionR265.pending)clearLocalReflectionR265();reflectionR265.signature=sig265;reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();reflectionR265.blocked=false;}
  syncParcelOutlineR261();syncWindSeasonR246();
  temporalRevisionR238++;
  renderGate.invalidate();
@@ -5874,13 +5877,22 @@ function updateSun(){
  }
  if(cinematicDaylightR19()&&daylight&&!sculpt&&!storm268&&!treeLineupMode){
   const sky=scene.getObjectByName('forma-sky-fill'),bounce=scene.getObjectByName('forma-bounced-fill');
-  sun.color.set('#fffaf4');sun.intensity=3.9*solarSettings.strength;sun.userData.formaUncloudedIntensity=sun.intensity;sun.shadow.intensity=1;
-  if(sky){sky.color.set('#c6d8ef');sky.groundColor.set('#77786e');sky.intensity=.22;}if(bounce){bounce.color.set('#d4d9dc');bounce.intensity=.045;}
-  scene.environmentIntensity=.20;renderer.toneMappingExposure=.94;
-  scene.background.set('#547c9c');scene.fog.color.set('#92a9bc');
-  if(cloudLayer){const u=cloudLayer.material.uniforms;u.zenith?.value.set('#365a78');u.horizon?.value.set('#92afbd');u.ground?.value.set('#777f79');if(u.coverage)u.coverage.value=.03;}
+  const clear=clearDayR193();sun.color.set(clear?'#fffdf8':'#fffaf4');sun.intensity=(clear?4.15:3.9)*solarSettings.strength;sun.userData.formaUncloudedIntensity=sun.intensity;sun.shadow.intensity=1;
+  if(sky){sky.color.set(clear?'#c2d5f0':'#c6d8ef');sky.groundColor.set('#77786e');sky.intensity=clear?.16:.22;}if(bounce){bounce.color.set('#d4d9dc');bounce.intensity=clear?.032:.045;}
+  scene.environmentIntensity=clear?.18:.20;renderer.toneMappingExposure=.94;
+  scene.background.set(clear?'#4274a8':'#547c9c');scene.fog.color.set(clear?'#9bbbd2':'#92a9bc');
+  if(cloudLayer){const u=cloudLayer.material.uniforms;u.zenith?.value.set(clear?'#315d99':'#365a78');u.horizon?.value.set(clear?'#9bbbd2':'#92afbd');u.ground?.value.set('#777f79');if(u.coverage)u.coverage.value=clear?0:.03;}
   fitSiteShadowsR249(sun,solarSettings.softness);sun.shadow.needsUpdate=true;
-  scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounce?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,profile:'cinematic-daylight'};
+  scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounce?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,profile:landscapeLightModeR9()};
+ }
+ if(scandiPhotoR193()&&daylight&&!sculpt&&!storm268&&!treeLineupMode){
+  const sky=scene.getObjectByName('forma-sky-fill'),bounce=scene.getObjectByName('forma-bounced-fill');
+  sun.color.set('#f1f3f4');sun.intensity=.20;sun.userData.formaUncloudedIntensity=.20;sun.shadow.intensity=.52;
+  if(sky){sky.color.set('#e0e7eb');sky.groundColor.set('#8b8d83');sky.intensity=.70;}if(bounce){bounce.color.set('#d8dcd7');bounce.intensity=.09;}
+  scene.environmentIntensity=.31;renderer.toneMappingExposure=1.02;
+  scene.background.set('#c1c8cc');scene.fog.color.set('#c0c8c9');
+  if(cloudLayer){const u=cloudLayer.material.uniforms;u.zenith?.value.set('#b2bdc6');u.horizon?.value.set('#d9dfe1');u.cloudColor?.value.set('#e1e4e5');u.cloudShade?.value.set('#aeb9c2');if(u.coverage)u.coverage.value=.91;if(u.sunGlow)u.sunGlow.value=0;}
+  scene.userData.formaLightProfileR235={sun:sun.intensity,sky:sky?.intensity??0,bounce:bounce?.intensity??0,environment:scene.environmentIntensity,exposure:renderer.toneMappingExposure,profile:'scandi'};
  }
  syncCinematicFoliageR192(true);
  syncPanoramaR193();
@@ -6887,7 +6899,7 @@ function captureFramedR277(precision=false,settings={}){
  const oldCamera=camera,oldSize=renderer.getSize(new THREE.Vector2()),oldRatio=renderer.getPixelRatio();
  const ratioText=settings?.aspect&&settings.aspect!=='auto'?settings.aspect:pid===IOWA_ID&&oldCamera.userData.iowaSavedShot?'16:9':'auto',parts=ratioText.split(':').map(Number),aspect=parts.length===2&&parts.every(v=>v>0)?parts[0]/parts[1]:oldSize.x/Math.max(1,oldSize.y);
  let c=oldCamera.clone();if(pid===IOWA_ID&&c.isPerspectiveCamera&&c.userData.iowaSavedShot&&!localStorage.getItem(KEY+':woodland-r174')){c.position.y=terrainAt(c.position.x,c.position.z)+1;c.lookAt(controls.target);}c.updateMatrixWorld(true);
- const referenceLab=pid===IOWA_ID&&!precision&&(settings.referenceLab??referenceLabDefault()),useRefDay=referenceLab&&!cinematicDaylightR19()&&referenceDay(doc.atmosphere)&&state.tool!=='terrain';
+ const referenceLab=pid===IOWA_ID&&!precision&&(settings.referenceLab??referenceLabDefault()),useRefDay=referenceLab&&!authoredPhotoLightR193()&&referenceDay(doc.atmosphere)&&state.tool!=='terrain';
  const eyeHeight=c.position.y-terrainAt(c.position.x,c.position.z);
  let direction=c.getWorldDirection(new THREE.Vector3());
  const groundClose=c.isPerspectiveCamera&&eyeHeight<=.65;
@@ -6935,7 +6947,7 @@ function captureFramedR277(precision=false,settings={}){
  scene.traverse(n=>{if(n===groundGizmoR171||n===brushCursor||n.userData?.editorOnly||n.userData?.selectionRing||n.userData?.selectionProxy||n.name==='forma-parcel-outline'||/selection|preview.*cursor|brush|gizmo|underlay/i.test(n.name||''))hideEditor(n);});
  try{
   camera=c;releasePhotorealPipeline(renderer);renderer.setPixelRatio(1);renderer.setSize(width,height,false);renderer.setRenderTarget(null);if(groundGizmoR171)groundGizmoR171.visible=false;
-  if(referenceLab&&!cinematicDaylightR19()){referenceSurfaces=temporaryReferenceSurfaces(THREE,root,renderer,{terrain:terrainMesh,winter:doc.atmosphere.season==='winter'});/* R4: retain the existing photographic panorama; do not overlay low-poly woodland. */if(useRefDay){solarSettings=normalizeSolarSettings(REFERENCE_SOLAR,'day');sceneAtmosphere=normalizeSceneAtmosphere({...sceneAtmosphere,...REFERENCE_AMBIENT});updateSun();referenceLighting(THREE,scene,renderer,solarSettings,sceneAtmosphere);}}
+  if(referenceLab&&!authoredPhotoLightR193()){referenceSurfaces=temporaryReferenceSurfaces(THREE,root,renderer,{terrain:terrainMesh,winter:doc.atmosphere.season==='winter'});/* R4: retain the existing photographic panorama; do not overlay low-poly woodland. */if(useRefDay){solarSettings=normalizeSolarSettings(REFERENCE_SOLAR,'day');sceneAtmosphere=normalizeSceneAtmosphere({...sceneAtmosphere,...REFERENCE_AMBIENT});updateSun();referenceLighting(THREE,scene,renderer,solarSettings,sceneAtmosphere);}}
   if(referenceLab&&pid!==IOWA_ID&&doc.atmosphere.season==='summer'&&!groundClose&&eyeHeight<2.6&&(settings.photo||photoOptions(KEY)).composition!=='standard'&&c.isPerspectiveCamera){
    root.updateMatrixWorld(true);c.updateMatrixWorld(true);
    const protectedBoxes=[],hardMeshes=[],trees=[],occupied=[],pavingMeshes=[];
@@ -7214,6 +7226,8 @@ async function renderAi(series=null,precision=null,settings=null,dryPhoto=false)
    const aPhoto=sceneInfo.atmosphere||{};const simpleDryPhoto=premiumPhoto&&aPhoto.season!=='winter'&&aPhoto.weather==='sunny'&&!sceneInfo.rivers?.length&&!sceneInfo.basins?.length&&!sceneInfo.liveAtmosphere?.storm;const weatherContract=simpleDryPhoto?'Selected season: '+aPhoto.season+'; time: '+aPhoto.time+'; clear dry weather. No rain, snow or invented lightning. Preserve actual authored water and light fixtures if visible.':authoredWeatherWaterR36141(sceneInfo);
    const editorialR17=premiumPhoto&&(iowaPhotoR12||isAlphaR17(sceneInfo));if(editorialR17){p.prompt=buildEditorialR17(sceneInfo,selectedPhoto,{weather:weatherContract,finish:authoredBuildingFinishR36142(sceneInfo,true)});}else if(premiumPhoto){p.prompt=buildPremiumPrompt(sceneInfo,selectedPhoto,{weather:weatherContract,finish:authoredBuildingFinishR36142(sceneInfo,true)});}else{const authoredR36141=weatherContract+'\n\n'+authoredBuildingFinishR36142(sceneInfo);p.prompt=authoredR36141+'\n\n'+p.prompt+'\n\nFINAL AUTHOR SETTINGS — these override generic photographic guidance.\n'+authoredR36141;}
    if(cinematicDaylightR19())p.prompt+='\n\n'+ "FINAL LIGHTING AND COLOR OVERRIDE — CINEMATIC DAYLIGHT R19.2. HARD HOUSE COLOR LOCK: the source 3D image and authored material assignments are authoritative. Preserve exact original facade, brick, stucco, cladding, black graphite canopy fascia and underside, roof, soffits, frames, columns, paving, light fixtures and vehicle colors, geometry, material boundaries and textures. Never warm, cool, whiten, darken, repaint or restyle their base colors. Natural illumination may create physically correct highlights and shadows only. No global color grade, saturation adjustment or hue shift on architecture. VEGETATION ONLY: visibly reduce green chroma by approximately 25–30% relative to the previous vivid summer look; the source may already have a vegetation-only grade, so retain its restrained green intensity rather than desaturating it twice. Replace bright lime/yellow-green foliage and lawn with quiet olive, muted grass and deep forest green; no neon, spring-green, glossy plastic or uniformly emerald grass. Preserve species, sizes, canopy silhouettes, trunks, plant locations, flowers and fine botanical detail. LIGHT AND SKY: neutral clear directional daytime sunlight, no golden hour or yellow cast; deep cool natural blue-gray shadows with readable detail, no lifted blacks or artificial HDR, subtle penumbrae, neutral sunlit surfaces, natural rich blue sky. Preserve exact camera and solar direction. No invented objects. Architectural color lock takes priority over all style instructions.";
+   if(clearDayR193())p.prompt+='\n\n'+ "FINAL AUTHOR LIGHTING — CINEMATIC CLEAR DAY. Cloudless rich natural blue sky, clean neutral daytime sun from the actual source vector, defined shadows with realistic narrow penumbrae and cool sky-lit readable dark detail. Strong direct-to-fill contrast, controlled white highlights, no golden cast, no neon vegetation, no extra saturation. ARCHITECTURE COLOR LOCK: exact authored camera, geometry, material assignments, base colors, brick, canopy, roof, fixtures, vehicle, paving layout and planting positions are authoritative. Do not invent any items, lights or alter geometry or actual material hues. Natural illumination may affect appearance but never recolor surfaces. PHOTOGRAPHIC DETAIL: subtle real mortar and brick microtexture, small non-repeating tonal variation within the same material, realistic contact shadows beneath wheels and plants, physically coherent car paint and window reflections of the actual sky and trees, natural irregular lawn blade density and fine botanical structure without changing species or positions; no added litter or wetness unless authored. Foreground trunks and nearest edge foliage in gentle natural shade, approximately 10–18% darker, with bark detail; no radial vignette or black overlay. Slight natural aerial perspective only in distant trees. Preserve restrained olive greens and white flowers; avoid extra desaturation if source is already graded. No HDR, oversharpening or artificial gloss.";
+   if(scandiPhotoR193())p.prompt+='\n\n'+ "FINAL AUTHOR LIGHTING — SCANDINAVIAN SOFT. Dry soft overcast Nordic daylight, subtle layered gray cloud texture, diffuse large sky source, no direct hard sun or invented illumination. Calm neutral contrast, gently shaded foreground, clear architecture and softer distant woodland. Preserve the exact authored state and shape of lamps. ARCHITECTURE COLOR LOCK: exact authored camera, geometry, material assignments, base colors, brick, canopy, roof, fixtures, vehicle, paving layout and planting positions are authoritative. Do not invent any items, lights or alter geometry or actual material hues. Natural illumination may affect appearance but never recolor surfaces. PHOTOGRAPHIC DETAIL: subtle real mortar and brick microtexture, small non-repeating tonal variation within the same material, realistic contact shadows beneath wheels and plants, physically coherent car paint and window reflections of the actual sky and trees, natural irregular lawn blade density and fine botanical structure without changing species or positions; no added litter or wetness unless authored. Foreground trunks and nearest edge foliage in gentle natural shade, approximately 10–18% darker, with bark detail; no radial vignette or black overlay. Slight natural aerial perspective only in distant trees. Preserve restrained olive greens and white flowers; avoid extra desaturation if source is already graded. No HDR, oversharpening or artificial gloss.";
    if(dryPhoto){$('#aiProgress').hidden=true;const d=document.createElement('dialog');d.style.cssText='width:min(94vw,900px);max-height:85dvh;overflow:auto;background:#24282a;color:#eee;border:1px solid #706655;border-radius:12px;padding:16px';const h=document.createElement('h3');h.textContent='Итоговый промт · без списания · '+(editorialR17?'PHOTO R17 EDITORIAL':premiumPhoto?'PREMIUM':'PRECISION / PHOTO');const b=document.createElement('button');b.textContent='Закрыть';b.onclick=()=>d.close();const im=document.createElement('img');im.src=p.image;im.style.cssText='width:100%;display:block;margin:12px 0';const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';pre.textContent=p.prompt;d.append(h,b,im,pre);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();status('Промт собран локально · платный запрос не отправлен');return;}
    dispatchedR363=true;billingUnknownR363=true;
    const traceR11={build:premiumPhoto?(editorialR17?'FORMA PHOTO R17 · EDITORIAL ADAPTATION':(captured.referenceLab?'HOUSE11 REFERENCE LAB R5 · PHOTO / FINISH LOCK':'FORMA PREMIUM PHOTO V3 · HOUSE11 BOTANICAL')):'PHOTO R14 · R36.14.2 WATER / WEATHER / MATERIALS',mode:precision?'Precision':premiumPhoto?'Premium':'Photo',references:1+Number(!!p.material)+Number(!!p.reference),promptLength:p.prompt.length,prompt:p.prompt,createdAt:new Date().toISOString()};try{localStorage.setItem(KEY+':last-photo-request-r14',JSON.stringify(traceR11))}catch{}console.info('FORMA photo request',traceR11.build,traceR11.mode,traceR11.references,traceR11.promptLength);
