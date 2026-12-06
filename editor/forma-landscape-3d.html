@@ -3585,7 +3585,7 @@ function tickIowaGardenLifeR18(now){
 function drawExtra(o){
  if(pid===IOWA_ID&&o.type==='iowa-garden-life-r18'){drawIowaGardenLifeR18(o);return;}
  if(pid===IOWA_ID&&o.type==='sprinkler'){drawIowaSprinklerR176(o);return;}
- const life=lifestyleById(o.type);if(life){const p=pos(o.x,o.y),g=createLifestyle(THREE,o.type,{mobile:window.innerWidth<=850,vehicleStyle:pid===IOWA_ID&&o.id==='iowa-vogue-r6'?'l460':undefined});const scale=Math.max(.25,Math.min(4,(Number(o.width)||life.width)/life.width));g.scale.setScalar(scale);g.position.set(p.x,terrainAt(p.x,p.z)+(Number(o.elevation)||0),p.z);g.rotation.y=(o.rotation||0)*Math.PI/180;mark(g,'extra:'+o.id);root.add(g);return;}
+ const life=lifestyleById(o.type);if(life){const p=pos(o.x,o.y),g=createLifestyle(THREE,o.type,{mobile:window.innerWidth<=850,vehicleStyle:pid===IOWA_ID&&o.type==='life-vogue'?'l460':undefined});const scale=Math.max(.25,Math.min(4,(Number(o.width)||life.width)/life.width));g.scale.setScalar(scale);g.position.set(p.x,terrainAt(p.x,p.z)+(Number(o.elevation)||0),p.z);g.rotation.y=(o.rotation||0)*Math.PI/180;mark(g,'extra:'+o.id);root.add(g);return;}
  const eng=engineeringSpecR350(o.type);if(eng){const p=pos(o.x,o.y),w=Math.max(.08,Math.min(5,Number(o.width)||eng.w)),h=eng.h;const g=new THREE.Group();const geo=eng.shape==='square'?new THREE.BoxGeometry(w,h,w):new THREE.CylinderGeometry(w/2,w/2,h,24);const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:'#656c66',roughness:.88}));m.position.y=h/2;g.add(m);g.position.set(p.x,terrainAt(p.x,p.z),p.z);g.rotation.y=(o.rotation||0)*Math.PI/180;mark(g,'extra:'+o.id);root.add(g);return;}
  if(isBasinR221(o)){drawBasinR221(o);return;}
  if(o.type==='river'){drawRiverR219(o);return;}
