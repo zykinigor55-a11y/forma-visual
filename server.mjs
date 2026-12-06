@@ -601,6 +601,15 @@ async function magiAPI(req,res,route){
  const m=cookie.match(/^(\d{10})\.([a-f0-9]{64})$/);
  if(!m||Number(m[1])<=Date.now()/1000||!eq(m[2],sign('magi-v1:'+m[1])))return json(res,401,{error:'Открой персональную ссылку активации из чата'});
  if(req.method==='POST'&&!req.headers.origin)return json(res,403,{error:'Запрос разрешён только из студии'});
+ if(route==='/api/magi/review-status'&&req.method==='POST'){
+  let p;try{p=await readJSON(req)}catch{return json(res,400,{error:'Некорректный статус'})}
+  const allowed=new Set(['idle','submitting','queued','pending','running','processing','in_progress','unknown','succeeded','failed']);
+  if(!p||typeof p.project!=='string'||p.project.length>160||!Array.isArray(p.scenes)||p.scenes.length<1||p.scenes.length>64||!p.scenes.every(x=>x&&allowed.has(x.status)&&typeof x.approved==='boolean'&&typeof x.video==='boolean'&&typeof x.budget==='boolean'))return json(res,400,{error:'Некорректный статус'});
+  const project=createHash('sha256').update(p.project).digest('hex').slice(0,12);
+  const scenes=p.scenes.map((x,i)=>({scene:i+1,status:x.status,approved:x.approved,video:x.video,budget:x.budget}));
+  console.info('[MAGI_REVIEW_STATUS] '+JSON.stringify({project,scenes}));
+  return json(res,200,{ok:true});
+ }
  if(route==='/api/magi/media'&&req.method==='GET'){
   try{
    const raw=new URL(req.url,'http://localhost').searchParams.get('url');if(!raw||raw.length>4096)return json(res,400,{error:'Некорректная ссылка на клип'});
