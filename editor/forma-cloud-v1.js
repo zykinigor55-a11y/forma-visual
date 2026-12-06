@@ -3,7 +3,7 @@ const MAX=96*1024*1024, HEAD=8*1024*1024, MAGIC='FORMA-CLOUD-1';
 const enc=new TextEncoder(), dec=new TextDecoder();
 const validId=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(s);
 const prefixes=['forma-landscape-masterplan-v1-','forma-landscape-3d-extra-v1-','forma-landscape-3d-terrain-v1-','forma-landscape-3d-underlay-v1-','forma-landscape-3d-flora-v1-','forma-landscape-3d-sun-v1-','forma-landscape-3d-atmosphere-v1-','forma-panorama-r198-'];
-function allowed(k,pid){return prefixes.some(p=>k===p+pid||k.startsWith(p+pid+':')||k.startsWith(p+pid+'-')&&!k.includes(':'))&&!/backup|token|password|secret|api-key/i.test(k);}
+function allowed(k,pid){return (prefixes.some(p=>k===p+pid||k.startsWith(p+pid+':'))||[prefixes[0]+pid+'-edge-r261',prefixes[5]+pid+'-sakura-light-r257',prefixes[6]+pid+'-live-fog-r216'].includes(k))&&!/backup|token|password|secret|api-key/i.test(k);}
 function dbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('FORMA_LANDSCAPE_MODELS_V1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('models'))r.result.createObjectStore('models')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
 async function readModels(pid){const db=await dbOpen();try{return await new Promise((ok,no)=>{const result=[],t=db.transaction('models','readonly'),r=t.objectStore('models').openCursor();r.onsuccess=()=>{const c=r.result;if(!c)return;if(typeof c.key==='string'&&c.key.startsWith(pid+':'))result.push([c.key,c.value]);c.continue()};t.oncomplete=()=>ok(result);t.onerror=t.onabort=()=>no(t.error);});}finally{db.close()}}
 async function pack(pid){
