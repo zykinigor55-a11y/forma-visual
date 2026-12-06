@@ -11,6 +11,8 @@ import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import path from 'node:path';
 import {readFile, stat} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
+import {Readable,Transform} from 'node:stream';
+import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 import {apiMarketEdit} from './api-market.mjs';
 import {createRenderJobQueue} from './forma-render-jobs.mjs';
@@ -599,6 +601,20 @@ async function magiAPI(req,res,route){
  const m=cookie.match(/^(\d{10})\.([a-f0-9]{64})$/);
  if(!m||Number(m[1])<=Date.now()/1000||!eq(m[2],sign('magi-v1:'+m[1])))return json(res,401,{error:'Открой персональную ссылку активации из чата'});
  if(req.method==='POST'&&!req.headers.origin)return json(res,403,{error:'Запрос разрешён только из студии'});
+ if(route==='/api/magi/media'&&req.method==='GET'){
+  try{
+   const raw=new URL(req.url,'http://localhost').searchParams.get('url');if(!raw||raw.length>4096)return json(res,400,{error:'Некорректная ссылка на клип'});
+   const u=new URL(raw);if(u.protocol!=='https:'||u.hostname!=='img.kovapi.com'||u.port||u.username||u.password||u.hash)return json(res,400,{error:'Разрешены только клипы MAGI'});
+   const range=req.headers.range,headers={};if(typeof range==='string'&&/^bytes=\d*-\d*$/.test(range))headers.Range=range;
+   const r=await fetch(u,{headers,redirect:'error',signal:AbortSignal.timeout(120000)});
+   if(!r.ok||!r.body)return json(res,502,{error:'Клип недоступен у провайдера'});
+   const type=r.headers.get('content-type')||'video/mp4',len=Number(r.headers.get('content-length')||0),limit=160*1024*1024;
+   if(!/^(video\/|application\/octet-stream)/i.test(type)||len>limit){await r.body.cancel();return json(res,413,{error:'Недопустимый файл клипа'})}
+   const out={'Content-Type':type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};for(const k of ['content-length','content-range','accept-ranges']){let v=r.headers.get(k);if(v)out[k]=v}
+   let bytes=0;const cap=new Transform({transform(chunk,enc,cb){bytes+=chunk.length;if(bytes>limit)return cb(Error('Размер клипа превышает лимит'));cb(null,chunk)}});
+   res.writeHead(r.status,out);await pipeline(Readable.fromWeb(r.body),cap,res);return;
+  }catch(e){if(!res.headersSent&&!res.destroyed)return json(res,502,{error:'Не удалось получить видео MAGI'});if(!res.destroyed)res.destroy();return;}
+ }
  const auth='Bearer '+key;
  let upstream,body;
  try{
