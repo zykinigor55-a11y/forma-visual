@@ -625,7 +625,9 @@ async function magiAPI(req,res,route){
  const imgs=p.images||[],audio=p.audio_reference||[];
  if(!Array.isArray(imgs)||imgs.length>10||imgs.some(x=>typeof x!=='string'||x.length>22*1024*1024||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x)))return json(res,400,{error:'До 10 локальных фото JPG/PNG/WebP'});
  if(!Array.isArray(audio)||audio.length>1||audio.some(x=>typeof x!=='string'||x.length>20*1024*1024||!/^data:audio\/(?:mpeg|mp3|wav|x-wav|mp4|m4a|x-m4a);base64,[A-Za-z0-9+/=]+$/.test(x))||(audio.length&&!imgs.length))return json(res,400,{error:'Нужны допустимый аудиофайл и фото'});
- body=JSON.stringify({model:'magi-2',prompt:p.prompt,duration:p.duration,size:p.size,resolution:'1080P',...(imgs.length?{images:imgs}:{}),...(audio.length?{audio_reference:audio}:{})});
+ const vr=p.video_references||[];
+ if(!Array.isArray(vr)||vr.length>1||vr.some(v=>typeof v!=='string'||v.length>28*1024*1024||!( /^data:video\/(?:mp4|quicktime);base64,[A-Za-z0-9+/=]+$/.test(v)||(/^https:\/\/img\.kovapi\.com\//.test(v)&&v.length<4096))))return json(res,400,{error:'Один референс MP4/MOV до 20 МБ или видео KovAPI'});
+ body=JSON.stringify({model:'magi-2',prompt:p.prompt,duration:p.duration,size:p.size,resolution:'1080P',...(imgs.length?{images:imgs}:{}),...(audio.length?{audio_reference:audio}:{}),...(vr.length?{video_references:vr}:{})});
  upstream='/videos/generations';
  }else if(req.method==='GET'&&/^\/api\/magi\/jobs\/[A-Za-z0-9_-]{1,128}$/.test(route))upstream='/videos/jobs/'+route.split('/').pop();
  else return json(res,404,{error:'Маршрут не найден'});
