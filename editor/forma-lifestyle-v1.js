@@ -7,6 +7,8 @@ export const LIFESTYLE=[
  ['life-book','Раскрытая книга',.34],
  ['life-dining','Обеденный стол · тик',2.05],
  ['life-chair','Кресло · ткань и металл',.59],
+ ['life-patio-sofa','Уличный диван · графит и лён',2.12],
+ ['life-patio-coffee-table','Журнальный стол · тик и графит',1.1],
  ['life-place','Сервировка · керамика и приборы',.45],
  ['life-carafe','Графин с водой и лимоном',.16],
  ['life-coffee','Чашка кофе с блюдцем',.17],
@@ -43,7 +45,7 @@ export function createLifestyle(T,id,{mobile=false,vehicleStyle='legacy'}={}){
  const materials=[metal,teak,grain,linen,seam,ivory,black,glass,wine,paper,cover,steel,water,lemon,coffee,wax];
  // Deterministic fine woven and wood relief. Canvas textures owned by this instance.
  const texture=(woven)=>{const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d');const a=ctx.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4;let v=woven?143+17*Math.cos(x*Math.PI/2)*Math.sin(y*Math.PI/2)+8*Math.sin(x*13+y*7):143+20*Math.sin(x*.6+2*Math.sin(y*.06))+8*Math.sin(x*1.8+y*.03);a.data[i]=a.data[i+1]=a.data[i+2]=v;a.data[i+3]=255}ctx.putImageData(a,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(woven?4:1,woven?4:1);(g.userData.textures||(g.userData.textures=[])).push(t);return t};
- if(typeof document!=='undefined'){if(/lounger|chair|cushion|basket|place/.test(id)){const t=texture(true);for(const m of [linen,cover]){m.bumpMap=t;m.bumpScale=.0015}}if(/lounger|dining|chair|basket/.test(id)){const t=texture(false);for(const m of [teak,grain]){m.bumpMap=t;m.bumpScale=.002}}}
+ if(typeof document!=='undefined'){if(/lounger|chair|cushion|basket|place|patio-sofa/.test(id)){const t=texture(true);for(const m of [linen,cover]){m.bumpMap=t;m.bumpScale=.0015}}if(/lounger|dining|chair|basket|patio/.test(id)){const t=texture(false);for(const m of [teak,grain]){m.bumpMap=t;m.bumpScale=.002}}}
  const mesh=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=!mat.transparent;m.receiveShadow=true;g.add(m);return m};
  const box=(x,y,z,w,h,d,m,rx=0,ry=0,rz=0)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz);
  const cyl=(x,y,z,r1,r2,h,m,rx=0,ry=0,rz=0,n=seg)=>mesh(new T.CylinderGeometry(r1,r2,h,n),m,x,y,z,rx,ry,rz);
@@ -76,6 +78,17 @@ export function createLifestyle(T,id,{mobile=false,vehicleStyle='legacy'}={}){
   for(let i=0;i<12;i++)box(-.94+i*.171,.725,0,.16,.06,.94,i%4===0?grain:teak);
   for(const x of [-.87,.87])for(const z of [-.38,.38]){box(x,.35,z,.065,.70,.065,metal);box(x,.015,z,.07,.025,.07,black)}
   for(const z of [-.38,.38])box(0,.67,z,1.8,.055,.045,metal);
+ }else if(id==='life-patio-sofa'){
+  for(const x of [-.97,.97])for(const z of [-.34,.34])box(x,.16,z,.055,.32,.055,metal);
+  box(0,.32,0,2.02,.07,.80,metal);for(let i=0;i<11;i++)box(0,.37,-.33+i*.065,1.94,.033,.055,teak);
+  for(const x of [-.99,.99]){box(x,.59,0,.06,.045,.82,teak);for(const z of [-.34,.34])rod([x,.33,z],[x,.60,z],.022,metal);}
+  for(const x of [-.64,0,.64]){cushion(x,.445,.04,.61,.16,.72,linen);cushion(x,.68,-.29,.61,.39,.16,linen,-.13);}
+  for(const x of [-.78,.73])cushion(x,.69,-.15,.33,.30,.12,cover,-.16);
+  cloth(.60,.70,(u,v)=>.012*Math.sin(u*21+v*8)-.18*Math.pow(Math.max(0,(v-.8)/.2),2),cover,.63,.545,.17);
+ }else if(id==='life-patio-coffee-table'){
+  for(const x of [-.49,.49])for(const z of [-.26,.26])box(x,.185,z,.045,.37,.045,metal);
+  for(let i=0;i<8;i++)box(0,.39,-.285+i*.081,1.1,.038,.073,i%4===0?grain:teak);
+  for(const z of [-.26,.26])box(0,.325,z,1.0,.035,.035,metal);
  }else if(id==='life-chair'){
   for(const x of [-.26,.26])for(const z of [-.22,.22])rod([x*.88,.42,z],[x,.018,z*1.12],.017,metal);
   for(const x of [-.26,.26]){rod([x,.40,-.22],[x,.88,-.28],.017,metal);tube([[x,.45,.24],[x,.65,.19],[x,.66,-.24]],.018,metal)}

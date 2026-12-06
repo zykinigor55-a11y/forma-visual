@@ -392,3 +392,39 @@ export function installIowaReferenceR182(project,extra,key,storage=localStorage)
  const views=iowaReferenceCamerasR182(),hero=views[0];let custom=[];try{custom=JSON.parse(storage.getItem(ck)||'[]').filter(c=>!/^iowa-camera-\d+$/.test(c?.id||''))}catch{}
  project.atmosphere=JSON.parse(JSON.stringify(hero.atmosphere));storage.setItem(ck,JSON.stringify([...views,...custom].slice(0,49)));storage.setItem(key+':saved-view-r36',JSON.stringify(hero));storage.setItem(sk,JSON.stringify({time:hero.atmosphere.time,settings:hero.solar}));storage.setItem(ak,JSON.stringify(hero.ambient));storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
 }
+
+export function iowaArchiveCamerasR20(){
+ const rows=[
+ ['01','Фасад слева',[-1,-11.85],null,24,'day'],['02','Фасад справа',[17.5,-13.2],null,28,'day'],['03','Двор справа',[15,21.4],null,24,'day'],['04','Двор слева',[-5.2,20.9],null,24,'day'],
+ ['05','Range Rover под навесом',[4,-12.6],[7.1,-3.6,.85],35,'day'],['06','Вход и плиты',[1.65,-12.7],[1.6,-1,1.1],35,'day'],['07','Автополив',[-5.1,-7.1],[-2.65,-4.6,.27],40,'day'],['08','Кирпич и посадки',[13.2,-1.1],[9.2,5,.95],40,'day'],
+ ['09','Патио · синий час',[13.7,23],[8.7,18.8,.8],28,'blue-hour'],['10','Светящиеся шары · синий час',[-5.8,-12.8],[-2.5,-10.2,.25],50,'blue-hour']
+ ];
+ const map=(x,y,z)=>[x-4.284967,z,3.22251-y];
+ const make=(id,name,position,target,lens,time,full=false)=>({id:'iowa-archive-shot-'+id,name:'АРХИВ '+id+' · '+name,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),zoom:1,aspect:'16:9',twoPoint:full,photoOptics:{lens,aperture:full?8:5.6,focus:Math.hypot(...position.map((v,i)=>v-target[i])),ev:0,verticals:false},atmosphere:{...JSON.parse(JSON.stringify(atmosphere)),time,interior:{...atmosphere.interior,lightsEnabled:time!=='day'}},solar:{...solar,elevation:time==='day'?36:-4,strength:1.18,softness:1},ambient:{...ambient,globalFill:30,clouds:time==='day'?0:18,cloudDensity:15,haze:0},lightPreset:time==='day'?'cinematic-clear-day':'manual',exposure:time==='day'?.94:1.06,fitHouse:full,irrigation:id==='07'});
+ const list=rows.map(([id,name,xy,t,lens,time])=>make(id,name,map(...xy,1),t?map(t[0],t[1],t[2]+.49):[0,3.8,-2],lens,time,!t));
+ list.push(make('11','Уличная мебель · вечер',[-10.8,1,-20.7],[-6.7,1.1,-16.8],28,'blue-hour'));
+ list.push(make('12','Кофе на террасе · вечер',[-8.5,1,-20.3],[-7.2,.6,-17.7],40,'blue-hour'));
+ return list;
+}
+export function installIowaArchiveR20(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||Math.abs(project.house.x-20)>.05||Math.abs(project.house.y-22)>.05||Math.abs(Number(project.house.rotation)||0)>.05||!Array.isArray(extra))return false;
+ const marker=key+':archive-cameras-r20',ck=key+':media-v1',ek='forma-landscape-3d-extra-v1-'+IOWA_ID;
+ if(storage.getItem(marker))return false;
+ let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]');if(!Array.isArray(old))old=[];}catch{}
+ const kept=old.filter(c=>!String(c?.id||'').startsWith('iowa-archive-shot-'));
+ storage.setItem(key+':backup-before-archive-r20',JSON.stringify({cameras:old,extra,view:storage.getItem(key+':saved-view-r36')}));
+ storage.setItem(ck,JSON.stringify([...iowaArchiveCamerasR20().slice(0,Math.max(0,50-kept.length)),...kept]));
+ const patio=project.objects?.find(o=>o.id==='iowa-pave-37'&&o.catalogId==='concrete-pavers'&&o.points?.length===2&&Math.abs(o.points[0].x-11.1)<.3&&Math.abs(o.points[0].y-6.7)<.3&&Math.abs(o.points[1].x-17.5)<.3);
+ if(patio){
+  const zone=o=>o.x>10.5&&o.x<14.8&&o.y>4.5&&o.y<8.7;
+  const auto=o=>/^iowa-(?:life-r5-|r18-life-|r18-coffee)/.test(o.id||'');
+  if(!extra.some(o=>zone(o)&&!auto(o)&&/^life-/.test(o.type||''))){
+   for(let i=extra.length-1;i>=0;i--)if(zone(extra[i])&&auto(extra[i])&&/^life-(?:lounger|side-table|wine|book|coffee)/.test(extra[i].type||''))extra.splice(i,1);
+   for(const [type,x,y,width,elevation,rotation] of [['life-patio-sofa',12.75,5.4,2.12,.008,0],['life-chair',11.45,6.4,.59,.008,90],['life-chair',14.05,6.4,.59,.008,-90],['life-patio-coffee-table',12.75,6.55,1.1,.008,0],['life-coffee',12.48,6.51,.17,.425,0],['life-book',12.93,6.55,.34,.425,12]]){
+    const id='iowa-archive-furniture-'+type+'-'+x;
+    if(!extra.some(o=>o.id===id))extra.push({id,type,x,y,width,elevation,rotation});
+   }
+  }
+ }
+ storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
+}

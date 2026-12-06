@@ -94,6 +94,10 @@ export function rawPhotoPrompt(info,{materials='',shortMaterials='',light='',wea
  const a=info.atmosphere||{},s=info.solarAngles||{},plants=planting(info);
  const lock='Preserve exact architecture, original material colors, camera, geometry, object positions, plant species and counts. Add or remove nothing.';
  const atmosphere=light||('Natural '+(a.season||'summer')+' '+(a.time||'day')+' '+(a.weather||'sunny')+' lighting.');
+ if(style==='free'){
+  const evening=['blue-hour','evening','night'].includes(a.time);
+  return [optics(info),clean(shortMaterials,360),'Exact source house geometry, materials and original colors, roof and canopy edges, windows, SUV identity and position, all existing lamps and furniture shapes and positions. No added architectural components, vehicles or lights. Keep the site circulation and camera.',evening?'Blue-hour architectural photograph, deep natural blue evening sky, soft ambient dusk, warm restrained light only from existing enabled fixtures.':atmosphere,'Reconstruct natural grass, trees, shrubs, sky, realistic reflections and environmental microdetail freely within existing site layout. Premium editorial architectural photography; avoid plastic greenery and HDR.',essentialWeather].filter(Boolean).join('\n\n');
+ }
  if(style==='minimal'){
   const brief=plants.slice(0,3).map(p=>p.name+' ('+p.where+')').join(', ');
   return [optics(info),clean(shortMaterials,360)||'Preserve the visible architectural finishes.',atmosphere,brief?'Visible planting: '+brief+'.':'Natural photographic foliage and grass.',lock,essentialWeather].filter(Boolean).join('\n\n');
