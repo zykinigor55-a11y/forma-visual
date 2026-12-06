@@ -490,3 +490,19 @@ export function installIowaEditorialR201(project,extra,key,storage=localStorage)
  else if(!objects.some(o=>o.type==='lawns'))objects.unshift({id:'iowa-r201-lawn',type:'lawns',catalogId:'striped',points:(project.site.boundary||[{x:0,y:0},{x:40,y:0},{x:40,y:48},{x:0,y:48}]).map(p=>({...p})),width:1.2,autoFill:true});
  storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return true;
 }
+
+// R21: use the R20.1 landscape and cameras; no duplicate scene objects.
+export function iowaEditorialCamerasR21(){
+ return iowaArchiveCamerasR201().map(c=>c.atmosphere?.time==='day'?{...c,solar:{...c.solar,elevation:24,azimuth:39,strength:1.18,softness:1.15},ambient:{...c.ambient,haze:9,clouds:0},lightPreset:'cinematic-clear-day'}:c);
+}
+export function installIowaDepthR21(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||!storage.getItem(key+':editorial-r201'))return false;
+ const mark=key+':depth-r21',ck=key+':media-v1',pk='forma-panorama-r198-'+IOWA_ID;
+ if(storage.getItem(mark))return false;
+ let old=[],pano={};try{old=JSON.parse(storage.getItem(ck)||'[]');if(!Array.isArray(old))old=[]}catch{}try{pano=JSON.parse(storage.getItem(pk)||'{}')||{}}catch{}
+ storage.setItem(key+':backup-before-depth-r21',JSON.stringify({cameras:old,panorama:pano,view:storage.getItem(key+':saved-view-r36')}));
+ const next=old.map(c=>/^iowa-archive-shot-\d+$/.test(c.id||'')&&c.atmosphere?.time==='day'?{...c,solar:{...c.solar,elevation:24,azimuth:39,strength:1.18,softness:1.15},ambient:{...c.ambient,haze:9,clouds:0},lightPreset:'cinematic-clear-day',thumb:null}:c);
+ storage.setItem(ck,JSON.stringify(next.length?next:iowaEditorialCamerasR21()));
+ storage.setItem(pk,JSON.stringify({...pano,haze:18,blur:3}));
+ storage.setItem(mark,'1');return true;
+}
