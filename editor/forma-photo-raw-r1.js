@@ -1,6 +1,6 @@
 // PHOTO RAW R1. Temporary albedo pass + depth-based AO. Never writes project data.
 export const RAW_LABELS={beauty:'A · Beauty — обычный кадр',diffuse:'B · Diffuse — исходные материалы',ao:'C · Diffuse × AO — материалы и контактные тени'};
-export function captureRawPass(T,renderer,scene,camera,{width,height,mode='all'}){
+export function captureRawPass(T,renderer,scene,camera,{width,height,mode='all',materialGrade=null}){
  if(!camera.isPerspectiveCamera)throw Error('PHOTO RAW: выберите перспективный 3D-ракурс.');
  if(renderer.getContext().isContextLost())throw Error('PHOTO RAW: GPU недоступен.');
  const oldTarget=renderer.getRenderTarget(),oldTone=renderer.toneMapping,oldExposure=renderer.toneMappingExposure,oldShadow=renderer.shadowMap.enabled,oldAuto=renderer.autoClear,oldFog=scene.fog;
@@ -14,7 +14,7 @@ export function captureRawPass(T,renderer,scene,camera,{width,height,mode='all'}
     if(!m||m.isShaderMaterial||m.isRawShaderMaterial||!m.color||m.displacementMap){special++;return m;}
     if(materials.has(m))return materials.get(m);
     const raw=new T.MeshBasicMaterial({color:m.color.clone(),map:m.map||null,alphaMap:m.alphaMap||null,vertexColors:!!m.vertexColors,side:m.side,opacity:m.opacity,transparent:m.transparent,alphaTest:m.alphaTest,depthWrite:m.depthWrite,depthTest:m.depthTest,colorWrite:m.colorWrite,visible:m.visible,toneMapped:false,fog:false,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits});
-    raw.name='PHOTO RAW '+(m.name||'');materials.set(m,raw);return raw;
+    raw.name='PHOTO RAW '+(m.name||'');materialGrade?.(m,raw);materials.set(m,raw);return raw;
    });
    if(next.some((m,i)=>m!==list[i])){swaps.push([n,n.material]);n.material=Array.isArray(n.material)?next:next[0];}
   });
