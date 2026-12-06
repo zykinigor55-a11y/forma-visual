@@ -525,3 +525,31 @@ export function installIowaHeroR22(project,key,storage=localStorage){
  try{const v=JSON.parse(saved||'null');if(v?.id==='iowa-archive-shot-01')storage.setItem(key+':saved-view-r36',JSON.stringify(iowaHeroR22(v)));}catch{}
  storage.setItem(mark,'1');return true;
 }
+
+// R23: persistent, restrained foreground groups and a lived-in patio, Iowa only.
+// Existing custom objects, house, lighting, paths and cameras remain untouched.
+export function installIowaEditorialR23(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||Math.abs(project.house.x-20)>.05||Math.abs(project.house.y-22)>.05||Math.abs(Number(project.house.rotation)||0)>.05||!Array.isArray(project.objects)||!Array.isArray(extra)||!storage.getItem(key+':hero-r22'))return false;
+ const mark=key+':editorial-r23',ek='forma-landscape-3d-extra-v1-'+IOWA_ID;
+ if(storage.getItem(mark))return false;
+ storage.setItem(key+':backup-before-editorial-r23',JSON.stringify({project,extra}));
+ const objects=project.objects;
+ const dist=(x,y,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a.x-dx*t,y-a.y-dy*t)};
+ const inside=(x,y,r)=>{const poly=project.site.boundary;if(!Array.isArray(poly)||poly.length<3)return x>r&&x<40-r&&y>r&&y<48-r;let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(dist(x,y,a,b)<r)return false;if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)yes=!yes;}return yes;};
+ const safe=(x,y,r)=>inside(x,y,r+.25)&&!(Math.abs(x-project.house.x)<project.house.width/2+r+.4&&Math.abs(y-project.house.y)<project.house.height/2+r+.4)&&!objects.some(o=>o.points?.length>=2&&/pavers|road|driveway|fence|pond|pool|fill/i.test((o.type||'')+' '+(o.catalogId||''))&&o.points.slice(1).some((b,i)=>dist(x,y,o.points[i],b)<(Number(o.width)||1.2)/2+r+.22))&&![...objects,...extra].some(o=>!o.points&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&Math.hypot(x-o.x,y-o.y)<r+(Number(o.height)>4?.48:(Number(o.diameter)||Number(o.width)||.4)*.5)+.18);
+ for(const c of iowaEditorialCamerasR22().slice(0,4)){
+  const [cx,,cz]=c.position,dx=c.target[0]-cx,dz=c.target[2]-cz,d=Math.hypot(dx,dz),fx=dx/d,fz=dz/d,rx=-fz,rz=fx;
+  for(const side of [-1,1]){
+   // Slightly stagger the two edges. Plant low, outside the main facade cone.
+   for(const [ahead,ratio,h,w,species] of (side<0?[[3.5,.49,.48,.82,'boxwood'],[5.1,.54,.30,1.02,'juniper']]:[[4.0,.50,.58,.94,'boxwood'],[5.6,.57,.40,.88,'boxwood']])){
+    const x=cx+fx*ahead+rx*side*ahead*ratio+20,y=cz+fz*ahead+rz*side*ahead*ratio+24;
+    const id='iowa-r23-'+c.id+'-'+side+'-'+species+'-'+ahead;
+    if(!objects.some(o=>o.id===id)&&safe(x,y,w/2))objects.push({id,catalogId:species,x,y,height:h,diameter:w,rotation:side<0?31:137,variant:2});
+   }
+  }
+ }
+ // Second cup on the existing original teak table: no furniture replacement.
+ const table=extra.find(o=>o.id==='iowa-archive-furniture-life-patio-coffee-table-12.75'&&o.type==='life-patio-coffee-table'&&Math.abs(o.x-12.75)<.02&&Math.abs(o.y-6.55)<.02&&Math.abs(Number(o.rotation)||0)<.01);
+ if(table&&!extra.some(o=>o.id==='iowa-r23-patio-second-coffee'||(o.type!=='life-patio-coffee-table'&&Number(o.elevation)>.25&&Math.hypot(o.x-12.52,o.y-6.72)<.18)))extra.push({id:'iowa-r23-patio-second-coffee',type:'life-coffee',x:12.52,y:6.72,width:.17,elevation:.425,rotation:64});
+ storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(mark,'1');return true;
+}
