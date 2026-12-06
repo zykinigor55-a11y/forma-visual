@@ -428,3 +428,65 @@ export function installIowaArchiveR20(project,extra,key,storage=localStorage){
  }
  storage.setItem(ek,JSON.stringify(extra));storage.setItem(marker,'1');return true;
 }
+
+ // R20.1: editorial composition; only the Iowa archive cameras and garden are affected.
+export function iowaArchiveCamerasR201(){
+ const cams=iowaArchiveCamerasR20();
+ const cfg=[
+ [[-9.3,1,22.4],[0,3.05,-.2],35],
+ [[15.8,1,22.3],[.8,3.1,-.5],35],
+ [[16.6,1,-22.3],[.3,3.05,-3.5],35],
+ [[-16.6,1,-22.5],[0,3.05,-3],35],
+ [[9.4,1,18.1],[3,1.45,7.3],45],
+ [[-3.9,1,21.8],[-3.7,1.8,7.6],42],
+ [[12.1,1,14.3],[12.4,.65,11.5],55],
+ [[12.8,1,5.8],[6.8,1.35,1.6],50],
+ [[-11.7,1,-22.3],[-5.8,1.6,-15.2],38],
+ [[12.7,1,17.5],[12.5,.7,11.6],55],
+ [[-10.8,1,-20.7],[-6.7,1.1,-16.8],38],
+ [[-8.5,1,-20.3],[-7.2,.6,-17.7],50]
+ ];
+ return cams.map((c,i)=>{const [position,target,lens]=cfg[i];return {...c,position,target,lens,fov:360/Math.PI*Math.atan(18/(16/9*lens)),photoOptics:{...c.photoOptics,lens,focus:Math.hypot(...position.map((v,k)=>v-target[k]))}}});
+}
+export function installIowaEditorialR201(project,extra,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||project.site?.width!==40||project.site?.height!==48||Math.abs(project.house.x-20)>.05||Math.abs(project.house.y-22)>.05||Math.abs(Number(project.house.rotation)||0)>.05||!Array.isArray(project.objects))return false;
+ const marker=key+':editorial-r201',ck=key+':media-v1';
+ if(storage.getItem(marker))return false;
+ let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]');if(!Array.isArray(old))old=[]}catch{}
+ storage.setItem(key+':backup-before-editorial-r201',JSON.stringify({project,extra,cameras:old,view:storage.getItem(key+':saved-view-r36')}));
+ const cameras=iowaArchiveCamerasR201(),cameraMap=new Map(cameras.map(c=>[c.id,c]));
+ const next=old.map(c=>cameraMap.has(c.id)?{...c,...cameraMap.get(c.id),thumb:null}:c);
+ for(const c of cameras)if(!next.some(v=>v.id===c.id)&&next.length<50)next.push(c);
+ storage.setItem(ck,JSON.stringify(next));
+ // Keep existing hardscape. Fill the missing approach with individual stepping slabs.
+ const objects=project.objects,dist=(x,y,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a.x-dx*t,y-a.y-dy*t)};
+ const paved=(x,y,r=.1)=>objects.some(o=>o.catalogId==='concrete-pavers'&&o.points?.length>=2&&o.points.slice(1).some((b,i)=>dist(x,y,o.points[i],b)<(Number(o.width)||1.2)/2+r));
+ const occupied=(x,y,r)=>objects.some(o=>!o.points&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&Math.hypot(x-o.x,y-o.y)<r+(Number(o.height)>4?.35:(Number(o.diameter)||.15)*.45))||extra.some(o=>Number.isFinite(o.x)&&Number.isFinite(o.y)&&!o.points&&Math.hypot(x-o.x,y-o.y)<r+(Number(o.width)||.3)*.5);
+ const inHouse=(x,y,r)=>Math.abs(x-project.house.x)<project.house.width/2+r&&Math.abs(y-project.house.y)<project.house.height/2+r;
+ const newSlabs=[];for(let y=35.25;y<=46.65;y+=.94){
+  const x=16.15;if(inHouse(x,y,.08)||paved(x,y,.12))continue;
+  if(occupied(x,y,.8))continue;
+  const id='iowa-r201-step-'+Math.round(y*100);
+  newSlabs.push({id,type:'pavers',catalogId:'concrete-pavers',width:1.45,points:[{x,y:y-.36},{x,y:y+.36}],cornerRounds:[0,0]});
+ }
+ objects.push(...newSlabs);
+ // Matte black metal path lights, along the approach, not inside the walking route.
+ function add(catalogId,x,y,height,diameter,rotation=0,more={}){
+  if(x<1||x>39||y<1||y>47||inHouse(x,y,.2)||paved(x,y,diameter*.5)||occupied(x,y,diameter*.5))return false;
+  objects.push({id:'iowa-r201-'+catalogId+'-'+Math.round(x*100)+'-'+Math.round(y*100),catalogId,x,y,height,diameter,rotation,variant:2,...more});return true;
+ }
+ for(const y of [36.3,39.6,43,46])add('square-bollard',14.94,y,.78,.145,0,{brightness:.9,kelvin:2700});
+ // Place real foreground trunks and clipped boxwoods just outside the central view.
+ for(const c of cameras.slice(0,4)){
+  const [cx,,cz]=c.position,dx=c.target[0]-cx,dz=c.target[2]-cz,d=Math.hypot(dx,dz),fx=dx/d,fz=dz/d,rx=-fz,rz=fx;
+  for(const side of [-1,1]){
+   const treeX=cx+fx*4.1+rx*side*2.7+20,treeY=cz+fz*4.1+rz*side*2.7+24;
+   if(!objects.some(o=>Number(o.height)>4&&Math.hypot(o.x-treeX,o.y-treeY)<2.8))add('oak',treeX,treeY,9.6,7.8,side===-1?34:148,{oak:{age:60,moss:25}});
+   for(let j=0;j<3;j++){const ahead=2.3+j*.85,lateral=side*(1.45+j*.53);add('boxwood',cx+fx*ahead+rx*lateral+20,cz+fz*ahead+rz*lateral+24,.49+j*.10,.85+j*.12,30+j*53);}
+  }
+ }
+ project.lawn={...project.lawn,profile:'striped',height:65,density:125,pressed:70,flowers:0};
+ const auto=objects.find(o=>o.type==='lawns'&&o.autoFill);if(auto){auto.catalogId='striped';auto.lawnSettings={...project.lawn};}
+ else if(!objects.some(o=>o.type==='lawns'))objects.unshift({id:'iowa-r201-lawn',type:'lawns',catalogId:'striped',points:(project.site.boundary||[{x:0,y:0},{x:40,y:0},{x:40,y:48},{x:0,y:48}]).map(p=>({...p})),width:1.2,autoFill:true});
+ storage.setItem(key,JSON.stringify(project));storage.setItem(marker,'1');return true;
+}

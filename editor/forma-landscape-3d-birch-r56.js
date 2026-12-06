@@ -91,7 +91,7 @@ function textures(T){
  photo.src='https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Birch_trunk_with_bark_in_Norrkila.jpg/1920px-Birch_trunk_with_bark_in_Norrkila.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org';
  return out;
 }
-export function createNaturalBirch(T,o,{season='summer',wetness=0}={}){
+export function createNaturalBirch(T,o,{season='summer',wetness=0,denseCrown=false}={}){
  const wet=clamp(Number(wetness)||0,0,1);
  const p=birchStage(o.birch?.age),h=Number(o.height)||p.height,R=(Number(o.diameter)||p.diameter)/2,mobile=typeof window!=='undefined'&&window.innerWidth<=850;
  const r=random('birch-r52|'+o.id+'|'+o.variant+'|'+p.age),g=new T.Group(),V=(x,y,z)=>new T.Vector3(x,y,z),tex=textures(T);
@@ -114,7 +114,7 @@ export function createNaturalBirch(T,o,{season='summer',wetness=0}={}){
  function leafTwig(a,az,len,drop,detail=false){
   const end=a.clone().add(polar(az,len*.76,-drop)),c=curve([a,a.clone().add(polar(az,len*.33,len*.13)),mix(a,end,.6).add(polar(az+.7,len*.12,0)),end]);tube(c,9,4,.0035,.0006);
   if(!detail&&detailRng()<.12){const t=.30+detailRng()*.44;extraTwigs.push({a:c.getPoint(t),az:az+(detailRng()<.5?-1:1)*(.75+detailRng()*.65),len:len*(.48+detailRng()*.22),drop:drop*.65});}
-  if(season==='winter')return;const n=Math.max(7,Math.min(mobile?34:52,Math.round(c.getLength()/(mobile?.052:.039))));
+  if(season==='winter')return;const n=Math.max(7,Math.min(denseCrown?(mobile?45:68):(mobile?34:52),Math.round(c.getLength()/(denseCrown?(mobile?.040:.030):(mobile?.052:.039)))));
   for(let i=0;i<n;i++){const t=(i+.45)/n,origin=c.getPoint(t),ang=az+(i%2?1:-1)*(1+r()*1.0),dir=polar(ang,.65+r()*.35,-.28-r()*.65).normalize(),size=.039+r()*.041;foliage.push({origin,dir,size,roll:(r()-.5)*2.8,shade:r()});}
   if(!detail){const m=Math.round(n*.23);for(let i=0;i<m;i++){const t=(i+.68)/m,origin=c.getPoint(t),ang=az+(i%2?1:-1)*(1+detailRng()),dir=polar(ang,.65+detailRng()*.35,-.28-detailRng()*.65).normalize(),size=.037+detailRng()*.041;foliage.push({origin,dir,size,roll:(detailRng()-.5)*2.8,shade:detailRng()});}}
  }
@@ -144,6 +144,6 @@ export function createNaturalBirch(T,o,{season='summer',wetness=0}={}){
  mesh(dark,new T.MeshStandardMaterial({color:new T.Color('#796451').multiplyScalar(1-wet*.19),roughness:.89-wet*.25,side:T.DoubleSide}),'Birch R52 fine woody twigs');
  if(foliage.length){const geo=new T.PlaneGeometry(1,1,3,4),a=geo.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,.16*(1-Math.abs(a.getX(i))*2)-.12*a.getY(i)**2);geo.computeVertexNormals();const mat=new T.MeshPhysicalMaterial({map:tex.leaf,alphaTest:.35,side:T.DoubleSide,roughness:.82-wet*.33,color:new T.Color('#efefdf').multiplyScalar(1-wet*.12),clearcoat:wet*.24,clearcoatRoughness:.28,emissive:'#8e986e',emissiveIntensity:.025});
  mat.onBeforeCompile=shader=>{const chunk=T.ShaderChunk.lights_physical_pars_fragment,needle=/reflectedLight\.directDiffuse\s*\+=\s*irradiance\s*\*\s*BRDF_Lambert\(\s*material\.diffuseColor\s*\)\s*;/;if(chunk&&needle.test(chunk))shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_pars_fragment>',chunk.replace(needle,x=>x+'\n reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(material.diffuseColor) * max(0.,dot(-geometryNormal,directLight.direction)) * .34 * vec3(.96,1.,.78);'));};mat.customProgramCacheKey=()=> 'birch-leaf-transmission-r295';const m=new T.InstancedMesh(geo,mat,foliage.length),tmp=new T.Object3D(),Y=V(0,1,0),colors=(season==='autumn'?['#e4bf73','#c5ab62','#d0bb71']:['#d7dfbc','#c7d3af','#e1e5c6','#b9c5a1']).map(c=>new T.Color(c));
- foliage.forEach((f,i)=>{tmp.position.copy(f.origin).addScaledVector(f.dir,f.size*.43);tmp.quaternion.setFromUnitVectors(Y,f.dir);tmp.rotateY(f.roll);tmp.scale.set(f.size*.76,f.size,f.size*.76);tmp.updateMatrix();m.setMatrixAt(i,tmp.matrix);m.setColorAt(i,colors[Math.min(colors.length-1,Math.floor(f.shade*colors.length))]);});m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.castShadow=true;m.receiveShadow=true;m.name='Birch R52 serrated individual leaves';g.add(m);}
+ foliage.forEach((f,i)=>{tmp.position.copy(f.origin).addScaledVector(f.dir,f.size*.43);tmp.quaternion.setFromUnitVectors(Y,f.dir);tmp.rotateY(f.roll);const leafScale=denseCrown?1.32:1;tmp.scale.set(f.size*.76*leafScale,f.size*leafScale,f.size*.76*leafScale);tmp.updateMatrix();m.setMatrixAt(i,tmp.matrix);m.setColorAt(i,colors[Math.min(colors.length-1,Math.floor(f.shade*colors.length))]);});m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.castShadow=true;m.receiveShadow=true;m.name='Birch R52 serrated individual leaves';g.add(m);}
  g.userData.nativeBirchR52=true;g.userData.nativeBirchR53=true;g.userData.nativeBirchR54=true;g.userData.nativeBirchR55=true;g.userData.nativeBirchR56=true;g.userData.nativeBirchR295=true;g.userData.birchAge=p.age;g.userData.leafCount=foliage.length;g.userData.physicalHeight=h;g.userData.trunkDiameter=p.radius*2;g.userData.formaDeciduousSnowPathsR245=snowPathsR245;return g;
 }
