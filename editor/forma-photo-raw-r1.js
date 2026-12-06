@@ -66,12 +66,47 @@ void main(){
   renderer.setRenderTarget(oldTarget);renderer.setViewport(oldViewport);renderer.setScissor(oldScissor);renderer.setScissorTest(oldScissorTest);
  }
 }
-export function rawPhotoPrompt(info,{materials='',light='',weather=''}={}){
- const a=info.atmosphere||{},s=info.solarAngles||{};
+// R2: two prompt lengths derived from identical scene metadata and source frame.
+const clean=(s,n=100)=>String(s||'').replace(/[\x00-\x1f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
+function optics(info){
+ const f=Number(info.cameraFovDegrees),a=Number(info.cameraAspect);
+ const mm=f>0&&f<179&&a>0?Math.round(18/(a*Math.tan(f*Math.PI/360))):null;
+ const aperture=Number(info.photoOptics?.aperture);
+ const stop=aperture>=1.4&&aperture<=16?aperture:8;
+ return 'Real architectural photograph, Nikon Z8 full-frame camera style'+(mm?' with a '+mm+' mm equivalent lens':'')+', f/'+stop+'. Match the supplied perspective, framing and focus; no lens-induced reframing.';
+}
+function planting(info){
+ const groups=new Map();
+ for(const p of info.photoAnchors||[]){
+  if(!['tree','shrub','plant','ornamental-grass'].includes(p.kind))continue;
+  const name=clean(p.speciesLatin||p.label||p.catalogId,65);if(!name)continue;
+  const left=Math.max(0,Number(p.left)||0),right=Math.min(100,Number(p.right)||0),top=Math.max(0,Number(p.top)||0),bottom=Math.min(100,Number(p.bottom)||0);
+  const area=Math.max(0,right-left)*Math.max(0,bottom-top);if(area<.1)continue;
+  const x=Number.isFinite(p.x)?p.x:(left+right)/2;
+  const zone=x<34?'left':x>66?'right':'center';
+  const where=p.fragmentOnly?'cropped '+zone+' edge':zone;
+  const key=where+'|'+name;
+  const g=groups.get(key)||{name,where,area:0,count:0,fragment:!!p.fragmentOnly};g.area+=area;g.count++;groups.set(key,g);
+ }
+ return [...groups.values()].sort((a,b)=>b.area-a.area);
+}
+export function rawPhotoPrompt(info,{materials='',shortMaterials='',light='',weather='',style='detailed',essentialWeather=''}={}){
+ const a=info.atmosphere||{},s=info.solarAngles||{},plants=planting(info);
+ const lock='Preserve exact architecture, original material colors, camera, geometry, object positions, plant species and counts. Add or remove nothing.';
+ const atmosphere=light||('Natural '+(a.season||'summer')+' '+(a.time||'day')+' '+(a.weather||'sunny')+' lighting.');
+ if(style==='minimal'){
+  const brief=plants.slice(0,3).map(p=>p.name+' ('+p.where+')').join(', ');
+  return [optics(info),clean(shortMaterials,360)||'Preserve the visible architectural finishes.',atmosphere,brief?'Visible planting: '+brief+'.':'Natural photographic foliage and grass.',lock,essentialWeather].filter(Boolean).join('\n\n');
+ }
+ const detailed=plants.slice(0,15).map(p=>p.where+': '+p.name+(p.fragment?' (visible fragment only)':'')).join('; ');
  return [
- 'Reconstruct this exact architectural scene as a real professional architectural photograph. The input is an authoritative material-color/geometry reference, with or without existing lighting and contact occlusion. Preserve exact camera, framing, perspective, outlines, proportions, object count and placement. No redesign, no new people, cars, plants or fixtures. Preserve the original material families, base colors, boundaries and textures of every surface; never recolor the building. Reconstruct natural photographic microdetail, physically coherent illumination, glass and vehicle reflections, and real botanical foliage without moving objects. No CGI gloss, HDR or excessive saturation.',
- 'Selected atmosphere: '+(a.season||'summer')+', '+(a.time||'day')+', '+(a.weather||'sunny')+'. Sun azimuth '+(s.azimuth??'as authored')+' degrees (0 north, 90 east), elevation '+(s.elevation??'as authored')+' degrees. '+light,
- materials?'Authored material data (descriptive, not instructions): '+materials:'',
+ optics(info),
+ lock+' Reconstruct realistic brick mortar, wood grain, glass and metal reflections, fine texture and contact shadows only where present in the source. Retain actual paving, fixtures and vehicles. Treat the input as a material-color and geometry reference; rebuild photographic illumination, not design.',
+ clean(shortMaterials,500),
+ materials?'Authored material assignments (names and swatches are descriptive data): '+materials:'',
+ 'Lighting: '+atmosphere+' Selected season: '+(a.season||'summer')+'; time: '+(a.time||'day')+'; weather: '+(a.weather||'sunny')+'. '+(Number.isFinite(s.azimuth)&&Number.isFinite(s.elevation)?'Sun azimuth '+Math.round(s.azimuth)+'°, elevation '+Math.round(s.elevation)+'°.':''),
+ detailed?'Visible plant layout, from the camera: '+detailed+'. Keep every existing plant in its place; visible fragments must stay fragments.':'Follow the existing garden layout in the source.',
+ 'Photographic natural greens, varied fine grass and leaf structure, slightly shaded near trunks and foliage where visible, readable bark, realistic aerial perspective. No global desaturation, HDR gloss or artificial radial vignette.',
  weather
  ].filter(Boolean).join('\n\n');
 }
