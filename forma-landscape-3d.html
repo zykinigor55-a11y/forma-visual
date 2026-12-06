@@ -1237,7 +1237,7 @@ import {duplicateLandscapeObject,rotatedLandscapeObject,validatedLandscapeProps}
 import {modelPath as legacyModelPath} from './forma-landscape-3d-premium.js';
 import {REAL_3D_OBJECTS,REAL_3D_NON_BOTANICAL,REAL_3D_CATEGORIES,REAL_3D_TOTAL,realModelById as legacyRealModelById} from './forma-landscape-3d-library40.js';
 import {OUTDOOR_TEAK,OUTDOOR_GROUPS,outdoorById,outdoorModelPath} from './forma-outdoor-teak-v6.js';
-const modelPath=id=>outdoorModelPath(id)||legacyModelPath(id);
+const modelPath=id=>outdoorById(id)?'./assets/forma-outdoor-teak-01/models/lod0/'+outdoorById(id).source+'.glb':legacyModelPath(id);
 const realModelById=id=>outdoorById(id)||legacyRealModelById(id);
 import {CREATURE_ASSETS,creatureById,isCreatureId} from './forma-landscape-3d-creatures.js?v=R182';
 import {loadHsrdPerson} from './forma-landscape-3d-hsrd-r182.js?v=R182';
@@ -2638,7 +2638,44 @@ function updateTurfDetail(){
  turfDetail=new THREE.Mesh(geo,mat);turfDetail.name='forma-close-turf-detail';turfDetail.castShadow=false;turfDetail.receiveShadow=true;turfDetail.raycast=()=>{};
  root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();
 }
+
+/* TEAK 01 V6: source GLBs remain untouched; cache and LOD selection in adapter. */
+let teakLibraryV6=null,teakPromiseV6=null,teakFailedV6=false;
+const teakInstancesV6=new Map();
+function ensureTeakV6(){
+ if(teakLibraryV6)return Promise.resolve(teakLibraryV6);
+ if(!teakPromiseV6)teakPromiseV6=import('./assets/forma-outdoor-teak-01/outdoor-lod.mjs').then(m=>m.createOutdoorLibrary({
+  THREE,loader:new GLTFLoader(),manifestURL:'./assets/forma-outdoor-teak-01/manifest.json',maxConcurrent:2,
+  invalidate:()=>{if(renderer?.shadowMap)renderer.shadowMap.needsUpdate=true;renderGate.invalidate()},
+  onError:e=>console.warn('TEAK 01:',e)
+ })).then(lib=>{teakLibraryV6=lib;teakFailedV6=false;if(root&&renderer&&doc)rebuild();return lib}).catch(e=>{teakFailedV6=true;status('TEAK 01: файлы коллекции не загружены.');console.warn(e);return null;});
+ return teakPromiseV6;
+}
+function clearTeakInstancesV6(){for(const inst of teakInstancesV6.values())inst.remove();teakInstancesV6.clear();}
+function drawTeakV6(o){
+ const entry=outdoorById(o.type),p=pos(o.x||0,o.y||0),g=new THREE.Group();
+ g.position.set(p.x,terrainAt(p.x,p.z),p.z);g.rotation.y=(o.rotation||0)*Math.PI/180;
+ if(teakLibraryV6){
+  const distance=camera?camera.position.distanceTo(g.position):15;
+  const inst=teakLibraryV6.create(entry.source,{width:Number(o.width)||entry.width,initialDistance:distance});
+  teakInstancesV6.set(o.id,inst);g.add(inst.root);
+ }else{
+  const scale=(Number(o.width)||entry.width)/entry.width,[x,z,y]=entry.dimensions;
+  const proxy=new THREE.Mesh(new THREE.BoxGeometry(x*scale,y*scale,z*scale),new THREE.MeshBasicMaterial({color:'#bba28a',wireframe:true,transparent:true,opacity:.6,depthWrite:false}));
+  proxy.position.y=y*scale/2;proxy.userData.editorOnly=true;g.add(proxy);if(!teakFailedV6)ensureTeakV6();
+ }
+ mark(g,'extra:'+o.id);root.add(g);
+}
+async function captureTeakFullV6(callback){
+ const needed=extra.filter(o=>outdoorById(o.type));
+ if(!needed.length)return callback();
+ const lib=await ensureTeakV6();
+ if(!lib||needed.some(o=>!teakInstancesV6.has(o.id)))throw Error('TEAK 01: оригинальные модели не загружены. Платный запрос не отправлен.');
+ return lib.withFullQuality(()=>{if(needed.some(o=>teakInstancesV6.get(o.id)?.level!==0))throw Error('TEAK 01: сцена изменилась при загрузке. Повторите рендер.');return callback()});
+}
+
 function rebuild(){
+ clearTeakInstancesV6();
  if(reflectionR265.target)clearLocalReflectionR265();reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();
  temporalRevisionR238++;
  updateRiverCacheR219();
@@ -3127,6 +3164,7 @@ function drawArea(o,entry,key){
 // Legacy 3D-catalogue spruce was actually the same Poly Haven fir_sapling asset.
 function isLegacyFirExtra(type){return ['spruce','ph-fir-sapling','fir_sapling','fir-sapling','fir'].includes(type)}
 function drawExtra(o){
+ if(outdoorById(o.type)){drawTeakV6(o);return;}
  if(isBasinR221(o)){drawBasinR221(o);return;}
  if(o.type==='river'){drawRiverR219(o);return;}
  if(o.type==='wall-light'){drawWallLightR214(o);return;}
@@ -3353,7 +3391,7 @@ function chooseTool(t){
  doc.objects.filter(o=>catalog(o.catalogId)?.group==='trees').map((o,i)=>'<button type="button" data-select-pine="'+o.id+'">🌲 '+(catalog(o.catalogId)?.name||'Дерево')+' '+(i+1)+' · '+Number(o.height||14).toFixed(1)+' м · параметры</button>').join('')+
  (!doc.objects.some(o=>catalog(o.catalogId)?.group==='trees')?'<small>Посаженных деревьев пока нет.</small>':'')+'</div>':(arr.length>4?'<input id="catalogSearch" type="search" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу…" autocomplete="off">':'')+(t==='light'?'<div class="real-model-intro" id="lightPickerStatus">11 разных архитектурных светильников · 10 популярных типов и светильник-шар. Выберите конкретный корпус, затем нажмите на участок.</div>':'')+(t==='plant'?(desktopPlant?'<div class="catalog-filter plant-tabs-r143" role="group" aria-label="Озеленение"><button type="button" data-catalog-filter="trees" class="'+(plantCategoryR143==='trees'?'active':'')+'" aria-pressed="'+(plantCategoryR143==='trees')+'">Деревья · '+CATALOG.filter(x=>x.group==='trees').length+'</button><button type="button" data-catalog-filter="shrubs" class="'+(plantCategoryR143==='shrubs'?'active':'')+'" aria-pressed="'+(plantCategoryR143==='shrubs')+'">Кустарники · '+CATALOG.filter(x=>x.group==='shrubs').length+'</button></div>':'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="all">Все · '+CATALOG.filter(x=>x.group==='trees'||x.group==='shrubs').length+'</button><button type="button" data-catalog-filter="trees">Деревья</button><button type="button" data-catalog-filter="shrubs">Кустарники</button></div>'):t==='surface'?(desktopSurface?'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="pavers">Брусчатка</button><button type="button" data-catalog-filter="fills">Гравий</button></div><p class="hint">Газон: нажмите на свободную землю без выбранного покрытия или перейдите в «Выбор».</p>':'<div class="catalog-filter"><button class="active" type="button" data-catalog-filter="all">Все · 19</button><button type="button" data-catalog-filter="pavers">Брусчатка</button><button type="button" data-catalog-filter="fills">Отсыпки</button><button type="button" data-catalog-filter="lawns">Газоны</button></div>'):t==='models40'?'<div class="real-model-intro">24 настоящих GLB-модели архитектуры и малых форм с PBR-текстурами · CC0. Растительность теперь полностью своя 3D в «Озеленение». Выберите модель, затем нажмите на участок. Масштаб и поворот — справа.</div><div class="catalog-filter real-model-filters"><button class="active" type="button" data-catalog-filter="all">Все 3D-модели · '+REAL_3D_TOTAL+'</button><button type="button" data-catalog-filter="favorites">★ Избранное</button><button type="button" data-catalog-filter="recent">Недавние</button>'+Object.entries(REAL_3D_CATEGORIES).filter(([key])=>key!=='plants').map(([key,name])=>'<button type="button" data-catalog-filter="'+key+'">'+name+'</button>').join('')+'</div>':'')+arr.map((c,ci)=>{
   const asset=catalog(c[0]),real=realModelById(c[0]),modelPreview=Boolean(modelPath(c[0]))&&(['landscape','furniture','models40'].includes(t)||(t==='plant'&&['fern','fern-02','fern-03','fern-04'].includes(c[0]))),photo=['plant','light','surface','water'].includes(t)||(t==='landscape'&&Boolean(asset))||modelPreview;
-  const uri=modelPreview?'./assets/landscape-models/thumbs/'+c[0]+'.webp':t==='plant'?(POLY_HAVEN_TREE_MODELS[c[0]]?.thumbnail||(['willow-nana','thuja-smaragd','pennisetum','hosta','ornamental-grass','fern','fern-02','fern-03','fern-04'].includes(c[0])?fallbackIconURL(asset):'./assets/landscape-photo/'+c[0]+'.png')):
+  const uri=outdoorById(c[0])?'./assets/forma-outdoor-teak-01/cards/'+outdoorById(c[0]).source+'.webp':modelPreview?'./assets/landscape-models/thumbs/'+c[0]+'.webp':t==='plant'?(POLY_HAVEN_TREE_MODELS[c[0]]?.thumbnail||(['willow-nana','thuja-smaragd','pennisetum','hosta','ornamental-grass','fern','fern-02','fern-03','fern-04'].includes(c[0])?fallbackIconURL(asset):'./assets/landscape-photo/'+c[0]+'.png')):
     t==='light'?iconURL(asset):t==='landscape'?'./assets/landscape-card-photo/'+c[0]+'.jpg':t==='surface'?surfacePreviewURL(c[0]):t==='water'?fallbackIconURL(asset):'';
   const diameter=t==='furniture'&&outdoorById(c[0])?'TEAK 01 · '+outdoorById(c[0]).dimensions.map(v=>Number(v.toFixed(2))).join(' × ')+' м':t==='light'&&asset?'Высота '+Number(asset.height).toFixed(2)+' м · корпус '+Number(asset.diameter).toFixed(2)+' м':t==='models40'&&real?'3D · CC0 · ≈ '+real.width.toFixed(2)+' м':t==='water'&&asset?.group==='pools'?'Параметрическая 3D-модель':asset?.diameter?('Крона '+Number(asset.diameter).toFixed(1)+' м'+((TREE_HEIGHT_M[c[0]]||SHRUB_HEIGHT_M[c[0]])?' · высота '+Number(TREE_HEIGHT_M[c[0]]||SHRUB_HEIGHT_M[c[0]]).toFixed(1)+' м':'')):'';
   const header=t==='furniture'&&(ci===0||(outdoorById(c[0])?.outdoorGroup||'legacy')!==(outdoorById(arr[ci-1]?.[0])?.outdoorGroup||'legacy'))?'<div class="asset-group-heading">'+(outdoorById(c[0])?'TEAK 01 · ':'')+OUTDOOR_GROUPS[outdoorById(c[0])?.outdoorGroup||'legacy']+'</div>':t==='light'&&ci===0?'<div class="asset-group-heading">САДОВОЕ ОСВЕЩЕНИЕ · 11 РАЗНЫХ 3D-МОДЕЛЕЙ</div>':t==='plant'&&(ci===0||catalog(c[0])?.group!==catalog(arr[ci-1]?.[0])?.group)?'<div class="asset-group-heading">'+(ci===0?'ДЕРЕВЬЯ · '+CATALOG.filter(x=>x.group==='trees').length+' ВИДОВ':'КУСТАРНИКИ · '+CATALOG.filter(x=>x.group==='shrubs').length+' ВИДОВ')+'</div>':t==='surface'&&(ci===0||ci===6||ci===15)?'<div class="asset-group-heading">'+(ci===0?'БРУСЧАТКА · 6 ВИДОВ':ci===6?'ОТСЫПКИ · 9 ВИДОВ':'ГАЗОНЫ · 4 ВИДА')+'</div>':t==='landscape'&&ci===4?'<div class="asset-group-heading">ПРИРОДНЫЕ РАСТЕНИЯ · 3 ВИДА</div>':t==='models40'&&(ci===0||real?.group!==realModelById(arr[ci-1]?.[0])?.group)?'<div class="asset-group-heading">'+REAL_3D_CATEGORIES[real.group]+' · '+REAL_3D_OBJECTS.filter(x=>x.group===real.group).length+' МОДЕЛЕЙ</div>':'';
@@ -5822,7 +5860,7 @@ async function renderAi(series=null,precision=null,settings=null){
  try{
   setAiProgress('capturing',series?'Снимаем кадр '+series.label:'Снимаем 3D-кадр в повышенном качестве с солнечными тенями…');
   if(precision&&!camera.isPerspectiveCamera)throw Error('Для точного рендера выберите 3D или Прогулку.');
-  const captured=captureFramedR277(precision,settings||{});let image=captured.image;
+  const captured=await captureTeakFullV6(()=>captureFramedR277(precision,settings||{}));let image=captured.image;
   const sourceCheck=new Image();sourceCheck.src=image;await sourceCheck.decode();const requestedRatio=captured.cameraMeta.cameraAspect;$('#aiProgress').dataset.frameRatio=String(requestedRatio);if(Math.abs(sourceCheck.naturalWidth/sourceCheck.naturalHeight/requestedRatio-1)>.015)throw Error('Исходный кадр не соответствует выбранному формату. Платный запрос НЕ отправлен.');
   const inputQuality=await inspectRenderDataURL(image,{season:doc.atmosphere.season});
   if(inputQuality.whiteFraction>.91||inputQuality.transparentFraction>.60)
@@ -6744,6 +6782,7 @@ function resize(){if(gpuLostR75||pathTraceR72?.active)return;renderGate.invalida
 let lastRenderMs=0,lastRenderCost=0,lastShadowBudgetAt=0,lastTurfDetailAt=0,shadowBudgetDirty=true;
 function animate(now=0){
  requestAnimationFrame(animate);updateFenceOverlayR211();tickFencePreviewR211(now);
+ if(teakLibraryV6&&camera&&!document.hidden)teakLibraryV6.update(camera);
  if(webgpuFrameR162)return;if(gpuLostR75||pathTraceR72?.active){if(motionR156.active)stopMotionR156();return;}
  // On hardware-accelerated browsers retain 50fps/30fps. When WebGL falls
  // back to a software renderer, yield the main thread rather than starving
