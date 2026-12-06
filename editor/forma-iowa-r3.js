@@ -553,3 +553,37 @@ export function installIowaEditorialR23(project,extra,key,storage=localStorage){
  if(table&&!extra.some(o=>o.id==='iowa-r23-patio-second-coffee'||(o.type!=='life-patio-coffee-table'&&Number(o.elevation)>.25&&Math.hypot(o.x-12.52,o.y-6.72)<.18)))extra.push({id:'iowa-r23-patio-second-coffee',type:'life-coffee',x:12.52,y:6.72,width:.17,elevation:.425,rotation:64});
  storage.setItem(key,JSON.stringify(project));storage.setItem(ek,JSON.stringify(extra));storage.setItem(mark,'1');return true;
 }
+
+
+// R24: restore saved full-house architectural views with a 30 mm full-frame
+// lens without changing camera sites, targets, solar presets or other scenes.
+export function iowaEditorialCamerasR24(){
+ return iowaEditorialCamerasR22().map(c=>{
+  if(!/^iowa-archive-shot-0[1-4]$/.test(c.id||''))return c;
+  const lens=30;
+  return {...c,lens,fov:360/Math.PI*Math.atan(18/((16/9)*lens)),zoom:1,
+    photoOptics:{...c.photoOptics,lens,verticals:true},twoPoint:true,
+    thumb:null};
+ });
+}
+export function installIowaPhotoRestoreR24(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||!storage.getItem(key+':hero-r22'))return false;
+ const mark=key+':photo-restore-r24',ck=key+':media-v1',vk=key+':saved-view-r36';
+ if(storage.getItem(mark))return false;
+ let saved=[];try{saved=JSON.parse(storage.getItem(ck)||'[]');if(!Array.isArray(saved))saved=[]}catch{}
+ const current=storage.getItem(vk);
+ storage.setItem(key+':backup-before-photo-restore-r24',JSON.stringify({cameras:saved,view:current}));
+ const defaults=new Map(iowaEditorialCamerasR24().map(c=>[c.id,c]));
+ const fixed=saved.map(c=>{
+  const preset=defaults.get(c.id);if(!preset||!/^iowa-archive-shot-0[1-4]$/.test(c.id||''))return c;
+  return {...c,position:preset.position,target:preset.target,lens:30,fov:preset.fov,zoom:1,
+    twoPoint:true,photoOptics:{...c.photoOptics,lens:30,verticals:true},thumb:null};
+ });
+ storage.setItem(ck,JSON.stringify(fixed.length?fixed:iowaEditorialCamerasR24()));
+ try{const active=JSON.parse(current||'null');const preset=defaults.get(active?.id);
+  if(preset&&/^iowa-archive-shot-0[1-4]$/.test(active.id))storage.setItem(vk,JSON.stringify({...active,
+   position:preset.position,target:preset.target,lens:30,fov:preset.fov,zoom:1,
+   twoPoint:true,photoOptics:{...active.photoOptics,lens:30,verticals:true}}));
+ }catch{}
+ storage.setItem(mark,'1');return true;
+}
