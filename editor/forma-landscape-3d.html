@@ -1331,6 +1331,7 @@ html body #shell #aiProgress #aiProgressHide{transform:none!important;inset:auto
 html[data-forma-theme=light] .plant-catalog .plant-detail-preview:not(.plant-growth-large)>img{background:#f3efe6}
 </style>
 <script type="module">
+import {simplifyRenderMenu,attachFormaControl} from './forma-render-clean-control-v1.js?v=1';
 import {installAdaptiveHeader} from "./forma-adaptive-header-v1.js?v=389";
 import * as THREE from 'three';
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=warm-side-light-v2';
@@ -2197,6 +2198,7 @@ function openRenderMenuR75(reason=''){
  const auditR11=document.createElement('button');auditR11.textContent='Последний запрос · проверка режима';auditR11.onclick=()=>{let t;try{t=JSON.parse(localStorage.getItem(KEY+':last-photo-request-r14')||'null')}catch{}if(!t){card.querySelector('[data-info]').textContent='В R14 запросов ещё не отправлялось. Обычный Photo отправляет один кадр, Precision — три.';return;}card.querySelector('[data-info]').textContent=t.build+' · '+t.mode+' · изображений: '+t.references+' · промт: '+t.promptLength+' знаков · '+new Date(t.createdAt).toLocaleString();let d=card.querySelector('[data-last-prompt]');if(!d){d=document.createElement('details');d.dataset.lastPrompt='';d.innerHTML='<summary>Показать фактически отправленный промт</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;font-size:11px"></pre>';auditR11.after(d)}d.querySelector('pre').textContent=t.prompt;};card.querySelector('[data-ai]').before(auditR11);
  const recovery=document.createElement('button');recovery.textContent='История / восстановить рендер';recovery.disabled=aiRenderActive;card.querySelector('[data-ai]').after(recovery);recovery.onclick=()=>{closeRenderMenuR75();openDurableHistoryR364();};
  if(useDurableQueueR364){const note=document.createElement('small');note.textContent='Серверная очередь Banana · один запрос с номером задания. При недоступности сервера платный запрос не отправляется.';card.append(note);}
+ try{simplifyRenderMenu(card)}catch(e){console.warn('FORMA compact render menu',e)}
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
 }
 function renderSafeGPU75(reason=''){
@@ -7318,6 +7320,7 @@ async function renderAi(series=null,precision=null,settings=null,dryPhoto=false)
   $('#aiProgress').hidden=true;
   if(series)return {url,incomplete};
   $('#aiResult').hidden=false;
+  try{attachFormaControl($('#aiResult'),{source:image,result:url,aspectMismatch,incomplete,nativeSize})}catch(e){console.warn('FORMA CONTROL diagnostic',e)}
   status(incomplete?'Внимание: нижняя часть результата выглядит неполной. Проверьте PNG перед скачиванием.':'AI-изображение получено через '+modelName+'. Исходная 3D-геометрия не изменена.');
  }catch(error){
   const reason=error?.message||'Неизвестная ошибка';

@@ -1354,6 +1354,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(error)display(error);});
 })();
 </script>
 <script type="module">
+import {simplifyRenderMenu,attachFormaControl} from './forma-render-clean-control-v1.js?v=1';
 import {installAdaptiveHeader} from "./forma-adaptive-header-v1.js?v=389";
 import {showPresets as r36ShowPresets,climatePrompt as r36ClimatePrompt,saveRender as r36SaveRender,showGallery as r36ShowGallery,importedLighting as r36ImportedLighting} from "./forma-house11-r36-lighting.js?v=presets28-r2";
 import * as THREE from 'three';
@@ -2389,6 +2390,7 @@ function openRenderMenuR75(reason=''){
  const note=document.createElement('small');note.textContent='Защищённый режим: при обрыве связи можно восстановить результат через историю. Render Free хранит до двух кадров, до одного часа; перезапуск сервера очищает память. Без готовой очереди платный запрос не отправляется.';card.append(note);
  const check=document.createElement('button');check.textContent=renderQueueR318?'Полный тест очереди · бесплатно':'Проверить сервер хранения · бесплатно';check.onclick=async()=>{check.disabled=true;const out=card.querySelector('[data-info]');out.textContent='Проверяем очередь…';try{const q=await checkDurableQueueR317();if(!q.ready)throw Error(q.detail);if(renderQueueR318){if(!requestFormaTokenR300())throw Error('Пароль не введён');out.textContent='Проверяем загрузку, авторизацию, запись и получение задания без генерации…';const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=576;const ctx=canvas.getContext('2d');ctx.fillStyle='#809080';ctx.fillRect(0,0,1024,576);const v=await durableQueueR364.test(JSON.stringify({landscapeModel:'nano-banana-2.1',quantity:1,prompt:'FREE TRANSPORT TEST',image:canvas.toDataURL('image/png')}));out.textContent='Полный тест успешен: POST, авторизация CoreInfra, GET, результат. Генерация не запускалась.';}else out.textContent='Сервер готов: '+q.detail+'. Генерация не запускалась.';}catch(e){out.textContent='Тест не пройден: '+e.message+'. Платный запрос не отправлен.';}finally{check.disabled=false;}};card.querySelector('[data-ai]').before(check);
  }
+ try{simplifyRenderMenu(card)}catch(e){console.warn('FORMA compact render menu',e)}
  overlay.onclick=e=>{if(e.target===overlay)closeRenderMenuR75();};overlay.append(card);document.body.append(overlay);
 }
 function renderSafeGPU75(reason=''){
@@ -7701,6 +7703,7 @@ async function renderAi(series=null,precision=null,settings=null,dryR33=false){
   try{await r36SaveRender(url,{project:doc.title||'HOUSE 11-1',preset:r36Mode(),camera:house11PromptCameraR347({house11CameraId:series?.house11CameraId,cameraPosition:camera.position}),incomplete});}catch(e){console.warn('R36 gallery save failed',e);status('Кадр получен, но не сохранён в локальную галерею: '+e.message);}
   if(series)return {url,incomplete};
   $('#aiResult').hidden=false;
+  try{attachFormaControl($('#aiResult'),{source:image,result:url,aspectMismatch,incomplete,nativeSize})}catch(e){console.warn('FORMA CONTROL diagnostic',e)}
   status(incomplete?'Внимание: нижняя часть результата выглядит неполной. Проверьте PNG перед скачиванием.':'AI-изображение получено через '+modelName+'. Исходная 3D-геометрия не изменена.');
  }catch(error){
   if(error?.notDispatched){billingUnknownR363=false;dispatchedR363=false;fatalR363=true;}
