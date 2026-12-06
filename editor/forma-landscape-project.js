@@ -1,5 +1,6 @@
+import {fitHouse,setbackLine} from './forma-plan-setbacks.js';
 import {regionsFromProject} from './forma-landscape-area.js?v=plan-net-2';
-import {GROUPS,CATALOG,TREE_HEIGHT_M,SCENE_OPTIONS,byId,freshProject,normalizeProject,report,measuredSurfaces,lineLength,polygonArea,areaFor,rectBoundary,coordinateSummary,snapPathPoint,translatePoints,isInside,normalizeCornerRounds,pavingRibbonPolygon,normalizePavingSegments,pavingSegments,roundedPavingCenterline,poolDimensions,poolFootprint} from './forma-landscape-project-core.js?v=plan-net-2';
+import {GROUPS,CATALOG,TREE_HEIGHT_M,SCENE_OPTIONS,byId,freshProject,normalizeProject,report,measuredSurfaces,lineLength,polygonArea,areaFor,rectBoundary,coordinateSummary,snapPathPoint,translatePoints,isInside,normalizeCornerRounds,pavingRibbonPolygon,normalizePavingSegments,pavingSegments,roundedPavingCenterline,poolDimensions,poolFootprint} from './forma-landscape-project-core.js?v=plan-fit-1';
 import {createLineEditor} from './forma-plant-line-editor-p56.js?v=56';
 import {lawnPlanTexture,lawnPlanLabel} from './forma-lawn-plan-p53.js?v=53';
 import {normalizeFence,FENCE_STYLES,perimeterPoints,validateFenceOpenings,fenceSideLengths} from './forma-landscape-fence-r213.js?v=R213';
@@ -43,7 +44,7 @@ function levelOverlay(full){if(!full&&hiddenPlanLayers.has('elevations'))return 
 function plantingRows(){const result=new Map();for(const o of doc.objects){const e=byId(o.catalogId);if(!e||!['trees','shrubs'].includes(e.group))continue;const age=o[e.id==='thuja-smaragd'?'thuja':e.id]?.age??'';const h=num(o.height,2),d=num(o.diameter,2),key=[e.id,age,h,d].join('|');const row=result.get(key)||{name:e.name,age,h,d,n:0,group:e.group};row.n++;result.set(key,row);}return [...result.values()].sort((a,b)=>a.name.localeCompare(b.name,'ru'));}
 function openPlantSchedule(){const rows=plantingRows();let panel=$('#lpPlantSchedule',modal);if(!panel){panel=document.createElement('section');panel.id='lpPlantSchedule';modal.append(panel);}panel.hidden=false;panel.innerHTML='<div class="lp-schedule-card"><header><strong>Посадочная ведомость</strong><button type="button" id="lpPlantClose">×</button></header><p>'+rows.reduce((n,r)=>n+r.n,0)+' растений · '+rows.length+' позиций</p><div class="lp-schedule-scroll"><table><thead><tr><th>Растение</th><th>Возраст, лет</th><th>Высота, м</th><th>Крона, м</th><th>Шт.</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.age||'—')+'</td><td>'+r.h+'</td><td>'+r.d+'</td><td>'+r.n+'</td></tr>').join('')+'</tbody></table></div><footer><button type="button" id="lpPlantCSV">Экспорт CSV</button></footer></div>';}
 function anchorPoint(p){const a=p.anchor;if(!a)return p;const o=a==='house'?doc.house:a.startsWith('building:')?doc.buildings.find(b=>b.id===a.slice(9)):doc.objects.find(b=>b.id===a.slice(7));return o&&Number.isFinite(o.x)&&Number.isFinite(o.y)?{x:o.x,y:o.y}:p;}
-function dimGeometry(o){const [a,b]=o.points.map(anchorPoint),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=len?-dy/len:0,ny=len?dx/len:0,k=o.offset??.6;return {a,b,len,c:{x:a.x+nx*k,y:a.y+ny*k},d:{x:b.x+nx*k,y:b.y+ny*k},nx,ny};}
+function dimGeometry(o){const linked=o.setback&&setbackLine(parcel(),doc.house,o.setback.side,o.setback.wall);const [a,b]=linked?.points||o.points.map(anchorPoint),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=len?-dy/len:0,ny=len?dx/len:0,k=o.offset??.6;return {a,b,len,c:{x:a.x+nx*k,y:a.y+ny*k},d:{x:b.x+nx*k,y:b.y+ny*k},nx,ny};}
 function savedDimensions(full){if(!full&&hiddenPlanLayers.has('dimensions'))return '';const fs=planFontSize();return '<g pointer-events="none">'+(doc.planDimensions||[]).map(o=>{const {a,b,c,d,len,nx,ny}=dimGeometry(o),col=o.id===activeDimension&&!full?'#98672b':'#3e463c',tick=Math.max(.10,fs*.18);return '<g stroke="'+col+'" stroke-width=".065" fill="none"><path d="'+dline([a,c])+' '+dline([b,d])+' '+dline([c,d])+'"/>'+[c,d].map(t=>'<path d="'+dline([{x:t.x-nx*tick-.07,y:t.y-ny*tick-.07},{x:t.x+nx*tick+.07,y:t.y+ny*tick+.07}])+'"/>').join('')+'<text x="'+((c.x+d.x)/2)+'" y="'+((c.y+d.y)/2-.16)+'" text-anchor="middle" fill="'+col+'" stroke="#fff8e8" stroke-width=".13" paint-order="stroke" font-size="'+Math.max(.25,fs*.62)+'">'+num(len,2)+' м</text></g>';}).join('')+'</g>';}
 function activeRoute(){return (doc.utilityRoutes||[]).find(o=>o.id===activeUtility);}
 function refreshRouteEditor(){const el=$('#lpRouteEditor',modal),o=activeRoute();if(!el)return;el.hidden=!o||mode!=='utility';if(!o)return;el.innerHTML='<div class="lp-route-meta"><label>Тип сети <select data-route-field="type">'+Object.entries(UTILITY_TYPES).map(([id,v])=>'<option value="'+id+'" '+(id===o.type?'selected':'')+'>'+esc(v[0])+'</option>').join('')+'</select></label><label>Глубина, м <input type="number" data-route-field="depth" min="0" max="50" step=".05" value="'+(o.depth??'')+'"></label><b>'+num(lineLength(o.points),2)+' м</b></div><div class="lp-route-vertices">'+o.points.map((v,i)=>'<div><small>'+String(i+1).padStart(2,'0')+'</small><input aria-label="X точки '+(i+1)+'" type="number" data-route-vertex="'+i+'" data-axis="x" step=".01" value="'+num(v.x,2)+'"><input aria-label="Y точки '+(i+1)+'" type="number" data-route-vertex="'+i+'" data-axis="y" step=".01" value="'+num(v.y,2)+'"><button type="button" data-route-remove="'+i+'" '+(o.points.length<=2?'disabled':'')+' aria-label="Удалить точку">×</button></div>').join('')+'</div><button type="button" id="lpRouteExtend">Продолжить трассу</button><button type="button" id="lpRouteDeselect">Новая трасса</button>';}
@@ -87,7 +88,7 @@ const PLAN_LAYERS=[['trees','Деревья'],['shrubs','Кусты'],['pavers',
   const state=JSON.parse(from.at(-1));
   if(state.clearHistory===true){const extras=readClearExtras();if(!extras){say('Не удалось прочитать дополнительные 3D-объекты. Отмена не выполнена.');return}try{restoreClearExtras(state.extraRaw)}catch{say('Не удалось восстановить дополнительные 3D-объекты.');return}to.push(JSON.stringify({clearHistory:true,project:doc,extraRaw:extras.raw}));doc=normalizeProject(state.project);}
   else{to.push(JSON.stringify(doc));doc=normalizeProject(state);}
-  from.pop();lineP56.clear();mode='select';photoVisible=false;selected=null;fenceIdP55=null;points=[];pathDraftSource=null;save();draw();say('Восстановлена версия схемы.');
+  placement=null;from.pop();lineP56.clear();mode='select';photoVisible=false;selected=null;fenceIdP55=null;points=[];pathDraftSource=null;save();draw();say('Восстановлена версия схемы.');
  }
  const metric=(p)=>num(p.x,3)+','+num(p.y,3),poly=arr=>arr.map(metric).join(' '),dline=arr=>arr.map((p,i)=>(i?'L':'M')+metric(p)).join(' ');
  const itemCatalog=()=>byId(chosen);
@@ -326,6 +327,56 @@ const PLAN_LAYERS=[['trees','Деревья'],['shrubs','Кусты'],['pavers',
   }).join('');
   return '<g pointer-events="none"><defs><mask id="lpNetMask" maskUnits="userSpaceOnUse" x="0" y="0" width="'+doc.site.width+'" height="'+doc.site.height+'">'+layers+'</mask></defs><polygon points="'+poly(parcel)+'" fill="#ffae28" opacity=".78" mask="url(#lpNetMask)"/></g>';
  }
+ let placement=null,fitRow=0;
+ const parcel=()=>doc.site.boundary||rectBoundary(doc.site.width,doc.site.height);
+ function beginPlacement(){
+  const ring=parcel();
+  const wallFor=side=>{
+   const lines=[0,1,2,3].map(w=>setbackLine(ring,doc.house,side,w));
+   const index=lines.findIndex((l,w)=>l?.facing&&Math.abs(l.gap-setbackLineForEnd(w))<.00001);
+   function setbackLineForEnd(w){
+    const box=buildingCornersP43(doc.house),l=lines[w];return l.gap+Math.abs((box[w].x-box[(w+1)%4].x)*l.n.x+(box[w].y-box[(w+1)%4].y)*l.n.y);
+   }
+   return index>=0?index:Math.max(0,lines.findIndex(l=>l?.facing));
+  };
+  const old=doc.planDimensions?.filter(d=>d.setback&&ring[d.setback.side]).slice(-2);
+  fitRow=0;placement=[0,1].map((side,i)=>{
+   const rule=old?.length===2?old[i].setback:{side,wall:wallFor(side)};
+   return {...rule,value:Math.max(0,Number((setbackLine(ring,doc.house,rule.side,rule.wall)?.gap||0).toFixed(2)))};
+  });draw();
+ }
+ function placementPanel(){
+  if(!placement)return '<button type="button" data-fit-open>Посадить дом по двум отступам</button>';
+  const result=fitHouse(parcel(),doc.house,placement);
+  const select=(values,key,i)=>'<select aria-label="'+(key==='side'?'Граница':'Стена')+'" data-fit-row="'+i+'" data-fit-key="'+key+'">'+values.map((v,k)=>'<option value="'+k+'" '+(placement[i][key]===k?'selected':'')+'>'+v+'</option>').join('')+'</select>';
+  return '<strong>Посадка дома · два отступа</strong>'+placement.map((r,i)=>'<div><button type="button" data-fit-pick="'+i+'" aria-pressed="'+(fitRow===i)+'">Выбрать на плане · отступ '+(i+1)+'</button>'+select(parcel().map((_,j)=>'Граница '+(j+1)),'side',i)+select([1,2,3,4].map(v=>'Стена '+v),'wall',i)+'<label>Отступ '+(i+1)+', м<input data-fit-row="'+i+'" data-fit-key="value" type="number" min="0" step=".01" value="'+(Number.isFinite(r.value)?r.value:'')+'"></label></div>').join('')+
+   '<p role="status" data-fit-status>'+(result.error||'Пунктир показывает новое положение дома.')+'</p><button data-fit-apply '+(result.error?'disabled':'')+'>Применить</button> <button data-fit-cancel>Отмена</button>';
+ }
+ function placementOverlay(){
+  const ring=parcel(),fit=fitHouse(ring,doc.house,placement),box=buildingCornersP43(fit.house||doc.house);
+  const labels=(points,prefix)=>points.map((a,i)=>{const b=points[(i+1)%points.length];return '<text pointer-events="all" style="cursor:pointer" data-fit-kind="'+(prefix==='Г'?'side':'wall')+'" data-fit-index="'+i+'" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2)+'" fill="#193f30" stroke="white" stroke-width=".12" paint-order="stroke" text-anchor="middle" font-size=".6">'+prefix+(i+1)+'</text>';}).join('');
+  return '<g pointer-events="none"><polygon points="'+poly(box)+'" fill="#68be8f" fill-opacity=".24" stroke="#246642" stroke-width=".13" stroke-dasharray=".4 .2"/>'+labels(ring,'Г')+labels(box,'С')+(fit.lines||[]).map((l,i)=>{
+   const [a,b]=l.points;return '<path d="'+dline(l.points)+'" stroke="#ab5518" stroke-width=".12"/><text data-fit-measure="'+i+'" pointer-events="all" style="cursor:pointer" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2)+'" font-size=".65" text-anchor="middle" fill="#733607" stroke="white" stroke-width=".12" paint-order="stroke">'+num(l.gap,2)+' м</text>';
+  }).join('')+'</g>';
+ }
+ function roadLengthPanel(o){
+  const seg=pavingSegments(o)[segmentIndex(o)];
+  return '<label>Подвижный конец<select data-road-end><option value="1">Конец сегмента</option><option value="0">Начало сегмента</option></select></label><label>Длина по оси, м<input type="number" min=".02" step=".01" data-road-length value="'+Number(seg.length.toFixed(2))+'"></label><button data-road-apply>Применить длину</button>';
+ }
+ function applyRoadLength(){
+  const o=selectedPlanObject();if(o?.type!=='pavers')return;
+  const target=modal.querySelector('[data-road-length]').valueAsNumber,i=segmentIndex(o);
+  if(!Number.isFinite(target)||target<.02){say('Введите положительную длину от 0,02 м.');return;}
+  const end=Number(modal.querySelector('[data-road-end]').value),a=o.points[i+1-end],b=o.points[i+end],length=Math.hypot(b.x-a.x,b.y-a.y);
+  if(length<.00001){say('У сегмента нет направления.');return;}
+  const ux=(b.x-a.x)/length,uy=(b.y-a.y)/length;
+  const candidate=t=>o.points.map((p,k)=>k===i+end?{x:a.x+ux*t,y:a.y+uy*t}:p);
+  let lo=.001,hi=Math.min(ux>0?(doc.site.width-a.x)/ux:ux<0?-a.x/ux:Infinity,uy>0?(doc.site.height-a.y)/uy:uy<0?-a.y/uy:Infinity);
+  for(let k=0;k<42;k++){const mid=(lo+hi)/2,seg=pavingSegments({...o,points:candidate(mid)})[i];if(seg.length<target)lo=mid;else hi=mid;}
+  const points=candidate((lo+hi)/2),next=pavingSegments({...o,points})[i];
+  if(Math.abs(next.length-target)>.001||points.some((p,k)=>k&&Math.hypot(p.x-points[k-1].x,p.y-points[k-1].y)<.015)){say('Такая длина недоступна в выбранном направлении.');return;}
+  checkpoint();o.points=points;save();draw();
+ }
  function edgeProposal(){
   const ring=doc.site.boundary;
   if(!edgeEdit||!ring)return null;
@@ -333,8 +384,13 @@ const PLAN_LAYERS=[['trees','Деревья'],['shrubs','Кусты'],['pavers',
   if(!anchor||!old)return null;
   const dx=old.x-anchor.x,dy=old.y-anchor.y;
   const span=(Math.abs(dx)+Math.abs(dy))/2;
-  const point=angle===0?{x:old.x,y:anchor.y}:angle===90?{x:anchor.x,y:old.y}:
+  let point=angle===0?{x:old.x,y:anchor.y}:angle===90?{x:anchor.x,y:old.y}:
    {x:anchor.x+(Math.sign(dx)||1)*span,y:anchor.y+(Math.sign(dy)||1)*span};
+  if(edgeEdit.keepLength){
+   const length=Math.hypot(dx,dy),diag=length/Math.sqrt(2);
+   point={x:anchor.x+(angle===90?0:(Math.sign(dx)||1)*(angle===0?length:diag)),
+    y:anchor.y+(angle===0?0:(Math.sign(dy)||1)*(angle===90?length:diag))};
+  }
   const points=ring.map((p,i)=>i===index?point:p);
   const valid=point.x>=0&&point.y>=0&&point.x<=doc.site.width&&point.y<=doc.site.height&&simpleContour(points);
   return {anchor,point,points,valid,length:Math.hypot(point.x-anchor.x,point.y-anchor.y)};
@@ -342,7 +398,7 @@ const PLAN_LAYERS=[['trees','Деревья'],['shrubs','Кусты'],['pavers',
  function edgePanel(){
   const proposal=edgeProposal();if(!proposal)return '';
   const {index,angle}=edgeEdit,prior=(index+doc.site.boundary.length+(edgeEdit.reverse?1:-1))%doc.site.boundary.length;
-  return '<section data-inspector-scope="site"><strong>Сторона '+(prior+1)+' → '+(index+1)+'</strong><p>Закреплён угол '+(prior+1)+'. Перемещается угол '+(index+1)+'.</p><button data-edge-swap>Поменять опорный угол</button>'+
+  return '<section data-inspector-scope="site"><strong>Сторона '+(prior+1)+' → '+(index+1)+'</strong><p>Закреплён угол '+(prior+1)+'. Перемещается угол '+(index+1)+'.</p><button data-edge-swap>Поменять опорный угол</button><label><input type="checkbox" data-edge-length '+(edgeEdit.keepLength?'checked':'')+'>Сохранить длину стороны</label>'+
    [0,45,90].map(v=>'<button style="min-height:44px" data-edge-angle="'+v+'" aria-pressed="'+(v===angle)+'">'+v+'°</button>').join(' ')+
    '<p>'+num(proposal.length,2)+' м · '+angle+'°</p><button data-edge-apply '+(proposal.valid?'':'disabled')+'>Применить</button> <button data-edge-cancel>Отмена</button>'+
    (proposal.valid?'':'<p>Нарушается контур или габариты участка.</p>')+'</section>';
@@ -473,6 +529,7 @@ const PLAN_LAYERS=[['trees','Деревья'],['shrubs','Кусты'],['pavers',
   if(!finished&&!full&&fillGestureP48){const g=fillGestureP48;if(mode==='strip')shapes+='<path d="'+dline([g.start,g.end])+'" fill="none" stroke="'+(itemCatalog()?.color||'#b9a78c')+'" stroke-width="'+fillWidthP48+'" stroke-linecap="round" opacity=".85" pointer-events="none"/>';else{const pts=fillShapePoints(itemCatalog()?.group==='ponds'?waterToolP49:fillToolP48,g.start,g.end);if(pts.length)shapes+='<polygon points="'+poly(pts)+'" fill="'+(itemCatalog()?.color||'#b9a78c')+'" stroke="#b88b4d" stroke-width=".08" opacity=".8" pointer-events="none"/>';}}
   if(!finished&&!full&&pointDrawing())shapes+='<g id="lpPointPreview" pointer-events="none">'+pointPreviewMarkup()+'</g>';
   if(!full&&!finished&&mode==='select'){
+   if(placement&&selected==='house')shapes+=placementOverlay();
    if(highlightedMaterial)shapes+=measuredOverlay(highlightedMaterial);
    const proposal=edgeProposal();
    if(proposal)shapes+='<g pointer-events="none"><polygon points="'+poly(proposal.points)+'" fill="none" stroke="'+(proposal.valid?'#19724b':'#ad3324')+'" stroke-width=".14" stroke-dasharray=".4 .2"/><circle cx="'+proposal.anchor.x+'" cy="'+proposal.anchor.y+'" r=".28" fill="#254638"/><circle cx="'+proposal.point.x+'" cy="'+proposal.point.y+'" r=".28" fill="#e59729"/></g>';
@@ -480,7 +537,7 @@ const PLAN_LAYERS=[['trees','Деревья'],['shrubs','Кусты'],['pavers',
    const road=selectedPlanObject();
    if(road?.type==='pavers'){
     const i=segmentIndex(road),a=road.points[i],b=road.points[i+1],seg=pavingSegments(road)[i];
-    if(seg)shapes+='<text data-road-size="1" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2)+'" text-anchor="middle" font-size="'+fs+'" fill="#17281c" stroke="white" stroke-width=".15" paint-order="stroke" style="cursor:pointer">'+num(seg.length,2)+' × '+num(seg.width,2)+' м</text>';
+    if(seg)shapes+='<text data-road-size="1" x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2)+'" text-anchor="middle" font-size="'+fs+'" fill="#17281c" stroke="white" stroke-width=".15" paint-order="stroke" style="cursor:pointer">'+'<tspan data-road-size="length">'+num(seg.length,2)+'</tspan> × <tspan data-road-size="width">'+num(seg.width,2)+' м</tspan></text>';
    }
   }
   return `<svg id="lpSvg" xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="${full?"0 0 "+w+" "+h:Object.values(cameraBox()).join(" ")}" preserveAspectRatio="xMidYMid meet">${shapes}</svg>`;
@@ -632,6 +689,7 @@ function drawMap(){
   const sceneSelect=(key,label)=>'<label>'+label+'<select data-atmo="'+key+'">'+SCENE_OPTIONS[key].map(([v,n])=>'<option value="'+v+'" '+(atmo[key]===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
   let html=`<h3>Параметры</h3><section class="lp-atmosphere" data-inspector-scope="general"><strong>☀ АТМОСФЕРА СЦЕНЫ</strong><div class="lp-atmo-fields">${sceneSelect('time','Время дня')}${sceneSelect('season','Сезон')}${sceneSelect('weather','Погода')}</div><small>Влияет на свет, тени и GPT Image. Геометрия участка не меняется.</small></section><section id="lpSiteSectionP41" data-inspector-scope="site"><strong>УЧАСТОК · МЕТРЫ</strong><div class="lp-two">${field('site.width','Ширина, м',doc.site.width,5,500)}${field('site.height','Длина, м',doc.site.height,5,500)}</div>${field('north','Север · поворот °',doc.north,0,360,1)}<label class="lp-check"><input type="checkbox" data-field="northVerified" ${doc.northVerified?'checked':''}> Направление севера подтверждено</label><label class="lp-check"><input type="checkbox" data-field="verified" ${doc.verified?'checked':''}> Размеры проверены</label><small>Снимок без измерений не считается точной геометрией. Масштаб не меняет размеры объектов.</small></section>`;
   html+=edgePanel();
+  if(selected==='house')html+='<section data-inspector-scope="house">'+placementPanel()+'</section>';
   if(doc.site.boundary)html+=`<section data-inspector-scope="site"><strong>УГЛЫ ГРАНИЦЫ · КООРДИНАТЫ В МЕТРАХ</strong><p>Введите точные координаты каждого угла участка.</p><div class='lp-vertices'>${doc.site.boundary.map((p,i)=>`<div><button type="button" data-edge-index="${i}" aria-label="Выровнять сторону к углу ${i+1}">${i+1}</button><input type='number' aria-label='X угла ${i+1}' data-boundary='${i}' data-axis='x' step='.05' value='${p.x}'><input type='number' aria-label='Y угла ${i+1}' data-boundary='${i}' data-axis='y' step='.05' value='${p.y}'></div>`).join('')}</div></section>`;
   html+=`<section data-inspector-scope="house"><strong>СТРОЕНИЕ · ВИД СВЕРХУ</strong><button type="button" data-import-house-p41 class="lp-import-house-p41">＋ Импорт своего дома · GLB / FBX</button><small>Габариты из модели синхронизируются с генпланом.</small><label>Тип<select data-field="house.type">${[['house','Дом'],['bath','Баня'],['garage','Гараж'],['gazebo','Беседка'],['outbuilding','Хозпостройка']].map(([v,t])=>`<option value="${v}" ${h.type===v?'selected':''}>${t}</option>`).join('')}</select></label><div class="lp-two">${field('house.width','Ширина м',h.width,2,60)}${field('house.height','Длина м',h.height,2,60)}</div><div class="lp-two">${field('house.x','X центра м',h.x,0,500)}${field('house.y','Y центра м',h.y,0,500)}</div>${field('house.rotation','Поворот °',h.rotation,-360,360,1)}<label>Кровля<select data-field="house.roof"><option value="gable" ${h.roof==='gable'?'selected':''}>Двускатная</option><option value="hip" ${h.roof==='hip'?'selected':''}>Вальмовая</option><option value="flat" ${h.roof==='flat'?'selected':''}>Плоская</option></select></label><label>Фото строения<input type="file" id="lpHousePhoto" accept="image/png,image/jpeg,image/webp"></label><button type="button" data-generate="roof" ${!h.photo?'disabled':''}>GPT Image 2.6 · кровля сверху</button><small>Фото ${h.photo?'загружено':'не загружено'}. Генерация не изменяет размеры дома.</small></section>`;
   html+=`<section data-inspector-scope="general"><strong>ДОПОЛНИТЕЛЬНЫЕ СТРОЕНИЯ</strong><div class='lp-two'><button type='button' data-add-building='bath'>＋ Баня</button><button type='button' data-add-building='garage'>＋ Гараж</button><button type='button' data-add-building='gazebo'>＋ Беседка</button><button type='button' data-add-building='outbuilding'>＋ Хозблок</button></div><small>${doc.buildings.length} дополнительных строений с отдельной геометрией</small></section>`;
@@ -642,7 +700,7 @@ function drawMap(){
    if(selected&&selected!=='house'&&!selected.startsWith('building:')){
    const obj=doc.objects.find(x=>x.id===selected),segment=obj?.type==='pavers'?segmentSettings(obj):null,entry=byId(segment?.catalogId||obj?.catalogId);
    if(obj&&entry){html+=`<section class="lp-selected"><strong>${esc(entry.name)}</strong>`;
-    if(obj.points){if(['fills','ponds'].includes(entry.group))html+=fillInspectorP48(obj);if(entry.group==='ponds')html+=waterContourToolsP49(obj);html+=entry.group==='pavers'?'<label>Тип брусчатки<select data-field="object.catalogId">'+CATALOG.filter(x=>x.group==='pavers').map(x=>'<option value="'+x.id+'" '+(x.id===(segment?.catalogId||obj.catalogId)?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+field('object.width','Ширина дорожки · м',segment?.width||obj.width,.4,10)+moduleControlsP47(segment?.catalogId||obj.catalogId,segment?.width||obj.width,segment?.rowModule)+'<div class="lp-corner-desktop"><strong>Скругление готовой дорожки</strong>'+cornerControls()+(mode==='corner'?'<button type="button" data-corner-done>✓ Завершить кисть</button>':'')+'</div>':'';
+    if(obj.points){if(['fills','ponds'].includes(entry.group))html+=fillInspectorP48(obj);if(entry.group==='ponds')html+=waterContourToolsP49(obj);html+=entry.group==='pavers'?roadLengthPanel(obj)+'<label>Тип брусчатки<select data-field="object.catalogId">'+CATALOG.filter(x=>x.group==='pavers').map(x=>'<option value="'+x.id+'" '+(x.id===(segment?.catalogId||obj.catalogId)?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+field('object.width','Ширина дорожки · м',segment?.width||obj.width,.4,10)+moduleControlsP47(segment?.catalogId||obj.catalogId,segment?.width||obj.width,segment?.rowModule)+'<div class="lp-corner-desktop"><strong>Скругление готовой дорожки</strong>'+cornerControls()+(mode==='corner'?'<button type="button" data-corner-done>✓ Завершить кисть</button>':'')+'</div>':'';
      html+=`<p>${entry.group==='pavers'?'Участок '+(segmentIndex(obj)+1)+' из '+(obj.points.length-1)+' · длина '+num(lineLength(obj.points.slice(segmentIndex(obj),segmentIndex(obj)+2)))+' м':'Площадь '+num(obj.geometry==='strip'?lineLength(obj.points)*obj.width:polygonArea(obj.points))+' м²'}</p><div class="lp-vertices" ${obj.fillShape?'hidden':''}>${obj.points.map((p,i)=>`<div><span>${i+1}</span><input data-vertex="${i}" data-axis="x" type="number" step=".05" value="${p.x}"><input data-vertex="${i}" data-axis="y" type="number" step=".05" value="${p.y}"></div>`).join('')}</div>`;
     }else{html+=`<div class="lp-two">${field('object.x','X м',obj.x,0,500)}${field('object.y','Y м',obj.y,0,500)}</div>${field('object.diameter',entry.id==='pool-fixed'?'Длина бассейна · м':entry.group==='pools'?'Диаметр бассейна · м':'Диаметр кроны/объекта м',obj.diameter,.1,30)}${entry.group==='trees'?field('object.height','Высота дерева · м',obj.height,.5,40,.5):entry.group==='pools'?field('object.height',entry.id==='pool-fixed'?'Глубина чаши · м':'Высота бассейна · м',obj.height,.25,3,.05)+(entry.id==='pool-fixed'?field('object.width','Ширина чаши · м',obj.width,1.5,10,.1):''):''}${field('object.rotation','Поворот °',obj.rotation,-360,360,1)}`;}
     html+='<button type="button" data-delete>Удалить выбранное</button></section>';
@@ -729,7 +787,7 @@ function drawMap(){
   save();say('Ластик удалил покрытие по проведённой линии. Отменить: ↶');
  }
  function setMode(v){
-  edgeEdit=null;highlightedMaterial='';
+  placement=null;edgeEdit=null;highlightedMaterial='';
   lineP56.clear();fenceIdP55=null;
   materialsOpenP49=false;fillGestureP48=null;cancelPathStroke();cancelCornerStroke();const wasArea=mode==='area',group=itemCatalog()?.group;
   mode=v;points=[];pathDraftSource=null;selected=null;selectedSegmentIndex=0;brush=null;
@@ -876,8 +934,10 @@ function drawMap(){
  }
  function startPointer(e){
   if(busy||pinch||e.button!==0||e.isPrimary===false)return;const p=position(e);if(!p)return;
+  if(placement&&e.target.dataset.fitMeasure!==undefined){fitRow=Number(e.target.dataset.fitMeasure);showSelectedP54();const input=modal.querySelector('[data-fit-row="'+fitRow+'"][data-fit-key=value]');input?.focus();input?.select();e.preventDefault();return;}
+  if(mode==='select'&&placement&&e.target.dataset.fitKind){placement[fitRow][e.target.dataset.fitKind]=Number(e.target.dataset.fitIndex);draw();showSelectedP54();e.preventDefault();return;}
   if(mode==='select'&&e.target.dataset.siteCorner!==undefined){edgeEdit={index:Number(e.target.dataset.siteCorner),angle:0};openSiteSettingsP41();drawMap();e.preventDefault();return;}
-  if(mode==='select'&&e.target.dataset.roadSize){showSelectedP54();const input=modal.querySelector('[data-field="object.width"]');input?.focus();input?.select();e.preventDefault();return;}
+  if(mode==='select'&&e.target.dataset.roadSize){showSelectedP54();const input=modal.querySelector(e.target.dataset.roadSize==='length'?'[data-road-length]':'[data-field="object.width"]');input?.focus();input?.select();e.preventDefault();return;}
   highlightedMaterial='';edgeEdit=null;
   if(['select','plantline'].includes(mode)&&lineP56.pointer(e,p)){e.preventDefault();return;}
   if(mode==='fence'){if(!points.length||Math.hypot(p.x-points.at(-1).x,p.y-points.at(-1).y)>=.3){if(points.length>=110){say('Максимум 110 точек. Завершите забор.');return;}points.push(p);draw();}e.preventDefault();return;}
@@ -1000,6 +1060,11 @@ function drawMap(){
   drag=null;if(changed&&e.type!=='pointercancel')save();draw();if(!changed&&e.type!=='pointercancel'&&selected){if(mobilePlan())mobileSheet('settings');else modal.classList.remove('lp-hide-inspector');}
  }
  function change(e){
+  if(e.target.hasAttribute('data-edge-length')&&edgeEdit){edgeEdit.keepLength=e.target.checked;draw();return;}
+  if(e.target.dataset.fitKey&&placement){const row=placement[Number(e.target.dataset.fitRow)],key=e.target.dataset.fitKey;row[key]=key==='value'?e.target.valueAsNumber:Number(e.target.value);fitRow=Number(e.target.dataset.fitRow);
+   const result=fitHouse(parcel(),doc.house,placement);modal.querySelector('[data-fit-status]').textContent=result.error||'Пунктир показывает новое положение дома.';
+   modal.querySelector('[data-fit-apply]').disabled=!!result.error;drawMap();return;}
+
   if(e.target.id==='lpPlanFile'){importPlanFile(e.target.files[0]);e.target.value='';return;}
   if(lineP56.change(e.target))return;
   if(e.target.dataset.fenceFieldP55){const k=e.target.dataset.fenceFieldP55,v=e.target.type==='checkbox'?e.target.checked:e.target.tagName==='SELECT'?e.target.value:Number(e.target.value);if(k==='draftStyle'){if(FENCE_STYLES[v])fenceStyleP55=v;return;}const o=selectedFenceP55();if(!o||e.target.type==='number'&&(e.target.value===''||!Number.isFinite(v)))return;if(k==='side'){fenceSideP55=Number(v);draw();return;}if(k==='length'){const next=resizeFenceSide(o,fenceSideP55,v,doc.site);if(!next){draw();say('Новая длина выходит за границы участка или нарушает положение проёмов.');return;}if(writeFenceP55(next)){draw();say('Длина стороны сохранена.');}return;}const f=normalizeFence(o),i=fenceSideP55;if(k==='style')f.sideStyles[i]=v;else if(['color','brick','wood','brickPostWidth','infill'].includes(k))f.sideFinishes[i]={...f.sideFinishes[i],[k]:v};else if(k.includes('.')){const [kind,key]=k.split('.'),x=f.openings.find(x=>x.side===i&&x.kind===kind);if(x)x[key]=v;}else f[k]=v;const next={...o,fence:normalizeFence(f)};if(writeFenceP55(next)){draw();say('Настройки забора сохранены в 3D.');}return;}
@@ -1256,6 +1321,18 @@ function drawMap(){
  }
  function click(e){
   const b=e.target.closest('button');if(!b||busy)return;
+  if(b.dataset.fitPick!==undefined&&placement){fitRow=Number(b.dataset.fitPick);draw();revealCanvas();return;}
+  if(b.hasAttribute('data-fit-open')){beginPlacement();return;}
+  if(b.hasAttribute('data-fit-cancel')){placement=null;draw();return;}
+  if(b.hasAttribute('data-road-apply')){applyRoadLength();return;}
+  if(b.hasAttribute('data-fit-apply')&&placement){
+   const fit=fitHouse(parcel(),doc.house,placement);if(fit.error){say(fit.error);return;}
+   const dims=(doc.planDimensions||[]).filter(d=>!d.setback);
+   if(dims.length>198){say('Для двух отступов нужны две свободные размерные линии.');return;}
+   checkpoint();doc.house=fit.house;
+   doc.planDimensions=dims.concat(fit.lines.map((line,i)=>({id:uid(),setback:{side:placement[i].side,wall:placement[i].wall},points:line.points,offset:0})));
+   placement=null;hiddenPlanLayers.delete('dimensions');save();draw();say('Положение дома и оба отступа сохранены.');return;
+  }
   if(b.dataset.edgeIndex!==undefined){edgeEdit={index:Number(b.dataset.edgeIndex),angle:0};draw();return;}
   if(b.hasAttribute('data-edge-swap')&&edgeEdit){const n=doc.site.boundary.length;edgeEdit.index=(edgeEdit.index+n+(edgeEdit.reverse?1:-1))%n;edgeEdit.reverse=!edgeEdit.reverse;draw();return;}
   if(b.dataset.edgeAngle!==undefined&&edgeEdit){edgeEdit.angle=Number(b.dataset.edgeAngle);draw();return;}
@@ -1491,7 +1568,7 @@ function drawMap(){
  }
  async function open(){
   if(modal?.open)return;
-  highlightedMaterial='';edgeEdit=null;
+  highlightedMaterial='';edgeEdit=null;placement=null;
   lastFocus=document.activeElement;pid=activeProject();try{doc=normalizeProject(JSON.parse(localStorage.getItem(siteKey())||'null'))}catch{doc=freshProject()}
   lineP56.clear();fenceIdP55=null;fenceSideP55=0;repeatPlantP54=false;desktopCatalogP54='groups';cancelPathStroke();pathDraftSource=null;pathInput='points';pointPathShape='orthogonal';pathShapeExplicit=false;cancelCornerStroke();selectedSegmentIndex=0;mode='select';chosen='pine';category='trees';selected=null;points=[];brush=null;areaTool='brush';viewScale=1;viewCentre=null;pinch=null;placementCount=0;presentationMode=readPresentationMode();
   try{showDimensions=localStorage.getItem(styleKey()+'-dimensions')==='true';autoChainsP43=localStorage.getItem(styleKey()+'-chains')==='true'}catch{showDimensions=false;autoChainsP43=false}
