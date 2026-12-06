@@ -1619,7 +1619,7 @@ function r36HouseLight(g,house11=false,b=doc.house){
  const edges=[];
  if(cfg.enabled&&house11){
   const trim=g.getObjectByName('Measured eaves and entrance soffit');
-  if(trim){g.updateMatrixWorld(true);const pts=[[-5.87,4.702],[1.135,4.702],[1.135,6.352],[5.87,6.352],[5.87,-4.702],[-5.87,-4.702]];
+  if(trim){g.updateMatrixWorld(true);const pts=[[-5.87,4.702],[-1.982,4.702],[-1.982,6.352],[5.87,6.352],[5.87,-4.702],[-5.87,-4.702]];
    const toLocal=([x,z])=>g.worldToLocal(trim.localToWorld(new THREE.Vector3(x,2.90,z)));
    const n=cfg.placement==='perimeter'?pts.length:3;for(let i=0;i<n;i++)edges.push([toLocal(pts[i]),toLocal(pts[(i+1)%pts.length])]);
    const porch=[[-2.48,4.65],[-2.48,6.83],[1.38,6.83],[1.38,4.65]];for(let i=0;i<3;i++)edges.push([toLocal(porch[i]),toLocal(porch[i+1])]);
@@ -8702,9 +8702,13 @@ function house11ArchitectureR341(g){
    if(Math.min(w,h,d)<=0)return;
    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.name=name;m.castShadow=true;m.receiveShadow=true;a.add(m);return m;
  }
- box('Entrance porch · closed underside',-.55,3.095,5.735,3.86,.085,2.19);
- sweep('Entrance porch · continuous fascia return',[[-2.48,4.65],[-2.48,6.83],[1.38,6.83],[1.38,4.65]],
- [[-.055,2.94],[.02,2.94],[.02,2.98],[.075,2.98],[.075,3.025],[.13,3.025],[.13,3.075],[.18,3.075],[.18,3.18],[-.055,3.18]],false);
+ // The porch shares the stepped cornice above. Its soffit fills the return
+ // to the inside face of the existing graphite fascia.
+ box('Entrance porch · closed underside',-.67,3.095,5.72,3.58,.085,2.25);
+ box('Entrance porch · soffit to living room fascia',3.735,3.095,6.59,5.23,.085,.52);
+ // Folded drip apron reaches the existing gutters, including the outlet above the pier.
+ const apron=new THREE.MeshStandardMaterial({color:0x222426,roughness:.55,metalness:.4});
+ box('Entrance porch · drip apron',1.935,3.205,6.874,8.83,.018,.056,apron);
  // Calibrate all architectural additions to the actual imported wall envelope.
  const wallSize=wallBounds.getSize(new THREE.Vector3()),knownWallMin=new THREE.Vector3(-5.852,.44,-4.684),knownWallSize=new THREE.Vector3(11.704,2.70,11.018);
  const calibrated=!wallBounds.isEmpty()&&wallSize.x>8&&wallSize.x<16&&wallSize.y>1.9&&wallSize.y<4&&wallSize.z>8&&wallSize.z<16;
