@@ -90,17 +90,17 @@ function planting(info){
  }
  return [...groups.values()].sort((a,b)=>b.area-a.area);
 }
-export function rawPhotoPrompt(info,{materials='',shortMaterials='',light='',weather='',style='detailed',essentialWeather=''}={}){
+export function rawPhotoPrompt(info,{materials='',shortMaterials='',light='',weather='',style='detailed',essentialWeather='',fixtureLock=''}={}){
  const a=info.atmosphere||{},s=info.solarAngles||{},plants=planting(info);
  const lock='Preserve exact architecture, original material colors, camera, geometry, object positions, plant species and counts. Add or remove nothing.';
  const atmosphere=light||('Natural '+(a.season||'summer')+' '+(a.time||'day')+' '+(a.weather||'sunny')+' lighting.');
  if(style==='free'){
   const evening=['blue-hour','evening','night'].includes(a.time);
-  return [optics(info),clean(shortMaterials,360),'Exact source house geometry, materials and original colors, roof and canopy edges, windows, SUV identity and position, all existing lamps and furniture shapes and positions. No added architectural components, vehicles or lights. Keep the site circulation and camera.',evening?'Blue-hour architectural photograph, deep natural blue evening sky, soft ambient dusk, warm restrained light only from existing enabled fixtures.':atmosphere,'Reconstruct existing landscape as healthy dense summer planting: leafy birches with natural white trunks, clipped boxwood clusters and existing foreground tree branches framing the edges. Short freshly mown lawn with subtle mower stripes, not meadow weeds. Preserve continuous stepping slabs and all existing black metal path lights. Natural olive greens with gentle local contrast; preserve source sky and sunlight. In sunny frames preserve long, crisp directional shadows from the low sun, deep readable cool shade and subtle aerial perspective in distant trees, never fog over the house. Premium editorial architectural photography, no bare summer birch crowns, plastic greenery or HDR.',essentialWeather].filter(Boolean).join('\n\n');
+  return [optics(info),clean(shortMaterials,360),'Exact source house geometry, materials and original colors, roof and canopy edges, windows, SUV identity and position, all existing lamps and furniture shapes and positions. No added architectural components, vehicles or lights. Keep the site circulation and camera.',evening?'Blue-hour architectural photograph, deep natural blue evening sky, soft ambient dusk, warm restrained light only from existing enabled fixtures.':atmosphere,'Reconstruct existing landscape as healthy dense summer planting: leafy birches with natural white trunks, clipped boxwood clusters and existing foreground tree branches framing the edges. Short freshly mown lawn with subtle mower stripes, not meadow weeds. Preserve continuous stepping slabs and all existing black metal path lights. Natural olive greens with gentle local contrast; preserve source sky and sunlight. In sunny frames preserve long, crisp directional shadows from the low sun, deep readable cool shade and subtle aerial perspective in distant trees, never fog over the house. Premium editorial architectural photography, no bare summer birch crowns, plastic greenery or HDR.',fixtureLock,essentialWeather].filter(Boolean).join('\n\n');
  }
  if(style==='minimal'){
   const brief=plants.slice(0,3).map(p=>p.name+' ('+p.where+')').join(', ');
-  return [optics(info),clean(shortMaterials,360)||'Preserve the visible architectural finishes.',atmosphere,brief?'Visible planting: '+brief+'.':'Natural photographic foliage and grass.',lock,essentialWeather].filter(Boolean).join('\n\n');
+  return [optics(info),clean(shortMaterials,360)||'Preserve the visible architectural finishes.',atmosphere,brief?'Visible planting: '+brief+'.':'Natural photographic foliage and grass.',lock,fixtureLock,essentialWeather].filter(Boolean).join('\n\n');
  }
  const detailed=plants.slice(0,15).map(p=>p.where+': '+p.name+(p.fragment?' (visible fragment only)':'')).join('; ');
  return [
@@ -111,6 +111,6 @@ export function rawPhotoPrompt(info,{materials='',shortMaterials='',light='',wea
  'Lighting: '+atmosphere+' Selected season: '+(a.season||'summer')+'; time: '+(a.time||'day')+'; weather: '+(a.weather||'sunny')+'. '+(Number.isFinite(s.azimuth)&&Number.isFinite(s.elevation)?'Sun azimuth '+Math.round(s.azimuth)+'°, elevation '+Math.round(s.elevation)+'°.':''),
  detailed?'Visible plant layout, from the camera: '+detailed+'. Keep every existing plant in its place; visible fragments must stay fragments.':'Follow the existing garden layout in the source.',
  'Photographic natural greens, varied fine grass and leaf structure, slightly shaded near trunks and foliage where visible, readable bark, realistic aerial perspective. No global desaturation, HDR gloss or artificial radial vignette.',
- weather
+ fixtureLock,weather
  ].filter(Boolean).join('\n\n');
 }

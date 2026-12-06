@@ -506,3 +506,22 @@ export function installIowaDepthR21(project,key,storage=localStorage){
  storage.setItem(pk,JSON.stringify({...pano,haze:18,blur:3}));
  storage.setItem(mark,'1');return true;
 }
+
+// R22: closer hero view, two-point architectural capture, all other shots untouched.
+export function iowaEditorialCamerasR22(){
+ return iowaEditorialCamerasR21().map(c=>c.id==='iowa-archive-shot-01'?iowaHeroR22(c):c);
+}
+function iowaHeroR22(c){
+ const position=[-8.9,1,21.25],target=[0,3.05,-.2];
+ return {...c,position,target,twoPoint:true,fitHouse:true,photoOptics:{...c.photoOptics,verticals:true,focus:Math.hypot(...position.map((v,i)=>v-target[i]))},thumb:null};
+}
+export function installIowaHeroR22(project,key,storage=localStorage){
+ if(project?.house?.modelKey!=='import-iowa-graphite-r1'||!storage.getItem(key+':depth-r21'))return false;
+ const mark=key+':hero-r22',ck=key+':media-v1';
+ if(storage.getItem(mark))return false;
+ let old=[];try{old=JSON.parse(storage.getItem(ck)||'[]');if(!Array.isArray(old))old=[]}catch{}
+ const saved=storage.getItem(key+':saved-view-r36');storage.setItem(key+':backup-before-hero-r22',JSON.stringify({cameras:old,view:saved}));
+ storage.setItem(ck,JSON.stringify(old.length?old.map(c=>c.id==='iowa-archive-shot-01'?iowaHeroR22(c):c):iowaEditorialCamerasR22()));
+ try{const v=JSON.parse(saved||'null');if(v?.id==='iowa-archive-shot-01')storage.setItem(key+':saved-view-r36',JSON.stringify(iowaHeroR22(v)));}catch{}
+ storage.setItem(mark,'1');return true;
+}
