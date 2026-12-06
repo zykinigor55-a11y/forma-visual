@@ -8508,7 +8508,7 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
    old?.dispose();r.dirty=false;temporalRevisionR238++;renderGate.invalidate();
   }
  }
- function syncBrick11(){const active=Math.abs(camera.position.x)<.06 && Math.abs(camera.position.z-29)<.06 && Math.abs(camera.position.y-1.55)<.06;for(const panel of brickPanels11||[])panel.visible=active;return active;}
+ function syncBrick11(){const active=Math.abs(camera.position.x+10)<.06 && Math.abs(camera.position.z-22)<.06 && Math.abs(camera.position.y-1.35)<.06;for(const panel of brickPanels11||[])panel.visible=active;return active;}
 function renderPhotoFrame(force=false){if(camera)syncBrick11();if(cedarForestSceneV15&&root&&camera&&state.view!=='2d'&&/^cedar-editorial-/.test(wildlifeShotR21||'')){clearanceR26(THREE,root,doc,camera,wildlifeShotR21);cedarClearFacadeR31(camera);}if(twoPointR20&&state.view!=='2d'&&camera?.isPerspectiveCamera&&!camera.userData.formaTwoPointR20){const original=camera,corrected=correctedCameraR20(THREE,original);if(corrected!==original){camera=corrected;try{return renderPhotoFrame(force)}finally{camera=original}}}if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d'&&!cedarTabletR25&&(!cedarLiteRollback||force&&!gpuRecoveryR140))try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
  const phone=mobileDeviceR106(),quality=window.FORMA_GRAPHICS_R105,weak=gpuRecoveryR140||autoReduced;
  const budget=treeLineupMode?{}:(cedarPhotoFullR29?policyV1(false):(activeViewportPolicyV1||policyV1(false)));
@@ -8795,6 +8795,20 @@ function house11GroundDetailR4(g){
   }
  });
  if(p.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.setIndex(ix);geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.97,side:THREE.DoubleSide,envMapIntensity:.18}));m.name='Boxwood · small visible leaves';m.castShadow=true;m.receiveShadow=true;group.add(m);}
+ // Continue the measured 1.83 m walk from its last joint to the fence opening.
+ let pavingMaterial;
+ g.traverse(n=>{if(!pavingMaterial&&n.isMesh&&/Granite[ _]block[ _]paving/i.test(n.name))pavingMaterial=Array.isArray(n.material)?n.material[0]:n.material;});
+ if(pavingMaterial){
+   const rows=52,step=(41.5-16.594)/rows,width=.45675;
+   const tiles=new THREE.InstancedMesh(new THREE.BoxGeometry(width-.008,.047,step-.008),pavingMaterial,rows*4);
+   tiles.name='Granite approach to garden entrance';tiles.receiveShadow=true;
+   const matrix=new THREE.Matrix4();
+   for(let row=0;row<rows;row++)for(let col=0;col<4;col++){
+     matrix.makeTranslation(-1.5135+(col+.5)*width,.013,16.594+(row+.5)*step);
+     tiles.setMatrixAt(row*4+col,matrix);
+   }
+   tiles.computeBoundingSphere();group.add(tiles);
+ }
  group.userData.textures=Object.values(textures);
  return group;
 }
@@ -8960,7 +8974,7 @@ function house11Grove(){
 function house11SetFov169R351(cam,fov){if(!cam?.isPerspectiveCamera)return;cam.userData.house11Fov169=fov;house11SyncViewportFovR351(cam);}
 function house11SyncViewportFovR351(cam){const f=cam?.userData?.house11Fov169;if(!Number.isFinite(f)||!cam.isPerspectiveCamera)return;const a=Math.max(.35,cam.aspect||16/9);cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(f/2))*Math.max(1,(16/9)/a)));cam.updateProjectionMatrix();}
 function house11CameraSpecs(){return [
- {id:'h11-front-left',name:'01 · Кирпич · главный фасад',position:[0,1.55,29],target:[0,2,0],lens:52},
+ {id:'h11-front-left',name:'01 · Кирпич · вид слева',position:[-10,1.35,22],target:[0,2,1],lens:39},
  {id:'h11-front-right',name:'02 · Передний правый',position:[8.3,.65,15.6],target:[-.2,2.25,.9],lens:28},
  {id:'h11-back-left',name:'03 · Задний левый',position:[-10.4,.8,-15.7],target:[-.2,2.35,0],lens:30},
  {id:'h11-back-right',name:'04 · Задний правый',position:[10.4,.8,-15.7],target:[.2,2.35,0],lens:30},
@@ -8968,7 +8982,7 @@ function house11CameraSpecs(){return [
  {id:'h11-path',name:'06 · Вдоль дорожки',position:[4.5,.75,17.6],target:[.2,2.25,1.2],lens:25},
  {id:'h11-detail',name:'07 · Вход и фактура',position:[-2.8,.9,11.8],target:[-.55,2.25,5.3],lens:34}
 ];}
-function house11MigrateCameraFramingR348(){try{const flag=KEY+':house11-camera-framing-roof2',key=KEY+':media-v1';if(localStorage.getItem(flag)==='1')return;const old=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(old)){const fresh=house11MediaDefaults();for(let i=0;i<old.length;i++){const item=old[i],next=fresh.find(v=>v.id===item.id);if(next){old[i]={...item,position:next.position,target:next.target,lens:next.lens,fov:next.fov,aspect:'16:9',zoom:1};delete old[i].thumb;}}localStorage.setItem(key,JSON.stringify(old));}localStorage.setItem(flag,'1');}catch(e){console.warn('Camera migration R348',e);}}
+function house11MigrateCameraFramingR348(){try{const flag=KEY+':house11-camera-framing-left3',key=KEY+':media-v1';if(localStorage.getItem(flag)==='1')return;const old=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(old)){const fresh=house11MediaDefaults();for(let i=0;i<old.length;i++){const item=old[i],next=fresh.find(v=>v.id===item.id);if(next){old[i]={...item,position:next.position,target:next.target,lens:next.lens,fov:next.fov,aspect:'16:9',zoom:1};delete old[i].thumb;}}localStorage.setItem(key,JSON.stringify(old));}localStorage.setItem(flag,'1');}catch(e){console.warn('Camera migration R348',e);}}
 function house11MediaDefaults(){return house11CameraSpecs().map(c=>({...c,fov:THREE.MathUtils.radToDeg(2*Math.atan(36/(2*c.lens*(16/9)))),aspect:'16:9',twoPoint:true,zoom:1,gradeR26:'original',atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere},exposure:renderer?.toneMappingExposure||1}));}
 function house11DaylightR3(){if(!r36Original())return;const sun=scene.getObjectByName('sun'),sky=scene.getObjectByName('forma-sky-fill'),bounce=scene.getObjectByName('forma-bounced-fill');if(!sun)return;
  sun.color.set('#fff7ee');sun.intensity=3.75*solarSettings.strength;sun.userData.formaUncloudedIntensity=sun.intensity;sun.shadow.intensity=1;const fill=THREE.MathUtils.clamp(sceneAtmosphere.globalFill/100,.15,1.2);if(sky){sky.color.set('#d6e2f3');sky.groundColor.set('#68675c');sky.intensity=.16+fill*.68;}if(bounce){bounce.color.set('#e3d9c8');bounce.intensity=fill*.18;}scene.environmentIntensity=.25;renderer.toneMappingExposure=.93;renderer.shadowMap.enabled=true;const sh=sun.shadow,cap=renderer.capabilities.maxTextureSize,n=Math.min(cap,window.innerWidth<=850?2048:4096);if(sh.mapSize.x!==n){sh.map?.dispose();sh.map=null;sh.mapSize.set(n,n);}
@@ -9000,7 +9014,7 @@ function house11PromptCameraR347(info={}){
 function house11Prompt(info={}){
  const original=house11PromptUnfinishedFacade(info);
  if(!syncBrick11())return original;
- return original.replace(/White matte fine-grained ivory mineral stucco/gi,'Muted grey-brown running-bond brick walls with light mortar and a cream stucco band above').replace(/white facade|white walls/gi,'brick facade').replace(/ivory façade/gi,'brick façade')+' CAMERA 01: preserve grey-brown brick below the ivory band, pale plinth, exact roof, windows and center porch.';
+ return original.replace(/White matte fine-grained ivory mineral stucco/gi,'Muted grey-brown running-bond brick walls with light mortar and a cream stucco band above').replace(/white facade|white walls/gi,'brick facade').replace(/ivory façade/gi,'brick façade')+' CAMERA 01: preserve grey-brown brick below the ivory band, pale plinth, exact roof, windows and center porch. Front-left three-quarter view. Keep the sightline from the lens to the facade clear of utility poles, concrete posts and vertical foreground obstructions. Show the continuous granite approach leading from the garden entrance to the steps.';
 }
 function house11PromptUnfinishedFacade(info={}){
  if(!r36Original()||effectiveInteriorR271(doc.atmosphere).lightsEnabled||normalizeRoofGarland(doc.house.garland).enabled)return r36ClimatePrompt({climate:doc.atmosphere,solar:info.solarAngles||solarSettings,mode:r36Mode(),cameraId:house11PromptCameraR347(info)})+r36HouseLightPrompt();
