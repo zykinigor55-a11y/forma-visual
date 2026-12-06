@@ -6906,6 +6906,7 @@ function captureFramedR277(precision=false,settings={}){
  const ratioText=settings?.aspect&&settings.aspect!=='auto'?settings.aspect:pid===IOWA_ID&&oldCamera.userData.iowaSavedShot?'16:9':'auto',parts=ratioText.split(':').map(Number),aspect=parts.length===2&&parts.every(v=>v>0)?parts[0]/parts[1]:oldSize.x/Math.max(1,oldSize.y);
  let c=oldCamera.clone();if(pid===IOWA_ID&&c.isPerspectiveCamera&&c.userData.iowaSavedShot&&!localStorage.getItem(KEY+':woodland-r174')){c.position.y=terrainAt(c.position.x,c.position.z)+1;c.lookAt(controls.target);}c.updateMatrixWorld(true);
  const rawMode=['beauty','diffuse','ao','all'].includes(settings.rawSource)?settings.rawSource:'normal',referenceLab=rawMode==='normal'&&pid===IOWA_ID&&!precision&&(settings.referenceLab??referenceLabDefault()),useRefDay=referenceLab&&!authoredPhotoLightR193()&&referenceDay(doc.atmosphere)&&state.tool!=='terrain';
+ const iowaSavedId=c.userData.iowaSavedShot||'',iowaArchitecture=pid===IOWA_ID&&/^(iowa-archive-shot-|iowa-camera-)\d+$/.test(iowaSavedId)&&iowaSavedId!=='iowa-camera-10';
  const eyeHeight=c.position.y-terrainAt(c.position.x,c.position.z);
  let direction=c.getWorldDirection(new THREE.Vector3());
  const groundClose=c.isPerspectiveCamera&&eyeHeight<=.65;
@@ -6921,14 +6922,14 @@ function captureFramedR277(precision=false,settings={}){
     // Iowa: fit the actual mesh rather than empty corners of its long bounding box.
     let local=corners.map(p=>p.clone().applyMatrix4(c.matrixWorldInverse));
     if(iowaFull){const vertices=[],v=new THREE.Vector3(),transform=new THREE.Matrix4();house.traverseVisible(n=>{if(!n.isMesh||n.userData?.editorOnly||n.userData?.selectionProxy||n.userData?.selectionRing||!n.geometry?.attributes?.position)return;const a=n.geometry.attributes.position;transform.multiplyMatrices(c.matrixWorldInverse,n.matrixWorld);for(let j=0;j<a.count;j++){v.fromBufferAttribute(a,j).applyMatrix4(transform);vertices.push(v.clone());}});if(vertices.length)local=vertices;}
-    if(!groundClose&&(settings.fitHouse===true||iowaFull)&&local.every(p=>p.z<-c.near)){
+    if(!iowaArchitecture&&!groundClose&&(settings.fitHouse===true||iowaFull)&&local.every(p=>p.z<-c.near)){
      const pad=iowaFull?.92:.86;let need=0;for(const p of local)need=Math.max(need,Math.abs(p.y)/(-p.z*pad),Math.abs(p.x)/(-p.z*aspect*pad));need*=c.zoom;
      const current=Math.tan(THREE.MathUtils.degToRad(c.fov/2));
      c.fov=Math.max(c.fov,Math.min(105,THREE.MathUtils.radToDeg(2*Math.atan(Math.max(current,need)))));
      c.updateProjectionMatrix();
     }
     houseFits=iowaFull?local.every(p=>{const v=p.clone().applyMatrix4(c.projectionMatrix);return Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&v.z>=-1&&v.z<=1;}):corners.every(p=>{const v=p.clone().project(c);return Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&v.z>=-1&&v.z<=1;});
-    if(iowaFull&&!houseFits)throw Error('Дом не входит целиком в исходный кадр. Выберите 16:9 или другую общую камеру. Платный запрос не отправлен.');
+    if(iowaFull&&!houseFits&&!iowaArchitecture)throw Error('Дом не входит целиком в исходный кадр. Выберите 16:9 или другую общую камеру. Платный запрос не отправлен.');
    }
   }
   const photo=settings.photo||photoOptions(KEY),wideIowa=pid!==IOWA_ID||!c.userData.iowaSavedShot||/^iowa-camera-0[1-5]$/.test(c.userData.iowaSavedShot);
@@ -6938,24 +6939,35 @@ function captureFramedR277(precision=false,settings={}){
   }
  }else if(c.isOrthographicCamera){const halfH=(c.top-c.bottom)/2,halfW=(c.right-c.left)/2,hh=Math.max(halfH,halfW/aspect);c.left=-hh*aspect;c.right=hh*aspect;c.top=hh;c.bottom=-hh;c.updateProjectionMatrix();}
  let referenceTwoPoint=false;
- // Iowa hero: level camera plus optical shift, fitted to actual protected object geometry.
- if(pid===IOWA_ID&&c.userData.iowaSavedShot==='iowa-archive-shot-01'&&c.isPerspectiveCamera){
-  const horizontal=c.getWorldDirection(new THREE.Vector3());horizontal.y=0;horizontal.normalize();
+ // R22.1: physically level every saved Iowa architectural camera, using lens shift.
+ // Keep the intentionally overhead site overview independent.
+ if(iowaArchitecture&&c.isPerspectiveCamera){
+  const dir=c.getWorldDirection(new THREE.Vector3()),horizontal=new THREE.Vector3(dir.x,0,dir.z);
+  if(horizontal.lengthSq()<1e-6)throw Error('Архитектурный кадр: невозможно выровнять вертикальный взгляд. Платный запрос не отправлен.');
+  const pitch=Math.atan2(dir.y,horizontal.length());horizontal.normalize();
   const corrected=c.clone();corrected.up.set(0,1,0);corrected.clearViewOffset();corrected.lookAt(corrected.position.clone().add(horizontal));corrected.updateMatrixWorld(true);
-  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity,invalid=false,npoints=0;
-  for(const g of pickables){const o=selectable(g.userData.key)?.obj;if(!g.visible||!(g.userData.key==='house:main'||o?.type==='life-vogue'))continue;
-   g.updateWorldMatrix(true,true);const v=new THREE.Vector3(),m=new THREE.Matrix4();
-   g.traverseVisible(n=>{if(!n.isMesh||n.userData?.editorOnly||n.userData?.selectionProxy||n.userData?.selectionRing||!n.geometry?.attributes?.position)return;const p=n.geometry.attributes.position;m.multiplyMatrices(corrected.matrixWorldInverse,n.matrixWorld);
-    for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j).applyMatrix4(m);if(v.z>=-corrected.near){invalid=true;continue;}const x=v.x/-v.z,y=v.y/-v.z;xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);npoints++;}
-   });
+  const full=/^(iowa-camera-0[1-5]|iowa-archive-shot-0[1-4])$/.test(iowaSavedId);
+  let t=Math.tan(THREE.MathUtils.degToRad(corrected.fov/2))/corrected.zoom,centerY=Math.tan(pitch),centerX=0;
+  if(full){
+   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity,npoints=0;
+   for(const g of pickables){const o=selectable(g.userData.key)?.obj;const house=g.userData.key==='house:main';if(!g.visible||!(house||o?.type==='life-vogue'))continue;
+    g.updateWorldMatrix(true,true);
+    if(!house&&iowaSavedId!=='iowa-archive-shot-01'){const box=new THREE.Box3().setFromObject(g);if(box.isEmpty())continue;let shown=true;for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const q=new THREE.Vector3(x,y,z).project(c);if(Math.abs(q.x)>1||Math.abs(q.y)>1||q.z< -1||q.z>1)shown=false;}if(!shown)continue;}
+    const v=new THREE.Vector3(),m=new THREE.Matrix4();let invalid=false,local=0,lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
+    g.traverseVisible(n=>{if(!n.isMesh||n.userData?.editorOnly||n.userData?.selectionProxy||n.userData?.selectionRing||!n.geometry?.attributes?.position)return;const p=n.geometry.attributes.position;m.multiplyMatrices(corrected.matrixWorldInverse,n.matrixWorld);
+     for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j).applyMatrix4(m);if(v.z>=-corrected.near){invalid=true;continue;}const x=v.x/-v.z,y=v.y/-v.z;lx=Math.min(lx,x);hx=Math.max(hx,x);ly=Math.min(ly,y);hy=Math.max(hy,y);local++;}
+    });
+    if(invalid&&house)throw Error('Дом не помещается перед выровненной камерой. Платный запрос не отправлен.');
+    if(!invalid&&local){xmin=Math.min(xmin,lx);xmax=Math.max(xmax,hx);ymin=Math.min(ymin,ly);ymax=Math.max(ymax,hy);npoints+=local;}
+   }
+   if(!npoints)throw Error('Не найдена геометрия дома для коррекции кадра.');
+   centerY=(ymax+ymin)/2;centerX=(xmax+xmin)/2;
+   const pad=.92;t=Math.max(t,(xmax-xmin)/(2*aspect*pad),(ymax-ymin)/(2*pad));
   }
-  if(!invalid&&npoints){
-   const pad=.92,centerY=(ymax+ymin)/2;
-   const t=Math.max(Math.tan(THREE.MathUtils.degToRad(corrected.fov/2))/corrected.zoom,Math.max(Math.abs(xmin),Math.abs(xmax))/(aspect*pad),(ymax-ymin)/(2*pad));
-   const fov=THREE.MathUtils.radToDeg(2*Math.atan(t*corrected.zoom));
-   if(fov<=105){corrected.fov=fov;corrected.setViewOffset(aspect,1,0,-centerY/(2*t),aspect,1);corrected.updateMatrixWorld(true);c=corrected;referenceTwoPoint=true;houseFits=true;direction=c.getWorldDirection(new THREE.Vector3());}
-  }
-  if(!referenceTwoPoint)throw Error('Камера 01: не удалось сохранить весь дом при коррекции вертикалей. Платный запрос не отправлен.');
+  const fov=THREE.MathUtils.radToDeg(2*Math.atan(t*corrected.zoom));
+  if(!Number.isFinite(fov)||fov>105)throw Error('Дом не помещается при коррекции вертикалей. Платный запрос не отправлен.');
+  corrected.fov=fov;corrected.setViewOffset(aspect,1,centerX/(2*t),-centerY/(2*t),aspect,1);corrected.updateMatrixWorld(true);
+  c=corrected;referenceTwoPoint=true;if(full)houseFits=true;direction=c.getWorldDirection(new THREE.Vector3());
  }
  if(!referenceTwoPoint&&(referenceLab||(pid===IOWA_ID&&c.userData.photoOpticsR18?.verticals===true))&&c.isPerspectiveCamera&&!groundClose&&state.view!=='2d'){
   const candidate=referenceCameraR20(THREE,c);
