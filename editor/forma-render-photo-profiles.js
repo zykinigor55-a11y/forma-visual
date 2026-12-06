@@ -276,3 +276,27 @@ export function buildEditorialR17(info={},opts={},authored={}) {
  'Real full-frame architectural photography, natural exposure, film-like highlight rolloff, physically realistic material microrelief, readable shadows, restrained natural colors. No fake HDR, extra saturation, plastic foliage or sharpening of polygon meshes. Source image remains authoritative for all architecture, objects and composition. Preserve aspect ratio.'
  ].filter(Boolean).join('\n\n');
 }
+
+// IOWA R24 — restore organic R14/R9 photographic reconstruction. Keep the
+// architecture, lighting direction, planting roots, fixtures and L460 invariant.
+export function buildIowaRestoredPhotoR24(info={},opts={},authored={}){
+ const a=info.atmosphere||{};
+ const winter=a.season==='winter';
+ const base=buildIowaNaturalPhotoR9(info,opts,authored)
+   .replace('Change plant silhouettes, proportions, individual positions, branch directions, species within the appropriate local garden palette, and density as needed for natural beauty.',
+     'Keep the authored plant species, root positions, approximate crown extents and low planting groups; freely rebuild realistic botanical microgeometry, branch density, subtle leaf irregularity, living edges, fine grass and natural foliage gaps.')
+   .replace('render a realistic production Range Rover Vogue SUV in its original graphite paint, approximate size, orientation and location.',
+     'render the SAME latest-generation black Range Rover L460 SUV, with an identical production L460 body shape, grille, lights, wheels, wheelbase, paint and glazing in every frame. Preserve its exact existing parking position, orientation and scale.');
+ return [
+  'IOWA PHOTO R24 — RESTORED WIDE-ANGLE PHOTOGRAPHIC MASTER. This is a photograph taken by a professional architectural photographer, NOT an artificial 3D render or a stylised illustration. Preserve the previous layered natural photographic depth. The input 3D scene is a geometry/layout reference, not the desired CGI aesthetic.',
+  base,
+  'ARCHITECTURE ABSOLUTE LOCK: the original red-brown brick, pale plaster, dark graphite roof, long flat canopy with its smooth uninterrupted BLACK/DARK-GRAPHITE vertical end fascia, underside, columns, black window frames, balcony, original paving, fence and every existing opening remain EXACTLY as authored. Never turn the canopy end white, add vertical grooves or slats, alter roof profiles or repaint any surface. Never replace metal garden bollards with concrete balls. Opal globe garden lamps remain the actual existing small globe fixtures, with the same support and size; no invented extra luminaires.',
+  'VEHICLE CONTINUITY ABSOLUTE LOCK: one and the same modern black Range Rover L460 in all ten cameras; identical front, rear, headlamp signature, wheelbase, wheels, licence plate visibility, body panels and glossy black color. If partially occluded by an existing pier, maintain the correct physical occlusion. Do not substitute a different Range Rover generation, Vogue, Defender or generic SUV. Keep it parked under the canopy in the same place; reconstruct realistic car paint and real-world reflections without relocating or enlarging it.',
+  'CAMERA AND DEPTH: maintain the SOURCE 30 mm full-frame architectural lens perspective for whole-house shots, two-point vertical correction, no converging building verticals, no distortion or artificial zoom. The actual scene camera and crop are authoritative. Existing real foreground trunks, delicate branches and clipped shrubs frame both sides, with naturally dark near foliage and a gently softer distant forest, but never obscure the house or vehicle. Do not invent plants or reposition them.',
+  winter?'GROUND AND SEASON: honor winter snow, bare deciduous trees and exact selected weather.':'LIVING LANDSCAPE: re-create all 3D/proxy vegetation as fine-scale, species-correct living leaves and trunks, realistic mown grass blades and restrained mowing marks; no blocky leaves, synthetic grass, duplicated tree cutouts or flat panorama. Rebuild the original distant PNG forest as a believable softly layered real woodland in its original location without empty sky gaps or added building elements. Root locations and approximate extents stay fixed.',
+  'PHOTOGRAPHIC LIGHT: preserve actual saved sunlight azimuth and elevation, authored weather and light state. Rich naturally deep shade below the canopy, physically convincing contact shadows, natural reflected daylight, crisp but nuanced leaf shadows, warm-neutral daylight only when the scene calls for it; NEVER turn the whole image yellow. Retain original architectural colors, neutral white balance, moderate local photographic contrast and subtle atmospheric separation. No oversaturation, fake HDR, over-sharpening, CGI rim light, plastic shine or cartoon foliage.',
+  authored.finish||'',
+  authored.weather||'',
+  'PRIORITIES IN ORDER: actual architectural geometry and source finish colors; original camera/crop and sun direction; SAME L460 vehicle; original objects and plant positions; genuine natural photography. The finished image must not resemble a digital architectural rendering.'
+ ].filter(Boolean).join('\n\n');
+}
