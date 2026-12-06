@@ -23,7 +23,7 @@ function capsule(a,b,width){
  for(let i=0;i<=n;i++){const t=angle-Math.PI/2+i*Math.PI/n;pts.push({x:b.x+rad*Math.cos(t),y:b.y+rad*Math.sin(t)});}
  return pts;
 }
-function regionsFromProject(project){
+export function regionsFromProject(project){
  const d=project||{},objects=d.objects||[],regions=[];
  objects.forEach((o,index)=>{
   const layer=LAYERS[o.type];
@@ -33,10 +33,10 @@ function regionsFromProject(project){
    for(let j=1;j<points.length;j++){
     const a=points[j-1],b=points[j];
     if(Math.hypot(b.x-a.x,b.y-a.y)<EPS)continue;
-    regions.push({id:o.id+'-seg'+j,material:o.catalogId,rank:layer*10000+index,outer:capsule(a,b,o.width),holes:[]});
+    regions.push({id:o.id+'-seg'+j,material:o.catalogId,rank:(o.autoFill?-1:layer)*10000+index,outer:capsule(a,b,o.width),holes:[]});
    }
   }else if(points.length>=3){
-   regions.push({id:o.id,material:o.catalogId,rank:layer*10000+index,outer:points,holes:(o.holes||[]).map(ring).filter(h=>h.length>=3)});
+   regions.push({id:o.id,material:o.catalogId,rank:(o.autoFill?-1:layer)*10000+index,outer:points,holes:(o.holes||[]).map(ring).filter(h=>h.length>=3)});
   }
  });
  const cover=(o,id,index)=>{

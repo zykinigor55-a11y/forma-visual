@@ -6,7 +6,7 @@ import {WEATHER_EFFECT_DEFAULTS,normalizeWeatherEffects} from './forma-landscape
 import {INTERIOR_NIGHT_DEFAULTS,normalizeNightInterior} from './forma-landscape-3d-night-interior.js?v=R273';
 import {ROOF_GARLAND_DEFAULTS,normalizeRoofGarland} from './forma-landscape-roof-garlands.js?v=R273';
 import {sprucePromptStage} from './forma-landscape-tree-photo-identity.js';
-import {visibleSurfaceAreas} from './forma-landscape-area.js?v=paving-segments-P22';
+import {visibleSurfaceAreas} from './forma-landscape-area.js?v=plan-net-2';
 import {housePresetIds} from './forma-landscape-3d-buildings.js?v=R273';
 /* FORMA Landscape Project — real-world geometry is authoritative.
    Units are metres. AI is never trusted for measurements or object coordinates.
@@ -328,6 +328,12 @@ export const areaFor=(doc,item)=>{
 };
 export const perimeter=pts=>pts.length<2?0:lineLength(pts)+segmentLength(pts.at(-1),pts[0]);
 export const rectBoundary=(width,height)=>[{x:0,y:0},{x:width,y:0},{x:width,y:height},{x:0,y:height}];
+export function measuredSurfaces(d){
+ const objects=d.objects.flatMap(o=>o.type==='pavers'
+  ? pavingSegments(o).map(s=>({...o,id:o.id+'-'+s.index,catalogId:s.catalogId,points:s.polygon,geometry:'paving-polygon'}))
+  : [o]);
+ return {...d,objects};
+}
 export function report(doc){
  const d=normalizeProject(doc),boundary=d.site.boundary||rectBoundary(d.site.width,d.site.height);
  const counts={},lengths={};
@@ -341,7 +347,7 @@ export function report(doc){
  // Authoritative material quantities are based on the actual visible union,
  // clipped to the site and masked by other surfaces and building footprints.
  // This prevents the historical 14 m² sum for 11 m² of overlapping ponds.
- const visible=visibleSurfaceAreas({...d,objects:d.objects.flatMap(o=>o.type==='pavers'?pavingSegments(o).map(s=>({...o,id:o.id+'-'+s.index,catalogId:s.catalogId,points:s.polygon,geometry:'paving-polygon'})):[o])});
+ const visible=visibleSurfaceAreas(measuredSurfaces(d));
  const areas=Object.fromEntries(Object.entries(visible.areas).map(([id,m2])=>[id,round(m2,2)]));
  const approximate=visible.precision!=='polygon';
  return {siteArea:round(polygonArea(boundary),2),sitePerimeter:round(perimeter(boundary),2),
