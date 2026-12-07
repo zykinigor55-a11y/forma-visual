@@ -1,0 +1,91 @@
+name: FORMA Fabrics V9 - PBR and light verification
+on:
+  push:
+    branches: [lab/remote-blender]
+    paths: ['curtain-web-v9/**', '.github/workflows/forma-fabrics-v9.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export and verify seamless maps and Banana references
+        run: |
+          node --check curtain-web-v9/forma-curtains-v9.mjs
+          node curtain-web-v9/verify-fabrics-v9.mjs /tmp/forma-fabric-v9
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-fabric-v9
+          path: /tmp/forma-fabric-v9
+          retention-days: 7
+      - uses: actions/download-artifact@v4
+        with:
+          name: forma-curtains-cycles
+          run-id: 47782440654
+          github-token: ${{ github.token }}
+          path: /tmp/forma-v9-test/curtain-web-v9/assets
+      - name: Isolated browser test setup
+        run: |
+          mkdir -p /tmp/forma-v9-test/curtain-web
+          cp curtain-web-v9/*.mjs curtain-web-v9/preview-v9.html /tmp/forma-v9-test/curtain-web-v9/
+          cp curtain-web/fabrics-v7.mjs curtain-web/ceiling-pocket.mjs /tmp/forma-v9-test/curtain-web/
+          cd /tmp/forma-v9-test
+          printf '%s\n' '{"name":"forma-fabric-v9-preview","version":"1.0.0","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund three@0.160.1 playwright@1.51.1 esbuild@0.25.0
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Render actual cloth in WebGL under two light directions
+        working-directory: /tmp/forma-v9-test
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('curtain-web-v9')
+          source=p.joinpath('preview-v9.html').read_text()
+          scripts=re.findall(r'<script type="module">([\s\S]*?)</script>',source)
+          assert len(scripts)==1
+          p.joinpath('entry.mjs').write_text(scripts[0])
+          p.joinpath('index.html').write_text('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><script type="module" src="./bundle.mjs"></script></body>')
+          PY
+          ./node_modules/.bin/esbuild curtain-web-v9/entry.mjs --bundle --platform=browser --format=esm --outfile=curtain-web-v9/bundle.mjs
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/forma-http-v9.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/curtain-web-v9/ >/dev/null && break; sleep 1; done
+          mkdir -p /tmp/forma-v9-preview
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const errors=[],result=[];
+          try{
+            const page=await browser.newPage({viewport:{width:960,height:720},deviceScaleFactor:1});
+            page.on('pageerror',e=>{errors.push(String(e));console.error('PAGE ERROR',e);});
+            page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error('BROWSER ERROR',m.text());}});
+            await page.goto('http://127.0.0.1:8765/curtain-web-v9/',{waitUntil:'load'});
+            await page.waitForFunction(()=>typeof window.init==='function');
+            await page.evaluate(()=>window.init());
+            for(const id of ['linen','softLinen','cotton','wool','velvet','silk','blackout','voile','denseVoile','mesh'])for(const mode of ['back','side']){
+              const r=await page.evaluate(([id,mode])=>window.showFabric(id,mode),[id,mode]);result.push(r);
+              await page.locator('canvas').screenshot({path:'/tmp/forma-v9-preview/'+id+'-'+mode+'.png'});
+              console.log(JSON.stringify(r));
+            }
+            if(errors.length||result.length!==20)throw Error('WebGL verification failed');
+          }finally{
+            fs.writeFileSync('/tmp/forma-v9-preview/browser-proof.json',JSON.stringify({result,errors},null,2));
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-fabric-v9-preview
+          path: /tmp/forma-v9-preview
+          if-no-files-found: warn
+          retention-days: 7
