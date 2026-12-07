@@ -1,0 +1,55 @@
+/* FORMA material catalog: actual WebGL PBR thumbnails, one renderer, cached and lazy. */
+(()=>{'use strict';
+const base='https://esm.sh/three@0.180.0',cache=new Map(),pending=new Map();
+let engine=null,chain=Promise.resolve(),releaseTimer;
+const pause=()=>new Promise(resolve=>setTimeout(resolve,35));
+async function init(){
+ if(engine)return engine;
+ const [T,{RoomEnvironment}]=await Promise.all([import(base),import(base+'/examples/jsm/environments/RoomEnvironment.js')]);
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+ renderer.setSize(480,320,false);renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.transmissionResolutionScale=1;
+ const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer),env=pmrem.fromScene(room,.045);room.dispose();pmrem.dispose();
+ engine={T,renderer,env};return engine;
+}
+function disposeEngine(){if(!engine)return;engine.env.dispose();engine.renderer.dispose();engine.renderer.forceContextLoss();engine=null}
+function texture(T,src,key){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=key==='map'?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=src})}
+async function draw(id){
+ const {T,renderer,env}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло';
+ const scene=new T.Scene();scene.background=new T.Color('#e4e1da');scene.environment=env.texture;scene.environmentIntensity=1.1;
+ const camera=new T.PerspectiveCamera(32,1.5,.1,35);camera.position.set(2.45,1.83,4.55);camera.lookAt(0,.69,0);
+ const resources=new Set();
+ function add(geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);scene.add(m);resources.add(geo);resources.add(mat);m.castShadow=true;m.receiveShadow=true;return m}
+ function matte(c){return new T.MeshStandardMaterial({color:c,roughness:.83})}
+ const floor=add(new T.PlaneGeometry(35,35),matte('#d4d0c8'),0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+ add(new T.BoxGeometry(1.82,.095,1.08),matte('#b7afa1'),0,.05,0);
+ const hemi=new T.HemisphereLight('#fafcff','#a99e89',.65);scene.add(hemi);
+ const light=new T.DirectionalLight('#fff8ee',2.25);light.position.set(-3,4,3);light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.left=-2.5;light.shadow.camera.right=2.5;light.shadow.camera.top=2.5;light.shadow.camera.bottom=-2.5;light.shadow.bias=-.0004;scene.add(light);
+ const fill=new T.DirectionalLight('#e3efff',.55);fill.position.set(2,2,-2);scene.add(fill);
+ const m=new T.MeshPhysicalMaterial({color:d.color,roughness:d.roughness,metalness:d.metalness||0,ior:d.ior||1.52,transmission:d.transmission||0,thickness:d.thickness||0,clearcoat:d.clearcoat||0,clearcoatRoughness:d.clearcoatRoughness||.3,anisotropy:d.anisotropy||0,specularIntensity:d.specularIntensity??1,dithering:true});resources.add(m);
+ try{
+ for(const k of ['map','normalMap','roughnessMap','bumpMap','aoMap','specularIntensityMap','metalnessMap'])if(d.maps?.[k]&&k in m){const t=await texture(T,d.maps[k],k);m[k]=t;resources.add(t)}
+ m.normalScale.setScalar(d.normal??.8);m.bumpScale=(d.bump??0)/1000;
+ if(glass){
+ // Three-dimensional reference objects visible through or reflected in the glass.
+ const panel=add(new T.BoxGeometry(1.62,1.18,.025),matte('#e6e1d6'),0,.71,-.41);panel.castShadow=false;
+ for(let i=0;i<7;i++){const stripe=add(new T.BoxGeometry(.075,.99,.022),matte(i%2?'#b9b4a7':'#777e78'),-.66+i*.22,.72,-.38);stripe.castShadow=false}
+ const ball=add(new T.SphereGeometry(.19,24,16),matte('#b69874'),-.33,.47,-.20);ball.castShadow=false;
+ const box=add(new T.BoxGeometry(.22,.35,.20),matte('#596a65'),.37,.33,-.19);box.castShadow=false;
+ const sample=add(new T.BoxGeometry(1.55,1.12,Math.max(.008,d.thickness||.008)),m,0,.67,.18);sample.castShadow=false;sample.receiveShadow=false;
+ }else{
+ const sample=add(new T.BoxGeometry(1.65,1.02,.065,1,1,1),m,0,.65,.04);
+ sample.rotation.y=-.10;sample.rotation.x=-.10;
+ }
+ renderer.render(scene,camera);return renderer.domElement.toDataURL('image/webp',.88);
+ }finally{for(const r of resources)r.dispose();light.shadow.map?.dispose();scene.clear()}
+}
+function preview(id){if(cache.has(id))return Promise.resolve(cache.get(id));if(pending.has(id))return pending.get(id);
+ clearTimeout(releaseTimer);
+ const job=chain.then(async()=>{await pause();const src=await draw(id);cache.set(id,src);return src});
+ pending.set(id,job);chain=job.catch(()=>{}).then(()=>{pending.delete(id);if(!pending.size){clearTimeout(releaseTimer);releaseTimer=setTimeout(disposeEngine,1500)}});return job;
+}
+function attach(el,id,{background=false}={}){const load=()=>preview(id).then(src=>{if(!el.isConnected)return;if(background)el.style.backgroundImage='url("'+src+'")';else el.src=src;el.dataset.rendered='pbr'}).catch(()=>{});
+ if(typeof IntersectionObserver==='undefined'){load();return}const io=new IntersectionObserver(items=>{if(items.some(x=>x.isIntersecting)){io.disconnect();load()}},{rootMargin:'160px'});io.observe(el);setTimeout(()=>{if(!el.isConnected)io.disconnect()},2000)
+}
+window.FormaMaterialCards={preview,attach};
+})();
