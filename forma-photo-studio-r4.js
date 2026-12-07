@@ -1315,12 +1315,14 @@ async function upscale() {
   say(`Сохранено ${dst.width} × ${dst.height} · локальное увеличение без генерации.`);
 }
 
-const embeddedAngles = window.parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
+const studioParams = new URLSearchParams(location.search);
+const embeddedAngles = window.parent !== window && studioParams.get('embedded') === '1';
+const anglesParentOrigin = studioParams.get('from') === 'forma-pages' ? 'https://zykinigor55-a11y.github.io' : location.origin;
 if (embeddedAngles) {
   document.body.classList.add('embedded-angles');
   window.addEventListener('message', event => {
     const data = event.data;
-    if (event.source !== window.parent || event.origin !== location.origin || data?.type !== 'forma-angles-project-frame' ||
+    if (event.source !== window.parent || event.origin !== anglesParentOrigin || data?.type !== 'forma-angles-project-frame' ||
       typeof data.key !== 'string' || data.key.length > 240 || !(data.file instanceof Blob)) return;
     void safely(async () => {
       const saved = projects.find(item => item.linkedFrame === data.key);
@@ -1471,7 +1473,7 @@ try {
   const active = await activeProject();
   await showProject(projects.find(item => item.id === active) || projects[0]);
   viewport();
-  if (embeddedAngles) window.parent.postMessage({type:'forma-angles-ready'}, location.origin);
+  if (embeddedAngles) window.parent.postMessage({type:'forma-angles-ready'}, anglesParentOrigin);
 } catch (error) {
   say('Проект не открылся. Проверьте доступ браузера к IndexedDB. ' + (error?.message || ''));
 }
