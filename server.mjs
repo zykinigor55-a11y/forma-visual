@@ -1,3 +1,4 @@
+import {materialPublishHandler} from './material-publisher.mjs';
 import {interiorLightsPrompt} from './forma-interior-light-contract.js';
 import {cameraOrbitPrompt} from './forma-camera-orbit.js';
 import {studioR4Prompt} from './forma-photo-studio-r4-contract.js';
@@ -656,6 +657,7 @@ async function magiAPI(req,res,route){
 }
 
 const server=http.createServer(async(req,res)=>{
+ if((req.url||'').split('?')[0]==='/api/materials/publish')return materialPublishHandler(req,res);
  if((req.url||'').startsWith('/api/magi/'))return magiAPI(req,res,(req.url||'').split('?')[0]);
  // Isolated MAGI Studio frontend. No changes to FORMA routes; no paid API calls.
  const magiPath=(req.url||'').split('?')[0];
