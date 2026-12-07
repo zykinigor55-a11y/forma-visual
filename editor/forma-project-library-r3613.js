@@ -9,7 +9,7 @@ export async function iowaModelAvailable(){
  }catch{return false}
 }
 export function iowaRestoreUrl(){return new URL('forma-iowa-premium-import.html?v=1741',location.href).href}
-function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r4-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
+function href(id){const u=new URL(id===W?'forma-house11-projects-r5.html':'forma-landscape-projects-r5.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r5-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
 export function seed(id,fresh,grid){
  if(id!==S&&id!==E)return null;
  const storm=id===S,d=fresh();d.title=storm?'АЛЬФА · Шторм':'АЛЬФА · Вечер';d.site={width:46,height:50,orientation:0,boundary:null};d.house={...d.house,x:25,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:storm?90:0,garland:{enabled:!storm,type:'retro',temperature:'warm',brightness:85,placement:'perimeter'}};d.buildings=[];
@@ -58,13 +58,20 @@ export async function readProjectTerrain(key){
  const data=await terrainTransaction('readonly',s=>s.get(key));
  return Array.isArray(data)?data:[];
 }
+export async function migrateProjectTerrains(){
+ const keys=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(TERRAIN_PREFIX)&&validId(k.slice(TERRAIN_PREFIX.length)))keys.push(k)}
+ for(const key of keys){
+  try{await readProjectTerrain(key)}catch(e){console.warn('Legacy terrain kept',key,e)}
+ }
+}
 export function queueProjectTerrain(key,values){
  const snapshot=Array.from(values);
  const previous=terrainPending.get(key)||Promise.resolve();
  const next=previous.catch(()=>{}).then(async()=>{
   const raw=localStorage.getItem(key);
   try{await terrainTransaction('readwrite',s=>s.put(snapshot,key));if(raw!==null&&localStorage.getItem(key)===raw)localStorage.removeItem(key)}
-  catch(e){localStorage.setItem(key,JSON.stringify(snapshot))}
+  catch(e){try{localStorage.setItem(key,JSON.stringify(snapshot))}catch(f){throw Error('Не удалось записать рельеф в IndexedDB или localStorage: '+(e?.message||e)+'; '+(f?.message||f))}}
  });
  terrainPending.set(key,next);next.catch(()=>{});return next;
 }
@@ -90,12 +97,12 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  actions.prepend(list);actions.append(tools);
  dialog.style.width='min(560px,calc(100vw - 24px))';
  dialog.style.maxHeight='85dvh';
- const heading=dialog.querySelector('strong');if(heading)heading.textContent='Мои проекты';
+ const heading=dialog.querySelector('strong');if(heading)heading.textContent='Мои проекты · R5';
  const notice=document.createElement('p');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.style.cssText='display:none;position:sticky;top:0;z-index:5;margin:0 0 10px;padding:12px;background:#382f27;border:1px solid #bdab90;border-radius:8px;color:#ffdfb5;overflow-wrap:anywhere;font-size:14px';dialog.insertBefore(notice,actions);const message=t=>{notice.textContent=t||'';notice.style.display=t?'block':'none';const p=q('[data-status]');if(p)p.textContent=t||''};
  const label=t=>{const e=document.createElement('small');e.textContent=t;e.style.cssText='color:#b8ae9b;letter-spacing:.08em;font-size:11px;padding-top:8px';return e};
  const button=(title,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='min-height:40px;cursor:pointer;white-space:normal;border:1px solid #766e60;border-radius:8px;padding:8px 11px;background:'+(primary?'#d1b58d':'#303335')+';color:'+(primary?'#222527':'#eee8df');b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){message(e?.message||String(e))}finally{b.disabled=false}});return b};
  const protect=id=>demos.some(d=>d[0]===id);
- const saveBefore=async()=>{try{if(await saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
+ const saveBefore=async()=>{try{message('Сохраняем текущую сцену…');await migrateProjectTerrains();if(await saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
  async function go(id){
   if(id===pid){dialog.close();return}
   if(!await saveBefore())return;
@@ -172,7 +179,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const style=document.createElement('style');style.textContent='@media(max-width:850px){body.r361-clean #shell>header #projectOpenR6{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;min-width:0!important;padding:0!important;overflow:hidden!important}body.r361-clean #r361Top [data-r361="folder"]{min-width:58px!important}}';document.head.append(style);
  function refreshMobile(){
  const buttons=document.querySelectorAll('#r361Top [data-r361="folder"]');
- if(trigger){const hide=innerWidth<=850&&buttons.length&&document.body.classList.contains('r361-clean');trigger.style.setProperty('display',hide?'none':'inline-flex','important');}
+ if(trigger){const hide=innerWidth<=850&&buttons.length&&true;trigger.style.setProperty('display',hide?'none':'inline-flex','important');}
  for(const b of buttons){if(b.textContent!=='Проекты')b.textContent='Проекты';b.title='Мои проекты';b.setAttribute('aria-label','Мои проекты');b.style.minWidth='58px';b.style.fontSize='11px';b.disabled=false;}
  }
  window.addEventListener('resize',refreshMobile);
