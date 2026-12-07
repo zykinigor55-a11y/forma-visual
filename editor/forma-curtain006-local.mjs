@@ -5,28 +5,35 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const names=['outer_left','outer_right','inner_left','inner_right','sheer'];
 const metrics={outer_left:[.1646,.2002],outer_right:[.162,.2002],inner_left:[4.535,3.146],inner_right:[4.535,3.146],sheer:[3.398,3.037]};
 let remembered=null;
+function assetDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('forma-curtain006-assets',1);req.onupgradeneeded=()=>req.result.createObjectStore('assets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function cachedAsset(){const db=await assetDB();try{return await new Promise((resolve,reject)=>{const t=db.transaction('assets','readonly'),req=t.objectStore('assets').get('light');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}finally{db.close();}}
+async function storeAsset(data){const db=await assetDB();try{await new Promise((resolve,reject)=>{const t=db.transaction('assets','readwrite');t.objectStore('assets').put(data,'light');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
+
 export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate,active}){
  if(!active())return;
  document.getElementById('curtain006Panel')?.remove();
  const root=group.userData.labCurtains;
- if(!root)return;
+ if(!root)throw Error('Группа штор не найдена');
  const list=(stageRoom?.windows?.length?[stageRoom]:rooms).flatMap(r=>(r.windows||[]).map(o=>({r,o}))).sort((a,b)=>b.o.width-a.o.width);
- if(!list.length)return;
+ if(!list.length)throw Error('В комнате нет окна');
  const target=list[0],o=target.o,r=target.r;
+ // Explicit preview: never show old procedural curtains at the selected window.
+ for(const child of root.children)if(Math.hypot(child.position.x-o.x,child.position.z-o.z)<.10)child.visible=false;
+ root.visible=true;invalidate();
  const panel=document.createElement('section');panel.id='curtain006Panel';
- panel.style.cssText='position:absolute;right:12px;top:64px;z-index:1000;width:min(284px,82vw);max-height:75vh;overflow:auto;padding:12px;background:#222321ed;color:#f4efe8;border:1px solid #837966;border-radius:13px;box-shadow:0 10px 30px #0006;font:12px system-ui;pointer-events:auto;';
+ panel.style.cssText='position:fixed;right:8px;bottom:12px;z-index:2147483647;width:min(280px,87vw);max-height:55dvh;overflow:auto;padding:12px;background:#222321ed;color:#f4efe8;border:1px solid #837966;border-radius:13px;box-shadow:0 10px 30px #0006;font:12px system-ui;pointer-events:auto;';
  dialog.append(panel);
  const el=(tag,txt,parent=panel)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;parent.append(a);return a};
  const head=el('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px';
  el('strong','FORMA · CURTAIN 006',head);
  const fold=el('button','−',head);const body=el('div');fold.onclick=()=>{body.hidden=!body.hidden;fold.textContent=body.hidden?'+':'−'};
- const info=el('div','Оригинальная модель · локальная загрузка',body);info.style.marginBottom='8px';
- const btn=el('button','Выбрать curtain006-light.glb',body);btn.style.cssText='width:100%;margin-bottom:8px;padding:9px;background:#baa181;color:#211e18;border:0;border-radius:7px';
+ const info=el('div','Модель ещё не загружена. Старые шторы скрыты.',body);info.style.marginBottom='8px';
+ const btn=el('button','Загрузить оригинал Curtain 006 (GLB)',body);btn.style.cssText='width:100%;margin-bottom:8px;padding:9px;background:#baa181;color:#211e18;border:0;border-radius:7px';
  const inp=el('input','',body);inp.type='file';inp.accept='.glb';inp.hidden=true;btn.onclick=()=>inp.click();
  const focusBtn=el('button','К нашему окну',body);focusBtn.style.width='100%';focusBtn.onclick=()=>focus(o,r);
  const controls=el('div','',body);controls.style.marginTop='10px';controls.hidden=true;
  let assembly=null,panels=[],mapCache=new Map(),originals=[],textures=new Set(),disposed=false;
- const q={height:r.height-.025,width:o.width+.36,outerMaterial:'original',innerMaterial:'softLinen',sheerMaterial:'voile',outerColor:'#d2c1ab',innerColor:'#e4d9c8',sheerColor:'#f4eee5',outerTint:false,innerTint:false,sheerTint:false,outer:true,inner:true,sheer:true,gap:.005};
+ const q={height:r.height-.015,width:o.width+.36,outerMaterial:'original',innerMaterial:'original',sheerMaterial:'voile',outerColor:'#d2c1ab',innerColor:'#e4d9c8',sheerColor:'#f4eee5',outerTint:false,innerTint:false,sheerTint:false,outer:true,inner:true,sheer:true,gap:0};
  const inputs={};let pending=0;
  function enqueue(){if(pending)return;pending=requestAnimationFrame(()=>{pending=0;if(active()&&!disposed){try{update()}catch(e){info.textContent=e.message;}}});}
  function row(text){const l=el('label','',controls);l.style.cssText='display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;margin:8px 0';el('span',text,l);return l;}
@@ -46,7 +53,7 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
   const sx=q.width/3.4258467;
   for(const p of panels){
    const {mesh,base,uv,b,h,role}=p,g=mesh.geometry,pa=g.attributes.position;
-   const bandTop=Math.min(.16,h*.20),bandBottom=Math.min(.20,h*.20),height=q.height-q.gap;
+   const bandTop=Math.min(.16,h*.20),bandBottom=Math.min(.38,h*.25),height=q.height-q.gap;
    const sy=(height-bandTop-bandBottom)/(h-bandTop-bandBottom);
    const id=q[role+'Material'],f=FABRICS[id],original=id==='original';
    const m=mesh.material,changed=p.last!==id;
@@ -70,7 +77,7 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
    }
    pa.needsUpdate=true;if(tex)tex.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
    if(role==='sheer'){
-    m.transparent=true;m.opacity=.78;m.depthWrite=false;m.side=T.DoubleSide;m.forceSinglePass=true;mesh.castShadow=false;
+    m.transparent=true;m.opacity=.72;m.depthWrite=false;m.side=T.DoubleSide;m.forceSinglePass=true;mesh.castShadow=false;
    }
   }
   const rail=assembly.getObjectByName('CURTAIN006_TRACK');if(rail){rail.scale.x=q.width;rail.position.y=q.height+.008;}
@@ -100,11 +107,12 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
   // Replace only the old curtains at this exact window.
   for(const child of root.children){if(child!==assembly&&child.position.distanceTo(assembly.position)<.10){child.visible=false;originals.push(child);}}
   root.add(assembly);root.visible=true;controls.hidden=false;
-  update();const tris=panels.reduce((a,p)=>a+p.mesh.geometry.index.count/3,0);info.textContent='Curtain 006 · '+Math.round(tris).toLocaleString('ru-RU')+' треуг. · '+Math.round(o.width*1000)+' мм окно';
+  update();const tris=panels.reduce((a,p)=>a+(p.mesh.geometry.index?.count||p.mesh.geometry.attributes.position.count)/3,0);info.textContent='ЗАГРУЖЕН ОРИГИНАЛ Curtain 006 · '+Math.round(tris).toLocaleString('ru-RU')+' треуг. · '+Math.round(o.width*1000)+' мм окно';
   focus(o,r);
  }
- inp.onchange=async()=>{try{const f=inp.files?.[0];if(!f)return;remembered=await f.arrayBuffer();await load(remembered.slice(0));}catch(e){info.textContent='Ошибка: '+e.message;}};
+ inp.onchange=async()=>{try{const f=inp.files?.[0];if(!f)return;const bytes=await f.arrayBuffer();await load(bytes.slice(0));remembered=bytes;try{await storeAsset(bytes);}catch(e){console.warn('Local model cache unavailable',e);}}catch(e){info.textContent='Ошибка: '+e.message;}};
+ focus(o,r);
  if(remembered)load(remembered.slice(0)).catch(e=>info.textContent=e.message);
- else focus(o,r);
+ else cachedAsset().then(data=>{if(data&&active()&&!disposed){remembered=data;return load(data.slice(0));}}).catch(e=>console.warn('Curtain cache',e));
  return ()=>{disposed=true;if(pending)cancelAnimationFrame(pending);panel.remove();};
 }
