@@ -19,6 +19,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
  if(!active())return;
  document.getElementById('curtain006Panel')?.remove();
  const root=group.userData.labCurtains;
+ const mobile=matchMedia('(any-pointer:coarse)').matches||/Android|iPad|iPhone|iPod/i.test(navigator.userAgent);
  if(!root)throw Error('Группа штор не найдена');
  const list=(stageRoom?.windows?.length?[stageRoom]:rooms).flatMap(r=>(r.windows||[]).map(o=>({r,o}))).sort((a,b)=>b.o.width-a.o.width);
  if(!list.length)throw Error('В комнате нет окна');
@@ -67,9 +68,9 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
   saved=JSON.parse(localStorage.getItem(paramKey)||(isShowcase?localStorage.getItem(oldKey):null)||'{}')||{};
   if(!localStorage.getItem(paramKey)&&saved.nicheWidth===.40)delete saved.nicheWidth;
  }catch{}
- const q={height:available,width:o.width+.36,outerMaterial:'linen',sheerMaterial:'denseVoile',outerColor:'#c8bfb2',sheerColor:'#f4f1eb',outerTint:false,sheerTint:false,outer:true,sheer:true,gap:0,wallOffset:sillProjection+.014,sideOffset:0,sheerWidth:1,sheerOpacity:.88,opening:1,outerWidth:1,outerDepth:1,sheerDepth:1,nicheWidth:.235,nicheDepth:.105,nicheLED:false,ledPower:120,ledKelvin:3000,...saved,...(rememberedByWindow.get(paramKey)||{})};
+ const q={height:available,width:o.width+.36,outerMaterial:'linen',sheerMaterial:'denseVoile',outerColor:'#c8bfb2',sheerColor:'#f4f1eb',outerTint:false,sheerTint:false,outer:true,sheer:true,gap:0,wallOffset:sillProjection+.014,sideOffset:0,sheerWidth:1,sheerOpacity:.88,opening:1,outerWidth:1,outerDepth:1,sheerDepth:1,nicheWidth:.235,nicheDepth:.105,nicheLED:false,ledPower:65,ledKelvin:3200,...saved,...(rememberedByWindow.get(paramKey)||{})};
  q.height=clamp(Number(q.height)||available,1.3,available);if(!FABRICS[q.outerMaterial]||FABRICS[q.outerMaterial].sheer)q.outerMaterial='softLinen';if(!FABRICS[q.sheerMaterial]?.sheer)q.sheerMaterial='voile';q.width=clamp(Number(q.width)||o.width+.36,minWidth,maxWidth);q.sheerOpacity=clamp(Number(q.sheerOpacity)||.94,.25,1);for(const k of ['outerWidth','outerDepth','sheerDepth'])q[k]=clamp(Number(q[k])||1,.65,1.35);
- q.nicheWidth=clamp(Number(q.nicheWidth)||.235,.18,.85);q.nicheDepth=clamp(Number(q.nicheDepth)||.105,.055,.115);if(q.visual209!==1){if(q.nicheDepth<=.075)q.nicheDepth=.105;q.ledPower=Math.min(Number(q.ledPower)||120,140);q.visual209=1;}q.ledPower=clamp(Number(q.ledPower)||120,20,350);q.ledKelvin=clamp(Number(q.ledKelvin)||3000,2700,5000);const inputs={};let pending=0,bakeTimer=0,niche=null,nicheKey='',restoreCeiling=null,lightKey='';
+ q.nicheWidth=clamp(Number(q.nicheWidth)||.235,.18,.85);q.nicheDepth=clamp(Number(q.nicheDepth)||.105,.055,.115);if(q.visual209!==1){if(q.nicheDepth<=.075)q.nicheDepth=.105;q.ledPower=Math.min(Number(q.ledPower)||120,140);q.visual209=1;}if(q.visual2083!==1){q.ledPower=Math.min(Number(q.ledPower)||65,80);q.visual2083=1;}q.ledPower=clamp(Number(q.ledPower)||65,20,350);q.ledKelvin=clamp(Number(q.ledKelvin)||3000,2700,5000);const inputs={};let pending=0,bakeTimer=0,niche=null,nicheKey='',restoreCeiling=null,lightKey='';
  function enqueue(){if(pending)return;pending=requestAnimationFrame(()=>{pending=0;if(active()&&!disposed){try{update()}catch(e){info.textContent=e.message;}}});}
  function row(text){const l=el('label','',controls);l.style.cssText='display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;margin:8px 0';el('span',text,l);return l;}
  function range(key,text,min,max,step){const l=row(text),n=el('output','',l),v=el('input','',l);v.type='range';v.min=min;v.max=max;v.step=step;v.value=q[key];v.style.width='100%';n.value=Number(q[key]).toFixed(key==='ledKelvin'||key==='ledPower'?0:2)+(key==='ledKelvin'?' К':key==='ledPower'?' лм/м':['sheerWidth','sheerOpacity','opening','outerWidth','outerDepth','sheerDepth'].includes(key)?'':' м');v.oninput=()=>{q[key]=Number(v.value);n.value=q[key].toFixed(key==='ledKelvin'||key==='ledPower'?0:2)+(key==='ledKelvin'?' К':key==='ledPower'?' лм/м':['sheerWidth','sheerOpacity','opening','outerWidth','outerDepth','sheerDepth'].includes(key)?'':' м');enqueue()};inputs[key]=v;}
@@ -100,7 +101,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
  const drapes=Object.entries(FABRICS).filter(([k,f])=>!f.sheer).map(([k,f])=>[k,f.name]),sheers=Object.entries(FABRICS).filter(([k,f])=>f.sheer).map(([k,f])=>[k,f.name]);
  check('outer','Основные портьеры');select('outerMaterial','Ткань портьер',drapes);color('outerColor','Цвет портьер','outerTint');
  check('sheer','Тюль');select('sheerMaterial','Тюль',sheers);color('sheerColor','Цвет тюля','sheerTint');
- function mapSet(id){if(!mapCache.has(id)){const maps=fabricMaps(T,id,512);if(FABRICS[id].sheer){const bytes=maps.map.image.data;for(let i=0;i<bytes.length;i+=4){const v=Math.round(246+(bytes[i]-246)*.22);bytes[i]=bytes[i+1]=bytes[i+2]=v;bytes[i+3]=Math.round(255*(.68+.32*bytes[i+3]/255));}maps.map.needsUpdate=true;}mapCache.set(id,maps);}return mapCache.get(id);}
+ function mapSet(id){if(!mapCache.has(id)){const maps=fabricMaps(T,id,512);if(FABRICS[id].sheer){const bytes=maps.map.image.data;for(let i=0;i<bytes.length;i+=4){const v=Math.round(246+(bytes[i]-246)*.22);bytes[i]=bytes[i+1]=bytes[i+2]=v;bytes[i+3]=255;}maps.map.needsUpdate=true;}mapCache.set(id,maps);}return mapCache.get(id);}
  let photoLinen=null;
  async function loadLinen(){const l=new T.TextureLoader();const result=await Promise.allSettled(['linen-albedo.webp','linen-normal.webp'].map(name=>l.loadAsync(new URL('./walk16-material-assets/'+name,import.meta.url).href)));const ts=result.filter(v=>v.status==='fulfilled').map(v=>v.value);if(ts.length!==2||disposed||!active()){ts.forEach(t=>t.dispose());return;}const [map,normalMap]=ts;try{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(map.image,0,0,512,512);const im=g.getImageData(0,0,512,512);const a=im.data;let avg=0;for(let i=0;i<a.length;i+=4)avg+=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];avg/=a.length/4;for(let i=0;i<a.length;i+=4){const v=clamp(230+(.2126*a[i]+.7152*a[i+1]+.0722*a[i+2]-avg)*.85,170,255);a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}g.putImageData(im,0,0);map.image=c;}catch{}for(const t of ts){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.repeat.set(.25,.25);t.needsUpdate=true;textures.add(t);}map.colorSpace=T.SRGBColorSpace;normalMap.colorSpace=T.NoColorSpace;photoLinen={map,normalMap};for(const p of panels)p.last=null;enqueue();}
  function clearNiche(){if(niche){niche.removeFromParent();niche.traverse(n=>{if(n.isMesh){n.geometry.dispose();n.material.dispose();}if(n.isLight)n.dispose?.();});niche=null;}restoreCeiling?.();restoreCeiling=null;}
@@ -146,7 +147,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
     spot.visible=false;
     niche.add(spot,spot.target);
    }
-   const strip=new T.RectAreaLight(rgb,q.ledPower*.22/(Math.PI*.028),length-.05,.028);
+   const strip=new T.RectAreaLight(rgb,q.ledPower*.12/(Math.PI*.028),length-.05,.028);
    strip.position.set(offset,ceilingY+depth-.043,z1-.037);
    strip.rotation.x=-Math.PI*.53;
    niche.add(strip);
@@ -174,12 +175,12 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
     m.roughness=role==='sheer'?.99:linen?.92:1;
     m.sheen=role==='sheer'?.15:linen?.29:f.sheen;
     m.sheenRoughness=role==='sheer'?.98:Math.max(.82,f.sheenRoughness);
-    m.normalScale.setScalar(Math.min(f.normalStrength,role==='sheer'?.16:linen?.34:.58));
+    m.normalScale.setScalar(Math.min(f.normalStrength,role==='sheer'?.08:linen?.22:.40));
     m.specularIntensity=role==='sheer'?0:linen?.22:.35;
     if(role==='sheer')m.roughnessMap=null;
     m.needsUpdate=true;p.last=id;
    }
-   m.color.set(q[role+'Tint']?q[role+'Color']:id==='linen'?'#c8bfb2':id==='denseVoile'?'#f4f1eb':f.color);m.sheenColor.copy(m.color);
+   m.color.set(q[role+'Tint']?q[role+'Color']:id==='linen'?'#ded6c9':id==='denseVoile'?'#f6f3ed':f.color);m.sheenColor.copy(m.color);
    mesh.visible=q[role];
    const tex=g.attributes.uv,tile=.05;
    // Cover actual window with the independent sheer, while preserving outer authored positions.
@@ -212,7 +213,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
    }
    pa.needsUpdate=true;if(tex)tex.needsUpdate=true;if(normals)normals.needsUpdate=true;else g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();p.geomKey=geomKey;}
    if(role==='sheer'){
-    m.transparent=true;m.opacity=clamp(.40+.62*q.sheerOpacity,.54,1);m.depthWrite=false;m.side=T.DoubleSide;m.forceSinglePass=true;mesh.castShadow=false; // Thread coverage is supplied by the fabric's RGBA map, not flat transparency.
+    m.transparent=true;m.opacity=clamp(.30+.48*q.sheerOpacity,.42,.82);m.depthWrite=false;m.side=T.DoubleSide;m.forceSinglePass=true;mesh.castShadow=false; // Thread coverage is supplied by the fabric's RGBA map, not flat transparency.
    }
   }
   const sheer=panels.find(p=>p.role==='sheer')?.mesh.material;const transmission=q.sheer?1-(1-FABRICS[q.sheerMaterial].transmission)*q.sheerOpacity:1;const cover=q.outer?clamp(1-q.opening+.10*q.outerWidth,0,1):0;const factor=clamp(transmission*(1-cover*(1-FABRICS[q.outerMaterial].transmission)),.04,1);group.userData.curtain006Daylight={openingId:o.openingId,transmission:factor,material:sheer};const nextLightKey=[nicheKey,factor.toFixed(3),q.sheer,q.outer,q.gap,q.height,q.opening,q.outerWidth,q.sheerWidth,q.outerMaterial,q.sheerMaterial,q.outerColor,q.sheerColor].join('|');if(nextLightKey!==lightKey){lightKey=nextLightKey;clearTimeout(bakeTimer);bakeTimer=setTimeout(()=>{if(active()&&!disposed)refreshLight?.();},350);}
@@ -248,7 +249,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
     `);
    };
    m.customProgramCacheKey=()=>sheer?'curtain006-voile-208':'curtain006-linen-208';
-   const mesh=new T.Mesh(g,m);mesh.name=src.name;mesh.castShadow=role!=='sheer';mesh.receiveShadow=true;mesh.renderOrder=role==='sheer'?2:0;assembly.add(mesh);
+   const mesh=new T.Mesh(g,m);mesh.name=src.name;mesh.castShadow=role!=='sheer';mesh.receiveShadow=!mobile;mesh.renderOrder=role==='sheer'?2:0;assembly.add(mesh);
    panels.push({mesh,base,baseNormals,b,h:b.max.y-b.min.y,role,last:null});
   }
   // Two narrow tracks are built inside the ceiling recess, not below it.
