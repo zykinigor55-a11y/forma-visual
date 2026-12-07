@@ -243,6 +243,13 @@ self.onmessage=({data:m})=>{
    for(let pass=0;pass<4;pass++){const filled=ok.slice();for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const p=y*FW+x;if(filled[p])continue;const q=[x>0?p-1:-1,x<FW-1?p+1:-1,y>0?p-FW:-1,y<FH-1?p+FW:-1].find(j=>j>=0&&filled[j]);if(q===undefined)continue;for(const map of [FS,FU,FL,FD])map.set(map.subarray(q*4,q*4+4),p*4);ok[p]=1}}
    self.postMessage({id,key:chart.key,side:chart.side,rect:chart.rect,normal:chart.normal,width:FW,height:FH,data:FS,sun:FU,lamp:FL,dir:FD},[FS.buffer,FU.buffer,FL.buffer,FD.buffer]);
   }
-  self.postMessage({id,done:true,bounces,reused,triangles:scene.triangles,patches:patches.length,objectPatches:scene.objectPatches,ms:performance.now()-start});
+  // Return irradiance at the same geometry-derived furniture surfels used in transport.
+// The main thread uses this for local directional diffuse bounce on uncharted meshes.
+const first=patches.length-scene.objectPatches,objectLight=new Float32Array(scene.objectPatches*15);
+for(let i=first;i<patches.length;i++){
+ const p=patches[i],k=(i-first)*15;objectLight.set(p.p,k);objectLight.set(p.n,k+3);
+ for(let j=0;j<3;j++){objectLight[k+6+j]=Math.max(0,scene.sky[i*3+j]-p.sky);objectLight[k+9+j]=Math.max(0,solar[i*3+j]-solarSeed[i*3+j]);objectLight[k+12+j]=Math.max(0,scene.lamps[i*3+j]-scene.lampSeed[i*3+j]);}
+}
+self.postMessage({id,done:true,bounces,reused,triangles:scene.triangles,patches:patches.length,objectPatches:scene.objectPatches,objectLight,ms:performance.now()-start},[objectLight.buffer]);
  }catch(error){scene=null;self.postMessage({id,error:String(error)})}
 };
