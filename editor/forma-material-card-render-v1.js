@@ -35,7 +35,11 @@ async function draw(id){
  for(let i=0;i<7;i++){const stripe=add(new T.BoxGeometry(.075,.99,.022),matte(i%2?'#b9b4a7':'#777e78'),-.66+i*.22,.72,-.38);stripe.castShadow=false}
  const ball=add(new T.SphereGeometry(.19,24,16),matte('#b69874'),-.33,.47,-.20);ball.castShadow=false;
  const box=add(new T.BoxGeometry(.22,.35,.20),matte('#596a65'),.37,.33,-.19);box.castShadow=false;
- const sample=add(new T.BoxGeometry(1.55,1.12,Math.max(.008,d.thickness||.008)),m,0,.67,.18);sample.castShadow=false;sample.receiveShadow=false;
+ const optics=window.FormaMaterialPresets.glassOptics(d);
+ m.attenuationColor.set(optics.absorption);m.attenuationDistance=optics.distance;
+ const edge=new T.MeshPhysicalMaterial({color:optics.edge,roughness:.075,ior:1.52,transmission:optics.edgePass,thickness:Math.max(.018,d.thickness||.008)*2,attenuationColor:optics.absorption,attenuationDistance:optics.distance,metalness:0,envMapIntensity:1.1});resources.add(edge);
+ const sample=add(new T.BoxGeometry(1.55,1.12,Math.max(.006,d.thickness||.008)),m,0,.67,.18);
+ sample.material=[edge,edge,edge,edge,m,m];sample.rotation.y=-.13;sample.castShadow=false;sample.receiveShadow=false;
  }else{
  const sample=add(new T.BoxGeometry(1.65,1.02,.065,1,1,1),m,0,.65,.04);
  sample.rotation.y=-.10;sample.rotation.x=-.10;
