@@ -1,0 +1,26 @@
+name: FORMA Fabrics V8 - seamless PBR
+on:
+  push:
+    branches: [lab/remote-blender]
+    paths: ['curtain-web/*v8*', '.github/workflows/forma-fabrics-v8.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate generator and export seamless PNG maps
+        run: |
+          node --check curtain-web/forma-curtains-v8.mjs
+          node curtain-web/verify-fabrics-v8.mjs /tmp/forma-fabric-v8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-fabric-v8
+          path: /tmp/forma-fabric-v8
+          retention-days: 7
