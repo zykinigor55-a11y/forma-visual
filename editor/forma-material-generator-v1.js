@@ -1,0 +1,66 @@
+/* Tileable procedural PBR generator. Runs locally, no remote AI. */
+export const families={
+ wood:{category:'Дерево',name:'Дуб натуральный',color:'#bd9d78',roughness:.72,anisotropy:.18,normal:.8,clearcoat:.08},
+ stone:{category:'Камень',name:'Натуральный камень',color:'#c5bdb0',roughness:.48,normal:.65,clearcoat:.08},
+ plaster:{category:'Штукатурка',name:'Минеральная штукатурка',color:'#d8d4c9',roughness:.91,normal:.7},
+ metal:{category:'Металл',name:'Шлифованный металл',color:'#9c9c95',roughness:.35,metalness:1,anisotropy:.7,normal:.25},
+ textile:{category:'Ткань',name:'Лён натуральный',color:'#c8bca7',roughness:.96,sheen:.65,normal:.7},
+ tile:{category:'Плитка',name:'Керамическая плитка',color:'#c8bdb0',roughness:.45,normal:.6,clearcoat:.12}
+};
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
+export function interpret(prompt,previous={}){
+ const p=prompt.toLowerCase(),has=r=>r.test(p);
+ let family=has(/дерев|дуб|ясен|орех|листвен|кл[её]н|сосн|wood|oak/)?'wood':has(/мрамор|камень|камен|травертин|гранит|сланец|stone/)?'stone':has(/металл|латун|бронз|сталь|мед[ьи]|алюмин|титан|metal/)?'metal':has(/ткан|л[её]н|бархат|шерст|хлоп|textile/)?'textile':has(/плит|керами|керамогранит|tile/)?'tile':has(/бетон|штукатур|цемент|гипс|plaster|concrete/)?'plaster':previous.family||null;
+ if(!family)return null;
+ const f=families[family],v={family,color:f.color,grain:55,knots:family==='wood'?16:0,relief:35,variation:35,veins:35,patina:0,seed:Math.floor(Math.random()*2147483646)+1,roughness:f.roughness};
+ if(has(/светл|бел[ыёе]|белен|белён|молоч|white/))v.color=family==='wood'?'#d4c5ab':'#e4e1d9';
+ if(has(/т[её]мн|копч[её]н|ч[её]рн|графит|dark/))v.color=family==='wood'?'#6e5140':'#4c4d4a';
+ if(has(/орех/))v.color='#82624b';if(has(/вотан/))v.color='#b79466';if(has(/галифакс/))v.color='#a98963';
+ if(has(/латун|золот/))v.color='#b5a06c';if(has(/бронз/))v.color='#94734f';if(has(/мед[ьи]/))v.color='#b57e66';if(has(/сер[ыое]|gray|grey/))v.color='#aaa9a4';
+ const hex=p.match(/#[0-9a-f]{6}\b/i);if(hex)v.color=hex[0];
+ if(has(/без суч|минимум суч|минимальн.*суч|мало суч/))v.knots=0;else if(has(/много суч|сучковат/))v.knots=72;
+ if(has(/мелк|тонк|деликат/))v.grain=78;if(has(/крупн|груб/))v.grain=25;
+ if(has(/сильн.*рельеф|глубок|груб|порист/))v.relief=75;if(has(/гладк|слаб.*рельеф/))v.relief=12;
+ if(has(/матов/))v.roughness=.9;if(has(/полир|глянц|лак/))v.roughness=.22;if(has(/масл|сатин/))v.roughness=has(/матов/)? .82:.64;
+ if(has(/патин|окисл|состар/))v.patina=55;if(has(/без прожил/))v.veins=0;else if(has(/прожил/))v.veins=75;
+ if(has(/однород|спокой|нейтрал/))v.variation=15;else if(has(/неоднород|пестр|пёстр/))v.variation=65;
+ return v;
+}
+function hash(x,y,seed){let n=Math.imul(x,374761393)^Math.imul(y,668265263)^seed;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295}
+function noise(u,v,nx,ny,seed){let x=u*nx,y=v*ny,ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy;a=a*a*(3-2*a);b=b*b*(3-2*b);const h=(i,j)=>hash((i%nx+nx)%nx,(j%ny+ny)%ny,seed);return mix(mix(h(ix,iy),h(ix+1,iy),a),mix(h(ix,iy+1),h(ix+1,iy+1),a),b)}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+export function generate(cfg,size=512){
+ const N=size,base=rgb(cfg.color),s=cfg.seed|0,g=clamp(cfg.grain/100),r=clamp(cfg.relief/100),vr=clamp(cfg.variation/100),kn=clamp(cfg.knots/100),ve=clamp(cfg.veins/100),pt=clamp(cfg.patina/100);
+ const height=new Float32Array(N*N),rough=new Float32Array(N*N),ao=new Float32Array(N*N),albedo=new Uint8ClampedArray(N*N*4);
+ const knots=Array.from({length:Math.round(kn*9)},(_,i)=>[hash(i,11,s),hash(i,15,s),.025+hash(i,22,s)*.025]);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const u=x/N,v=y/N,i=y*N+x,k=i*4,low=noise(u,v,5,5,s),fine=noise(u,v,Math.round(35+g*80),Math.round(35+g*80),s+7),micro=hash(x,y,s+17)-.5;
+  let h=.5,t=0,q=cfg.roughness,oc=1,pat=0;
+  if(cfg.family==='wood'){
+   let warp=noise(u,v,3,7,s+12)*.06+noise(u,v,7,15,s+45)*.013,core=0;
+   for(const [a,b,z] of knots){let dx=Math.abs(u-a),dy=Math.abs(v-b);dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy);const d=Math.hypot(dx*.32,dy);const w=Math.exp(-((d/z)**2));warp+=w*z*.85;core=Math.max(core,w)}
+   const freq=Math.round(30+g*90),wave=.5+.5*Math.sin(TAU*(v*freq+warp*freq)),fib=noise(u,v,6,Math.round(90+g*130),s+1),pores=noise(u,v,23,Math.round(100+g*150),s+4),pore=Math.pow(1-pores,8);
+   h=.52+(.5-wave)*.06+(fib-.5)*.16-pore*.22-core*.1;t=(wave-.5)*.10+(fib-.5)*.17+(low-.5)*.18-pore*.13-core*.24;q+=pore*.16+(fib-.5)*.13;oc=1-pore*.16;
+  }else if(cfg.family==='stone'){
+   const warp=noise(u,v,5,5,s+8)*.9+noise(u,v,13,13,s+13)*.22,z=Math.abs(Math.sin(TAU*(u*3+v*2+warp))),vein=Math.exp(-z*11)*ve;
+   h=.5+(low-.5)*.15+(fine-.5)*.12-vein*.08;t=(low-.5)*.22+(fine-.5)*.09-vein*.34;q+=vein*.15;oc=1-vein*.08;
+  }else if(cfg.family==='plaster'){
+   const p=Math.pow(1-fine,6);h=.5+(low-.5)*.14+(fine-.5)*.26-p*.26;t=(low-.5)*.18+(fine-.5)*.08-p*.12;q+=p*.11;oc=1-p*.25;
+  }else if(cfg.family==='metal'){
+   const brush=noise(u,v,3,Math.round(65+g*160),s+11);pat=Math.max(0,(low-.35)*pt*1.8);h=.5+(brush-.5)*.12;t=(brush-.5)*.10+(low-.5)*.06-pat*.24;q+=pat*.38+(brush-.5)*.12;
+  }else if(cfg.family==='textile'){
+   const n=Math.round(28+g*75),a=Math.sin(TAU*u*n),b=Math.sin(TAU*v*n),weave=(Math.abs(a)+Math.abs(b))*.5;h=.5+(weave-.5)*.28+(fine-.5)*.05;t=(weave-.5)*.12+(low-.5)*.10;q+=.03;oc=.84+weave*.16;
+  }else{
+   const gx=Math.min(u,1-u),gy=Math.min(v,1-v),joint=1-clamp(Math.min(gx,gy)/.013);h=.55-joint*.42+(fine-.5)*.07;t=(low-.5)*.13-joint*.20;q+=joint*.38;oc=1-joint*.3;
+  }
+  height[i]=clamp(.5+(h-.5)*r*1.8+micro*.008*r);rough[i]=clamp(q,.04,.99);ao[i]=clamp(1-(1-oc)*r);
+  for(let c=0;c<3;c++)albedo[k+c]=clamp(base[c]*(1+t*(.35+vr*1.4))+micro*2,0,255)*(1-pat*.3)+(c===1?125:75)*pat*.3;
+  albedo[k+3]=255;
+ }
+ const output={map:albedo},at=(x,y)=>height[((y+N)%N)*N+(x+N)%N];
+ for(const k of ['normalMap','roughnessMap','bumpMap','aoMap']){
+  const a=new Uint8ClampedArray(N*N*4);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,j=i*4;if(k==='normalMap'){let dx=(at(x+1,y)-at(x-1,y))*2,dy=(at(x,y+1)-at(x,y-1))*2,n=Math.hypot(dx,dy,1);a[j]=127.5-127.5*dx/n;a[j+1]=127.5+127.5*dy/n;a[j+2]=127.5+127.5/n}else{const v=k==='roughnessMap'?rough[i]:k==='bumpMap'?height[i]:ao[i];a[j]=a[j+1]=a[j+2]=v*255}a[j+3]=255}output[k]=a;
+ }
+ return output;
+}
