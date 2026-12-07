@@ -13,6 +13,24 @@ function splitWalls(T,group,rs,inside){
 }
 function decorate(T,group,r,sofa,rounded,inside){
  if(!r||!sofa)return null;const root=new T.Group();root.name='FORMA_WALK09_DECOR';const mats={rug:new T.MeshStandardMaterial({color:0xaca395,roughness:1}),stone:new T.MeshStandardMaterial({color:0x9d8870,roughness:.44}),metal:new T.MeshStandardMaterial({color:0x2c2925,roughness:.4,metalness:.65}),book:new T.MeshStandardMaterial({color:0x7a7969,roughness:.8}),shade:new T.MeshStandardMaterial({color:0xd7cbbb,roughness:.92,side:T.DoubleSide}),pillow:new T.MeshPhysicalMaterial({color:0xb6a38b,roughness:.9,sheen:.5,sheenColor:new T.Color(0xd8cbb7)})};
+ // Small, mipmapped material maps in physical scale; no additional geometry or draw calls.
+ function surfaceTexture(kind){
+  const n=256,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d'),im=ctx.createImageData(n,n);
+  const hash=(x,y)=>{let v=Math.imul(x+11,374761393)^Math.imul(y+7,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const r=hash(x,y)-.5,u=x/n,v=y/n;let gray=220;
+   if(kind==='rug')gray=218+13*Math.cos(x*Math.PI/2)*Math.cos(y*Math.PI/2)+r*24;
+   else if(kind==='stone')gray=232+6*Math.sin(6.28318*(u+v*2+.18*Math.sin(v*6.28318)))+4*Math.sin(6.28318*(u*5-v*3))+r*9;
+   else gray=232+r*12+4*Math.sin(x*Math.PI);
+   const i=(y*n+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=Math.max(0,Math.min(255,gray));im.data[i+3]=255;
+  }
+  ctx.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.repeat.set(kind==='rug'?6:1,kind==='rug'?4:1);return t;
+ }
+ mats.rug.map=surfaceTexture('rug');mats.rug.color.setHex(0xc5beb1);mats.rug.dithering=true;
+ mats.stone.map=surfaceTexture('stone');mats.stone.color.setHex(0xb9ac98);mats.stone.roughness=.60;mats.stone.dithering=true;
+ mats.metal.color.setHex(0x45413c);mats.metal.roughness=.58;mats.metal.metalness=.35;mats.metal.dithering=true;
+ mats.book.map=surfaceTexture('book');mats.book.color.setHex(0x7d8175);mats.book.dithering=true;
+ mats.pillow.roughness=.96;mats.pillow.sheen=.22;mats.pillow.specularIntensity=.32;
  function mesh(g,m,x,y,z){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o}
  const angle=(sofa.rotation||0)*Math.PI/180,fx=Math.sin(angle),fz=Math.cos(angle),sx=Math.cos(angle),sz=-Math.sin(angle),center=sofa.a,sign=inside({x:center.x+fx*1.4,z:center.z+fz*1.4},r.poly)?1:-1;
  function at(f,s){return {x:center.x+fx*f*sign+sx*s,z:center.z+fz*f*sign+sz*s}}
