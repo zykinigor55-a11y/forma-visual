@@ -1,0 +1,44 @@
+name: FORMA Blender Lab smoke test
+on:
+  push:
+    branches: [lab/remote-blender]
+    paths: ['blender-lab/**', '.github/workflows/forma-blender-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cloth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Execute real Cloth simulation
+        working-directory: blender-lab
+        run: |
+          mkdir -p /tmp/forma-lab
+          python3 - <<'PY'
+          import ast, pathlib
+          module=ast.parse(pathlib.Path('app.py').read_text())
+          for node in module.body:
+              if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='SCRIPT' for t in node.targets):
+                  pathlib.Path('/tmp/forma-lab/test.py').write_text(ast.literal_eval(node.value))
+          PY
+          blender -b -t 2 --python-exit-code 1 --python /tmp/forma-lab/test.py
+          cat /tmp/forma-lab/proof.json
+          test -s /tmp/forma-lab/cloth-test.blend
+          test -s /tmp/forma-lab/cloth-test.glb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-blender-cloth
+          path: |
+            /tmp/forma-lab/proof.json
+            /tmp/forma-lab/cloth-test.blend
+            /tmp/forma-lab/cloth-test.glb
+          retention-days: 7
