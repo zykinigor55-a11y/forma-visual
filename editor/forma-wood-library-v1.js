@@ -35,5 +35,23 @@ function wildStored(){if(!wildPromise)wildPromise=(async()=>{
  })();return wildPromise.then(x=>{if(!x)wildPromise=null;return x})}
 async function wildAtlas(T,id,v={}){const k=id.endsWith('_light')?'light':'dark',local=(await wildStored())?.materials?.[k]?.maps;if(!local)throw Error('Импортируйте FORMA_Wild_Oak_PBR.json в настройках пола');const mobile=matchMedia('(any-pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent),out={};try{for(const [key,prop] of [['albedo','map'],['normal','normalMap'],['roughness','roughnessMap'],['specular','specularIntensityMap'],['ao','aoMap']]){const im=await image('data:image/webp;base64,'+local[key]);const c=document.createElement('canvas');c.width=mobile?2048:4096;c.height=mobile?288:576;const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);if(key==='specular'){const d=g.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){d.data[i+3]=d.data[i];d.data[i]=d.data[i+1]=d.data[i+2]=255}g.putImageData(d,0,0)}const t=new T.CanvasTexture(c);t.colorSpace=key==='albedo'?T.SRGBColorSpace:T.NoColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;out[prop]=t}return out}catch(e){Object.values(out).forEach(t=>t.dispose());throw e}}
 async function wildSurface(T,e){let byId=surfaceCache.get(T);if(!byId)surfaceCache.set(T,byId=new Map());if(byId.has(e.id))return byId.get(e.id);const job=(async()=>{const a=await wildAtlas(T,e.id),m=new T.MeshPhysicalMaterial({roughness:.95,clearcoat:.10,clearcoatRoughness:.55,normalScale:new T.Vector2(.35,.35),ior:1.48,metalness:0});for(const [key,t] of Object.entries(a)){const im=t.image,c=document.createElement('canvas');c.width=im.width/4;c.height=im.height/3;c.getContext('2d').drawImage(im,0,0,c.width,c.height,0,0,c.width,c.height);const tx=new T.CanvasTexture(c);tx.colorSpace=t.colorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=4;m[key]=tx;t.dispose()}return m})().catch(e=>{byId.delete(e.id);throw e});byId.set(e.id,job);return job}
-window.FormaWoodLibrary=Object.freeze({entries,isWood,isWild,hasWild:async()=>!!(await wildStored()),source,material,apply,grainUV,importPack,addImport,atlas});
+// Curated floor collections: each card represents a complete multi-board set.
+const floorCollections=Object.freeze([
+ {id:'oak_select',name:'Дуб светлый',detail:'6 плашек · сатин',len:1380,width:190,thick:8,boxArea:1.835},
+ {id:'forma_wild_oak_light',name:'Дикий дуб · светлый',detail:'12 плашек · сатин',len:1292,width:193,thick:7,boxArea:null},
+ {id:'forma_wild_oak_dark',name:'Дикий дуб · тёмный',detail:'12 плашек · сатин',len:1292,width:193,thick:7,boxArea:null}
+].map(Object.freeze));
+const floorPreviewCache=new Map();
+function floorPreview(id){
+ if(floorPreviewCache.has(id))return floorPreviewCache.get(id);
+ const job=(async()=>{const c=document.createElement('canvas');c.width=600;c.height=360;const g=c.getContext('2d');let sources;
+ if(isWild(id)){const key=id.endsWith('_light')?'light':'dark',pack=await wildStored(),src=pack?.materials?.[key]?.maps?.albedo;if(!src)throw Error('Пакет плашек недоступен');const im=await image('data:image/webp;base64,'+src),w=im.width/4,h=im.height/3;sources=Array.from({length:12},(_,i)=>[im,i%4*w,Math.floor(i/4)*h,w,h]);}
+ else {const ims=await Promise.all(entries.filter(e=>e.id.startsWith('forma_oak06_')).map(e=>image(e.thumbnail).catch(()=>image('https://raw.githubusercontent.com/zykinigor55-a11y/forma-visual/gh-pages/editor/'+e.thumbnail.slice(2)))));sources=ims.map(im=>[im,0,0,im.width,im.height]);}
+ g.fillStyle='#44392f';g.fillRect(0,0,600,360);
+ // Real albedo boards, arranged in a staggered sample, without recoloring.
+ for(let y=0;y<6;y++){const shift=[0,-110,-220][y%3];for(let x=shift,j=0;x<600;x+=360,j++){const [im,sx,sy,sw,sh]=sources[(y*2+j)%sources.length];g.drawImage(im,sx+2,sy+2,sw-4,sh-4,x+1,y*60+1,358,58);}}
+ return c.toDataURL('image/webp',.86);
+ })().catch(e=>{floorPreviewCache.delete(id);throw e});floorPreviewCache.set(id,job);return job;
+}
+window.FormaWoodLibrary=Object.freeze({entries,floorCollections,floorPreview,isWood,isWild,hasWild:async()=>!!(await wildStored()),source,material,apply,grainUV,importPack,addImport,atlas});
 })();
