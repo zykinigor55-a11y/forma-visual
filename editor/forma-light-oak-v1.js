@@ -38,8 +38,13 @@ function quantities(lay,net,v){
  const installed=lay.boards.reduce((n,b)=>n+b.parts.reduce((a,p)=>a+area(p),0),0);
  const full=lay.boards.filter(b=>{const nominal=area(b.shape||[{x:b.x,z:b.z},{x:b.X,z:b.z},{x:b.X,z:b.Z},{x:b.x,z:b.Z}]);return b.parts.reduce((n,p)=>n+area(p),0)>=nominal*.9995}).length;
  const target=net*(1+reserve/100),pieces=Math.ceil(target/Math.max(.001,board)),boxes=boxArea?Math.ceil(target/boxArea):null;
- return {net,installed,positions:lay.boards.length,full,cut:lay.boards.length-full,reserve,target,pieces,boxes,boxArea,orderArea:boxArea?boxes*boxArea:null,noReuseArea:lay.boards.length*board,board};
+ const price= v.priceM2!==null&&v.priceM2!==undefined&&v.priceM2!==''&&Number.isFinite(Number(v.priceM2))&&Number(v.priceM2)>=0?Number(v.priceM2):null;const orderArea=boxArea?boxes*boxArea:null;return {net,installed,positions:lay.boards.length,full,cut:lay.boards.length-full,reserve,target,pieces,boxes,boxArea,orderArea,noReuseArea:lay.boards.length*board,board,price,netCost:price===null?null:net*price,reserveCost:price===null?null:target*price,totalCost:price===null?null:(orderArea??target)*price};
 }
-function report(q){return 'Чистая площадь: '+q.net.toFixed(2)+' м² · '+q.full+' целых / '+q.cut+' подрезок.\nС запасом '+q.reserve+'%: '+q.target.toFixed(2)+' м² (~'+q.pieces+' шт.).\n'+(q.boxArea?'Упаковки: '+q.boxes+' × '+q.boxArea.toFixed(3)+' м² = '+q.orderArea.toFixed(2)+' м².':'Введите площадь упаковки для расчёта коробок.')+'\nБез повторного использования обрезков: '+q.noReuseArea.toFixed(2)+' м². Оценка закупки, не карта оптимального раскроя.'}
+function report(q){
+ const money=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
+ let txt='Чистая площадь: '+q.net.toFixed(2)+' м² · '+q.full+' целых / '+q.cut+' подрезок.\nС запасом '+q.reserve+'%: '+q.target.toFixed(2)+' м² (~'+q.pieces+' шт.).\n'+(q.boxArea?'Упаковки: '+q.boxes+' × '+q.boxArea.toFixed(3)+' м² = '+q.orderArea.toFixed(2)+' м².':'Введите площадь упаковки для расчёта коробок.')+'\nБез повторного использования обрезков: '+q.noReuseArea.toFixed(2)+' м². Оценка закупки, не карта оптимального раскроя.';
+ if(q.price!==null)txt+='\n\nЦена за м²: '+money(q.price)+'\nПо чистой площади: '+money(q.netCost)+'\nС запасом: '+money(q.reserveCost)+'\nИТОГО '+(q.boxArea?'за целые упаковки':'без округления до упаковок')+': '+money(q.totalCost)+'\nТолько материал, без работ и доставки.';
+ return txt;
+}
 window.FormaLightOak={save,preview,load,available:()=>!!raw,count,presets,quantities,report};
 })();
