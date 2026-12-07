@@ -30,7 +30,7 @@ function decorate(T,group,r,sofa,rounded,inside){
  mats.stone.map=surfaceTexture('stone');mats.stone.color.setHex(0xb9ac98);mats.stone.roughness=.60;mats.stone.dithering=true;
  mats.metal.color.setHex(0x45413c);mats.metal.roughness=.58;mats.metal.metalness=.35;mats.metal.dithering=true;
  mats.book.map=surfaceTexture('book');mats.book.color.setHex(0x7d8175);mats.book.dithering=true;
- mats.pillow.roughness=.96;mats.pillow.sheen=.22;mats.pillow.specularIntensity=.32;
+
  function mesh(g,m,x,y,z){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o}
  const angle=(sofa.rotation||0)*Math.PI/180,fx=Math.sin(angle),fz=Math.cos(angle),sx=Math.cos(angle),sz=-Math.sin(angle),center=sofa.a,sign=inside({x:center.x+fx*1.4,z:center.z+fz*1.4},r.poly)?1:-1;
  function at(f,s){return {x:center.x+fx*f*sign+sx*s,z:center.z+fz*f*sign+sz*s}}
@@ -38,18 +38,7 @@ function decorate(T,group,r,sofa,rounded,inside){
  let p=at(1.05,0);if(fits(p,2.3,1.45)){const rug=mesh(new T.BoxGeometry(2.3,.014,1.45),mats.rug,p.x,.019,p.z);rug.rotation.y=angle;rug.castShadow=false}
  p=at(1.15,0);if(fits(p,.76,.76)){mesh(new T.CylinderGeometry(.38,.38,.045,48),mats.stone,p.x,.40,p.z);mesh(new T.CylinderGeometry(.18,.24,.36,48),mats.metal,p.x,.20,p.z);mesh(new T.BoxGeometry(.24,.026,.17),mats.book,p.x+.07,.438,p.z)}
  p=at(.45,(sofa.width||3.09)/2+.22);if(fits(p,.36,.36)){mesh(new T.CylinderGeometry(.18,.18,.026,32),mats.metal,p.x,.025,p.z);mesh(new T.CylinderGeometry(.012,.012,1.44,16),mats.metal,p.x,.75,p.z);mesh(new T.CylinderGeometry(.16,.23,.27,40,1,true),mats.shade,p.x,1.48,p.z)}
- // Only place decorative cushions where the actual sofa mesh supports them.
- const sofaNode=group.children.find(o=>o.userData.formaEditId===sofa.id);
- if(rounded&&sofaNode&&(sofa.width||0)>1.8){
-  sofaNode.updateWorldMatrix(true,true);
-  const ray=new T.Raycaster(),offset=Math.min(.92,sofa.width*.25);
-  for(const s of [-offset,offset]){
-   const q=at(.12,s);ray.set(new T.Vector3(q.x,1.2,q.z),new T.Vector3(0,-1,0));
-   const hit=ray.intersectObject(sofaNode,true).find(h=>h.point.y>.28&&h.point.y<.63);
-   if(!hit)continue;
-   const o=mesh(new rounded(.39,.39,.15,5,.07),mats.pillow,q.x,hit.point.y+.18,q.z);o.rotation.set(-.12,angle,.13*Math.sign(s));
-  }
- }
+ // Decorative cushions intentionally omitted; original sofa geometry is untouched.
  group.add(root);return root
 }
 window.FormaLabRoom={splitWalls,decorate};
