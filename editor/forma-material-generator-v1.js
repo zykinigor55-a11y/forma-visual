@@ -64,3 +64,5 @@ export function generate(cfg,size=512){
  }
  return output;
 }
+
+if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){self.onmessage=({data:{id,cfg,size}})=>{try{const maps=generate(cfg,size);self.postMessage({id,maps},Object.values(maps).map(a=>a.buffer))}catch(e){self.postMessage({id,error:String(e.message||e)})}}}
