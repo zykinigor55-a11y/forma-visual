@@ -103,7 +103,7 @@ camd=bpy.data.cameras.new('Camera'); cam=bpy.data.objects.new('Camera',camd); s.
 def camera(loc,target,lens):
     cam.location=loc; cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler(); camd.lens=lens
 camera((3.0,5.6,1.65),(0,.1,1.5),45)
-s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=16; s.cycles.use_denoising=True
+s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=64; s.cycles.use_denoising=False
 s.render.resolution_x=800; s.render.resolution_y=640; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.view_settings.view_transform='AgX'
 led.hide_render=True
