@@ -182,6 +182,13 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
    }
    m.color.set(q[role+'Tint']?q[role+'Color']:id==='linen'?'#ded6c9':id==='denseVoile'?'#f6f3ed':f.color);m.sheenColor.copy(m.color);
    mesh.visible=q[role];
+   if(role==='outer'){
+    // A dense opaque textile is not an alpha-cutout surface.
+    const changedMode=m.transparent||!m.depthWrite||m.alphaTest!==0||!!m.alphaMap;
+    m.transparent=false;m.opacity=1;m.depthWrite=true;m.alphaTest=0;m.alphaMap=null;m.alphaHash=false;
+    if(changedMode)m.needsUpdate=true;
+    mesh.castShadow=!q.sheer||q.opening<.72;
+   }
    const tex=g.attributes.uv,tile=.05;
    // Cover actual window with the independent sheer, while preserving outer authored positions.
    const sourceWidth=b.max.x-b.min.x,side=mesh.name.endsWith('left')?-1:1;
