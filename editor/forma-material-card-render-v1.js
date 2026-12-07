@@ -9,19 +9,24 @@ async function init(){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
  renderer.setSize(480,320,false);renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.transmissionResolutionScale=1;
  const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer),env=pmrem.fromScene(room,.045);room.dispose();pmrem.dispose();
- engine={T,renderer,env,RoundedBoxGeometry};return engine;
+ // A separate contrast studio for glass: broad softboxes and a dark reflection field.
+ const studio=new T.Scene();studio.background=new T.Color('#232b31');
+ const panels=[];function panel(w,h,x,y,z,brightness){const g=new T.PlaneGeometry(w,h),m=new T.MeshBasicMaterial({color:new T.Color(brightness,brightness,brightness),side:T.DoubleSide,toneMapped:false}),p=new T.Mesh(g,m);p.position.set(x,y,z);p.lookAt(0,.75,0);studio.add(p);panels.push(g,m)}
+ panel(1.1,4.8,2.5,2.2,3.8,3.8);panel(.55,4,-3.5,1.8,2.5,2.5);panel(4,1.5,0,4,1.2,3.1);panel(2,3,-1.5,1,-3.8,.9);
+ const glassPMREM=new T.PMREMGenerator(renderer),glassEnv=glassPMREM.fromScene(studio,.015);glassPMREM.dispose();panels.forEach(p=>p.dispose());
+ engine={T,renderer,env,glassEnv,RoundedBoxGeometry};return engine;
 }
-function disposeEngine(){if(!engine)return;engine.env.dispose();engine.renderer.dispose();engine.renderer.forceContextLoss();engine=null}
+function disposeEngine(){if(!engine)return;engine.env.dispose();engine.glassEnv.dispose();engine.renderer.dispose();engine.renderer.forceContextLoss();engine=null}
 function texture(T,src,key){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=key==='map'?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=src})}
 async function draw(id){
- const {T,renderer,env,RoundedBoxGeometry}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло',metal=d.category==='Металл';
+ const {T,renderer,env,glassEnv,RoundedBoxGeometry}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло',metal=d.category==='Металл';
  const scene=new T.Scene();scene.background=new T.Color('#e4e1da');scene.environment=env.texture;scene.environmentIntensity=1.1;
  const camera=new T.PerspectiveCamera(32,1.5,.1,35);camera.position.set(2.45,1.83,4.55);camera.lookAt(0,.69,0);
  const resources=new Set();
  function add(geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);scene.add(m);resources.add(geo);resources.add(mat);m.castShadow=true;m.receiveShadow=true;return m}
  function matte(c){return new T.MeshStandardMaterial({color:c,roughness:.83})}
- const floor=add(new T.PlaneGeometry(35,35),matte('#d4d0c8'),0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
- add(new T.BoxGeometry(1.82,.095,1.08),matte('#b7afa1'),0,.05,0);
+ const floor=add(new T.PlaneGeometry(35,35),matte(glass?'#363c40':'#d4d0c8'),0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+ if(!glass)add(new T.BoxGeometry(1.82,.095,1.08),matte('#b7afa1'),0,.05,0);
  const hemi=new T.HemisphereLight('#fafcff','#a99e89',.65);scene.add(hemi);
  const light=new T.DirectionalLight('#fff8ee',2.25);light.position.set(-3,4,3);light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.left=-2.5;light.shadow.camera.right=2.5;light.shadow.camera.top=2.5;light.shadow.camera.bottom=-2.5;light.shadow.bias=-.0004;scene.add(light);
  const fill=new T.DirectionalLight('#e3efff',.55);fill.position.set(2,2,-2);scene.add(fill);
@@ -30,16 +35,20 @@ async function draw(id){
  for(const k of ['map','normalMap','roughnessMap','bumpMap','aoMap','specularIntensityMap','metalnessMap'])if(d.maps?.[k]&&k in m){const t=await texture(T,d.maps[k],k);m[k]=t;resources.add(t)}
  m.normalScale.setScalar(d.normal??.8);m.bumpScale=(d.bump??0)/1000;
  if(glass){
- // Three-dimensional reference objects visible through or reflected in the glass.
- const panel=add(new T.BoxGeometry(1.62,1.18,.025),matte('#e6e1d6'),0,.71,-.41);panel.castShadow=false;
- for(let i=0;i<7;i++){const stripe=add(new T.BoxGeometry(.075,.99,.022),matte(i%2?'#b9b4a7':'#777e78'),-.66+i*.22,.72,-.38);stripe.castShadow=false}
- const ball=add(new T.SphereGeometry(.19,24,16),matte('#b69874'),-.33,.47,-.20);ball.castShadow=false;
- const box=add(new T.BoxGeometry(.22,.35,.20),matte('#596a65'),.37,.33,-.19);box.castShadow=false;
+ // Macro architectural glass sample, without distracting miniature props.
+ scene.background.set('#262c30');scene.environment=glassEnv.texture;scene.environmentIntensity=1.0;
+ camera.fov=33;camera.position.set(1.05,1.29,2.55);camera.lookAt(0,.76,0);camera.updateProjectionMatrix();
+ renderer.toneMappingExposure=.91;hemi.intensity=.32;light.intensity=1.15;fill.intensity=.25;
+ // Contrast pattern behind the sample demonstrates transmission and distortion.
+ const wall=add(new T.PlaneGeometry(8,5),matte('#525b61'),0,1.7,-1.05);wall.castShadow=false;
+ for(let i=0;i<6;i++){const p=add(new T.BoxGeometry(.17,2.3,.025),matte(i%2?'#6d777e':'#a2aaae'),-.95+i*.37,1.0,-.86);p.castShadow=false}
+ const diagonal=add(new T.BoxGeometry(2.4,.12,.035),matte('#c3c9c7'),0,.63,-.69);diagonal.rotation.z=.45;diagonal.castShadow=false;
  const optics=window.FormaMaterialPresets.glassOptics(d);
  m.attenuationColor.set(optics.absorption);m.attenuationDistance=optics.distance;
- const edge=new T.MeshPhysicalMaterial({color:optics.edge,roughness:.075,ior:1.52,transmission:optics.edgePass,thickness:Math.max(.018,d.thickness||.008)*2,attenuationColor:optics.absorption,attenuationDistance:optics.distance,metalness:0,envMapIntensity:1.1});resources.add(edge);
- const sample=add(new T.BoxGeometry(1.55,1.12,Math.max(.006,d.thickness||.008)),m,0,.67,.18);
- sample.material=[edge,edge,edge,edge,m,m];sample.rotation.y=-.13;sample.castShadow=false;sample.receiveShadow=false;
+ const thick=Math.max(.006,d.thickness||.008),displayThickness=Math.max(.026,thick*3.4);
+ const edge=new T.MeshPhysicalMaterial({color:optics.edge,roughness:.11,ior:1.52,transmission:optics.edgePass*.66,thickness:Math.max(.025,thick*3),attenuationColor:optics.absorption,attenuationDistance:optics.distance,metalness:0,envMapIntensity:1});resources.add(edge);
+ const sample=add(new T.BoxGeometry(1.65,1.36,displayThickness),m,0,.76,.10);
+ sample.material=[edge,edge,edge,edge,m,m];sample.rotation.y=-.26;sample.rotation.z=-.075;sample.castShadow=false;sample.receiveShadow=false;
  }else if(metal){
  const sample=add(new RoundedBoxGeometry(1.48,.96,.16,5,.075),m,-.15,.62,.05);sample.rotation.y=-.16;sample.rotation.x=-.10;
  const knob=add(new T.SphereGeometry(.27,40,24),m,.58,.37,.38);
@@ -48,7 +57,7 @@ async function draw(id){
  sample.rotation.y=-.10;sample.rotation.x=-.10;
  }
  renderer.render(scene,camera);return renderer.domElement.toDataURL('image/webp',.88);
- }finally{for(const r of resources)r.dispose();light.shadow.map?.dispose();scene.clear()}
+ }finally{renderer.toneMappingExposure=1.03;for(const r of resources)r.dispose();light.shadow.map?.dispose();scene.clear()}
 }
 function preview(id){if(cache.has(id))return Promise.resolve(cache.get(id));if(pending.has(id))return pending.get(id);
  clearTimeout(releaseTimer);
