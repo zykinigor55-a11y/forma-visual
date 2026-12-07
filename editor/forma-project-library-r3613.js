@@ -9,7 +9,7 @@ export async function iowaModelAvailable(){
  }catch{return false}
 }
 export function iowaRestoreUrl(){return new URL('forma-iowa-premium-import.html?v=1741',location.href).href}
-function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v',id===W?'36148':id===I?'iowa-woodland-r1741':'house11-lab-r5');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
+function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r3-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
 export function seed(id,fresh,grid){
  if(id!==S&&id!==E)return null;
  const storm=id===S,d=fresh();d.title=storm?'АЛЬФА · Шторм':'АЛЬФА · Вечер';d.site={width:46,height:50,orientation:0,boundary:null};d.house={...d.house,x:25,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:storm?90:0,garland:{enabled:!storm,type:'retro',temperature:'warm',brightness:85,placement:'perimeter'}};d.buildings=[];
@@ -45,11 +45,11 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  dialog.style.width='min(560px,calc(100vw - 24px))';
  dialog.style.maxHeight='85dvh';
  const heading=dialog.querySelector('strong');if(heading)heading.textContent='Мои проекты';
- const message=t=>{const p=q('[data-status]');if(p)p.textContent=t||''};
+ const notice=document.createElement('p');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.style.cssText='display:none;position:sticky;top:0;z-index:5;margin:0 0 10px;padding:12px;background:#382f27;border:1px solid #bdab90;border-radius:8px;color:#ffdfb5;overflow-wrap:anywhere;font-size:14px';dialog.insertBefore(notice,actions);const message=t=>{notice.textContent=t||'';notice.style.display=t?'block':'none';const p=q('[data-status]');if(p)p.textContent=t||''};
  const label=t=>{const e=document.createElement('small');e.textContent=t;e.style.cssText='color:#b8ae9b;letter-spacing:.08em;font-size:11px;padding-top:8px';return e};
  const button=(title,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='min-height:40px;cursor:pointer;white-space:normal;border:1px solid #766e60;border-radius:8px;padding:8px 11px;background:'+(primary?'#d1b58d':'#303335')+';color:'+(primary?'#222527':'#eee8df');b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){message(e?.message||String(e))}finally{b.disabled=false}});return b};
  const protect=id=>demos.some(d=>d[0]===id);
- const saveBefore=()=>{if(saveCurrent())return true;message('Не удалось сохранить текущую сцену. Завершите рендер или запись и повторите.');return false};
+ const saveBefore=()=>{try{if(saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
  async function go(id){
   if(id===pid){dialog.close();return}
   if(!saveBefore())return;
@@ -100,11 +100,15 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
   const name=document.createElement('input');name.type='text';name.placeholder='Название проекта';name.maxLength=75;name.setAttribute('aria-label','Название нового проекта');name.style.cssText='width:100%;box-sizing:border-box;min-height:42px;padding:10px;border-radius:8px;border:1px solid #766e60;background:#222527;color:#eee8df';
   const add=button('＋ Создать проект',()=>{
    const title=name.value.trim()||'Новый проект';
-   if(!saveBefore())return;
-   const id='project-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
-   const p=fresh();p.title=title;localStorage.setItem(P+id,JSON.stringify(p));
-   location.assign(href(id));
+   message('Создаём проект «'+title+'»…');
+   const id='project-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+   const p=fresh();p.title=title;
+   try{localStorage.setItem(P+id,JSON.stringify(p));if(!localStorage.getItem(P+id))throw Error('Браузер не сохранил проект');}
+   catch(e){message('Не удалось создать проект: '+(e?.name==='QuotaExceededError'?'Хранилище браузера заполнено. Существующие проекты не удалены.':(e?.message||e)));return;}
+   if(!saveBefore()){const reason=notice.textContent;fill();message('Новый проект «'+title+'» создан и добавлен в список. '+reason);return;}
+   message('Проект создан. Открываем редактор…');location.assign(href(id));
   },true);
+  add.style.setProperty('background','#d1b58d','important');add.style.setProperty('color','#222527','important');add.style.setProperty('font-weight','700','important');
   name.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add.click()}});
   const hint=document.createElement('small');hint.textContent='Отдельная сцена с новым участком и базовым домом.';hint.style.color='#b9b2a6';
   create.append(title,name,add,hint);list.append(create,label('МОИ ПРОЕКТЫ · НА ЭТОМ УСТРОЙСТВЕ'));
@@ -118,6 +122,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const trigger=document.getElementById('projectOpenR6'),old=trigger?.onclick;
  function open(){message('');try{fill()}catch(e){message('Список проектов: '+(e?.message||e))}if(dialog.open)return;if(old)old.call(trigger);else dialog.showModal()}
  if(trigger){trigger.disabled=false;trigger.textContent='Мои проекты ▾';trigger.title='Создать, открыть или удалить проект';trigger.onclick=open;}
+ const style=document.createElement('style');style.textContent='@media(max-width:850px){body.r361-clean #shell>header #projectOpenR6{display:none!important}body.r361-clean #r361Top [data-r361="folder"]{min-width:58px!important}}';document.head.append(style);
  function refreshMobile(){for(const b of document.querySelectorAll('#r361Top [data-r361="folder"]')){if(b.textContent!=='Проекты')b.textContent='Проекты';b.title='Мои проекты';b.setAttribute('aria-label','Мои проекты');b.style.minWidth='58px';b.style.fontSize='11px';b.disabled=false;}}
  refreshMobile();
  document.addEventListener('click',e=>{if(e.target.closest?.('#r361Top [data-r361="folder"]')){e.preventDefault();e.stopImmediatePropagation();open()}},true);
