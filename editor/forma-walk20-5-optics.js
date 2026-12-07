@@ -28,7 +28,7 @@
   if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
   material.userData.walk16Sun=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|walk2088-sun-'+lens.count;
+  material.customProgramCacheKey=()=>key+'|walk2089-sun-'+lens.count;
   material.onBeforeCompile=(shader,renderer)=>{
    compile.call(material,shader,renderer);
    Object.assign(shader.uniforms,lens.uniforms);
@@ -55,9 +55,13 @@
       float feather=clamp(.003+max(0.,t)*.00465,.004,.035);
       // WALK 20.8.8: transmitted light is spread by voile, not just attenuated.
       float textile=size.w>=0.?clamp((1.-size.w)*2.5,0.,1.):clamp(walk16Sheer,0.,1.);
-      feather=mix(feather,clamp(.045+t*.045,.055,.22),textile);
+      float broad=clamp(.065+t*.085,.085,.38);
+      float beam=smoothstep(-feather,feather,edge);
+      float spread=smoothstep(-broad,broad,edge);
+      // A narrow transmitted lobe plus a wide forward-scattering lobe.
+      float aperture=mix(beam,mix(beam,spread,.82),textile);
       float cloth=smoothstep(size.x*.55,size.x*.73,lateral)*walk16Sheer;
-      transmission=max(transmission,smoothstep(-feather,feather,edge)*(size.w>=0.?size.w:mix(.96,.60,cloth)));
+      transmission=max(transmission,aperture*(size.w>=0.?mix(.96,clamp(size.w,0.,1.),.65):mix(.96,.60,cloth)));
      }
      return transmission;
     }
