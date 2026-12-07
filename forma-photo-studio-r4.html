@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <title>FORMA PHOTO STUDIO R4</title>
+  <link rel="stylesheet" href="./forma-photo-studio-r4.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"}}</script>
+  <script type="module" src="./forma-photo-studio-r4.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wordmark"><strong>FORMA</strong><span>PHOTO STUDIO</span><small>R4</small></div>
+    <div class="project">
+      <select id="project" aria-label="Проект"></select>
+      <button id="newProject" type="button" title="Новый проект" aria-label="Новый проект">＋</button>
+      <button id="renameProject" type="button" title="Переименовать проект" aria-label="Переименовать проект">✎</button>
+    </div>
+  </header>
+  <main id="workspace">
+    <section class="viewer" aria-label="Просмотр кадра">
+      <div class="viewbar">
+        <label class="file" title="Загрузить исходную фотографию"><input type="file" id="sourceFile" accept="image/jpeg,image/png,image/webp"><span>Загрузить</span></label>
+        <div class="views" role="group" aria-label="Режим просмотра">
+          <button type="button" data-view="edit" aria-pressed="true">Правки</button>
+          <button type="button" data-view="source" aria-pressed="false">Исходник</button>
+          <button type="button" data-view="result" aria-pressed="false">Итог</button>
+          <button type="button" data-view="compare" aria-pressed="false" aria-label="Сравнение до и после">До/после</button>
+        </div>
+        <div class="viewtools">
+          <button type="button" id="pixel" title="Масштаб 100%" aria-label="Масштаб 100%">100%</button>
+          <button type="button" id="full" title="Полноэкранный просмотр" aria-label="Полноэкранный просмотр" aria-pressed="false">⛶</button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <canvas id="frame" aria-label="Кадр и пространственные направляющие"></canvas>
+        <div id="empty" class="empty">
+          <div class="empty-icon" aria-hidden="true">⌗</div>
+          <h1>Откройте кадр</h1>
+          <p>Загрузите архитектурную фотографию или перетащите её сюда.</p>
+          <label class="file primary"><input type="file" id="emptyFile" accept="image/jpeg,image/png,image/webp"><span>Выбрать фото</span></label>
+        </div>
+      </div>
+      <div class="framebar">
+        <output id="frameInfo"></output>
+        <input id="compare" type="range" min="0" max="100" value="50" aria-label="Граница сравнения" hidden>
+        <button id="fit" type="button" hidden>Вписать</button>
+      </div>
+      <div class="history" id="history" aria-label="История кадров" hidden></div>
+    </section>
+    <nav class="tabs" aria-label="Инструменты">
+      <button type="button" data-tab="camera" aria-expanded="true"><span aria-hidden="true">◎</span>Камера</button>
+      <button type="button" data-tab="light" aria-expanded="false"><span aria-hidden="true">☼</span>Свет</button>
+      <button type="button" data-tab="scene" aria-expanded="false"><span aria-hidden="true">☁</span>Атмосфера</button>
+      <button type="button" data-tab="objects" aria-expanded="false"><span aria-hidden="true">◇</span>Объекты</button>
+      <button type="button" data-tab="locks" aria-expanded="false"><span aria-hidden="true">▣</span>Замки</button>
+    </nav>
+    <aside id="inspector" aria-label="Настройки">
+      <div class="sheethead">
+        <button id="handle" type="button" aria-label="Высота панели настроек" title="Потяните для изменения высоты" hidden><span></span></button>
+        <h2 id="panelTitle">Камера</h2>
+        <button id="undo" type="button" title="Отменить правку" aria-label="Отменить правку">↶</button>
+        <button id="collapse" type="button" title="Свернуть настройки" aria-label="Свернуть настройки">⌄</button>
+      </div>
+      <div id="panel" class="panel"></div>
+    </aside>
+    <footer class="actions">
+      <div class="actionrow">
+        <button type="button" id="adopt" title="Применить итог как исходник" disabled>В исходник</button>
+        <button type="button" id="save" title="Скачать кадр или локальный кроп" disabled>Скачать</button>
+        <div class="spacer"></div>
+        <button type="button" id="preview" disabled>Проба 1K</button>
+        <select id="resolution" aria-label="Финальное разрешение"><option>2K</option><option>4K</option></select>
+        <button type="button" id="final" class="primary" disabled>Финал</button>
+      </div>
+      <div class="statusbar">
+        <output id="status" role="status">Выберите фотографию.</output>
+        <button id="upscale" type="button" title="Локальное увеличение до выбранного разрешения">Увеличить</button>
+        <button id="recover" type="button" hidden>Восстановить</button>
+        <button id="release" type="button" hidden>Закрыть задание</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

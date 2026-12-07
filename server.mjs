@@ -1,5 +1,6 @@
 import {interiorLightsPrompt} from './forma-interior-light-contract.js';
 import {cameraOrbitPrompt} from './forma-camera-orbit.js';
+import {studioR4Prompt} from './forma-photo-studio-r4-contract.js';
 import {furnitureEditPrompt} from './forma-furniture-edit.js';
 import {masterplanPrompt,perspectiveLandscapePrompt,topDownRoofPrompt} from './forma-landscape-project-prompts.js';
 /**
@@ -341,8 +342,10 @@ async function performRender(p,requestId){
  const fail=(message,status=400,code='invalid_request')=>{throw Object.assign(Error(message),{status,code})};
  if(!API_KEY)fail('AI не настроен: укажите API_MARKET_KEY в Render.',503,'key_not_configured');
  if(!p?.image)fail('Загрузите исходный скриншот',400);
+ const studioR4=p.cameraOrbit?.mode==='photo-studio-r4';
+ if(studioR4&&(p.quantity!==1||!['1K','2K','4K'].includes(p.outputResolution)||Object.keys(p).some(key=>!['image','mask','material','reference','cameraOrbit','quantity','outputResolution','outputAspect','quality'].includes(key))))fail('Недопустимая комбинация PHOTO STUDIO R4.',400,'studio_r4_invalid');
  if(p.enhanceOnly===true&&(p.mask||p.material||p.reference||p.imageTask||p.landscapeEdit||p.localCrop||p.atmosphereOnly||p.cameraOrbit))fail('Улучшение фотографии не совмещается с другими изменениями.',400);
- if(p.cameraOrbit&&(p.mask||p.material||p.localCrop||p.atmosphereOnly||p.landscapeEdit||p.imageTask||p.sceneVariation||p.furnitureEdit))fail('Новый ракурс создаётся отдельным запросом.',400);
+ if(p.cameraOrbit&&((!studioR4&&(p.mask||p.material))||p.localCrop||p.atmosphereOnly||p.landscapeEdit||p.imageTask||p.sceneVariation||p.furnitureEdit))fail('Новый ракурс создаётся отдельным запросом.',400);
  if(p.furnitureEdit&&(!p.mask||p.cameraOrbit||p.imageTask||p.localCrop||p.landscapeEdit||p.atmosphereOnly||p.sceneVariation||p.enhanceOnly||p.editMode||p.reference))fail('Замена мебели требует локальную PNG-маску и отдельный запрос.',400);
  // Precision uses the material slot for camera depth, not a material edit. Keep other modes mutually exclusive.
  const precisionDepthAllowed=p.precision===true&&p.landscapeMasterplan?.cameraMode==='3d-perspective'&&p.landscapeModel==='nano-banana-2.1'&&!p.roofTopView;
@@ -364,7 +367,7 @@ async function performRender(p,requestId){
  const landscapeModel=needsLandscape&&p.landscapeMasterplan?.cameraMode==='3d-perspective'&&p.landscapeModel==='nano-banana-2.1'?MODEL:LANDSCAPE_IMAGE_MODEL;
  if(needsPlan&&!PLAN_IMAGE_MODEL)fail('Модель GPT Image 2.6 для планов не настроена на сервере. Укажите PLAN_IMAGE_MODEL=gpt-image-2.6-sunburst в Render. Nano Banana для этого раздела не используется.',503,'plan_model_missing');
  if(['room','view'].includes(task?.kind)&&!reference)fail('Сначала утвердите главный кадр или визуализацию плана.',400);
- const basePrompt=task?imageTaskPrompt(task):createPrompt(p);
+ const basePrompt=studioR4?studioR4Prompt(p.cameraOrbit.studio,{material,reference,mask}):task?imageTaskPrompt(task):createPrompt(p);
  const measuredPlan=(p.landscapeMasterplan&&p.landscapeMasterplan.cameraMode!=='3d-perspective')||
   p.roofTopView||['plan','plan2d'].includes(task?.kind);
  const optics='ARCHITECTURAL CINEMATOGRAPHY: keep the approved geometry, camera framing and field of view. Use the optical character of premium corrected full-frame lenses with natural depth of field, approximately f/8 for wide architectural views. Keep the entire main building or room, structural edges and principal materials sharp. Only gently soften truly distant or very near peripheral planes when physically justified. Use neutral editorial color with protected material hues, gentle highlight roll-off, open shadows and restrained microcontrast. A tiny highlight glow is permissible around actual bright sources, with no visible flare streaks, heavy vignetting, distortion, color fringing, artificial HDR, aggressive teal-orange grading or portrait bokeh. Preserve requested weather, time and local edits.';
@@ -373,7 +376,7 @@ async function performRender(p,requestId){
  if(precision&&![1,2].includes(guideVersion))fail('Неизвестная версия технических карт.',400,'precision_version');
  if(precision&&(!material||!reference||mask||p.landscapeMasterplan?.cameraMode!=='3d-perspective'||p.landscapeModel!=='nano-banana-2.1'))fail('FORMA Precision требует исходный кадр, карту глубины и третью техническую карту в фотографическом 3D-режиме.',400,'precision_inputs');
  const precisionPrompt=precision?'FORMA PRECISION: IMAGE 1 is the only photographic composition and material authority. IMAGE 2 is a grayscale camera depth guide (white near, black far); '+(guideVersion===2?'IMAGE 3 is a white-on-black technical contour map derived from object boundaries and depth discontinuities.':'IMAGE 3 is a false-color object identity map, not a material reference.')+' All three use the same projection and crop. Guide resolution may be lower; align using normalized image coordinates. Do not introduce contour lines in the final photograph. Do not copy guide colors or grayscale into the output. Use guides to preserve silhouettes, foreground occlusion, exact image-edge intersections, projected positions and scale. Preserve every clipped twig, leaf and branch even if its parent tree is outside the frame. Do not expand, remove or reposition edge foliage. Never invent visible objects from off-screen scene metadata. Improve only photographic texture and lighting. Return the same aspect ratio and framing. Guides are advisory, not output images.':'';
- const prompt=((measuredPlan||p.cameraOrbit?.mode==='point-v1')?basePrompt:basePrompt+'\n\n'+optics)+(precision?'\n\n'+precisionPrompt:'');
+ const prompt=((measuredPlan||studioR4||p.cameraOrbit?.mode==='point-v1')?basePrompt:basePrompt+'\n\n'+optics)+(precision?'\n\n'+precisionPrompt:'');
  const selectedModel=needsLandscape?landscapeModel:needsPlan?PLAN_IMAGE_MODEL:MODEL;
  const outputResolution=p.outputResolution,outputAspect=p.outputAspect;
  if(outputResolution!==undefined&&!['1K','2K','4K'].includes(outputResolution))fail('Недопустимое разрешение.',400,'invalid_resolution');
@@ -679,6 +682,12 @@ const server=http.createServer(async(req,res)=>{
  if(req.url==='/api/plan/status'&&req.method==='GET')return json(res,200,visionStatus());
  if(req.url==='/api/plan/recognize')return planVision(req,res);
  if(req.url==='/api/composition/rank')return compositionVision(req,res);
+ if(req.method==='GET'&&req.url?.startsWith('/api/photo-studio-r4/jobs/')){
+  if(!sameOrigin(req))return json(res,403,{error:'Недопустимый источник запроса.'});
+  const key=req.url.match(/^\/api\/photo-studio-r4\/jobs\/(studio-r4-[a-f0-9-]{36})$/)?.[1];
+  const job=key&&renderJobs.getByKey(key);
+  return json(res,job?200:404,job||{error:'Задание не найдено или срок хранения истёк.',code:'job_not_found'});
+ }
  if(req.url==='/api/render/jobs'&&req.method==='POST')return proxyRender(req,res,{queued:true});
  if(req.url?.startsWith('/api/render/jobs/')&&req.method==='GET')return getRenderJob(req,res);
  if(req.url==='/api/render'&&req.method==='POST')return proxyRender(req,res);

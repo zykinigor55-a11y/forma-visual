@@ -82,6 +82,7 @@ export function createRenderJobQueue({
   return view(job);
  }
  function get(id){prune();return view(jobs.get(id))}
+ function getByKey(key){prune();return view(jobs.get(keys.get(key)))}
  function result(id){
   prune();const j=jobs.get(id);
   if(!j)return null;
@@ -96,5 +97,5 @@ export function createRenderJobQueue({
   return new Promise(resolve=>{const previous=j.resolve;j.resolve=job=>{previous?.(job);resolve(job)}});
  }
  function stats(){prune();return {running:running?1:0,waiting:waiting.length,maxWaiting,oldestWaitSeconds:waiting.length?Math.round((now()-waiting[0].createdAt)/1000):0};}
- return {enqueue,get,result,wait,stats};
+ return {enqueue,get,getByKey,result,wait,stats};
 }
