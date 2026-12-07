@@ -53,7 +53,7 @@ for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const u=(k+.5)/W,v=(j+.5)/H,wa=((
 return {chart,W,H,points,valid,out,n,uv};}
 
 
-function prepare({triangles,charts,windows,fixtures,ppm,samples},progress){
+function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=triangles.length/12,objectBounds=null},progress){
  const root=makeBVH(triangles);
  if(!root)throw Error('Нет геометрии');
  const grids=charts.map(c=>raster(c,ppm)),patches=[];
@@ -65,6 +65,26 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples},progress){
    patches.push({p:add(Array.from(g.points.slice(k*3,k*3+3)),g.n,.012),n:g.n,floor:g.chart.side==='floor'});
   }
   if(!g.ids.some(id=>id>=0))throw Error('Пустая карта: '+g.chart.side);
+ }
+ // Furniture surfels are sampled from actual triangles, not bounding boxes.
+ // They enter the same radiosity graph as room charts, so furniture can return colored light.
+ const chartPatchCount=patches.length,cell=ppm<=5?.26:.20,candidates=new Map(),objectGrid=new Map();
+ const coord=p=>p.map(v=>Math.floor(v/cell)),cellKey=p=>p.join(',');
+ const keep=(p,n)=>{
+  if(objectBounds&&(p[0]<objectBounds[0]||p[2]<objectBounds[1]||p[0]>objectBounds[2]||p[2]>objectBounds[3]||p[1]<-.03||p[1]>objectBounds[4]+.08))return;
+  const k=cellKey(coord(p))+'|'+n.map(v=>Math.round(v*1.5)).join(',');
+  if(!candidates.has(k))candidates.set(k,{p:add(p,n,.008),n,object:true});
+ };
+ for(let i=Math.max(0,objectStart*12);i+11<triangles.length;i+=12){
+  const a=Array.from(triangles.slice(i,i+3)),b=Array.from(triangles.slice(i+3,i+6)),c=Array.from(triangles.slice(i+6,i+9)),ab=sub(b,a),ac=sub(c,a),cr=cross(ab,ac),area=Math.hypot(...cr)*.5;
+  if(area<1e-8)continue;
+  const n=unit(cr),div=Math.max(1,Math.min(16,Math.ceil(Math.max(Math.hypot(...ab),Math.hypot(...ac),Math.hypot(...sub(c,b)))/cell)));
+  for(let j=0;j<div;j++)for(let k=0;k<div-j;k++)keep(add(add(a,ab,(j+1/3)/div),ac,(k+1/3)/div),n);
+ }
+ const cap=ppm<=5?800:1600,list=Array.from(candidates.values()),stride=Math.max(1,list.length/cap);
+ for(let i=0;i<list.length;i+=stride){
+  const q=list[Math.floor(i)],id=patches.length,k=cellKey(coord(q.p));
+  patches.push(q);if(!objectGrid.has(k))objectGrid.set(k,[]);objectGrid.get(k).push(id);
  }
  const aperture=(p,d)=>{
   const transmission=windowTransmission(p,d,windows);
@@ -102,6 +122,18 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples},progress){
     if(Math.abs(dx*n[0]+dy*n[1]+dz*n[2])>.055)continue;
     const distance=dx*dx+dy*dy+dz*dz;
     if(distance<best){found=id;best=distance}
+   }
+  }
+  if(objectGrid.size){
+   const cell0=coord(p);
+   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+    const ids=objectGrid.get(cellKey([cell0[0]+x,cell0[1]+y,cell0[2]+z]));if(!ids)continue;
+    for(const id of ids){
+     const q=patches[id];if(dot(q.n,n)<.70)continue;
+     const delta=sub(q.p,p),dist=dot(delta,delta);
+     if(Math.abs(dot(delta,n))>.085||dist>=best)continue;
+     found=id;best=dist;
+    }
    }
   }
   return found;
@@ -156,7 +188,7 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples},progress){
   }
   return {...h,energy,nearAO};
  });
- return {grids,patches,aperture,fine,triangles:triangles.length/12};
+ return {grids,patches,aperture,fine,objectPatches:patches.length-chartPatchCount,triangles:triangles.length/12};
 }
 function rgbSeed(patches,fn){const a=new Float32Array(patches.length*3);for(let i=0;i<patches.length;i++){const e=fn(patches[i]);a[i*3]=a[i*3+1]=a[i*3+2]=e}return a}
 function transportRGB(patches,seed,bounces){
@@ -211,6 +243,6 @@ self.onmessage=({data:m})=>{
    for(let pass=0;pass<4;pass++){const filled=ok.slice();for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const p=y*FW+x;if(filled[p])continue;const q=[x>0?p-1:-1,x<FW-1?p+1:-1,y>0?p-FW:-1,y<FH-1?p+FW:-1].find(j=>j>=0&&filled[j]);if(q===undefined)continue;for(const map of [FS,FU,FL,FD])map.set(map.subarray(q*4,q*4+4),p*4);ok[p]=1}}
    self.postMessage({id,key:chart.key,side:chart.side,rect:chart.rect,normal:chart.normal,width:FW,height:FH,data:FS,sun:FU,lamp:FL,dir:FD},[FS.buffer,FU.buffer,FL.buffer,FD.buffer]);
   }
-  self.postMessage({id,done:true,bounces,reused,triangles:scene.triangles,patches:patches.length,ms:performance.now()-start});
+  self.postMessage({id,done:true,bounces,reused,triangles:scene.triangles,patches:patches.length,objectPatches:scene.objectPatches,ms:performance.now()-start});
  }catch(error){scene=null;self.postMessage({id,error:String(error)})}
 };
