@@ -159,7 +159,7 @@ async function photoMaps(id){
  // Neutralize source red/blue hue, retain measured lightness variations; use the user-selected tint.
  const ctx=color.getContext('2d'),im=ctx.getImageData(0,0,color.width,color.height),a=im.data;let mean=0;
  for(let i=0;i<a.length;i+=4)mean+=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];mean/=a.length/4;
- for(let i=0;i<a.length;i+=4){const y=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2],v=Math.max(115,Math.min(255,216+(y-mean)*.7));a[i]=a[i+1]=a[i+2]=v}ctx.putImageData(im,0,0);
+ for(let i=0;i<a.length;i+=4){const y=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2],v=Math.max(115,Math.min(255,216+(y-mean)*(id==='velvet'?.35:.7)));a[i]=a[i+1]=a[i+2]=v}ctx.putImageData(im,0,0);
  return {color,normal,rough,photo:true,asset};})();
  photoCache.set(id,task);try{return await task}catch(e){photoCache.delete(id);console.warn('FORMA photographic PBR unavailable',e);return null}
 }
@@ -179,7 +179,7 @@ async function apply(T,model,raw,get){
  let d=uvDensity(mesh,i),uvRepaired=false;if((!d||part==='franco/franco-04.glb')&&window.FormaSofaUVRepair&&!mesh.userData.formaUVRepair){const repair=window.FormaSofaUVRepair.repair(mesh,T,i);if(repair){const old=mesh.geometry,oldDensity=d;mesh.geometry=repair.geometry;d=uvDensity(mesh,i);if(!d){mesh.geometry=old;repair.geometry.dispose();d=oldDensity}else{repaired++;uvRepaired=true;mesh.userData.formaUVRepair={charts:repair.charts,retained:repair.retained,rebuilt:repair.rebuilt};}}}if(!d){skipped++;colorOnly++;}
  // Use one WebGL shader path for every upholstery, including leather, to avoid optional sheen shader variants on mobile GPUs.
  const opts={name:original.name+' · FORMA '+p[0],color:c.color,metalness:0,roughness:maps.photo?1:p[1],side:original.side,opacity:original.opacity,transparent:original.transparent,dithering:true};
- const m=c.id==='velvet'||c.id==='chenille'||c.id==='linen'?new T.MeshPhysicalMaterial({...opts,sheen:c.id==='velvet'?.78:.40,sheenColor:new T.Color(c.color).lerp(new T.Color(0xffffff),.35),sheenRoughness:c.id==='velvet'?.82:.95}):new T.MeshStandardMaterial(opts);m.userData.formaFabricId=c.id;m.userData.interiorLightingSurface=true;
+ const m=c.id==='velvet'||c.id==='chenille'||c.id==='linen'?new T.MeshPhysicalMaterial({...opts,sheen:c.id==='velvet'?.53:.40,sheenColor:new T.Color(c.color).lerp(new T.Color(0xffffff),.35),sheenRoughness:c.id==='velvet'?.88:.95}):new T.MeshStandardMaterial(opts);m.userData.formaFabricId=c.id;m.userData.interiorLightingSurface=true;
  // Fine material-space nap independent of legacy UV charts; no geometry changes.
  if(c.id==='velvet'||c.id==='chenille'||c.id==='linen'){
  m.onBeforeCompile=shader=>{
@@ -195,7 +195,7 @@ async function apply(T,model,raw,get){
  };m.customProgramCacheKey=()=> 'forma-cloth-nap-v1';
  }
  if(d){m.map=texture(maps.color,d,true);if(maps.rough)m.roughnessMap=texture(maps.rough,d,false);
- if(maps.normal){m.normalMap=texture(maps.normal,d,false);m.normalScale.set(c.id==='velvet'?.36:.48,c.id==='velvet'?.36:.48)}else if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=.001}}
+ if(maps.normal){m.normalMap=texture(maps.normal,d,false);m.normalScale.set(c.id==='velvet'?.26:.48,c.id==='velvet'?.26:.48)}else if(maps.height){m.bumpMap=texture(maps.height,d,false);m.bumpScale=.001}}
  // Never retain an old upholstery normal map: it can override the new bump map and keep the leather appearance.
  materials[i]=m;applied++;
  }
