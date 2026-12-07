@@ -44,6 +44,17 @@ export function interpret(prompt,previous={}){
  if(has(/матов/))v.roughness=.9;if(has(/полир|глянц|лак/))v.roughness=.22;if(has(/масл|сатин/))v.roughness=has(/матов/)? .82:.64;
  if(has(/патин|окисл|состар/))v.patina=55;if(has(/без прожил/))v.veins=0;else if(has(/прожил/))v.veins=75;
  if(has(/однород|спокой|нейтрал/))v.variation=15;else if(has(/неоднород|пестр|пёстр/))v.variation=65;
+ if(family==='stone'){
+  v.stoneType=has(/травертин/)?'travertine':has(/гранит/)?'granite':has(/сланец|базальт/)?'slate':has(/известняк/)?'limestone':has(/оникс/)?'onyx':'marble';
+  if(has(/каррар|calacatta|калакат/))v.color='#e7e4dd';
+  if(has(/эмперадор|empera/))v.color='#776455';
+  if(has(/неро|nero/))v.color='#333335';
+  if(v.stoneType==='travertine'){if(!has(/#[0-9a-f]{6}|темн|светл|бел|сер|беж/))v.color='#c6b49b';v.relief=has(/полир/)?12:54;v.roughness=has(/полир/)? .27:.79}
+  if(v.stoneType==='granite'){v.grain=68;v.relief=has(/полир/)?10:42;v.roughness=has(/полир/)? .23:.75}
+  if(v.stoneType==='slate'){v.relief=65;v.roughness=.88;v.grain=42}
+  if(v.stoneType==='limestone'){v.relief=35;v.roughness=.85;v.veins=8}
+  if(v.stoneType==='marble'||v.stoneType==='onyx'){v.relief=has(/матов/)?24:9;v.roughness=has(/матов/)? .66:.28}
+ }
  if(family==='textile'){
   v.weave=has(/рогож|гобелен|жаккард/)?'basket':has(/плюш|шенилл/)?'plush':has(/бархат|велюр|замш/)?'velvet':has(/тюл|вуал/)?'sheer':has(/букле/)?'boucle':'linen';
   v.grain=v.weave==='basket'?38:v.weave==='sheer'?80:v.grain;
@@ -71,8 +82,22 @@ export function generate(cfg,size=512){
    const freq=Math.round(30+g*90),wave=.5+.5*Math.sin(TAU*(v*freq+warp*freq)),fib=noise(u,v,6,Math.round(90+g*130),s+1),pores=noise(u,v,23,Math.round(100+g*150),s+4),pore=Math.pow(1-pores,8);
    h=.52+(.5-wave)*.06+(fib-.5)*.16-pore*.22-core*.1;t=(wave-.5)*.10+(fib-.5)*.17+(low-.5)*.18-pore*.13-core*.24;q+=pore*.16+(fib-.5)*.13;oc=1-pore*.16;
   }else if(cfg.family==='stone'){
-   const warp=noise(u,v,5,5,s+8)*.9+noise(u,v,13,13,s+13)*.22,z=Math.abs(Math.sin(TAU*(u*3+v*2+warp))),vein=Math.exp(-z*11)*ve;
-   h=.5+(low-.5)*.15+(fine-.5)*.12-vein*.08;t=(low-.5)*.22+(fine-.5)*.09-vein*.34;q+=vein*.15;oc=1-vein*.08;
+   const kind=cfg.stoneType||'marble';
+   if(kind==='travertine'){
+    const layer=Math.sin(TAU*(v*7+noise(u,v,3,9,s+8)*.6)), pores=noise(u,v,Math.round(45+g*60),Math.round(80+g*85),s+23), pit=Math.pow(1-pores,7);
+    h=.52+layer*.045+(fine-.5)*.075-pit*.65;t=layer*.085+(low-.5)*.19-pit*.38;q+=pit*.28;oc=1-pit*.64;
+   }else if(kind==='granite'){
+    const a=noise(u,v,Math.round(35+g*100),Math.round(35+g*100),s+24),b=noise(u,v,Math.round(55+g*100),Math.round(55+g*100),s+54);
+    const fleck=a>.64?.42:a<.35?-.50:0;h=.5+fleck*.16+(b-.5)*.17;t=fleck*.66+(b-.5)*.22+(low-.5)*.10;q+=Math.abs(fleck)*.14;oc=1-Math.max(0,-fleck)*.15;
+   }else if(kind==='slate'){
+    const plane=noise(u,v,9,13,s+41),step=Math.floor(plane*7)/7,cleft=noise(u,v,25,35,s+87);
+    h=.5+(step-.5)*.55+(cleft-.5)*.14;t=(step-.5)*.4+(fine-.5)*.12;q+=(cleft-.5)*.15;oc=.82+plane*.18;
+   }else if(kind==='limestone'){
+    const pit=Math.pow(1-fine,5);h=.5+(low-.5)*.12+(fine-.5)*.18-pit*.36;t=(low-.5)*.17+(fine-.5)*.08-pit*.16;q+=pit*.2;oc=1-pit*.38;
+   }else{
+    const warp=noise(u,v,4,5,s+8)*1.05+noise(u,v,11,13,s+13)*.28, phase=TAU*(u*2+v*1+warp),z=Math.abs(Math.sin(phase)),z2=Math.abs(Math.sin(phase*2+noise(u,v,9,9,s+91)*.9)), vein=(Math.exp(-z*20)*.85+Math.exp(-z2*34)*.15)*ve,cloud=Math.exp(-z*3)*ve;
+    h=.5+(low-.5)*.045+(fine-.5)*.035-vein*.025;t=(low-.5)*.16+(fine-.5)*.045-vein*.60-cloud*.10;q+=vein*.10;oc=1-vein*.025;
+   }
   }else if(cfg.family==='plaster'){
    const p=Math.pow(1-fine,6);h=.5+(low-.5)*.14+(fine-.5)*.26-p*.26;t=(low-.5)*.18+(fine-.5)*.08-p*.12;q+=p*.11;oc=1-p*.25;
   }else if(cfg.family==='metal'){
