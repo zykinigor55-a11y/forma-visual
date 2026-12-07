@@ -26,7 +26,7 @@ async function draw(id){
  function add(geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);scene.add(m);resources.add(geo);resources.add(mat);m.castShadow=true;m.receiveShadow=true;return m}
  function matte(c){return new T.MeshStandardMaterial({color:c,roughness:.83})}
  const floor=add(new T.PlaneGeometry(35,35),matte(glass?'#363c40':'#d4d0c8'),0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
- if(!glass)add(new T.BoxGeometry(1.82,.095,1.08),matte('#b7afa1'),0,.05,0);
+ // Close-up samples do not need a distracting display pedestal.
  const hemi=new T.HemisphereLight('#fafcff','#a99e89',.65);scene.add(hemi);
  const light=new T.DirectionalLight('#fff8ee',2.25);light.position.set(-3,4,3);light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.left=-2.5;light.shadow.camera.right=2.5;light.shadow.camera.top=2.5;light.shadow.camera.bottom=-2.5;light.shadow.bias=-.0004;scene.add(light);
  const fill=new T.DirectionalLight('#e3efff',.55);fill.position.set(2,2,-2);scene.add(fill);
@@ -50,11 +50,17 @@ async function draw(id){
  const sample=add(new T.BoxGeometry(1.65,1.36,displayThickness),m,0,.76,.10);
  sample.material=[edge,edge,edge,edge,m,m];sample.rotation.y=-.26;sample.rotation.z=-.075;sample.castShadow=false;sample.receiveShadow=false;
  }else if(metal){
- const sample=add(new RoundedBoxGeometry(1.48,.96,.16,5,.075),m,-.15,.62,.05);sample.rotation.y=-.16;sample.rotation.x=-.10;
- const knob=add(new T.SphereGeometry(.27,40,24),m,.58,.37,.38);
+ // Large curved metallic coupon: highlight rolls over a bevel into the face.
+ scene.background.set('#34393e');floor.material.color.set('#383d42');scene.environment=glassEnv.texture;scene.environmentIntensity=1.12;
+ camera.position.set(1.03,1.45,2.58);camera.fov=33;camera.lookAt(0,.77,0);camera.updateProjectionMatrix();
+ renderer.toneMappingExposure=.96;hemi.intensity=.26;light.intensity=1.35;fill.intensity=.35;
+ const sample=add(new RoundedBoxGeometry(1.80,1.28,.20,5,.093),m,0,.78,.05);sample.rotation.y=-.25;sample.rotation.x=-.10;sample.rotation.z=-.055;
  }else{
- const sample=add(new T.BoxGeometry(1.65,1.02,.065,1,1,1),m,0,.65,.04);
- sample.rotation.y=-.10;sample.rotation.x=-.10;
+ // Neutral daylight grazing along the grain; the colour texture remains unmodified.
+ scene.background.set('#b8b7b1');floor.material.color.set('#999894');scene.environmentIntensity=.48;
+ camera.position.set(.96,1.42,2.55);camera.fov=34;camera.lookAt(0,.76,0);camera.updateProjectionMatrix();
+ renderer.toneMappingExposure=.82;hemi.color.set('#f4f5f6');hemi.groundColor.set('#aaa8a2');hemi.intensity=.45;light.color.set('#ffffff');light.position.set(-3,2.1,1.2);light.intensity=1.45;fill.color.set('#f3f5f7');fill.intensity=.32;
+ const sample=add(new RoundedBoxGeometry(1.77,1.25,.085,3,.025),m,0,.77,.04);sample.rotation.y=-.18;sample.rotation.x=-.075;sample.rotation.z=-.045;
  }
  renderer.render(scene,camera);return renderer.domElement.toDataURL('image/webp',.88);
  }finally{renderer.toneMappingExposure=1.03;for(const r of resources)r.dispose();light.shadow.map?.dispose();scene.clear()}
