@@ -27,7 +27,7 @@ export function normalize(p={}){
 }
 export function layout(p={}){
  const q=normalize(p), span=q.width+2*q.sideOverlap, back=.36, front=back-q.nicheWidth;
- const top=q.mount==='niche'?q.height+q.nicheDepth-.045:q.height-q.rodDrop;
+ const top=q.mount==='niche'?q.height+q.nicheDepth-.045:q.height-(q.mount==='rail'?.06:q.rodDrop);
  return {q,span,back,front,top,sheerZ:q.mount==='niche'?back-.15:.16,linenZ:q.mount==='niche'?front+.18:-.16,
   opening:q.mount==='niche'?{width:span+.12,depth:q.nicheWidth,height:q.nicheDepth,centerZ:(front+back)/2,ceilingY:q.height}:null};
 }
@@ -107,6 +107,7 @@ export async function createCurtains(THREE,loader,baseUrl,params={},hooks={}){
   if(disposed)throw Error('Disposed');
   if(next.lod!==undefined&&normalize({...state,...next}).lod!==state.lod)throw Error('Load a new instance to change LOD');
   if(next.drapeOpen!==undefined){next={...next,drapeLeftOpen:next.drapeLeftOpen??next.drapeOpen,drapeRightOpen:next.drapeRightOpen??next.drapeOpen};}
+  if(next.system!==undefined&&next.blinds===undefined)next={...next,blinds:next.system==='blinds'||next.system==='bothBlinds'};
   state=normalize({...state,...next});const {q,span,back,front,top,sheerZ,linenZ,opening}=layout(state);
   const openingKey=opening?JSON.stringify(opening):null;
   if(openingKey!==root.userData.openingKey){
