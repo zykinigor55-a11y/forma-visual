@@ -166,7 +166,9 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
    const edge=Math.max(0,Math.min(1,(cone-f.outer)/Math.max(.001,f.inner-f.outer)));
    if(!cos||!edge||ray(root,p,dir,dist-.08))continue;
    const limit=Math.max(0,1-(dist/f.distance)**4);
-   power+=f.intensity*cos*edge*edge*(3-2*edge)*limit*limit/Math.max(.04,dist*dist);
+   let profile=1;
+   if(f.iesRadial?.length&&f.direction){const theta=Math.acos(Math.max(-1,Math.min(1,cone)))*180/Math.PI,k=Math.min(f.iesRadial.length-1,theta),lo=Math.floor(k),hi=Math.min(f.iesRadial.length-1,lo+1);profile=f.iesRadial[lo]*(1-k+lo)+f.iesRadial[hi]*(k-lo);}
+   power+=f.intensity*cos*edge*edge*(3-2*edge)*profile*limit*limit/Math.max(.04,dist*dist);
   }
   return power;
  }
