@@ -111,8 +111,20 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
   focus(o,r);
  }
  inp.onchange=async()=>{try{const f=inp.files?.[0];if(!f)return;const bytes=await f.arrayBuffer();await load(bytes.slice(0));remembered=bytes;try{await storeAsset(bytes);}catch(e){console.warn('Local model cache unavailable',e);}}catch(e){info.textContent='Ошибка: '+e.message;}};
+ // Optional local launch document passes the user's own GLB directly to this
+ // frame. The asset never needs to be published in the repository.
+ const bridge=new URLSearchParams(location.hash.slice(1)).get('curtain006');
+ let bridgeBusy=false;
+ const receive=async e=>{
+  if(!bridge||e.source!==window.parent||e.data?.type!=='forma-curtain006-asset'||e.data?.nonce!==bridge||!(e.data.buffer instanceof ArrayBuffer)||e.data.buffer.byteLength>16000000||bridgeBusy||!active()||disposed)return;
+  bridgeBusy=true;
+  try{const data=e.data.buffer;await load(data.slice(0));remembered=data;try{await storeAsset(data);}catch{}window.parent.postMessage({type:'forma-curtain006-loaded',nonce:bridge},'*');}
+  catch(err){info.textContent='Ошибка оригинальной модели: '+err.message;window.parent.postMessage({type:'forma-curtain006-error',nonce:bridge,message:err.message},'*');}
+  finally{window.removeEventListener('message',receive);}
+ };
+ if(bridge&&window.parent!==window){window.addEventListener('message',receive);window.parent.postMessage({type:'forma-curtain006-ready',nonce:bridge},'*');}
  focus(o,r);
- if(remembered)load(remembered.slice(0)).catch(e=>info.textContent=e.message);
- else cachedAsset().then(data=>{if(data&&active()&&!disposed){remembered=data;return load(data.slice(0));}}).catch(e=>console.warn('Curtain cache',e));
- return ()=>{disposed=true;if(pending)cancelAnimationFrame(pending);panel.remove();};
+ if(remembered&&!bridge)load(remembered.slice(0)).catch(e=>info.textContent=e.message);
+ else if(!bridge)cachedAsset().then(data=>{if(data&&active()&&!disposed){remembered=data;return load(data.slice(0));}}).catch(e=>console.warn('Curtain cache',e));
+ return ()=>{disposed=true;window.removeEventListener('message',receive);if(pending)cancelAnimationFrame(pending);panel.remove();};
 }
