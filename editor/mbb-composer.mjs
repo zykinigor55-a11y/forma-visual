@@ -78,7 +78,7 @@ async function add(a){
   let tris=0;node.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3}});
   if(tris>32000){dispose(node);throw Error('Превышен лимит полигонов')}
   node.position.set(-c.x,-b.min.y,-c.z);const pivot=new T.Group();pivot.add(node);group.add(pivot);
-  const entry={...a,triangles:tris,uid:++serial,node:pivot,angle:0};Object.assign(entry,snapPosition(selected||items.at(-1),entry,$('snap').value));items.push(entry);apply(entry);select(entry);fit();
+  const isFranco=manifest?.collection==='franco',anchor=selected||items.at(-1),side=$('snap').value;const entry={...a,...(isFranco?{width:d.x,depth:d.z,height:d.y}:{}),triangles:tris,uid:++serial,node:pivot,angle:0};Object.assign(entry,snapPosition(anchor,entry,side,isFranco?-.001:.002));if(isFranco&&anchor&&(side==='left'||side==='right')&&Math.abs(anchor.angle%360)<.01)entry.z=anchor.z+(entry.depth-anchor.depth)/2;items.push(entry);apply(entry);select(entry);fit();
  }catch(err){status('Ошибка секции: '+err.message)}finally{loading=false;$('save').disabled=$('download').disabled=!items.length||items.reduce((n,a)=>n+a.triangles,0)>180000;$('capture').disabled=!items.length}
 }
 for(const k of ['x','z','rotation'])$(k).onchange=()=>{if(!selected)return;const value=Number($(k).value);if(!Number.isFinite(value))return;if(k==='rotation')selected.angle=value;else selected[k]=value/1000;apply(selected)};
