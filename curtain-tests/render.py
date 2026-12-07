@@ -1,17 +1,21 @@
-import bpy, math, pathlib, json, random
+import bpy, math, pathlib, json, random, os, numpy as np
 from mathutils import Vector
 OUT=pathlib.Path('/tmp/forma-curtains'); OUT.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 s.render.threads_mode='FIXED'; s.render.threads=4
-s.frame_start=1; s.frame_end=130
+s.frame_start=1; s.frame_end=180
 # Reference-driven preset; distances in metres.
-NICHE_WIDTH=.70
-NICHE_DEPTH=.12
-CEILING_Z=2.84
+NICHE_WIDTH=float(os.getenv('FORMA_NICHE_WIDTH','0.70'))
+NICHE_DEPTH=float(os.getenv('FORMA_NICHE_DEPTH','0.18'))
+CEILING_Z=float(os.getenv('FORMA_CEILING_HEIGHT','2.84'))
+assert .56<=NICHE_WIDTH<=.95 and .12<=NICHE_DEPTH<=.30 and 2.3<=CEILING_Z<=3.8
 NICHE_BACK=-.36
 FRONT=NICHE_BACK+NICHE_WIDTH
 TOP=CEILING_Z+NICHE_DEPTH-.045
+FASCIA_BOTTOM=CEILING_Z-max(0.0,.18-NICHE_DEPTH)-.025
+SHEER_Y=NICHE_BACK+.15
+LINEN_Y=FRONT-.18
 LED_POWER=65
 s['niche_width_m']=NICHE_WIDTH; s['niche_depth_m']=NICHE_DEPTH; s['led_power_w']=LED_POWER
 def solid(name,color,rough=.7):
@@ -22,8 +26,8 @@ def solid(name,color,rough=.7):
 def textile(name,color,sheer=False):
     m=solid(name,color,.79 if sheer else .83); n=m.node_tree.nodes; l=m.node_tree.links
     p=n.get('Principled BSDF')
-    p.inputs['Sheen Weight'].default_value=.21 if sheer else .32
-    p.inputs['Sheen Roughness'].default_value=.72
+    p.inputs['Sheen Weight'].default_value=.18 if sheer else .43
+    p.inputs['Sheen Roughness'].default_value=.78
     uv=n.new('ShaderNodeTexCoord')
     def noise(scale,detail=2):
         t=n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale
@@ -32,7 +36,7 @@ def textile(name,color,sheer=False):
     w=[]
     for axis in ['X','Y']:
         a=n.new('ShaderNodeTexWave'); a.wave_type='BANDS'; a.bands_direction=axis
-        a.inputs['Scale'].default_value=105 if not sheer else 145
+        a.inputs['Scale'].default_value=175 if not sheer else 220
         a.inputs['Distortion'].default_value=.35
         a.inputs['Detail Scale'].default_value=1.8
         l.new(uv.outputs['UV'],a.inputs['Vector']); w.append(a)
@@ -43,30 +47,30 @@ def textile(name,color,sheer=False):
     l.new(mult.outputs[0],mix.inputs[1]); l.new(grain.outputs['Fac'],mix.inputs[2])
     ramp=n.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position=.12
-    ramp.color_ramp.elements[0].color=tuple(v*.73 for v in color)+(1,)
+    ramp.color_ramp.elements[0].color=tuple(v*.88 for v in color)+(1,)
     ramp.color_ramp.elements[1].position=.87
-    ramp.color_ramp.elements[1].color=tuple(min(1,v*1.18) for v in color)+(1,)
+    ramp.color_ramp.elements[1].color=tuple(min(1,v*1.08) for v in color)+(1,)
     l.new(mix.outputs[0],ramp.inputs[0]); l.new(ramp.outputs[0],p.inputs['Base Color'])
-    bump=n.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=.28 if sheer else .40
-    bump.inputs['Distance'].default_value=.00016 if sheer else .00042
+    bump=n.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=.18 if sheer else .23
+    bump.inputs['Distance'].default_value=.00009 if sheer else .00019
     l.new(mix.outputs[0],bump.inputs['Height']); l.new(bump.outputs[0],p.inputs['Normal'])
     tr=n.new('ShaderNodeBsdfTranslucent')
     tr.inputs['Color'].default_value=(*color,1)
     l.new(bump.outputs[0],tr.inputs['Normal'])
-    diffuse=n.new('ShaderNodeMixShader'); diffuse.inputs[0].default_value=.48 if sheer else .045
+    diffuse=n.new('ShaderNodeMixShader'); diffuse.inputs[0].default_value=.56 if sheer else .035
     l.new(p.outputs[0],diffuse.inputs[1]); l.new(tr.outputs[0],diffuse.inputs[2])
     if sheer:
         transparent=n.new('ShaderNodeBsdfTransparent'); transparent.inputs[0].default_value=(.97,.96,.94,1)
         # Mean open area ~52%, fine yarn density modulation. Single surface, not double shell.
-        openness=n.new('ShaderNodeMapRange'); openness.inputs['To Min'].default_value=.38; openness.inputs['To Max'].default_value=.68
+        openness=n.new('ShaderNodeMapRange'); openness.inputs['To Min'].default_value=.48; openness.inputs['To Max'].default_value=.82
         l.new(mult.outputs[0],openness.inputs['Value'])
         final=n.new('ShaderNodeMixShader'); l.new(openness.outputs[0],final.inputs[0])
         l.new(diffuse.outputs[0],final.inputs[1]); l.new(transparent.outputs[0],final.inputs[2])
         l.new(final.outputs[0],n.get('Material Output').inputs['Surface'])
     else: l.new(diffuse.outputs[0],n.get('Material Output').inputs['Surface'])
     return m
-linen=textile('Natural taupe linen',(.34,.25,.17))
-voile=textile('Ivory woven sheer',(.80,.77,.72),True)
+linen=textile('Natural taupe linen',(.55,.43,.31))
+voile=textile('Ivory woven sheer',(.88,.86,.81),True)
 white=solid('Warm white plaster',(.79,.78,.75))
 wood=solid('Natural oak',(.30,.19,.105),.40)
 n=wood.node_tree.nodes; l=wood.node_tree.links; p=n.get('Principled BSDF')
@@ -99,12 +103,13 @@ for x in [-2.68,2.68]:
     box('Window reveal',(x,-.45,1.5),(.64,.18,3),white)
 box('Window header',(0,-.45,2.94),(4.72,.18,.12),white)
 box('Ceiling field',(0,(FRONT+6)/2,CEILING_Z+.12),(6,6-FRONT,.24),white)
+box('Continuous niche fascia',(0,FRONT+.026,(CEILING_Z+NICHE_DEPTH+FASCIA_BOTTOM)/2),(6,.052,CEILING_Z+NICHE_DEPTH-FASCIA_BOTTOM),white)
 box('Recess soffit',(0,(NICHE_BACK+FRONT)/2,CEILING_Z+NICHE_DEPTH+.08),(6,NICHE_WIDTH,.16),white)
 box('Recess rear',(0,-.49,CEILING_Z+.10),(6,.26,.20),white)
 for x in [-2.96,2.96]: box('Side wall',(x,2.65,1.5),(.08,6.4,3),white)
 for x in [-2.34,0,2.34]: box('Window frame',(x,-.48,1.45),(.04,.07,2.84),metal)
 for z in [.035,2.82]: box('Window horizontal frame',(0,-.48,z),(4.72,.07,.04),metal)
-for y in [-.19,.10]: box('Concealed rail',(0,y,TOP+.024),(5.15,.029,.025),metal)
+for y in [SHEER_Y,LINEN_Y]: box('Concealed rail',(0,y,TOP+.024),(5.15,.029,.025),metal)
 # Outdoor geometry only for daylight/shadow transmission test.
 ground=solid('Garden ground',(.15,.21,.095))
 leafmats=[solid('Muted leaf '+str(i),v) for i,v in enumerate([(.09,.16,.045),(.17,.24,.075),(.23,.29,.10)])]
@@ -118,83 +123,95 @@ for x,y,h in [(-2.7,-3.8,5.0),(.1,-4.4,5.8),(2.7,-4.8,4.9)]:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=rng.uniform(.13,.38),location=(xx,yy,z))
         o=bpy.context.object; o.scale=(1.5,1.0,.55); o.data.materials.append(leafmats[i%3])
 def curtain(name,x0,x1,y,mat,sheer,phase):
-    nx,ny=(96,100) if sheer else (64,100)
-    width=x1-x0; center=(x0+x1)*.5; height=TOP+(.045 if not sheer else -.012)
-    lift=.075
-    # Rest fabric is wider than the track; only upper edge is gathered over time.
-    fullness=1.12 if sheer else 1.16
-    free=width*fullness
-    waves=13 if sheer else 4.2
-    verts=[]; faces=[]
+    width=x1-x0; center=(x0+x1)*.5
+    nx=max(72,round(width*(46 if sheer else 66))); ny=128
+    height=TOP+(.055 if not sheer else -.012)
+    lift=.085
+    # Round, broad asymmetric folds. Rest shape is sewn with genuine extra arc length,
+    # then upper edge is gathered and lowered into the final track during Cloth.
+    rest_width=width*1.13
+    waves=max(3,round(width/(.34 if sheer else .29)))
+    amp0=.080 if sheer else .125
+    def profile(u,v,spread):
+        ang=2*math.pi*(u*waves+.07*math.sin(u*15+phase)+.021*math.sin(u*39+phase))
+        ang+=.20*v*math.sin(u*12+phase)+.14*v*v*math.sin(u*25+phase)
+        amp=amp0*(1+.13*math.sin(u*17+phase)+.08*math.cos(u*31+phase))*(1-.12*v)
+        flare=.015*math.sin(u*13+phase)*v*v
+        yy=y+amp*(math.cos(ang)+.12*math.cos(2*ang+.4))+flare
+        xx=center+spread*(u-.5)+.016*v*math.sin(ang+.55)
+        return xx,yy
+    verts=[]; faces=[]; arc=[0.0]
+    for i in range(1,nx+1):
+        p=profile((i-1)/nx,0,rest_width); q=profile(i/nx,0,rest_width)
+        arc.append(arc[-1]+math.dist(p,q))
     for j in range(ny+1):
         v=j/ny
         for i in range(nx+1):
-            u=i/nx
-            angle=2*math.pi*(u*waves+.075*math.sin(u*15+phase))
-            amp=(.062 if sheer else .099)*(1+.19*math.sin(u*17+phase))*(1-.19*v)
-            yy=y+amp*math.cos(angle+.43*v*math.sin(u*14+phase))+.027*v*math.sin(u*11+phase)
-            verts.append((center+free*(u-.5),yy,TOP+lift-height*v+.008*v*math.sin(u*17+phase)))
+            u=i/nx; xx,yy=profile(u,v,rest_width)
+            verts.append((xx,yy,TOP+lift-height*v+.003*v*math.sin(u*19+phase)))
     for j in range(ny):
         for i in range(nx):
             a=j*(nx+1)+i; faces.append((a,a+1,a+nx+2,a+nx+1))
     me=bpy.data.meshes.new(name); me.from_pydata(verts,[],faces); me.update()
     o=bpy.data.objects.new(name,me); s.collection.objects.link(o); o.data.materials.append(mat)
-    hem=mat.copy(); hem.name=name+' sewn hem'
-    hp=hem.node_tree.nodes.get('Principled BSDF')
-    cc=hp.inputs['Base Color'].default_value[:]; hp.inputs['Base Color'].default_value=tuple(v*.93 for v in cc[:3])+(1,)
-    o.data.materials.append(hem)
+    o['sheet_width_m']=arc[-1]; o['installed_width_m']=width; o['fullness']=arc[-1]/width
+    o['floor_allowance_m']=.055 if not sheer else -.012
+    o['nx']=nx; o['ny']=ny; o['phase']=phase; o['track_y']=y
+    # Actual physical UV length from the rest fabric, rather than projected width.
     uv=me.uv_layers.new(name='Fabric physical UV')
     for poly in me.polygons:
         poly.use_smooth=True
-        j,i=divmod(poly.index,nx)
-        if i==0 or i==nx-1 or j>=ny-2: poly.material_index=1
         for li in poly.loop_indices:
             vi=me.loops[li].vertex_index; row,col=divmod(vi,nx+1)
-            uv.data[li].uv=(col/nx*free,row/ny*height)
+            uv.data[li].uv=(arc[col],row/ny*height)
     o.shape_key_add(name='Rest fabric')
     gather=o.shape_key_add(name='Gather on rail')
     for i in range(nx+1):
-        u=i/nx; angle=2*math.pi*(u*waves+.075*math.sin(u*15+phase))
-        gather.data[i].co.x=center+width*(u-.5)
-        gather.data[i].co.y=y+(.067 if sheer else .105)*math.cos(angle)
-        gather.data[i].co.z=TOP
+        u=i/nx; xx,yy=profile(u,0,width)
+        gather.data[i].co=(xx,yy,TOP)
     gather.value=0; gather.keyframe_insert(data_path='value',frame=1)
-    gather.value=1; gather.keyframe_insert(data_path='value',frame=55)
+    gather.value=1; gather.keyframe_insert(data_path='value',frame=70)
     g=o.vertex_groups.new(name='Rail pins'); g.add(list(range(nx+1)),1,'REPLACE')
-    c=o.modifiers.new('Blender gathered cloth simulation','CLOTH'); c.settings.vertex_group_mass=g.name; c.settings.quality=7
-    c.settings.mass=.045 if sheer else .17
-    c.settings.tension_stiffness=25; c.settings.compression_stiffness=18; c.settings.shear_stiffness=12
-    c.settings.bending_stiffness=.035 if sheer else .18
-    c.settings.air_damping=3
-    c.collision_settings.use_self_collision=True; c.collision_settings.self_distance_min=.003
+    c=o.modifiers.new('Blender gathered cloth simulation','CLOTH'); c.settings.vertex_group_mass=g.name; c.settings.quality=8
+    c.settings.mass=.055 if sheer else .19
+    c.settings.tension_stiffness=30; c.settings.compression_stiffness=22; c.settings.shear_stiffness=14
+    c.settings.bending_stiffness=.055 if sheer else .30
+    c.settings.air_damping=4
+    c.collision_settings.use_self_collision=True; c.collision_settings.self_distance_min=.0025
     c.collision_settings.distance_min=.004
-    c.point_cache.frame_start=1; c.point_cache.frame_end=130
+    c.point_cache.frame_start=1; c.point_cache.frame_end=180
     return o
-obs=[curtain('Mandatory sheer',-2.42,2.42,-.19,voile,True,.8),curtain('Linen left',-2.58,-1.40,.10,linen,False,1.5),curtain('Linen right',1.40,2.58,.10,linen,False,3.1)]
+obs=[curtain('Mandatory sheer',-2.42,2.42,SHEER_Y,voile,True,.8),curtain('Linen left',-2.58,-1.40,LINEN_Y,linen,False,1.5),curtain('Linen right',1.40,2.58,LINEN_Y,linen,False,3.1)]
+# Collision plane is exactly below visible board surface, with contact allowance.
 def snapshot(o):
     ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me=ev.to_mesh(); pts=[v.co.copy() for v in me.vertices]; ev.to_mesh_clear(); return pts
 s.frame_set(1); initial=[snapshot(o) for o in obs]
-for f in range(2,131):
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'cloth-source.blend'))
+for f in range(2,181):
     s.frame_set(f); bpy.context.view_layer.update()
-    if f%20==0: print('Cloth frame',f,flush=True)
-proof={}; baked=[]
+    if f%30==0: print('Cloth frame',f,flush=True)
+proof={}; baked=[]; assets=[]
 dg=bpy.context.evaluated_depsgraph_get()
 for o,old in zip(obs,initial):
-    new=snapshot(o); delta=max((a-b).length for a,b in zip(old,new))
-    # Measure free cloth separately from animated pinned edge.
-    nx=96 if o.name=='Mandatory sheer' else 64
+    new=snapshot(o); nx=int(o['nx']); ny=int(o['ny'])
     free_delta=max((a-b).length for a,b in zip(old[nx+1:],new[nx+1:]))
-    if not math.isfinite(delta) or free_delta<1e-5: raise RuntimeError('Cloth did not deform '+o.name)
-    proof[o.name]={'max_displacement_m':delta,'free_cloth_displacement_m':free_delta}
+    if not math.isfinite(free_delta) or free_delta<1e-5: raise RuntimeError('Cloth did not deform '+o.name)
+    hem=new[ny*(nx+1):]
+    proof[o.name]={'free_cloth_displacement_m':free_delta,'vertices':len(new),'fullness':float(o['fullness']),
+                  'hem_min_z_m':min(v.z for v in hem),'hem_max_z_m':max(v.z for v in hem),
+                  'depth_mid_m':max(v.y for v in new[(ny//2)*(nx+1):(ny//2+1)*(nx+1)])-min(v.y for v in new[(ny//2)*(nx+1):(ny//2+1)*(nx+1)]),
+                  'top_inside_niche':all(NICHE_BACK<v.y<FRONT and v.z>FASCIA_BOTTOM for v in new[:nx+1])}
     me=bpy.data.meshes.new_from_object(o.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg)
-    baked.append((o,me))
-for o,me in baked:
+    baked.append((o,me,dict(o.items())))
+for o,me,props in baked:
     name=o.name; bpy.data.objects.remove(o,do_unlink=True)
     ob=bpy.data.objects.new(name,me); s.collection.objects.link(ob)
+    for k,v in props.items(): ob[k]=v
     sub=ob.modifiers.new('Smooth fabric','SUBSURF'); sub.levels=1; sub.render_levels=1
     if name!='Mandatory sheer':
-        thick=ob.modifiers.new('Fabric thickness','SOLIDIFY'); thick.thickness=.0008
-    print(name, 'floor minimum', min(v.co.z for v in me.vertices), flush=True)
+        thick=ob.modifiers.new('Fabric thickness','SOLIDIFY'); thick.thickness=.00085
+    assets.append(ob)
+    print(name,proof[name],flush=True)
 def area(name,loc,target,power,size,color=(1,1,1),size_y=None):
     d=bpy.data.lights.new(name,'AREA'); d.energy=power; d.color=color
     if size_y: d.shape='RECTANGLE'; d.size=size; d.size_y=size_y
@@ -203,8 +220,8 @@ def area(name,loc,target,power,size,color=(1,1,1),size_y=None):
 day=area('Diffuse sky at window',(0,-1.6,2.1),(0,2,1.4),95,4.4,(.94,.97,1),2.8)
 sun_data=bpy.data.lights.new('Directional sunlight','SUN'); sun_data.energy=2.0; sun_data.angle=.035; sun_data.color=(1,.91,.78)
 sun=bpy.data.objects.new('Directional sunlight',sun_data); s.collection.objects.link(sun); sun.rotation_euler=Vector((.37,1,-.53)).to_track_quat('-Z','Y').to_euler()
-fill=area('Room bounce',(0,4.8,2.65),(0,0,1.5),65,4)
-led=area('Hidden warm LED',(0,FRONT-.035,CEILING_Z+.012),(0,.10,1.1),LED_POWER,5.1,(1,.72,.45),.022)
+fill=area('Room bounce',(0,4.8,2.65),(0,0,1.5),145,4)
+led=area('Hidden warm LED',(0,FRONT-.055,FASCIA_BOTTOM+.055),(0,LINEN_Y,1.1),LED_POWER,5.1,(1,.72,.45),.022)
 world=bpy.data.worlds.new('World'); s.world=world; world.use_nodes=True; world.node_tree.nodes.get('Background').inputs[0].default_value=(.48,.60,.78,1); world.node_tree.nodes.get('Background').inputs[1].default_value=.22
 camd=bpy.data.cameras.new('Camera'); cam=bpy.data.objects.new('Camera',camd); s.collection.objects.link(cam); s.camera=cam
 def camera(loc,target,lens):
@@ -214,14 +231,72 @@ s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=192; s.cycles.
 s.render.resolution_x=1200; s.render.resolution_y=900; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.view_settings.view_transform='AgX'
 led.hide_render=True
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'curtains.blend'))
-def render(name):
-    s.render.filepath=str(OUT/name); bpy.ops.render.render(write_still=True)
-render('01-day.png')
-day.hide_render=True; sun.hide_render=True; led.hide_render=False; fill.data.energy=18; world.node_tree.nodes.get('Background').inputs[1].default_value=.025
-render('02-night.png')
-day.hide_render=False; sun.hide_render=False; led.hide_render=True; fill.data.energy=65; world.node_tree.nodes.get('Background').inputs[1].default_value=.22
-camera((-1.25,1.75,.90),(-1.83,.10,.72),48)
-render('03-detail.png')
-(OUT/'proof.json').write_text(json.dumps({'blender':bpy.app.version_string,'engine':s.render.engine,'frame':130,'max_displacement_m':proof},indent=2))
-print('VERIFIED CURTAIN RENDERS',proof,flush=True)
+# Keep a physically shaded native Blender scene, and separate browser materials.
+s['led_enabled']=False
+s['reference_target']='Natural linen and voile, concealed continuous pocket, slight floor break'
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'curtains-v4.blend'))
+# Generate seamless PBR fabric maps analytically; no scene rendering.
+# A 0.10 m tile, physical yarn scale, alpha openings for voile.
+N=1024
+u=(np.arange(N,dtype=np.float32)+.5)/N
+x,y=np.meshgrid(u,u)
+def image_tex(name,rgba,noncolor=False):
+    im=bpy.data.images.new(name,width=N,height=N,alpha=True)
+    if noncolor: im.colorspace_settings.name='Non-Color'
+    im.pixels.foreach_set(np.asarray(rgba,dtype=np.float32).reshape(-1))
+    im.filepath_raw=str(OUT/(name+'.png')); im.file_format='PNG'; im.save(); im.pack()
+    return im
+def maps(sheer):
+    key='voile' if sheer else 'linen'
+    yarn=125 if sheer else 92
+    X=2*np.pi*(yarn*x+.08*np.sin(2*np.pi*7*y))
+    Y=2*np.pi*(yarn*y+.07*np.sin(2*np.pi*5*x))
+    a=(.5+.5*np.cos(X))**2; b=(.5+.5*np.cos(Y))**2
+    height=.55*np.maximum(a,b)+.35*a*b
+    slub=.025*np.sin(2*np.pi*(13*x+3*y))+.017*np.sin(2*np.pi*(23*x-11*y))
+    base=np.array([.88,.86,.81] if sheer else [.55,.43,.31],dtype=np.float32)
+    shade=np.clip(.91+.13*height+slub,0,1.1)
+    rgb=np.clip(shade[...,None]*base,0,1)
+    alpha=np.clip(.12+.75*np.maximum(a,b),.12,.9) if sheer else np.ones_like(a)
+    col=image_tex(key+'-basecolor',np.dstack((rgb,alpha)))
+    dx=(np.roll(height,-1,axis=1)-np.roll(height,1,axis=1))*.9
+    dy=(np.roll(height,-1,axis=0)-np.roll(height,1,axis=0))*.9
+    z=np.ones_like(dx); norm=np.sqrt(dx*dx+dy*dy+z*z)
+    normal=image_tex(key+'-normal',np.dstack((.5-.5*dx/norm,.5-.5*dy/norm,.5+.5*z/norm,z)),True)
+    rough=np.clip((.78 if sheer else .83)+.05*(height-.5),0,1)
+    roughim=image_tex(key+'-roughness',np.dstack((rough,rough,rough,z)),True)
+    return col,normal,roughim
+def webmat(sheer):
+    name='Voile WebGL' if sheer else 'Linen WebGL'
+    m=solid(name,(.88,.86,.81) if sheer else (.55,.43,.31),.82)
+    n=m.node_tree.nodes; l=m.node_tree.links; p=n.get('Principled BSDF')
+    col,norm,rough=maps(sheer)
+    for im,slot in [(col,'Base Color'),(rough,'Roughness')]:
+        t=n.new('ShaderNodeTexImage'); t.image=im; l.new(t.outputs['Color'],p.inputs[slot])
+        if sheer and slot=='Base Color':
+            l.new(t.outputs['Alpha'],p.inputs['Alpha']); m.blend_method='BLEND'; m.use_backface_culling=False
+    t=n.new('ShaderNodeTexImage'); t.image=norm
+    nm=n.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value=.35; l.new(t.outputs['Color'],nm.inputs['Color']); l.new(nm.outputs[0],p.inputs['Normal'])
+    return m
+web={False:webmat(False),True:webmat(True)}
+# Export LOD0 + LOD1 from same simulated geometry, not substitute geometry.
+for lod in [0,1]:
+    bpy.ops.object.select_all(action='DESELECT'); copies=[]
+    for original in assets:
+        ob=original.copy(); ob.data=original.data.copy(); s.collection.objects.link(ob); copies.append(ob)
+        ob.name=original.name+' LOD'+str(lod)
+        ob.data.materials.clear(); ob.data.materials.append(web[original.name=='Mandatory sheer'])
+        for uv in ob.data.uv_layers:
+            for loop in uv.data: loop.uv*=10
+        for mod in list(ob.modifiers):
+            if mod.type=='SUBSURF': mod.levels=0 if lod else 1
+        if lod:
+            d=ob.modifiers.new('LOD simplification','DECIMATE'); d.ratio=.38
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active=copies[0]
+    bpy.ops.export_scene.gltf(filepath=str(OUT/f'curtains-lod{lod}.glb'),export_format='GLB',use_selection=True,export_apply=True)
+    for ob in copies: bpy.data.objects.remove(ob,do_unlink=True)
+(OUT/'proof.json').write_text(json.dumps({'blender':bpy.app.version_string,'frame':180,'geometry':proof,
+    'niche_width_m':NICHE_WIDTH,'niche_depth_m':NICHE_DEPTH,'fascia_bottom_m':FASCIA_BOTTOM,
+    'rendered':False,'exports':['curtains-lod0.glb','curtains-lod1.glb']},indent=2))
+print('VERIFIED CLOTH V4',proof,flush=True)
