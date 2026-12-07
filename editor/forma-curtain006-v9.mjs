@@ -27,7 +27,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
  let floorY=0;group.updateMatrixWorld(true);group.traverse(n=>{if(n.isMesh&&n.name==='INTERIOR_VISIBLE_PLANKS'&&n.userData.labRoomKey===r.key){n.geometry.computeBoundingBox();floorY=Math.max(floorY,new T.Box3().setFromObject(n).max.y);}else if(n.isMesh&&n.name==='INTERIOR_FLOOR_TILE'){const b=new T.Box3().setFromObject(n);if(o.x>=b.min.x-.1&&o.x<=b.max.x+.1&&o.z>=b.min.z-.1&&o.z<=b.max.z+.1)floorY=Math.max(floorY,b.max.y);}});
  const ceiling=ceilings?.children.find(n=>n.userData.labRoomKey===r.key),ceilingY=ceiling?.position.y??r.height-.035;
  if(!ceiling)throw Error('Для окна требуется потолок в этой комнате');
- const trackDrop=.012,topY=ceilingY-trackDrop,available=topY-floorY;
+ const trackDrop=.006,topY=ceilingY-trackDrop,available=topY-floorY;
  const sillProjection=o.sillFinish==='none'?0:(o.sillOverhang??.025);
  const left=Math.max(.15,(o.spanLeft??o.width)-.085);
  const right=Math.max(.15,(o.spanRight??o.width)-.085);
@@ -67,9 +67,9 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
   saved=JSON.parse(localStorage.getItem(paramKey)||(isShowcase?localStorage.getItem(oldKey):null)||'{}')||{};
   if(!localStorage.getItem(paramKey)&&saved.nicheWidth===.40)delete saved.nicheWidth;
  }catch{}
- const q={height:available,width:o.width+.36,outerMaterial:'linen',sheerMaterial:'denseVoile',outerColor:'#c8bfb2',sheerColor:'#f4f1eb',outerTint:false,sheerTint:false,outer:true,sheer:true,gap:0,wallOffset:sillProjection+.014,sideOffset:0,sheerWidth:1,sheerOpacity:.88,opening:1,outerWidth:1,outerDepth:1,sheerDepth:1,nicheWidth:.235,nicheDepth:.075,nicheLED:false,ledPower:380,ledKelvin:3000,...saved,...(rememberedByWindow.get(paramKey)||{})};
+ const q={height:available,width:o.width+.36,outerMaterial:'linen',sheerMaterial:'denseVoile',outerColor:'#c8bfb2',sheerColor:'#f4f1eb',outerTint:false,sheerTint:false,outer:true,sheer:true,gap:0,wallOffset:sillProjection+.014,sideOffset:0,sheerWidth:1,sheerOpacity:.88,opening:1,outerWidth:1,outerDepth:1,sheerDepth:1,nicheWidth:.235,nicheDepth:.105,nicheLED:false,ledPower:120,ledKelvin:3000,...saved,...(rememberedByWindow.get(paramKey)||{})};
  q.height=clamp(Number(q.height)||available,1.3,available);if(!FABRICS[q.outerMaterial]||FABRICS[q.outerMaterial].sheer)q.outerMaterial='softLinen';if(!FABRICS[q.sheerMaterial]?.sheer)q.sheerMaterial='voile';q.width=clamp(Number(q.width)||o.width+.36,minWidth,maxWidth);q.sheerOpacity=clamp(Number(q.sheerOpacity)||.94,.25,1);for(const k of ['outerWidth','outerDepth','sheerDepth'])q[k]=clamp(Number(q[k])||1,.65,1.35);
- q.nicheWidth=clamp(Number(q.nicheWidth)||.235,.18,.85);q.nicheDepth=clamp(Number(q.nicheDepth)||.075,.055,.115);q.ledPower=clamp(Number(q.ledPower)||650,100,1500);q.ledKelvin=clamp(Number(q.ledKelvin)||3000,2700,5000);const inputs={};let pending=0,bakeTimer=0,niche=null,nicheKey='',restoreCeiling=null,lightKey='';
+ q.nicheWidth=clamp(Number(q.nicheWidth)||.235,.18,.85);q.nicheDepth=clamp(Number(q.nicheDepth)||.105,.055,.115);if(q.visual209!==1){if(q.nicheDepth<=.075)q.nicheDepth=.105;q.ledPower=Math.min(Number(q.ledPower)||120,140);q.visual209=1;}q.ledPower=clamp(Number(q.ledPower)||120,20,350);q.ledKelvin=clamp(Number(q.ledKelvin)||3000,2700,5000);const inputs={};let pending=0,bakeTimer=0,niche=null,nicheKey='',restoreCeiling=null,lightKey='';
  function enqueue(){if(pending)return;pending=requestAnimationFrame(()=>{pending=0;if(active()&&!disposed){try{update()}catch(e){info.textContent=e.message;}}});}
  function row(text){const l=el('label','',controls);l.style.cssText='display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;margin:8px 0';el('span',text,l);return l;}
  function range(key,text,min,max,step){const l=row(text),n=el('output','',l),v=el('input','',l);v.type='range';v.min=min;v.max=max;v.step=step;v.value=q[key];v.style.width='100%';n.value=Number(q[key]).toFixed(key==='ledKelvin'||key==='ledPower'?0:2)+(key==='ledKelvin'?' К':key==='ledPower'?' лм/м':['sheerWidth','sheerOpacity','opening','outerWidth','outerDepth','sheerDepth'].includes(key)?'':' м');v.oninput=()=>{q[key]=Number(v.value);n.value=q[key].toFixed(key==='ledKelvin'||key==='ledPower'?0:2)+(key==='ledKelvin'?' К':key==='ledPower'?' лм/м':['sheerWidth','sheerOpacity','opening','outerWidth','outerDepth','sheerDepth'].includes(key)?'':' м');enqueue()};inputs[key]=v;}
@@ -83,7 +83,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
  const ledToggle=check('nicheLED','Скрытая LED-подсветка');
  const ledButton=dialog.querySelector('#labNiche');
  const ledState={get:()=>q.nicheLED,set:value=>{q.nicheLED=ledToggle.checked=value;enqueue();}};
- range('ledPower','Световой поток',100,1500,50);
+ range('ledPower','Декоративная подсветка',20,350,10);
  range('ledKelvin','Температура света',2700,5000,100);
  el('strong','Ткани и размеры',controls);
  range('height','Длина до пола от потолка',1.3,available,.001);
@@ -112,7 +112,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
   const sheerDepth=.049*q.sheerDepth;
   const outerStart=sheerStart+sheerDepth+.016;
   const outerDepth=.074*q.outerDepth;
-  const width=Math.max(q.nicheWidth,outerStart+outerDepth+.026-z0);
+  const width=Math.max(q.nicheWidth,outerStart+outerDepth+.038-z0);
   const half=(q.width+.06)/2;
   const offset=clamp(q.sideOffset,half-left,right-half);
   return {width,z0,z1:z0+width,half,offset,sheerStart,sheerDepth,outerStart,outerDepth};
@@ -132,9 +132,9 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
   box('NICHE_RECESSED_TOP',length,.025,z1-z0,0,ceilingY+depth+.0125,(z0+z1)/2,plaster());
   box('NICHE_FRONT_REVEAL',length,depth,.014,0,ceilingY+depth/2,z1-.007,plaster());for(const side of [-1,1])box('NICHE_END_REVEAL',.014,depth,z1-z0,side*(half-.007),ceilingY+depth/2,(z0+z1)/2,plaster());
    const railZ=[layout.sheerStart+layout.sheerDepth*.5,layout.outerStart+layout.outerDepth*.5];
-  for(const z of railZ)box('HIDDEN_CEILING_TRACK',q.width,.016,.022,0,ceilingY+depth-.009,z,new T.MeshStandardMaterial({color:0xd5d4d0,roughness:.85}));
+  for(const z of railZ)box('HIDDEN_CEILING_TRACK',q.width,.016,.022,0,ceilingY+depth-.008,z,new T.MeshStandardMaterial({color:0xd5d4d0,roughness:.85}));
   const kelvin=q.ledKelvin/100;const rgb=new T.Color().setRGB(1,clamp((99.4708025861*Math.log(kelvin)-161.1195681661)/255,0,1),clamp((138.5177312231*Math.log(kelvin-10)-305.0447927307)/255,0,1),T.SRGBColorSpace);
-  const led=new T.MeshStandardMaterial({color:0xe9e3d9,roughness:.9,emissive:rgb,emissiveIntensity:q.nicheLED?2:0});box('NICHE_LED_DIFFUSER',length-.05,.012,.018,0,ceilingY+depth-.032,z1-.035,led);
+  const led=new T.MeshStandardMaterial({color:0xe9e3d9,roughness:.9,emissive:rgb,emissiveIntensity:q.nicheLED?.65:0});box('NICHE_LED_DIFFUSER',length-.05,.012,.018,0,ceilingY+depth-.032,z1-.035,led);
   if(q.nicheLED){
    const count=Math.min(4,Math.max(2,Math.ceil(length/1.15)));
    for(let i=0;i<count;i++){
@@ -146,7 +146,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
     spot.visible=false;
     niche.add(spot,spot.target);
    }
-   const strip=new T.RectAreaLight(rgb,q.ledPower/(Math.PI*.028),length-.05,.028);
+   const strip=new T.RectAreaLight(rgb,q.ledPower*.22/(Math.PI*.028),length-.05,.028);
    strip.position.set(offset,ceilingY+depth-.043,z1-.037);
    strip.rotation.x=-Math.PI*.53;
    niche.add(strip);
@@ -197,7 +197,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
     const foldDepth=role==='sheer'?layout.sheerDepth:layout.outerDepth;
     const foldedZ=zBase+(z-b.min.z)/zSpan*foldDepth;
     // Draw only the heading inside the rail; preserve the authored folds beneath it.
-    const heading=T.MathUtils.smoothstep(yy,height-.032,height-.002);
+    const heading=T.MathUtils.smoothstep(yy,height-.055,height-.004);
     const zz=T.MathUtils.lerp(foldedZ,zBase+foldDepth*.5,heading);
     // Anchor the hem to the finished floor at full length and top to the rail at every length.
     pa.setXYZ(i,xx+layout.offset,topY+q.nicheDepth-height+yy,zz);
