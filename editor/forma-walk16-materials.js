@@ -10,6 +10,33 @@
   material.needsUpdate=true;
  };
 
+ function filteredWindowSun(T,material,lens){
+  if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
+  window.FormaWalk16Optics.windowSun(T,material,lens);
+  applyShader(material,'full-width-voile',shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('float walk16SunTransmission(){',`
+    float curtainRandom(vec2 p){
+     return fract(sin(dot(p,vec2(31.73,87.51)))*43758.5453);
+    }
+    float curtainNoise(vec2 p){
+     vec2 q=floor(p),f=fract(p);
+     f=f*f*(3.-2.*f);
+     return mix(mix(curtainRandom(q),curtainRandom(q+vec2(1.,0.)),f.x),
+                mix(curtainRandom(q+vec2(0.,1.)),curtainRandom(q+vec2(1.,1.)),f.x),f.y);
+    }
+    float walk16SunTransmission(){
+   `).replace(
+    'float cloth=smoothstep(size.x*.55,size.x*.73,lateral)*walk16Sheer;',
+    `float across=dot(hit.xz-axis.xy,vec2(axis.w,-axis.z));
+     float wave=across*34.+sin(across*12.)*.82+sin(hit.y*2.3+across*5.)*.32;
+     float contrast=exp(-max(0.,t)*.25);
+     float folds=.53+.29*cos(wave)*contrast;
+     vec2 shade=vec2(across,hit.y);
+     float leaves=smoothstep(.14,.87,curtainNoise(shade*4.7)*.75+curtainNoise(shade*9.)*.25);
+     float cloth=walk16Sheer*(1.-(folds*mix(.67,1.,leaves)));`
+   ).replace('mix(.96,.60,cloth)','mix(.94,.22,cloth)');
+  });
+ }
  function curtains(T,root,rooms){
   if(!root?.userData.voile)return null;
   const windows=rooms.flatMap(room=>room.windows).slice(0,16);
@@ -21,10 +48,10 @@
    textileSize:{value:windows.map(w=>new T.Vector3(w.width*.5,w.sill,w.sill+w.height))}
   };
   function textile(material,sheer){
-   material.sheen=sheer?.29:.58;
+   material.sheen=sheer?.24:.47;
    material.sheenRoughness=sheer?.9:.78;
    if(sheer){
-    material.opacity=.42;
+    material.opacity=.34;
     material.emissiveIntensity=0;
     material.forceSinglePass=true;
    }
@@ -62,7 +89,7 @@
      vec2 thread=textileUV*98.;
      vec2 filterWidth=max(fwidth(thread),vec2(.001));
      vec2 yarn=cos(thread*6.28318)*(1.-smoothstep(vec2(.16),vec2(.65),filterWidth));
-     ${sheer?'diffuseColor.a*=1.+.105*yarn.x+.105*yarn.y;':'diffuseColor.rgb*=1.+.064*yarn.x+.049*yarn.y;'}
+     ${sheer?'diffuseColor.a*=1.+.105*yarn.x+.105*yarn.y;':'diffuseColor.rgb*=1.+.095*yarn.x+.070*yarn.y;'}
     `);
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
      #include <emissivemap_fragment>
@@ -81,7 +108,7 @@
   textile(root.userData.fabric,false);
   textile(root.userData.voile,true);
   return {update(power,cloudy,night,solar,intensity){
-   sky.value=night?0:power*(cloudy?.94:1.12);
+   sky.value=night?0:power*(cloudy?.94:1.36);
    sun.value.set(...solar,intensity);
   }};
  }
@@ -185,5 +212,5 @@
   return {attach,prepare,reset,dispose,stats:()=>({valid,captures,lastCost})};
  }
 
- window.FormaWalk16Materials={curtains,railLights,parquet};
+ window.FormaWalk16Materials={filteredWindowSun,curtains,railLights,parquet};
 })();
