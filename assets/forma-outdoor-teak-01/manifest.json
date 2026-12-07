@@ -1,0 +1,1998 @@
+{
+  "collection": "FORMA TEAK 01 V9 — PBR refinement",
+  "units": "m",
+  "coordinate_system": "glTF Y-up; dimensions in construction X/Y/Z (width/depth/height)",
+  "assets": [
+    {
+      "id": "01_sofa_2",
+      "title": "Диван двухместный",
+      "dimensions_m": [
+        2.02,
+        1.0,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/01_sofa_2.glb",
+          "triangles": 183056,
+          "dimensions_m": [
+            2.02,
+            1.0,
+            0.7925
+          ],
+          "bytes": 6322540,
+          "sha256": "58c6533629eb8625b2c28e182e91dbdbe22391ec47125cb3414df2a32cbc3a27"
+        },
+        {
+          "path": "models/lod1/01_sofa_2.glb",
+          "triangles": 76960,
+          "dimensions_m": [
+            2.02,
+            1.0,
+            0.7925
+          ],
+          "bytes": 3189908,
+          "sha256": "e27eba9e97b1a2f8f5cf5bea7fda6114cf5a104d3e9f2972448dcc2e27a95adb",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/01_sofa_2.glb",
+          "triangles": 12208,
+          "dimensions_m": [
+            2.02,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1190532,
+          "sha256": "1f26d6c7d07b1ca9c9e7d43ee09514b30ef48d55e05bd21c977bd37d53fd0a74",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/01_sofa_2.glb",
+          "triangles": 2816,
+          "dimensions_m": [
+            2.02,
+            1.0,
+            0.7925
+          ],
+          "bytes": 868752,
+          "sha256": "cc5a551cdebb2d7f182c2b30dedb9687e7630d919fca5bc4545d4c8e71ddc9b7",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.4217390715919603e-17,
+        0.0
+      ],
+      "preserved_v6": true
+    },
+    {
+      "id": "02_sofa_3",
+      "title": "Диван трёхместный",
+      "dimensions_m": [
+        3.04,
+        1.0,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/02_sofa_3.glb",
+          "triangles": 250352,
+          "dimensions_m": [
+            3.04,
+            1.0,
+            0.7925
+          ],
+          "bytes": 9106752,
+          "sha256": "3625327f3248a6853a245ff18f35aade65c89bb4d8baa7c79ec40426c9475356"
+        },
+        {
+          "path": "models/lod1/02_sofa_3.glb",
+          "triangles": 103236,
+          "dimensions_m": [
+            3.04,
+            1.0,
+            0.7925
+          ],
+          "bytes": 4756176,
+          "sha256": "0929b83d07ad093187fc36af76aaf1d35fe9ff31398a1a5f2c7b01639a020638",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/02_sofa_3.glb",
+          "triangles": 16726,
+          "dimensions_m": [
+            3.04,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1919712,
+          "sha256": "75cd3847f07af146a3f3cddbd31eb446b4e7111c72c6fa9af2d589e1c56009cd",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/02_sofa_3.glb",
+          "triangles": 3702,
+          "dimensions_m": [
+            3.04,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1470764,
+          "sha256": "09b8f60c29b776c88685c4c5d2fb835958e0720c328e090d9d301e4bceb1950b",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.4217390715919603e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "03_sofa_4",
+      "title": "Диван четырёхместный",
+      "dimensions_m": [
+        4.06,
+        1.0,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/03_sofa_4.glb",
+          "triangles": 318304,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 11162792,
+          "sha256": "9b880b2c978f1b1453cab0b5c0f7d5ecb0745041dbdffef63d1c1b4524977d6e"
+        },
+        {
+          "path": "models/lod1/03_sofa_4.glb",
+          "triangles": 129512,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 5575628,
+          "sha256": "11cb2d71ee811c0d532bce91a25f8e7250525fbe8d56155fa5135b4fc23ef81b",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/03_sofa_4.glb",
+          "triangles": 21244,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 2092164,
+          "sha256": "32aa8ec55f3ad5df2559ef2732c31f9be5d6e277447179a813efe302433df5ed",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/03_sofa_4.glb",
+          "triangles": 4588,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1516036,
+          "sha256": "df2cd97cb5a8934eda82b490c5ca697c689250eb6a34b560842c2233b0621afc",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.4217390715919603e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "04_sofa_corner",
+      "title": "Угловой диван",
+      "dimensions_m": [
+        3.04,
+        3.04,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/04_sofa_corner.glb",
+          "triangles": 412576,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 14012588,
+          "sha256": "4639ba885354cf4d40388a22bd42ea11fb13cd92df11af8d72c7c790b152691d"
+        },
+        {
+          "path": "models/lod1/04_sofa_corner.glb",
+          "triangles": 170084,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 6838096,
+          "sha256": "919568f977754c686d1f564bea7e365989280d8dbc44f406ced37fff003fc08b",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/04_sofa_corner.glb",
+          "triangles": 26780,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 2321852,
+          "sha256": "501c23c191e58a51fec9932abc36c6ea39f67144a7614ba42c430bb303df7ff4",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/04_sofa_corner.glb",
+          "triangles": 5780,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 1594792,
+          "sha256": "5bcf600eb07bfad1c2330f824ef91c08bb62a1182c940e93c8d8c06e89de872c",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -1.1707623037795296e-16,
+        0.5099999904632568
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "05_sofa_u",
+      "title": "П-образный диван",
+      "dimensions_m": [
+        3.04,
+        3.04,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/05_sofa_u.glb",
+          "triangles": 574800,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 19047316,
+          "sha256": "00f9fe7f06fcef6f4b2fc548699484e5c73689d191370a9340f195c08684be14"
+        },
+        {
+          "path": "models/lod1/05_sofa_u.glb",
+          "triangles": 236932,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 9048928,
+          "sha256": "82da84cb23acef6e69ef9c46ea638b2f40255a0c8fbbc7643570f4609a999da1",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/05_sofa_u.glb",
+          "triangles": 36834,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 2840364,
+          "sha256": "e705feb62bf9f618a550e958aa1cc6d3793c4098d3c760623432609abad0efe4",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/05_sofa_u.glb",
+          "triangles": 7858,
+          "dimensions_m": [
+            3.04,
+            3.04,
+            0.7925
+          ],
+          "bytes": 1835140,
+          "sha256": "fe6778caaeafbeb7e212c82e512888fb7e7f2699afc6891d717ebb6a87d07d8f",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -1.1707623037795296e-16,
+        0.5099999904632568
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "06_sofa_table",
+      "title": "Диван со встроенным столиком",
+      "dimensions_m": [
+        4.06,
+        1.0,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/06_sofa_table.glb",
+          "triangles": 282752,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 10122836,
+          "sha256": "0fb2c6af805c88a760e12b46c9fce75ee01321f17eaeb37fdcdfd41e32f98f28"
+        },
+        {
+          "path": "models/lod1/06_sofa_table.glb",
+          "triangles": 111336,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 5040012,
+          "sha256": "5ae5a45167705658f7cbeb43f0b2855376093197deca7f0a62eef590288cb4e7",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/06_sofa_table.glb",
+          "triangles": 19642,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 2037668,
+          "sha256": "47e47f13fd018083988a7d9a0ee365e60721ea4415601fe55c0b2077d7443329",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/06_sofa_table.glb",
+          "triangles": 4026,
+          "dimensions_m": [
+            4.06,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1495400,
+          "sha256": "de76a4feada58591423633c1e26b2a766ddc36e3e079a54435c2ce3d55ad0ef6",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.4217390715919603e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "07_armchair_round",
+      "title": "Круглое кресло",
+      "dimensions_m": [
+        0.96788,
+        0.94384,
+        0.77195
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/07_armchair_round.glb",
+          "triangles": 62568,
+          "dimensions_m": [
+            0.96788,
+            0.94384,
+            0.77195
+          ],
+          "bytes": 2912648,
+          "sha256": "893797102f2609ed201c1d80e2cc739328462ca2baf2193a46b4b059f15f4307"
+        },
+        {
+          "path": "models/lod1/07_armchair_round.glb",
+          "triangles": 23422,
+          "dimensions_m": [
+            0.96772,
+            0.9431,
+            0.77157
+          ],
+          "bytes": 1796032,
+          "sha256": "d78960736fcc3e45e334a747b4a18f58ad299a5a59d3bf6516bd9501fe543fa4",
+          "max_dimension_delta_mm": 0.74
+        },
+        {
+          "path": "models/lod2/07_armchair_round.glb",
+          "triangles": 8040,
+          "dimensions_m": [
+            0.96794,
+            0.94171,
+            0.76884
+          ],
+          "bytes": 1271000,
+          "sha256": "d58cb5aecbab7155901d781573625a69d060a641bcf1e9e2c22ca40206b8898f",
+          "max_dimension_delta_mm": 3.11
+        },
+        {
+          "path": "models/lod3/07_armchair_round.glb",
+          "triangles": 3316,
+          "dimensions_m": [
+            0.96637,
+            0.94208,
+            0.76849
+          ],
+          "bytes": 1132460,
+          "sha256": "3b20960a83093d7ba2830ef547b120cbe9e4be2732d0b5c4800a053f2633627e",
+          "max_dimension_delta_mm": 3.46
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.898834748338186e-17,
+        -0.011918127536773654
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "08_armchair_teak",
+      "title": "Кресло из тика",
+      "dimensions_m": [
+        1.0,
+        1.0,
+        0.7925
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/08_armchair_teak.glb",
+          "triangles": 114448,
+          "dimensions_m": [
+            1.0,
+            1.0,
+            0.7925
+          ],
+          "bytes": 4994660,
+          "sha256": "b3c7e220fd51366b17154c9e65efeeacfc36e14bed3728ed56d5d0e638fcab0e"
+        },
+        {
+          "path": "models/lod1/08_armchair_teak.glb",
+          "triangles": 50684,
+          "dimensions_m": [
+            1.0,
+            1.0,
+            0.7925
+          ],
+          "bytes": 3117196,
+          "sha256": "b72aa3300daaf1e6565d236386182d24b950b5c49b8e8d8af64065a525150b91",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/08_armchair_teak.glb",
+          "triangles": 7690,
+          "dimensions_m": [
+            1.0,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1574752,
+          "sha256": "a8e50f6320c88efc4bfd391128ec34db28c6873f6d19fd367107a944ed1b7043",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/08_armchair_teak.glb",
+          "triangles": 1930,
+          "dimensions_m": [
+            1.0,
+            1.0,
+            0.7925
+          ],
+          "bytes": 1380108,
+          "sha256": "66e1a5e99e22bfc62d1a53f1a07f00356b56fcc02377757f2cea0655361916be",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.4217390715919603e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "09_sunlounger_raised",
+      "title": "Шезлонг высокий наклон",
+      "dimensions_m": [
+        0.77,
+        2.08,
+        0.88403
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/09_sunlounger_raised.glb",
+          "triangles": 100016,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.88403
+          ],
+          "bytes": 3741696,
+          "sha256": "f73c3f9b172f35e9fc76eb6ff362f5d49fe681bcefaad39148480bcb9db6698b"
+        },
+        {
+          "path": "models/lod1/09_sunlounger_raised.glb",
+          "triangles": 28056,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.88405
+          ],
+          "bytes": 1595200,
+          "sha256": "66435cede6c7a70f5837451d2c0b30813d6afed9537f849e2d840abc2012c670",
+          "max_dimension_delta_mm": 0.02
+        },
+        {
+          "path": "models/lod2/09_sunlounger_raised.glb",
+          "triangles": 11008,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.88357
+          ],
+          "bytes": 1062172,
+          "sha256": "5af01bc574947f507489e968d718099a39de83b312d1fc659c433a72ffbfe61b",
+          "max_dimension_delta_mm": 0.46
+        },
+        {
+          "path": "models/lod3/09_sunlounger_raised.glb",
+          "triangles": 3064,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.88357
+          ],
+          "bytes": 787920,
+          "sha256": "66126d490f82c884dc86eb28adc43961127228492dcc0930d41dc035ec2c39c9",
+          "max_dimension_delta_mm": 0.46
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -5.728285560680161e-17,
+        0.0
+      ],
+      "preserved_v6": true
+    },
+    {
+      "id": "10_sunlounger_low",
+      "title": "Шезлонг низкий наклон",
+      "dimensions_m": [
+        0.77,
+        2.08,
+        0.61773
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/10_sunlounger_low.glb",
+          "triangles": 100016,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.61773
+          ],
+          "bytes": 3741700,
+          "sha256": "e92acbed15b1f92d3cacf047b10c2595aa06e327d3066dd30478533b18bd87dc"
+        },
+        {
+          "path": "models/lod1/10_sunlounger_low.glb",
+          "triangles": 28056,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.61776
+          ],
+          "bytes": 1595188,
+          "sha256": "38f1e8c9a574314fd0e170dd4332c5b7a6c990c2b4c923f0e30aedecbd860ebd",
+          "max_dimension_delta_mm": 0.03
+        },
+        {
+          "path": "models/lod2/10_sunlounger_low.glb",
+          "triangles": 11008,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.61725
+          ],
+          "bytes": 1062172,
+          "sha256": "320221d0b9767244dcaa569bd40c757c3f5b7926e5dc00d7ecc381e36bd2e279",
+          "max_dimension_delta_mm": 0.48
+        },
+        {
+          "path": "models/lod3/10_sunlounger_low.glb",
+          "triangles": 3064,
+          "dimensions_m": [
+            0.77,
+            2.08,
+            0.61718
+          ],
+          "bytes": 787924,
+          "sha256": "9c5ba9939b84266a10093b6f18feafedbdc33eb929a8db65bbb12e6967867387",
+          "max_dimension_delta_mm": 0.55
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -5.728285560680161e-17,
+        0.0
+      ],
+      "preserved_v6": true
+    },
+    {
+      "id": "11_daybed_double",
+      "title": "Двухместный лежак",
+      "dimensions_m": [
+        1.62,
+        2.08,
+        0.88404
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/11_daybed_double.glb",
+          "triangles": 180592,
+          "dimensions_m": [
+            1.62,
+            2.08,
+            0.88404
+          ],
+          "bytes": 6223232,
+          "sha256": "b9854ba299ce2fa9e307fcf19ea075f1e25ecedbf39018053c4fb925f71ccd51"
+        },
+        {
+          "path": "models/lod1/11_daybed_double.glb",
+          "triangles": 47940,
+          "dimensions_m": [
+            1.62,
+            2.08,
+            0.88405
+          ],
+          "bytes": 2268684,
+          "sha256": "2db6b8fb7422c92335ff20f56cfd8607a031054ac5dfedfc5bf5a67f9d8eb15d",
+          "max_dimension_delta_mm": 0.01
+        },
+        {
+          "path": "models/lod2/11_daybed_double.glb",
+          "triangles": 17876,
+          "dimensions_m": [
+            1.62,
+            2.08,
+            0.88341
+          ],
+          "bytes": 1327468,
+          "sha256": "448560ba557add9caed0ff3d4d9374e0ca6f93a24ab3c46ff4c5aedaf34fea94",
+          "max_dimension_delta_mm": 0.63
+        },
+        {
+          "path": "models/lod3/11_daybed_double.glb",
+          "triangles": 4132,
+          "dimensions_m": [
+            1.62,
+            2.08,
+            0.8834
+          ],
+          "bytes": 848656,
+          "sha256": "26c2be292ecb334e664e7fc688f162a931c788f2f28b93036fa9f49172198309",
+          "max_dimension_delta_mm": 0.64
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -5.728285560680161e-17,
+        0.0
+      ],
+      "preserved_v6": true
+    },
+    {
+      "id": "12_pouf_square",
+      "title": "Пуф квадратный",
+      "dimensions_m": [
+        0.72,
+        0.72,
+        0.3878
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/12_pouf_square.glb",
+          "triangles": 34048,
+          "dimensions_m": [
+            0.72,
+            0.72,
+            0.3878
+          ],
+          "bytes": 2146236,
+          "sha256": "9e797182b0b4f9f6b6428d9984098f0a4335bd9b1583277eef3fa8d71a2260d7"
+        },
+        {
+          "path": "models/lod1/12_pouf_square.glb",
+          "triangles": 8692,
+          "dimensions_m": [
+            0.72,
+            0.72,
+            0.3878
+          ],
+          "bytes": 1389136,
+          "sha256": "bd32596fac32d2c0b1be06684342981decbfebdb850b71000556206ca366e397",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/12_pouf_square.glb",
+          "triangles": 3068,
+          "dimensions_m": [
+            0.72,
+            0.72,
+            0.3878
+          ],
+          "bytes": 1118900,
+          "sha256": "2f6031e8841803e217802a62fcae762485c76cbf57202480c8e6146ccd7e66a1",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/12_pouf_square.glb",
+          "triangles": 532,
+          "dimensions_m": [
+            0.72,
+            0.72,
+            0.3878
+          ],
+          "bytes": 1028744,
+          "sha256": "4006d9d821d18307a1e3a3e389d7bfb12643f8b7fd9708f393636394d6c2bc0c",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -1.5644862172957845e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "13_pouf_round",
+      "title": "Пуф круглый",
+      "dimensions_m": [
+        0.804,
+        0.804,
+        0.376
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/13_pouf_round.glb",
+          "triangles": 28992,
+          "dimensions_m": [
+            0.804,
+            0.804,
+            0.376
+          ],
+          "bytes": 1381732,
+          "sha256": "21e8a24890e432487d8239fef996ebba4e3b113c6e5711a215c2c2912cae01c9"
+        },
+        {
+          "path": "models/lod1/13_pouf_round.glb",
+          "triangles": 10948,
+          "dimensions_m": [
+            0.804,
+            0.804,
+            0.376
+          ],
+          "bytes": 874748,
+          "sha256": "2ce9ee488bc99e59aa1633b322031d2f0ba07efbf648780eb5d654028cc8bd99",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/13_pouf_round.glb",
+          "triangles": 4084,
+          "dimensions_m": [
+            0.804,
+            0.804,
+            0.376
+          ],
+          "bytes": 646352,
+          "sha256": "8720f74a029e5217ce6d16a658f8b7c6d183d2ca880f5a14570ff11167b0f026",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/13_pouf_round.glb",
+          "triangles": 1808,
+          "dimensions_m": [
+            0.804,
+            0.804,
+            0.376
+          ],
+          "bytes": 582148,
+          "sha256": "3d151c306547bb21f429467d570ee5946cc44c243eda8cd1a94cb9d13899ae7d",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.014999999664723852,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "14_coffee_square",
+      "title": "Столик квадратный",
+      "dimensions_m": [
+        0.92,
+        0.92,
+        0.34
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/14_coffee_square.glb",
+          "triangles": 21600,
+          "dimensions_m": [
+            0.92,
+            0.92,
+            0.34
+          ],
+          "bytes": 1033732,
+          "sha256": "ee1922b4cd38c67f0d4aaf1374e99607c0cc85fe9e15bb3280602e9f87d0afce"
+        },
+        {
+          "path": "models/lod1/14_coffee_square.glb",
+          "triangles": 5400,
+          "dimensions_m": [
+            0.92,
+            0.92,
+            0.34
+          ],
+          "bytes": 545860,
+          "sha256": "9c23d28f7ec3800122304a5d5629155ccf7a570493215b1ee3b20d018e075a43",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/14_coffee_square.glb",
+          "triangles": 1944,
+          "dimensions_m": [
+            0.92,
+            0.92,
+            0.34
+          ],
+          "bytes": 435252,
+          "sha256": "d9b6b6bff7df0a4975cefc703f8336d78b1e8cc71c91fd9137e238a724e5019d",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/14_coffee_square.glb",
+          "triangles": 216,
+          "dimensions_m": [
+            0.92,
+            0.92,
+            0.34
+          ],
+          "bytes": 372436,
+          "sha256": "a31b789b0be9904caa7ba101b53e2f1031a35ebeb329f42723f0496586956ba4",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.1584399324009637e-17,
+        0.0
+      ],
+      "preserved_v6": true
+    },
+    {
+      "id": "15_coffee_long",
+      "title": "Столик длинный",
+      "dimensions_m": [
+        1.75,
+        0.72,
+        0.33
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/15_coffee_long.glb",
+          "triangles": 43584,
+          "dimensions_m": [
+            1.75,
+            0.72,
+            0.33
+          ],
+          "bytes": 1940432,
+          "sha256": "f10545d5d3ea93cbf652aeeaa35a51168c1cfb881eb8174e5ba1f3dc018982b4"
+        },
+        {
+          "path": "models/lod1/15_coffee_long.glb",
+          "triangles": 11056,
+          "dimensions_m": [
+            1.75,
+            0.72,
+            0.33
+          ],
+          "bytes": 1028648,
+          "sha256": "a8915d681256d8de595384c094a6d34745cfbce8bf95417a079c2f0fb6a2f9a6",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/15_coffee_long.glb",
+          "triangles": 4016,
+          "dimensions_m": [
+            1.75,
+            0.72,
+            0.33
+          ],
+          "bytes": 750264,
+          "sha256": "bc99000130dcdeb5383759d44511a336bac0abcc08ea2e6281df326c63c3d6fa",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/15_coffee_long.glb",
+          "triangles": 560,
+          "dimensions_m": [
+            1.75,
+            0.72,
+            0.33
+          ],
+          "bytes": 633184,
+          "sha256": "0ae3f182cd103fd993cfe29d6fc6a8030a5219251bcd7e0d5a9ac27974087a72",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -1.6226569212766782e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "16_side_table",
+      "title": "Столик приставной",
+      "dimensions_m": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/16_side_table.glb",
+          "triangles": 20784,
+          "dimensions_m": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bytes": 1151584,
+          "sha256": "eebb094e90c5f0a21c87e92a0153182467be575f5f2645f290c9320c37db2e12"
+        },
+        {
+          "path": "models/lod1/16_side_table.glb",
+          "triangles": 5356,
+          "dimensions_m": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bytes": 755024,
+          "sha256": "15cabc88ef8663d4d8ea98ecd017a216c9114315b043c83a12480662dc041d92",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/16_side_table.glb",
+          "triangles": 1964,
+          "dimensions_m": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bytes": 604176,
+          "sha256": "233d066eed2d04ac433a1d52e2de7abafd2aac20351c58be3f6d7b5792ba902f",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/16_side_table.glb",
+          "triangles": 332,
+          "dimensions_m": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bytes": 552904,
+          "sha256": "276bbaa71d12e628b9448c07a3cadf2314d159f52fa40fb87c3db7db24d74196",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -1.064218108314122e-17,
+        2.7755575615628914e-17
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "17_dining_180",
+      "title": "Обеденный стол 180",
+      "dimensions_m": [
+        1.8,
+        0.95,
+        0.75
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/17_dining_180.glb",
+          "triangles": 44784,
+          "dimensions_m": [
+            1.8,
+            0.95,
+            0.75
+          ],
+          "bytes": 1978036,
+          "sha256": "e8d7e5403626d34bd375496b36960cd6c13a2121445550df1822bb66651674f9"
+        },
+        {
+          "path": "models/lod1/17_dining_180.glb",
+          "triangles": 11356,
+          "dimensions_m": [
+            1.8,
+            0.95,
+            0.75
+          ],
+          "bytes": 1039136,
+          "sha256": "1b3c8e9a2cc0ce1212dd2764f493704a27e12de81669fb754c748df9ee7aeafb",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/17_dining_180.glb",
+          "triangles": 4124,
+          "dimensions_m": [
+            1.8,
+            0.95,
+            0.75
+          ],
+          "bytes": 754608,
+          "sha256": "5b77cdfc95ede58be96c460588d17ce9b5001875a23e3f399e4c563ed5037bd8",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/17_dining_180.glb",
+          "triangles": 572,
+          "dimensions_m": [
+            1.8,
+            0.95,
+            0.75
+          ],
+          "bytes": 634068,
+          "sha256": "5561d315415196567df5027121f556f5f04c7d96c6972e6a8023bdd8993a02b7",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.3513218748014168e-17,
+        5.551115123125783e-17
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "18_dining_240",
+      "title": "Обеденный стол 240",
+      "dimensions_m": [
+        2.4,
+        1.05,
+        0.75
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/18_dining_240.glb",
+          "triangles": 51984,
+          "dimensions_m": [
+            2.4,
+            1.05,
+            0.75
+          ],
+          "bytes": 2203824,
+          "sha256": "d4d66ec63345b4aff2e4c329419ddd6955fda8f19ce77887d54a9e5d8e73df59"
+        },
+        {
+          "path": "models/lod1/18_dining_240.glb",
+          "triangles": 13156,
+          "dimensions_m": [
+            2.4,
+            1.05,
+            0.75
+          ],
+          "bytes": 1102224,
+          "sha256": "12183a1e3a7c1ec8f6c264c90f414c8a16894ffb50cb22afe1da6869856d5a48",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/18_dining_240.glb",
+          "triangles": 4772,
+          "dimensions_m": [
+            2.4,
+            1.05,
+            0.75
+          ],
+          "bytes": 780816,
+          "sha256": "5757916ca1a99b18310aa91e4fbbd90f7a8aec82d666a2398b729a9c35d22ff4",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/18_dining_240.glb",
+          "triangles": 644,
+          "dimensions_m": [
+            2.4,
+            1.05,
+            0.75
+          ],
+          "bytes": 639552,
+          "sha256": "a91ed08d7b36d96b4671cc08155ed3ae7626c0e47673e06c38a93daa52d7f657",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.6574834650962987e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "19_dining_300",
+      "title": "Обеденный стол 300",
+      "dimensions_m": [
+        3.0,
+        1.1,
+        0.75
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/19_dining_300.glb",
+          "triangles": 21984,
+          "dimensions_m": [
+            3.0,
+            1.1,
+            0.75
+          ],
+          "bytes": 1189012,
+          "sha256": "d179733b93134630a66fb8681bc85845dbdf56bc524dcc9303ecfafeb77f1042"
+        },
+        {
+          "path": "models/lod1/19_dining_300.glb",
+          "triangles": 5656,
+          "dimensions_m": [
+            3.0,
+            1.1,
+            0.75
+          ],
+          "bytes": 765384,
+          "sha256": "a3e07b49ea0ac224dcdc8231b2c20fc732fa6270b48c02d1df4dce710dda9708",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/19_dining_300.glb",
+          "triangles": 2072,
+          "dimensions_m": [
+            3.0,
+            1.1,
+            0.75
+          ],
+          "bytes": 608392,
+          "sha256": "f14ea9a8fd75e98e7904281bd63c51addc2ce266bb5d2bf77d5e807fc765146c",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/19_dining_300.glb",
+          "triangles": 344,
+          "dimensions_m": [
+            3.0,
+            1.1,
+            0.75
+          ],
+          "bytes": 553664,
+          "sha256": "e2cd42121ab49aee5b6e6286734efe091930b08b83729dc6e17dbedb2fc65ae4",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -2.8105643514870366e-17,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "20_lantern_small",
+      "title": "Фонарь малый",
+      "dimensions_m": [
+        0.16,
+        0.162,
+        0.31957
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/20_lantern_small.glb",
+          "triangles": 25888,
+          "dimensions_m": [
+            0.16,
+            0.162,
+            0.31957
+          ],
+          "bytes": 1042712,
+          "sha256": "80eab1a0959b6d381124a8635aaf1dc0c2b5a49e91ea868acc1742ccea265253"
+        },
+        {
+          "path": "models/lod1/20_lantern_small.glb",
+          "triangles": 6784,
+          "dimensions_m": [
+            0.16,
+            0.162,
+            0.31876
+          ],
+          "bytes": 467684,
+          "sha256": "53302f1739086fa935334190a4da59276967d9c2217d317b8d8da058a1f9e75e",
+          "max_dimension_delta_mm": 0.81
+        },
+        {
+          "path": "models/lod2/20_lantern_small.glb",
+          "triangles": 2580,
+          "dimensions_m": [
+            0.16,
+            0.162,
+            0.31957
+          ],
+          "bytes": 310644,
+          "sha256": "38deb6eb8451c8de46746a2c4b95035a1a3fd462cf949221b3025f11959f8fd1",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/20_lantern_small.glb",
+          "triangles": 516,
+          "dimensions_m": [
+            0.16,
+            0.162,
+            0.31957
+          ],
+          "bytes": 236304,
+          "sha256": "35a1b240c1bd3c189b5e95f08756f46bc2e5abd50f95fc110f4eeaa78f9c9832",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.007499999832361932,
+        0.0010000020265579293
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "21_lantern_large",
+      "title": "Фонарь большой",
+      "dimensions_m": [
+        0.22,
+        0.222,
+        0.48872
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/21_lantern_large.glb",
+          "triangles": 25888,
+          "dimensions_m": [
+            0.22,
+            0.222,
+            0.48872
+          ],
+          "bytes": 1042712,
+          "sha256": "5d362a336cb5867d06e386ed3c07adcde3e3f89ff513116b64e37dd903e4566b"
+        },
+        {
+          "path": "models/lod1/21_lantern_large.glb",
+          "triangles": 6784,
+          "dimensions_m": [
+            0.22,
+            0.222,
+            0.48792
+          ],
+          "bytes": 467684,
+          "sha256": "bba651abf5d75e96323626291da377af2ac9f8bcfa34860ae2a16a9b7f74dcf6",
+          "max_dimension_delta_mm": 0.8
+        },
+        {
+          "path": "models/lod2/21_lantern_large.glb",
+          "triangles": 2580,
+          "dimensions_m": [
+            0.22,
+            0.222,
+            0.48872
+          ],
+          "bytes": 310644,
+          "sha256": "a1e9dc13c8dfc9d7454ac3e369b9edb8b135531bf9cd91c1dc121eb005aec562",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/21_lantern_large.glb",
+          "triangles": 516,
+          "dimensions_m": [
+            0.22,
+            0.222,
+            0.48872
+          ],
+          "bytes": 236304,
+          "sha256": "b1d1d7052fc1c0e11f44327b24ef785774fd123f23212e279556952e9af1b82a",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.0074999998323619305,
+        0.0010000020265579293
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "22_tray",
+      "title": "Поднос",
+      "dimensions_m": [
+        0.424,
+        0.292,
+        0.11179
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/22_tray.glb",
+          "triangles": 13744,
+          "dimensions_m": [
+            0.424,
+            0.292,
+            0.11179
+          ],
+          "bytes": 1087732,
+          "sha256": "ec87913713c152ac4a6621d4fecb4ab1ba577cbdc0ac859dcea07208c9abd406"
+        },
+        {
+          "path": "models/lod1/22_tray.glb",
+          "triangles": 3708,
+          "dimensions_m": [
+            0.424,
+            0.292,
+            0.11086
+          ],
+          "bytes": 785856,
+          "sha256": "66e0657e945cc317fbec7b38d5713cb3d643351f21969f607612fc12be2765b4",
+          "max_dimension_delta_mm": 0.93
+        },
+        {
+          "path": "models/lod2/22_tray.glb",
+          "triangles": 1460,
+          "dimensions_m": [
+            0.424,
+            0.292,
+            0.11179
+          ],
+          "bytes": 645900,
+          "sha256": "238a6104dce9cbfc5d47946fc7a7e9d43e8e9b6ec3305cd0523d6c48cdac5136",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/22_tray.glb",
+          "triangles": 404,
+          "dimensions_m": [
+            0.424,
+            0.292,
+            0.11179
+          ],
+          "bytes": 607160,
+          "sha256": "058566fe91b38ba48b66d708228db742a77a879f11637b728cc2468da3b3ea82",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        -8.143901294624e-18,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "23_pillow_square",
+      "title": "Подушка квадратная",
+      "dimensions_m": [
+        0.41921,
+        0.41921,
+        0.15
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/23_pillow_square.glb",
+          "triangles": 7872,
+          "dimensions_m": [
+            0.41921,
+            0.41921,
+            0.15
+          ],
+          "bytes": 639292,
+          "sha256": "0047721d6d59fef79bc4b909ed8cf9688babdf8f442bd3df6c622c4a1803864f"
+        },
+        {
+          "path": "models/lod1/23_pillow_square.glb",
+          "triangles": 3072,
+          "dimensions_m": [
+            0.41921,
+            0.41921,
+            0.15
+          ],
+          "bytes": 503864,
+          "sha256": "c42fd6e11ff494512ced6dc9202d4bea6c6e73d98661c7b8d4f00be2120629d1",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/23_pillow_square.glb",
+          "triangles": 1152,
+          "dimensions_m": [
+            0.4185,
+            0.4185,
+            0.15
+          ],
+          "bytes": 424496,
+          "sha256": "6201662fb272eb512faba2d534d13d094487f09b552c655f43959d63045e3ce5",
+          "max_dimension_delta_mm": 0.71
+        },
+        {
+          "path": "models/lod3/23_pillow_square.glb",
+          "triangles": 472,
+          "dimensions_m": [
+            0.41519,
+            0.417,
+            0.15
+          ],
+          "bytes": 404968,
+          "sha256": "060a16e7c6f795e5e5604f09ec0f25aeb4642a1225e7a9b78b6ff2747757e2cd",
+          "max_dimension_delta_mm": 4.02
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "24_pillow_lumbar",
+      "title": "Подушка поясничная",
+      "dimensions_m": [
+        0.52553,
+        0.27423,
+        0.13
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/24_pillow_lumbar.glb",
+          "triangles": 7872,
+          "dimensions_m": [
+            0.52553,
+            0.27423,
+            0.13
+          ],
+          "bytes": 660456,
+          "sha256": "91cdf8a8073174e6db7a23cf68325339683145bb53fa54eb97e29d2b0fce679c"
+        },
+        {
+          "path": "models/lod1/24_pillow_lumbar.glb",
+          "triangles": 3072,
+          "dimensions_m": [
+            0.52552,
+            0.27423,
+            0.13
+          ],
+          "bytes": 525060,
+          "sha256": "b531c15df5f10555c92c33c22375818f5b3d7d551ca2dd3ee60053a2e1e81654",
+          "max_dimension_delta_mm": 0.01
+        },
+        {
+          "path": "models/lod2/24_pillow_lumbar.glb",
+          "triangles": 1152,
+          "dimensions_m": [
+            0.5246,
+            0.27378,
+            0.13
+          ],
+          "bytes": 445788,
+          "sha256": "48e0cba5a6bfaaea2fe8e9739e38081fcdd32e0023b948579d9a23e42c3bc8d2",
+          "max_dimension_delta_mm": 0.93
+        },
+        {
+          "path": "models/lod3/24_pillow_lumbar.glb",
+          "triangles": 472,
+          "dimensions_m": [
+            0.52054,
+            0.2729,
+            0.13
+          ],
+          "bytes": 426260,
+          "sha256": "d709352ad4800897088aa8e4fe8442d068e100525b3c75c2cbc08169640a087f",
+          "max_dimension_delta_mm": 4.99
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "25_throw",
+      "title": "Плед",
+      "dimensions_m": [
+        0.7506,
+        1.32467,
+        0.05548
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/25_throw.glb",
+          "triangles": 30716,
+          "dimensions_m": [
+            0.7506,
+            1.32467,
+            0.05548
+          ],
+          "bytes": 1242164,
+          "sha256": "d5705b67d65d1c57af6f6a2ea000d9e3adc5d82e3ea87ac61dd73b27ca8b094e"
+        },
+        {
+          "path": "models/lod1/25_throw.glb",
+          "triangles": 13308,
+          "dimensions_m": [
+            0.748,
+            1.32461,
+            0.05525
+          ],
+          "bytes": 747548,
+          "sha256": "3fa1f0a2a946d6e6eca10173bb54717f4b5e790396f1b49230aa75237666e947",
+          "max_dimension_delta_mm": 2.6
+        },
+        {
+          "path": "models/lod2/25_throw.glb",
+          "triangles": 5116,
+          "dimensions_m": [
+            0.75083,
+            1.32462,
+            0.05469
+          ],
+          "bytes": 353256,
+          "sha256": "ebd0f27fb1cea233dc27f52d87c5e1dd94bf416afc68e1d2e31283ee73e97055",
+          "max_dimension_delta_mm": 0.79
+        },
+        {
+          "path": "models/lod3/25_throw.glb",
+          "triangles": 1852,
+          "dimensions_m": [
+            0.74957,
+            1.3246,
+            0.05135
+          ],
+          "bytes": 225300,
+          "sha256": "ad073514517fd2f28e96f2ca0f3afa7f672886fbaf8b0aa964c57860522b6a96",
+          "max_dimension_delta_mm": 4.13
+        }
+      ],
+      "anchor_yup_m": [
+        0.0013024955987930298,
+        0.0015000000130385095,
+        1.1742115020751953e-05
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "26_towel",
+      "title": "Полотенце",
+      "dimensions_m": [
+        0.5006,
+        0.97467,
+        0.02197
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/26_towel.glb",
+          "triangles": 30716,
+          "dimensions_m": [
+            0.5006,
+            0.97467,
+            0.02197
+          ],
+          "bytes": 1399832,
+          "sha256": "19d33dd64bbeae72a9dade3f613752a9976cd349d2a083905ec6910468ed9cd4"
+        },
+        {
+          "path": "models/lod1/26_towel.glb",
+          "triangles": 13308,
+          "dimensions_m": [
+            0.498,
+            0.97461,
+            0.02197
+          ],
+          "bytes": 905212,
+          "sha256": "bd28ff3489ee4134b3fc6327567d181449a2c82ad80ea76bc2076000729e3ea2",
+          "max_dimension_delta_mm": 2.6
+        },
+        {
+          "path": "models/lod2/26_towel.glb",
+          "triangles": 5116,
+          "dimensions_m": [
+            0.50083,
+            0.97462,
+            0.02179
+          ],
+          "bytes": 393632,
+          "sha256": "659d884557eab38f8d8539c0219371ac4e71b727d5c881c4d6b6fea35b9d121e",
+          "max_dimension_delta_mm": 0.23
+        },
+        {
+          "path": "models/lod3/26_towel.glb",
+          "triangles": 1852,
+          "dimensions_m": [
+            0.49957,
+            0.9746,
+            0.02103
+          ],
+          "bytes": 235384,
+          "sha256": "e0ba8d9c6b6c6e9a43772c736c87384a0f37a823dc1f3b145d8c2ece20933e96",
+          "max_dimension_delta_mm": 1.03
+        }
+      ],
+      "anchor_yup_m": [
+        0.0013025030493736267,
+        0.0015000000130385113,
+        1.17570161819458e-05
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "27_book",
+      "title": "Книга",
+      "dimensions_m": [
+        0.25,
+        0.18,
+        0.0299
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/27_book.glb",
+          "triangles": 25200,
+          "dimensions_m": [
+            0.25,
+            0.18,
+            0.0299
+          ],
+          "bytes": 1207036,
+          "sha256": "2f0c71a66366a32b4b3865771c8439d5321d10125467e260c16ea6ecc16e7dec"
+        },
+        {
+          "path": "models/lod1/27_book.glb",
+          "triangles": 5100,
+          "dimensions_m": [
+            0.25,
+            0.18,
+            0.0299
+          ],
+          "bytes": 595716,
+          "sha256": "af3ff3af19a3fa832c0bb71afb569b77fb3484a0f6b216899a3402aa1859362e",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/27_book.glb",
+          "triangles": 1404,
+          "dimensions_m": [
+            0.25,
+            0.18,
+            0.0299
+          ],
+          "bytes": 436316,
+          "sha256": "486230931d07f0cbd64d49b5130bec2098d2b9c5ab3e59501cf0c4409daa0df3",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/27_book.glb",
+          "triangles": 132,
+          "dimensions_m": [
+            0.25,
+            0.18,
+            0.0299
+          ],
+          "bytes": 400308,
+          "sha256": "656b7c936d09e7ab7c495838edc16a50f9e1c4dac7db7f87b94ed487d5cb78fa",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.0015000000130385106,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "28_cup_saucer",
+      "title": "Чашка с блюдцем",
+      "dimensions_m": [
+        0.16,
+        0.16,
+        0.077
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/28_cup_saucer.glb",
+          "triangles": 27748,
+          "dimensions_m": [
+            0.16,
+            0.16,
+            0.077
+          ],
+          "bytes": 979552,
+          "sha256": "0d02db13cd125a154ccc0a736d58534cff93008225dcf9a9d7a48d2c64e990e2"
+        },
+        {
+          "path": "models/lod1/28_cup_saucer.glb",
+          "triangles": 11036,
+          "dimensions_m": [
+            0.16,
+            0.15979,
+            0.077
+          ],
+          "bytes": 509688,
+          "sha256": "aa2bba7323cd936d0e2f2682d4672c31779a37c52a1db55b68bde8ec7be47437",
+          "max_dimension_delta_mm": 0.21
+        },
+        {
+          "path": "models/lod2/28_cup_saucer.glb",
+          "triangles": 4386,
+          "dimensions_m": [
+            0.16,
+            0.15945,
+            0.077
+          ],
+          "bytes": 310976,
+          "sha256": "e968572d4a37732c004d4dc12920ea693cc7562e8ebad6ea5b3e280330c37400",
+          "max_dimension_delta_mm": 0.55
+        },
+        {
+          "path": "models/lod3/28_cup_saucer.glb",
+          "triangles": 2162,
+          "dimensions_m": [
+            0.16,
+            0.16,
+            0.077
+          ],
+          "bytes": 248188,
+          "sha256": "7258210fbe5d1c5e5bdabde70c489a8fe1bb8f101a32afcb67b3cda12975352c",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.003000000026077029,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "29_wine_glass",
+      "title": "Бокал",
+      "dimensions_m": [
+        0.076,
+        0.076,
+        0.193
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/29_wine_glass.glb",
+          "triangles": 18368,
+          "dimensions_m": [
+            0.076,
+            0.076,
+            0.193
+          ],
+          "bytes": 518804,
+          "sha256": "543cd06e9a76e69921cb695dfd57d2e3676fb42c2ce71e03cb4408c7a9292710"
+        },
+        {
+          "path": "models/lod1/29_wine_glass.glb",
+          "triangles": 7776,
+          "dimensions_m": [
+            0.076,
+            0.076,
+            0.193
+          ],
+          "bytes": 221328,
+          "sha256": "ec3e7a20620c363e09b0e0e3a506692526869079ea133306672a5037d053d937",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/29_wine_glass.glb",
+          "triangles": 3520,
+          "dimensions_m": [
+            0.076,
+            0.076,
+            0.193
+          ],
+          "bytes": 101400,
+          "sha256": "588ff818a8059ef90d6afd70cb9af50a1e49bfb6f8a0991d69847ba3a69250d3",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/29_wine_glass.glb",
+          "triangles": 2240,
+          "dimensions_m": [
+            0.076,
+            0.076,
+            0.193
+          ],
+          "bytes": 65560,
+          "sha256": "e4a1160c2d1984ff84ff82b75bd33522cf051168f276c44cd2b0010b60e0a34d",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.0020000000949949004,
+        3.469446951953614e-18
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "30_vase",
+      "title": "Ваза",
+      "dimensions_m": [
+        0.18,
+        0.18,
+        0.238
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/30_vase.glb",
+          "triangles": 18144,
+          "dimensions_m": [
+            0.18,
+            0.18,
+            0.238
+          ],
+          "bytes": 698556,
+          "sha256": "43214f77f951fee99863cb4b45a432f0c23c82a2340174001e8285b5fcf09bb9"
+        },
+        {
+          "path": "models/lod1/30_vase.glb",
+          "triangles": 7632,
+          "dimensions_m": [
+            0.18,
+            0.18,
+            0.238
+          ],
+          "bytes": 403320,
+          "sha256": "7453fbd0423857ccb514dd84993f903bb884e1d4d4e0ff4f82f77dcb0fc6d447",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/30_vase.glb",
+          "triangles": 3344,
+          "dimensions_m": [
+            0.18,
+            0.18,
+            0.238
+          ],
+          "bytes": 269816,
+          "sha256": "7cea5ce3846aa8261ebb29ccf4373984271ff2cb308014cea989342ac3179c4c",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/30_vase.glb",
+          "triangles": 2128,
+          "dimensions_m": [
+            0.18,
+            0.18,
+            0.238
+          ],
+          "bytes": 235768,
+          "sha256": "cacd5af86eca7aa547747c13cf9bb3c4574b3d87db0e99c491abd90597f9ac10",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.004000000189989803,
+        0.0
+      ],
+      "preserved_v6": false
+    },
+    {
+      "id": "31_bowl",
+      "title": "Чаша",
+      "dimensions_m": [
+        0.28,
+        0.28,
+        0.075
+      ],
+      "levels": [
+        {
+          "path": "models/lod0/31_bowl.glb",
+          "triangles": 17024,
+          "dimensions_m": [
+            0.28,
+            0.28,
+            0.075
+          ],
+          "bytes": 675360,
+          "sha256": "f2d087ac586ac77da0fcf6b01a849701abd77750da76fb8828da162d421d4813"
+        },
+        {
+          "path": "models/lod1/31_bowl.glb",
+          "triangles": 6912,
+          "dimensions_m": [
+            0.28,
+            0.28,
+            0.075
+          ],
+          "bytes": 391324,
+          "sha256": "b988625b3c51a4d87265564eb9b4039888adec52497379a46c0ebc078df8e5c6",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod2/31_bowl.glb",
+          "triangles": 2816,
+          "dimensions_m": [
+            0.28,
+            0.28,
+            0.075
+          ],
+          "bytes": 264744,
+          "sha256": "18be6d9d8a00b01ebb4afd238ade7ea5ae8ccd54e9f16de77daca1c45fe70b14",
+          "max_dimension_delta_mm": 0.0
+        },
+        {
+          "path": "models/lod3/31_bowl.glb",
+          "triangles": 1568,
+          "dimensions_m": [
+            0.28,
+            0.28,
+            0.075
+          ],
+          "bytes": 229664,
+          "sha256": "315e5fe62795d37d8f83e7f13cbf006fa62500747110f25bd02ca3a2fba96cf3",
+          "max_dimension_delta_mm": 0.0
+        }
+      ],
+      "anchor_yup_m": [
+        0.0,
+        0.004000000189989801,
+        0.0
+      ],
+      "preserved_v6": false
+    }
+  ],
+  "thresholds_m": [
+    5,
+    12,
+    25
+  ],
+  "hysteresis": 0.15,
+  "glass": "KHR_materials_transmission / ior / volume at LOD 0–1; WebGL validation pending"
+}
