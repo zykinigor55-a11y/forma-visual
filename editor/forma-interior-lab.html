@@ -751,10 +751,11 @@ function labTriangleInput(rs,target){
  const casterPriority=o=>{if(structural(o))return 3;for(let a=o;a&&a!==group;a=a.parent)if(a.userData.formaLightId||a.name==='FORMA_WALK09_DECOR')return 2;for(let a=o;a&&a!==group;a=a.parent)if(a.userData.kind==='window'||a.userData.kind==='door')return 1;return 0};
  const nearby=o=>{const b=new T.Box3().setFromObject(o);return b.max.x>=x0-.15&&b.min.x<=x0+rect[2]+.15&&b.max.z>=z0-.15&&b.min.z<=z0+rect[3]+.15};
  const selected=meshes.filter(o=>{if(o.name==='INTERIOR_VISIBLE_PLANKS'||o.userData.walk206FloorCover)return false;if(structural(o))return true;for(let a=o;a&&a!==group;a=a.parent)if(!a.visible)return false;return nearby(o)}).sort((a,b)=>casterPriority(b)-casterPriority(a));
- const data=[];let skipped=0,triCount=0;
+ const data=[];let skipped=0,triCount=0,objectStart=null;
  const append=(t,rho)=>{for(const v of t)data.push(v);data.push(...rho)};
  // Dense assets retain a geometry-derived, vertex-clustered shadow mesh instead of vanishing from the BVH.
  for(const o of selected){
+  if(!structural(o)&&objectStart===null)objectStart=triCount;
   const g=o.geometry,estimate=Math.floor((g?.index?.count||g?.attributes?.position?.count||0)/3);
   if(structural(o)||estimate<=Math.min(14000,Math.max(500,100000-triCount))){triCount+=emit(o,append);continue}
   const budget=Math.min(14000,Math.max(500,100000-triCount));
@@ -782,7 +783,7 @@ function labTriangleInput(rs,target){
    distance:o.distance||12,outer:direction?Math.cos(o.angle):-1,inner:direction?Math.cos(o.angle*(1-o.penumbra)):0});
  });
  const sheer=!!group.userData.labCurtains?.visible;
- return {room:r,charts,triangles:new Float32Array(data),windows:rs.flatMap(r=>r.windows.map(w=>({...w,sheer}))),fixtures,skipped,triCount}
+ return {room:r,charts,triangles:new Float32Array(data),objectStart:objectStart??triCount,objectBounds:[x0,z0,x0+rect[2],z0+rect[3],r.height],windows:rs.flatMap(r=>r.windows.map(w=>({...w,sheer}))),fixtures,skipped,triCount}
 }
 function labSpotList(){
  const list=[];
@@ -1027,7 +1028,7 @@ async function labSurfaceBake(rs,target){
    for(const v of chart.rect)mix(v);
    for(const v of chart.vertices)mix(v);
   }
-  for(const code of JSON.stringify([room.key,input.windows,input.fixtures,ppm,samples,bounces]))mix(code.charCodeAt(0));
+  for(const code of JSON.stringify([room.key,input.windows,input.fixtures,input.objectStart,input.objectBounds,ppm,samples,bounces]))mix(code.charCodeAt(0));
   labInput={...input,room:room.key,ppm,signature:hash.toString(16)};
  }
  const input=labInput;
@@ -1035,7 +1036,7 @@ async function labSurfaceBake(rs,target){
  if(labLatest?.key===liveKey&&labRoomActive===room.key){labSurfaceEnable();return}
  if(labSurfaceTicket?.key===liveKey)return;
  const id=++labRequest;
- const cacheKey='walk206-window-transport|'+liveKey;
+ const cacheKey='walk206-object-transport-v2|'+liveKey;
  labRoomActive=room.key;
  labSurfaceTicket={id,key:liveKey};labBakedSun=null;sunUpdate();
  labProgress='GI: проверка кэша';
@@ -1047,7 +1048,7 @@ async function labSurfaceBake(rs,target){
   labBakedSun=sunKey;labSurfaceTicket=null;labProgress='RGB GI готово';
   labLatest={...meta,key:liveKey,source,elapsedMs:performance.now()-start,maps:maps.length,room:room.key};
   labRayReady=true;
-  $('labSurfaceStatus').textContent='GI · '+maps.length+' карт · '+bounces+' отскоков · '+Math.round(labLatest.elapsedMs)+' мс'+(source==='cache'?' · кэш':'');
+  $('labSurfaceStatus').textContent='GI · '+maps.length+' карт · '+bounces+' отскоков · '+(meta.objectPatches||0)+' точек мебели · '+Math.round(labLatest.elapsedMs)+' мс'+(source==='cache'?' · кэш':'');
   $('labBakeStatus').textContent=(S.roomNames?.[room.key]||'Помещение')+' · Web Worker / WebGL';
   sunUpdate();labProbeApply();labProbePending=true;
  };
@@ -1065,7 +1066,7 @@ async function labSurfaceBake(rs,target){
    finish(cached.maps,cached.meta,'cache');return;
   }
   if(!labSurfaceWorker){
-   labSurfaceWorker=new Worker('./forma-walk20-6-rgb-gi.js?v=1');
+   labSurfaceWorker=new Worker('./forma-walk20-6-rgb-gi.js?v=2');
    
   }
   const maps=[];
@@ -1088,7 +1089,7 @@ async function labSurfaceBake(rs,target){
   labProgress=cold?'GI: перенос света':'GI: новое солнце';
   if(cold){
    const triangles=input.triangles.slice();
-   labSurfaceWorker.postMessage({id,signature:input.signature,triangles,charts:input.charts,windows:input.windows,fixtures:input.fixtures,ppm,samples,bounces,sun},[triangles.buffer]);
+   labSurfaceWorker.postMessage({id,signature:input.signature,triangles,charts:input.charts,windows:input.windows,fixtures:input.fixtures,objectStart:input.objectStart,objectBounds:input.objectBounds,ppm,samples,bounces,sun},[triangles.buffer]);
   }else labSurfaceWorker.postMessage({id,signature:input.signature,bounces,sun});
  }catch(error){failure(error.message)}
 }
