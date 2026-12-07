@@ -1,9 +1,10 @@
 import {premiumIcon} from './forma-premium-icons.js';
 import {mainNavIcon} from './forma-main-nav-icons.js?v=R178';
+import {mountAngles} from './forma-angles-launcher.js';
 /* A single active workspace; existing controls are moved, never duplicated. */
 const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-export const studioIcon=id=>premiumIcon(id);
-const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['frames','Детали и серии','Крупные планы · серии проекта']];
+export const studioIcon=id=>premiumIcon(id==='angles'?'camera':id);
+const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['angles','Ракурсы','Новый ракурс по фото или 3D-модели']];
 let workspace=null,moves=[],active=null,bypass=false,origin=null;const confirmedSources=new Set();
 const bindingKey=snap=>snap?`${active}:${snap.projectId}:${snap.sourceKey}`:'';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -18,7 +19,7 @@ export function closeWorkspace(){
  const progress=$('#renderProgress');if(progress&&workspace.contains(progress))document.body.append(progress);workspace.close();workspace.remove();workspace=null;active=null;document.body.classList.remove('fa-studio-tool-open');
  document.body.classList.remove('forma-interior-mode');$$('.rail-nav .active,.mobile-nav .active').forEach(e=>e.classList.remove('active'));origin?.focus({preventScroll:true});refreshHome();return true;
 }
-function refreshSource(){if(!workspace)return;const snap=window.FORMA_ART_BRIDGE?.snapshot(),available=!!snap?.hasSource&&!snap.demo,isCustom=['frames','plan'].includes(active);const need=!isCustom&&(!available||!confirmedSources.has(bindingKey(snap)));workspace.classList.toggle('needs-source',need);const sun=$('[data-studio-sun]',workspace);if(sun)sun.disabled=!available;const existing=$('[data-studio-existing]');if(existing)existing.disabled=!available;const tag=$('#studioSourceState');if(tag)tag.textContent=available?snap.projectName||'Изображение проекта':'Загрузите изображение для начала работы';}
+function refreshSource(){if(!workspace||active==='angles')return;const snap=window.FORMA_ART_BRIDGE?.snapshot(),available=!!snap?.hasSource&&!snap.demo,isCustom=['frames','plan'].includes(active);const need=!isCustom&&(!available||!confirmedSources.has(bindingKey(snap)));workspace.classList.toggle('needs-source',need);const sun=$('[data-studio-sun]',workspace);if(sun)sun.disabled=!available;const existing=$('[data-studio-existing]');if(existing)existing.disabled=!available;const tag=$('#studioSourceState');if(tag)tag.textContent=available?snap.projectName||'Изображение проекта':'Загрузите изображение для начала работы';}
 
 function mountDialog(id,title){
  workspace=document.createElement('dialog');workspace.id='formaStudioWorkspace';workspace.className='fa-studio-workspace';workspace.dataset.tool=id;
@@ -30,6 +31,7 @@ function mountDialog(id,title){
 export async function openWorkspace(id,mode='detail'){
  if(bypass)return;if(workspace&&active===id)return;if(!closeWorkspace())return;
  origin=document.activeElement;active=id;
+ if(id==='angles'){workspace=mountAngles({icon:studioIcon(id),close:closeWorkspace});return;}
  if(id==='enhance'){
   active=null;
   const opened=window.FORMA_RESULT_FOCUS?.openForEnhancement?.();
@@ -41,7 +43,7 @@ export async function openWorkspace(id,mode='detail'){
  if(id==='landscape-project'){active=null;window.location.assign('forma-landscape-2d.html?v=56');return;}
  if(id==='landscape'||id==='atmosphere'){active=null;window.FORMA_ART_DIRECTION?.[id==='landscape'?'openLandscape':'openAtmosphere']();return;}
  if(id==='nodes'){active=null;window.FORMA_NODES?.open();return;}
- const task=tasks.find(t=>t[0]===id);mountDialog(id,id==='render'?'Рендер':task?.[1]||({project:'Проект',settings:'Настройки'}[id]||id));
+ const task=tasks.find(t=>t[0]===id);mountDialog(id,id==='render'?'Рендер':task?.[1]||({project:'Проект',settings:'Настройки',frames:'Детали и серии'}[id]||id));
  const isCustom=['frames','plan'].includes(id);
  if(isCustom){workspace.classList.remove('needs-source');document.dispatchEvent(new CustomEvent('forma:workspace-open',{detail:{id,mode,view:$('#studioView'),controls:$('#studioControls')}}));return;}
  if(id==='interior'){bypass=true;window.FORMA_INTERIORS?.open();bypass=false;}else{
@@ -108,7 +110,7 @@ function init(){
   if(e.target.closest('[data-studio-new]')){e.preventDefault();window.FORMA_ART_BRIDGE.newProject().then(()=>openWorkspace('project'));return;return;}
   const project=e.target.closest('[data-studio-project]');if(project){const selector=`[data-project="${CSS.escape(project.dataset.studioProject)}"]`;window.FORMA_ART_BRIDGE.selectProject(project.dataset.studioProject).then(()=>openWorkspace('project'));return;}
   const nav=e.target.closest('.rail-nav [data-nav],.mobile-nav [data-mobile],.fa-interior-nav,.fa-interior-mobile,.fa-flow-rail,.fa-flow-mobile');
-  if(nav){const id=nav.classList.contains('fa-flow-rail')||nav.classList.contains('fa-flow-mobile')?'nodes':nav.classList.contains('fa-interior-nav')||nav.classList.contains('fa-interior-mobile')?'interior':({environment:'render',variants:'frames',parameters:'settings'}[nav.dataset.nav||nav.dataset.mobile]||nav.dataset.nav||nav.dataset.mobile);e.preventDefault();e.stopImmediatePropagation();openWorkspace(id,id==='frames'?'series':'detail');}
+  if(nav){const id=nav.classList.contains('fa-flow-rail')||nav.classList.contains('fa-flow-mobile')?'nodes':nav.classList.contains('fa-interior-nav')||nav.classList.contains('fa-interior-mobile')?'interior':({environment:'render',variants:'angles',parameters:'settings'}[nav.dataset.nav||nav.dataset.mobile]||nav.dataset.nav||nav.dataset.mobile);e.preventDefault();e.stopImmediatePropagation();openWorkspace(id,id==='frames'?'series':'detail');}
   if(e.target.closest('#faInteriorLightStudio')){e.preventDefault();e.stopImmediatePropagation();window.FORMA_INTERIORS?.openLighting();return;}
   if(e.target.closest('#formaSceneQuickOpen,#formaSunStudioLauncher')){e.preventDefault();e.stopImmediatePropagation();if(closeWorkspace())window.FORMA_SUN_STUDIO?.open();return;}
   if(e.target.closest('#viewAllVariants')){e.preventDefault();e.stopImmediatePropagation();openWorkspace('frames');return;}
@@ -128,7 +130,8 @@ function init(){
  document.dispatchEvent(new Event('forma:studio-ready'));
  // Explicit, safe deep link to the measured landscape masterplan (never the
  // image-based Благоустройство tool). Useful on mobile and for QA.
- try{if(new URLSearchParams(window.location.search).get('tool')==='landscape-project'){
+ try{const tool=new URLSearchParams(window.location.search).get('tool');if(tool==='angles')window.setTimeout(()=>openWorkspace('angles'),80);
+ if(tool==='landscape-project'){
   window.setTimeout(()=>openWorkspace('landscape-project'),80);
  }}catch{}
 }

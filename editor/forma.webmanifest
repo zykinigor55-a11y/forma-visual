@@ -22,5 +22,18 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ракурсы",
+      "url": "./forma-preview.html?tool=angles",
+      "icons": [
+        {
+          "src": "assets/brand/forma-pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

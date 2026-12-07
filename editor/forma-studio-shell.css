@@ -108,3 +108,10 @@ html[data-forma-theme] body.fa-unified-studio #formaStudioWorkspace :is(.materia
   min-height:56px!important;height:56px!important;flex-basis:56px!important;
  }
 }
+
+.fa-studio-angle-frame{display:block;flex:1;min-height:0;width:100%;border:0}
+.fa-studio-workspace[data-tool=angles] .fa-studio-work-head{padding:8px 12px;flex-wrap:wrap}
+.fa-studio-workspace[data-tool=angles] .fa-studio-work-head h1{margin:0;font-size:17px}
+.fa-studio-workspace[data-tool=angles] .fa-angles-actions{align-items:center;flex-wrap:wrap;gap:5px}
+.fa-angles-actions a{display:inline-flex;align-items:center;min-height:36px;padding:4px 8px;color:inherit;font-size:12px}
+.fa-angles-actions [hidden]{display:none!important}
