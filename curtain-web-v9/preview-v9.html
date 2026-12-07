@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {createCurtains} from './forma-curtains-v9.mjs';
+import {FABRICS,DRAPES,SHEERS} from './fabrics-v9.mjs';
+import {createCeilingPocket} from '../curtain-web/ceiling-pocket.mjs';
+const assert=(v,m)=>{if(!v)throw Error(m)};
+let model,renderer,scene,camera,sun,ceiling;
+window.init=async()=>{
+ renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(960,720);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.append(renderer.domElement);RectAreaLightUniformsLib.init();
+ scene=new THREE.Scene();scene.background=new THREE.Color('#d3d3ce');
+ camera=new THREE.PerspectiveCamera(47,960/720,.05,30);camera.position.set(.45,1.53,-5.25);camera.lookAt(0,1.44,0);
+ scene.add(new THREE.HemisphereLight(0xf5f7ff,0xb5a48d,.75));
+ sun=new THREE.DirectionalLight(0xfff4e6,2.8);sun.position.set(-2.4,4.4,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,far:20});sun.shadow.bias=-.0002;scene.add(sun,sun.target);
+ const fill=new THREE.DirectionalLight(0xffffff,.6);fill.position.set(3,3,-4);scene.add(fill);
+ const wallmat=new THREE.MeshStandardMaterial({color:0xece9e3,roughness:.9});
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(10,.08,8),new THREE.MeshStandardMaterial({color:0xb0a08a,roughness:.74}));floor.position.set(0,-.04,-2.5);floor.receiveShadow=true;scene.add(floor);
+ for(const x of [-3.25,3.25]){const wall=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.84,.15),wallmat);wall.position.set(x,1.42,.45);wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);}
+ const sill=new THREE.Mesh(new THREE.BoxGeometry(5,.21,.25),wallmat);sill.position.set(0,.105,.45);scene.add(sill);
+ ceiling=createCeilingPocket(THREE,{width:9,depth:7,centerZ:-3.1,height:2.84});scene.add(ceiling.root);
+ model=await createCurtains(THREE,new GLTFLoader(),'./assets',{lod:0,width:4.84,height:2.84},ceiling);scene.add(model.root);
+ return true;
+};
+window.showFabric=(id,mode='back')=>{
+ const f=FABRICS[id];assert(f,'unknown fabric');
+ model.update({system:'both',drapeFabric:f.sheer?'linen':id,sheerFabric:f.sheer?id:'voile',drapeLeftOpen:f.sheer?1:.28,drapeRightOpen:f.sheer?1:.28,led:false});
+ sun.position.set(mode==='back'?-2.4:-3.2,4.4,mode==='back'?3:-2.4);
+ const panels=[];model.root.traverse(o=>{if(o.isMesh&&o.userData.basePos)panels.push(o);});
+ assert(panels.length===3,'missing cloth panels');
+ for(const p of panels){const q=FABRICS[p.userData.fabric];assert(p.material.map.image.width===1024,'missing high quality map');assert(Math.abs(p.material.anisotropy-q.anisotropy)<1e-6,'anisotropy mismatch');}
+ renderer.render(scene,camera);return {triangles:renderer.info.render.triangles,fabric:id,mode};
+};
+</script>
