@@ -518,6 +518,8 @@ function r54Three(T,group,onlyId=null,studio=null){
    // Set-back faceted optical chamber and a convex lens, not a flat luminous cap.
    lathe(moving,0,-h+.010,0,[[r*.65,-.006],[r*.56,0],[r*.48,.007],[r*.52,.009]],silver,24);
    lens(moving,0,-h+.006,0,r*.65,em);
+   // Visible front optic for the shallow mini housing, inside the existing aperture.
+   if(a.model==='on-mini'){const front=disk(moving,0,-h+.0015,0,r*.49,.0012,em);if(front){front.castShadow=false;front.userData.formaEmitterFace=true;}em.userData.formaEmitterFace=true;}
    emitter.set(0,-h-.003,0);
   }
   if(tiltable)moving.rotation.set(0,(a.aim||0)*Math.PI/180,(a.tilt||0)*Math.PI/180,'YZX');
