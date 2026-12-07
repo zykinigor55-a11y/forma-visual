@@ -95,14 +95,17 @@
    `);
    const standardShadow='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
    const lighting=T.ShaderChunk.lights_fragment_begin
-    .replace('DirectionalLight directionalLight;','DirectionalLight directionalLight;\\n vec3 walk2090Profile=walk2090SunProfile();')
-    .replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\\n directLight.color *= walk2090Profile.x;')
+    .replace('DirectionalLight directionalLight;','DirectionalLight directionalLight;\n vec3 walk2090Profile=walk2090SunProfile();')
+    .replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\n directLight.color *= walk2090Profile.x;')
     .replace(standardShadow,`
-     directLight.color *= ( directLight.visible && receiveShadow ) ? mix(
-      getShadow(directionalShadowMap[ i ],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[ i ]),
-      walk2090SoftShadow(directionalShadowMap[ i ],vDirectionalShadowCoord[ i ],directionalLightShadow.shadowBias,directionalLightShadow.shadowIntensity,clamp(walk2090Profile.z/max(1.,walk2090ShadowExtent),.0005,.07)),
-      walk2090Profile.y
-     ) : 1.;
+     if(directLight.visible && receiveShadow){
+      float walk2090Hard=getShadow(directionalShadowMap[ i ],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[ i ]);
+      if(walk2090Profile.y>.001 && walk2090Profile.x>.001){
+       float walk2090Soft=walk2090SoftShadow(directionalShadowMap[ i ],vDirectionalShadowCoord[ i ],directionalLightShadow.shadowBias,directionalLightShadow.shadowIntensity,clamp(walk2090Profile.z/max(1.,walk2090ShadowExtent),.0005,.07));
+       walk2090Hard=mix(walk2090Hard,walk2090Soft,walk2090Profile.y);
+      }
+      directLight.color*=walk2090Hard;
+     }
     `);
    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lighting);
   };
