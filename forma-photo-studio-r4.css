@@ -148,3 +148,6 @@ input:is([type=range],[type=checkbox]) { accent-color: var(--accent); }
   .history button img { height: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+.panel details summary { cursor: pointer; color: var(--muted); margin: 8px 0; }
+.embedded-angles .wordmark small { display: none; }

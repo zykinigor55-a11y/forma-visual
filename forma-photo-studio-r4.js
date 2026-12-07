@@ -194,6 +194,7 @@ async function load3D(mode) {
   invalidate();
 }
 async function changeCamera(mode) {
+  if (state().camera.mode === mode) { switchView('edit'); return; }
   mutate(s => {
     s.camera = {...cameraDefaults(), mode, format: s.camera.format};
     s.locks.camera = mode === 'crop';
@@ -232,21 +233,63 @@ async function attach3D(key, file) {
     update();
   }
 }
+async function newAngle() {
+  if (!sourceReady() || busy || project.pending) return;
+  const mode = project.cad ? 'cad' : 'depth';
+  busy = true;
+  renderPanel();
+  update();
+  const previousDepth = project.depth;
+  try {
+    if (mode === 'depth' && !project.depth) {
+      say('Загружаем модель глубины…');
+      const {estimatePhotoDepth} = await import('./forma-photo-auto-depth.js');
+      project.depth = await estimatePhotoDepth(source, info => {
+        say(info.analyzing ? 'Определяем глубину кадра…' : 'Загрузка модели глубины · ' + info.progress + '%');
+      });
+    }
+    if (mode === 'cad' ? !cadScene : !depthScene) await load3D(mode);
+    checkpoint();
+    const old = state().camera;
+    state().camera = old.mode === mode ? old : {...cameraDefaults(), mode, format: old.format, yaw: mode === 'depth' ? 6 : 0};
+    state().locks.camera = false;
+    arm = '';
+    switchView('edit');
+    invalidate();
+    saveSoon(true);
+    say(mode === 'depth' ? 'Глубина готова. Потяните изображение, чтобы немного изменить ракурс.' : 'Камера модели готова. Потяните изображение, чтобы изменить ракурс.');
+  } catch (error) {
+    project.depth = previousDepth;
+    say(error.message);
+  } finally {
+    busy = false;
+    renderPanel();
+    update();
+  }
+}
 function cameraPanel() {
   const c = state().camera, flat = c.mode === 'crop', depth = c.mode === 'depth';
   const fixed = busy || (!flat && lockFor('camera')) || (!flat && !(depth ? depthScene : cadScene));
   const tune = (...args) => range(...args, {disabled: fixed, change: () => { view = 'edit'; guideOnce = args[0]; }});
-  const nodes = [chips(...Object.entries({crop: 'Photo Crop', depth: 'Photo Depth', cad: 'CAD Camera'}).map(([key, label]) =>
-    action(label, () => void changeCamera(key), {pressed: c.mode === key, disabled: busy})))];
+  const primary = action('Новый ракурс', newAngle, {id: 'autoAngle', disabled: !sourceReady() || busy || !!project.pending});
+  primary.className = 'primary';
+  const advanced = element('details');
+  advanced.open = !flat && !cameraAvailable(c);
+  advanced.append(element('summary', 'Расширенные режимы'), chips(...Object.entries({crop: 'Photo Crop', depth: 'Photo Depth', cad: 'CAD Camera'}).map(([key, label]) =>
+    action(label, () => void changeCamera(key), {pressed: c.mode === key, disabled: busy}))));
+  const nodes = [chips(primary, action('Кадрировать фото', () => void changeCamera('crop'), {pressed: flat, disabled: busy})), advanced];
+  if (!flat && cameraAvailable(c)) nodes.push(note(c.mode === 'depth'
+    ? 'Перетащите кадр для небольшого обхода. Шахматные участки показывают, где за объектом отсутствуют данные.'
+    : 'Перетащите кадр для обхода по 3D-модели.'));
   if (!flat && !(depth ? depthScene : cadScene || technical)) nodes.push(
     note(depth ? 'Обход станет доступен после загрузки карты глубины.' : 'Режиму CAD нужен GLB или готовый технический кадр.'),
     chips(action('Кадрировать это фото', () => void changeCamera('crop'), {disabled: busy})));
   if (flat) nodes.push(chips(
     action('Рамка на исходнике', () => { overview = true; invalidate(); renderPanel(); }, {pressed: overview}),
     action('Готовый кроп', () => { overview = false; invalidate(); renderPanel(); }, {pressed: !overview})));
-  if (depth) nodes.push(chips(fileInput(project.depth ? 'Заменить карту глубины' : 'Загрузить карту глубины', 'image/png,image/jpeg,image/webp', f => attach3D('depth', f))),
+  if (depth) advanced.append(chips(fileInput(project.depth ? 'Заменить карту глубины' : 'Загрузить карту глубины', 'image/png,image/jpeg,image/webp', f => attach3D('depth', f))),
     note('Карта должна совпадать с фото. Белое ближе, чёрное дальше. Клетки показывают неизвестные участки за краями и перекрытиями.'));
-  if (c.mode === 'cad') nodes.push(chips(
+  if (c.mode === 'cad') advanced.append(chips(
     fileInput(project.cad ? 'Заменить GLB сцены' : 'Загрузить GLB сцены', '.glb', f => attach3D('cad', f)),
     fileInput(project.technical ? 'Заменить техкадр' : 'Загрузить готовый техкадр', 'image/png,image/jpeg,image/webp', f => attach3D('technical', f))),
     note(cadScene ? 'Ракурс меняется на модели. При генерации добавятся глубина и контуры.' : 'Для управления камерой загрузите GLB. Готовый технический кадр задаёт фиксированный ракурс.'));
@@ -472,6 +515,7 @@ function update() {
   $('undo').disabled = busy || !undo.length;
   $('fit').hidden = viewTransform.scale === 1 && !viewTransform.x && !viewTransform.y;
   $('pixel').disabled = !sourceReady();
+  if ($('autoAngle')) $('autoAngle').disabled = !sourceReady() || locked;
   $('save').disabled = !sourceReady() || busy;
   $('manageStorage').disabled = busy || navigation;
   $('upscale').disabled = !sourceReady() || busy;
@@ -777,12 +821,15 @@ stage.addEventListener('pointerdown', event => {
         scheduleDraw();
       }
     }
+    if (tab === 'camera' && state().camera.mode !== 'crop' && !arm && !lockFor('camera') &&
+      viewTransform.scale <= 1.01 && (state().camera.mode === 'depth' ? depthScene : cadScene)) type = 'orbit';
     if (tab === 'camera' && state().camera.mode === 'crop' && overview && !arm && viewTransform.scale <= 1.01) {
       const c = state().camera;
       if (Math.hypot(at.x - (shape.x + c.aimX * shape.w), at.y - (shape.y + c.aimY * shape.h)) < 24) type = 'aim';
     }
   }
   drag = {type, at, start: at, object, moved: false, committed: false};
+  if (type === 'orbit') { drag.yaw = state().camera.yaw; drag.pitch = state().camera.pitch; }
   if (type === 'surface' || type === 'protect') {
     drag.trace = [normalized(event)];
     scheduleDraw();
@@ -810,6 +857,11 @@ stage.addEventListener('pointermove', event => {
   } else if (drag.type === 'split') {
     split = normalized(event).x;
     $('compare').value = Math.round(split * 100);
+  } else if (drag.type === 'orbit') {
+    if (!drag.committed) { checkpoint(); drag.committed = true; }
+    const c = state().camera, cap = c.mode === 'depth' ? [20, 12] : [90, 45];
+    c.yaw = clamp(Math.round(drag.yaw - (at.x - drag.start.x) * cap[0] * 2 / shape.w), -cap[0], cap[0]);
+    c.pitch = clamp(Math.round(drag.pitch + (at.y - drag.start.y) * cap[1] * 2 / shape.h), -cap[1], cap[1]);
   } else if (drag.type === 'object' || drag.type === 'aim') {
     if (!drag.committed) { checkpoint(); drag.committed = true; }
     const p = normalized(event);
@@ -1263,6 +1315,31 @@ async function upscale() {
   say(`Сохранено ${dst.width} × ${dst.height} · локальное увеличение без генерации.`);
 }
 
+const embeddedAngles = window.parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
+if (embeddedAngles) {
+  document.body.classList.add('embedded-angles');
+  window.addEventListener('message', event => {
+    const data = event.data;
+    if (event.source !== window.parent || event.origin !== location.origin || data?.type !== 'forma-angles-project-frame' ||
+      typeof data.key !== 'string' || data.key.length > 240 || !(data.file instanceof Blob)) return;
+    void safely(async () => {
+      const saved = projects.find(item => item.linkedFrame === data.key);
+      if (saved) {
+        if (saved !== project) await showProject(saved);
+        return;
+      }
+      const item = fresh(String(data.name || 'Проект FORMA').slice(0, 80));
+      item.linkedFrame = data.key;
+      const decoded = await bitmap(data.file);
+      decoded.close();
+      item.source = data.file;
+      await writeProject(item);
+      projects.push(item);
+      await showProject(item);
+      say('Кадр проекта открыт. Нажмите «Новый ракурс», чтобы подготовить глубину.');
+    });
+  });
+}
 for (const b of $$('[data-tab]')) b.onclick = () => {
   if (busy || navigation) return;
   const same = tab === b.dataset.tab;
@@ -1394,6 +1471,7 @@ try {
   const active = await activeProject();
   await showProject(projects.find(item => item.id === active) || projects[0]);
   viewport();
+  if (embeddedAngles) window.parent.postMessage({type:'forma-angles-ready'}, location.origin);
 } catch (error) {
   say('Проект не открылся. Проверьте доступ браузера к IndexedDB. ' + (error?.message || ''));
 }

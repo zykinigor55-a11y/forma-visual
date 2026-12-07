@@ -108,3 +108,7 @@ html[data-forma-theme] body.fa-unified-studio #formaStudioWorkspace :is(.materia
   min-height:56px!important;height:56px!important;flex-basis:56px!important;
  }
 }
+
+.fa-studio-angle-frame{display:block;flex:1;min-height:0;width:100%;border:0}
+.fa-studio-workspace[data-tool=angles] .fa-studio-work-head{padding:8px 14px}
+.fa-studio-workspace[data-tool=angles] .fa-studio-work-head h1{margin:0;font-size:17px}
