@@ -40,7 +40,7 @@ function windowTransmission(p,d,windows){
   if(t<=0)continue;
   const lateral=Math.abs((p[0]+t*d[0]-w.x)*w.ux+(p[2]+t*d[2]-w.z)*w.uz)/w.width;
   const y=p[1]+t*d[1];
-  if(lateral<.502&&y>=w.sill&&y<=w.sill+w.height)return w.sheer&&lateral>.29?.58:.88;
+  if(lateral<.502&&y>=w.sill&&y<=w.sill+w.height)return Number.isFinite(w.transmission)?w.transmission:w.sheer&&lateral>.29?.58:.88;
  }
  return 0;
 }
@@ -157,7 +157,7 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
   return found;
  }
  function lampsAt(p,n){
-  let power=0;
+  const power=[0,0,0];
   for(const f of fixtures){
    const delta=sub(f.position,p),dist=Math.hypot(...delta);
    if(dist<.07||dist>f.distance)continue;
@@ -168,7 +168,8 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
    const limit=Math.max(0,1-(dist/f.distance)**4);
    let profile=1;
    if(f.iesRadial?.length&&f.direction){const theta=Math.acos(Math.max(-1,Math.min(1,cone)))*180/Math.PI,k=Math.min(f.iesRadial.length-1,theta),lo=Math.floor(k),hi=Math.min(f.iesRadial.length-1,lo+1);profile=f.iesRadial[lo]*(1-k+lo)+f.iesRadial[hi]*(k-lo);}
-   power+=f.intensity*cos*edge*edge*(3-2*edge)*profile*limit*limit/Math.max(.04,dist*dist);
+   const energy=f.intensity*cos*edge*edge*(3-2*edge)*profile*limit*limit/Math.max(.04,dist*dist);
+   for(let c=0;c<3;c++)power[c]+=energy*(f.color?.[c]??1);
   }
   return power;
  }
@@ -230,7 +231,7 @@ self.onmessage=({data:m})=>{
  try{
   const progress=(stage,done,total)=>self.postMessage({id,progress:true,stage,done,total});
   const reused=!m.triangles&&scene?.signature===m.signature;
-  if(!reused){scene={signature:m.signature,...prepare(m,progress)};const p=scene.patches;scene.sky=transportRGB(p,rgbSeed(p,q=>q.sky),bounces);scene.lampSeed=rgbSeed(p,q=>q.lamps);scene.lamps=transportRGB(p,scene.lampSeed,bounces);scene.dir=directional(p,scene.sky)}
+  if(!reused){scene={signature:m.signature,...prepare(m,progress)};const p=scene.patches;scene.sky=transportRGB(p,rgbSeed(p,q=>q.sky),bounces);scene.lampSeed=Float32Array.from(p.flatMap(q=>q.lamps));scene.lamps=transportRGB(p,scene.lampSeed,bounces);scene.dir=directional(p,scene.sky)}
   const {patches,grids,aperture,fine}=scene;
   // Average a small sun disk for the INDIRECT sunlight seed; direct shadows stay in the renderer.
   const t=unit(cross(sun,Math.abs(sun[1])>.95?[1,0,0]:[0,1,0])),b=cross(sun,t);

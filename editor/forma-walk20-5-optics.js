@@ -54,7 +54,7 @@
       // Solar angular radius (about 0.27 degrees); aperture penumbra grows with travel distance.
       float feather=clamp(.003+max(0.,t)*.00465,.004,.035);
       float cloth=smoothstep(size.x*.55,size.x*.73,lateral)*walk16Sheer;
-      transmission=max(transmission,smoothstep(-feather,feather,edge)*mix(.96,.60,cloth));
+      transmission=max(transmission,smoothstep(-feather,feather,edge)*(size.w>=0.?size.w:mix(.96,.60,cloth)));
      }
      return transmission;
     }
@@ -97,17 +97,23 @@
   return {sample,angle:Math.min(85,vertical[nv-1])*Math.PI/180};
  }
  function iesMap(T,text){
-  const {sample,angle}=parseIES(text),size=128,data=new Uint8Array(size*size*4);
+  const {sample,angle}=parseIES(text),size=192,data=new Uint16Array(size*size*4);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const u=(2*(x+.5)/size-1),v=(2*(y+.5)/size-1);
    const theta=Math.atan(Math.hypot(u,v)*Math.tan(angle))*180/Math.PI;
    const phi=(Math.atan2(v,u)*180/Math.PI+360)%360;
-   const i=4*(y*size+x),n=Math.round(sample(theta,phi)*255);
-   data.set([n,n,n,255],i);
+   const i=4*(y*size+x),n=T.DataUtils.toHalfFloat(sample(theta,phi));
+   data[i]=data[i+1]=data[i+2]=n;data[i+3]=15360;
   }
-  const map=new T.DataTexture(data,size,size);
+  const map=new T.DataTexture(data,size,size,T.RGBAFormat,T.HalfFloatType);
   map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
-  return {map,angle,sample};
+  let omega=0;
+  for(let theta=.5;theta<angle*180/Math.PI;theta++){
+   let mean=0;
+   for(let phi=0;phi<360;phi+=15)mean+=sample(theta,phi)/24;
+   omega+=mean*Math.sin(theta*Math.PI/180)*2*Math.PI*Math.PI/180;
+  }
+  return {map,angle,sample,omega};
  }
  window.FormaWalk16Optics={parallax,iesMap,windowSun};
 })();
