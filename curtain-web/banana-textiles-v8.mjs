@@ -47,8 +47,8 @@ export function textileReferences(params={}){
  const d=FABRICS[params.drapeFabric]?.sheer===false?params.drapeFabric:'linen',s=FABRICS[params.sheerFabric]?.sheer===true?params.sheerFabric:'voile';
  const system=params.system||'both';
  return [
- ...(system==='both'||system==='bothBlinds'?[{id:d,role:'drape_material_only',file:d+'/color.png',color:safeHex(params.drapeColor,FABRICS[d].color),tileMeters:.05}]:[]),
- ...(system!=='blinds'?[{id:s,role:'sheer_material_only',file:s+'/color.png',color:safeHex(params.sheerColor,FABRICS[s].color),tileMeters:.05}]:[])
+ ...(system==='both'||system==='bothBlinds'?[{id:d,role:'drape_material_only',file:d+'/banana-swatch.png',color:safeHex(params.drapeColor,FABRICS[d].color),tileMeters:.05}]:[]),
+ ...(system!=='blinds'?[{id:s,role:'sheer_material_only',file:s+'/banana-swatch.png',color:safeHex(params.sheerColor,FABRICS[s].color),tileMeters:.05}]:[])
  ];
 }
 export function buildTextileBlock(params={}){
