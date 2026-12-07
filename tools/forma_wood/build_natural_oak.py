@@ -13,7 +13,7 @@ from PIL import Image
 OUT=Path("editor/wood-collection/natural-oak")
 MASTERS=Path("wood-masters/natural-oak")
 CACHE=Path("/tmp/forma-wood-sources")
-SOURCES=["oak_veneer_01","oak_veneer_02","oak_veneer_03"]
+SOURCES=["oak_veneer_01","oak_veneer_03","oak_veneer_04"]
 CHANNELS={"albedo":"diff","normal":"nor_gl","roughness":"rough","height":"disp"}
 COLS,ROWS=4,8
 SIZES={"desktop":(1024,144,8),"mobile":(512,72,4)}
@@ -31,20 +31,39 @@ def get(url):
             last=e; time.sleep(2**attempt)
     raise RuntimeError(f"Download failed: {url}") from last
 def source(asset):
-    meta=json.loads(get("https://api.polyhaven.com/files/"+asset))
+    try:
+        meta=json.loads(get("https://api.polyhaven.com/files/"+asset))
+        if not isinstance(meta,dict):meta={}
+    except Exception:
+        meta={}
+    print("API keys",asset,list(meta),flush=True)
     maps={}
     for name,key in CHANNELS.items():
-        options=meta.get(key,{})
-        entry=None
-        for res in ("4k","2k","1k"):
-            for fmt in ("png","jpg"):
-                candidate=options.get(res,{}).get(fmt,{})
-                if candidate.get("url"):
-                    entry=candidate;break
-            if entry:break
-        if not entry:raise RuntimeError(f"Missing {asset}/{key}")
         fn=CACHE/(asset+"-"+name)
-        if not fn.exists():fn.write_bytes(get(entry["url"]))
+        if not fn.exists():
+            candidates=[]
+            aliases={"diff":["diff","Diffuse","diffuse"],"nor_gl":["nor_gl","Normal (GL)"],"rough":["rough","Rough","roughness"],"disp":["disp","Displacement","displacement"]}
+            for alias in aliases[key]:
+                options=meta.get(alias,{})
+                if not isinstance(options,dict):continue
+                for res in ("4k","2k","1k"):
+                    for fmt in ("jpg","png"):
+                        candidate=options.get(res,{}).get(fmt,{})
+                        if isinstance(candidate,dict) and candidate.get("url"):candidates.append(candidate["url"])
+            for res in ("4k","2k","1k"):
+                for fmt in ("jpg","png"):
+                    candidates.append(f"https://dl.polyhaven.org/file/ph-assets/Textures/{fmt}/{res}/{asset}/{asset}_{key}_{res}.{fmt}")
+            last=None
+            for url in dict.fromkeys(candidates):
+                try:
+                    r=session.get(url,timeout=(15,90))
+                    r.raise_for_status()
+                    with Image.open(io.BytesIO(r.content)) as probe:probe.verify()
+                    fn.write_bytes(r.content)
+                    print("DOWNLOADED",asset,key,url,flush=True)
+                    break
+                except Exception as e:last=e
+            if not fn.exists():raise RuntimeError(f"Missing verified image {asset}/{key}") from last
         image=Image.open(io.BytesIO(fn.read_bytes()))
         maps[name]=image.convert("RGB" if name in ("albedo","normal") else "L")
     a=np.asarray(maps["albedo"].convert("L").resize((256,256)),dtype=np.float32)
