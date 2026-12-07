@@ -24,11 +24,40 @@ const atmosphere=makeAtmosphere(T,{scene,renderer,camera,sun,gradientSky:sky});
 const shadowCenter=new T.Vector3(Infinity,Infinity,Infinity),solarDir=new T.Vector3(0,1,0);let aerialShadow=false,shadowSpan=32;let lastPreset=null,qualityRatio=renderer.getPixelRatio(),lastQuality=0,lastCameraMotion=0;const previousCamera=new T.Vector3(Infinity,Infinity,Infinity);
 // Keep the authored aerial lighting and all non-sunny weather presets.
 const originalDaylight=new URLSearchParams(location.search).get('lighting')==='original';
+const foliageDepthEnabled=new URLSearchParams(location.search).get('foliage')!=='original';
+const foliageDepth={value:0};
+function addShrubDepth(material, card=false){
+ if(!material.isMeshStandardMaterial)return;
+ const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
+ material.onBeforeCompile=function(shader,renderer){
+  compile.call(this,shader,renderer);
+  shader.uniforms.formaShrubDepth=foliageDepth;
+  shader.fragmentShader='uniform float formaShrubDepth;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+   if (formaShrubDepth > 0.) {
+    vec3 shrubRGB=diffuseColor.rgb;
+    float shrubGreen=smoothstep(.003,.036,shrubRGB.g-max(shrubRGB.r,shrubRGB.b)*.95);
+    float shrubTone=smoothstep(.045,.24,dot(shrubRGB,vec3(.2126,.7152,.0722)));
+    float shrubInterior=0.;
+    ${card?'#ifdef USE_MAP\n vec2 shrubUV=(vMapUv-vec2(.5,.52))*vec2(2.3,2.0); shrubInterior=1.-smoothstep(.02,.81,dot(shrubUV,shrubUV));\n#endif':''}
+    float shrubAmount=formaShrubDepth*shrubGreen;
+    float shrubShade=1.+shrubAmount*(mix(-.14,.07,shrubTone)-.22*shrubInterior);
+    reflectedLight.indirectDiffuse*=shrubShade;
+    reflectedLight.directDiffuse*=1.+shrubAmount*(mix(-.07,.12,shrubTone)-.08*shrubInterior);
+    totalEmissiveRadiance*=shrubShade;
+   }
+  `);
+ };
+ material.customProgramCacheKey=()=>key+'|shrub-depth-'+Number(card);
+ material.needsUpdate=true;
+}
 const daylightColors={sun:new T.Color('#fffbf4'),ground:new T.Color('#bab5a5'),bounce:new T.Color('#d1c8b7')};
 let forestDaylight=null,lastDaylightWeight=-1;
 function updateForestDaylight(){
+ const w=1-T.MathUtils.smoothstep(camera.position.y,3,22);
+ foliageDepth.value=foliageDepthEnabled&&lastPreset?.time==='day'?w:0;
  if(!forestDaylight)return;
- const b=forestDaylight,w=1-T.MathUtils.smoothstep(camera.position.y,3,22);
+ const b=forestDaylight;
  if(w===lastDaylightWeight)return;
  lastDaylightWeight=w;
  sun.color.copy(b.sunColor).lerp(daylightColors.sun,.72*w);
@@ -75,15 +104,15 @@ async function prototype(id){
  let obj;
  if(id==='nana')obj=createNanaR345(T,{height:1,diameter:1.45,variant:1},{season:'summer',mobile:true});
  else {const cfg=SHRUB_3D_MODELS[id];const url=new URL('../'+cfg.path.replace(/^\.\//,''),import.meta.url);const gltf=await loader.loadAsync(url.href);const variant=cfg.variants?.[0];obj=(variant?gltf.scene.getObjectByName(variant):gltf.scene);if(!obj)throw Error('Не найден исходный вариант '+variant);obj=obj.clone(true)}
- obj=normalize(obj);const seen=new Set();obj.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);botanicalMaterial(T,m,id);if(foliagePart(m))balanceGreen(T,m);foliageAA(m)}});const images=capture(obj,id),volume=id==='boxwood'?[]:volumeLOD(T,obj,id);for(const p of volume){const source=[...seen].find(m=>m.name===p.material.name);if(source){p.material.onBeforeCompile=source.onBeforeCompile;p.material.customProgramCacheKey=source.customProgramCacheKey;}else if(foliagePart(p.material))balanceGreen(T,p.material);}atmosphere.patchScene(obj);for(const p of volume){foliageAA(p.material);atmosphere.patch(p.material)}const data={obj,volume,...images};cache.set(id,data);return data;
+ obj=normalize(obj);const seen=new Set();obj.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);botanicalMaterial(T,m,id);if(foliagePart(m)){balanceGreen(T,m);addShrubDepth(m);}foliageAA(m)}});const images=capture(obj,id),volume=id==='boxwood'?[]:volumeLOD(T,obj,id);for(const p of volume){const source=[...seen].find(m=>m.name===p.material.name);if(source){p.material.onBeforeCompile=source.onBeforeCompile;p.material.customProgramCacheKey=source.customProgramCacheKey;}else if(foliagePart(p.material))balanceGreen(T,p.material);}atmosphere.patchScene(obj);for(const p of volume){foliageAA(p.material);atmosphere.patch(p.material)}const data={obj,volume,...images};cache.set(id,data);return data;
 }
 function releaseGrass(){scene.remove(grassRoot);grassRoot.traverse(o=>{if(o.isMesh){o.dispose?.();o.geometry.dispose()}});grassRoot=new T.Group();scene.add(grassRoot)}
 function clear(){disposeAerial();clearSamples();atmosphere.contacts([],false);clearShadowProxies();scene.remove(root);for(const meshes of batches.values())for(const m of meshes){m.dispose();m.geometry.dispose();m.material.dispose()}root=new T.Group();scene.add(root);batches.clear();heroes=[];plants=[];ready=false;lastMode='';lastCam.set(Infinity,Infinity,Infinity);releaseGrass();focus.set(Infinity,Infinity);clearTrees()}
 function makeBatch(id,tier,capacity){const p=cache.get(id),out=[];
  // Boxwood: same solid-looking source silhouette at both distances. No crossed cards.
- if(id==='boxwood'){for(let view=0;view<p.textures.length;view++){const geo=new T.PlaneGeometry(p.w,p.h).translate(0,p.height/2,0),mat=litCard(T,p.textures[view],true);const m=new T.InstancedMesh(geo,mat,capacity);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.count=0;m.visible=false;m.castShadow=false;m.receiveShadow=true;foliageAA(mat);atmosphere.patch(mat);root.add(m);batches.set(id+':'+tier+':'+view,[m]);}return;}
+ if(id==='boxwood'){for(let view=0;view<p.textures.length;view++){const geo=new T.PlaneGeometry(p.w,p.h).translate(0,p.height/2,0),mat=litCard(T,p.textures[view],true);const m=new T.InstancedMesh(geo,mat,capacity);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.count=0;m.visible=false;m.castShadow=false;m.receiveShadow=true;foliageAA(mat);addShrubDepth(mat,true);atmosphere.patch(mat);root.add(m);batches.set(id+':'+tier+':'+view,[m]);}return;}
 const parts=tier==='middle'?p.volume:[{geometry:new T.PlaneGeometry(p.w,p.h).translate(0,p.height/2,0),material:litCard(T,p.textures[0])}];
- for(const part of parts){const mat=tier==='middle'?part.material.clone():part.material;if(tier==='middle'){mat.onBeforeCompile=part.material.onBeforeCompile;mat.customProgramCacheKey=part.material.customProgramCacheKey;}else atmosphere.patch(mat);foliageAA(mat);const mesh=new T.InstancedMesh(tier==='middle'?part.geometry.clone():part.geometry,mat,capacity);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.count=0;mesh.visible=false;mesh.castShadow=tier==='middle'&&$('shadow').value==='yes';mesh.receiveShadow=true;root.add(mesh);out.push(mesh)}
+ for(const part of parts){const mat=tier==='middle'?part.material.clone():part.material;if(tier==='middle'){mat.onBeforeCompile=part.material.onBeforeCompile;mat.customProgramCacheKey=part.material.customProgramCacheKey;}else{addShrubDepth(mat,true);atmosphere.patch(mat);}foliageAA(mat);const mesh=new T.InstancedMesh(tier==='middle'?part.geometry.clone():part.geometry,mat,capacity);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.count=0;mesh.visible=false;mesh.castShadow=tier==='middle'&&$('shadow').value==='yes';mesh.receiveShadow=true;root.add(mesh);out.push(mesh)}
  batches.set(id+':'+tier,out)}
 function makeLayout(count,id){const r=random(827),out=[];extent=Math.max(8,Math.sqrt(count)*2.6);for(let i=0;i<count;i++){let x,z;if(i===0){x=0;z=0}else{const angle=i*2.399963+(r()-.5)*.25,dist=Math.sqrt(i)*2.35;x=Math.cos(angle)*dist;z=Math.sin(angle)*dist}out.push({x,z,id:id==='mixed'?types[i%types.length]:id,scale:i===0?1:.78+r()*.48,rot:r()*Math.PI*2,tier:'far'})}return out}
 function boxwoodView(angle,rotation){return ((Math.round((angle-rotation)/(Math.PI/4))%8)+8)%8}
@@ -119,7 +148,7 @@ let aerialPrepared=false;
 function disposeAerial(){
  aerialShrubs.removeFromParent();aerialTrees.removeFromParent();
  for(const group of [aerialShrubs,aerialTrees]){for(const m of [...group.children]){group.remove(m);m.dispose();m.geometry.dispose();m.material.dispose();}}
- aerialShrubBatches.clear();aerialTreeBatches.clear();aerialPrepared=false;aerialShadow=false;shadowSpan=$('dayPro').checked&&lastPreset?.time==='day'&&lastPreset?.weather==='sunny'?32:43;sun.shadow.camera.left=-shadowSpan;sun.shadow.camera.right=shadowSpan;sun.shadow.camera.top=shadowSpan;sun.shadow.camera.bottom=-shadowSpan;sun.shadow.camera.updateProjectionMatrix();shadowCenter.set(Infinity,Infinity,Infinity);$('viewMode').textContent=originalDaylight?'С земли · исходное солнце R10.6':'С земли · дневной свет R12.4.1';
+ aerialShrubBatches.clear();aerialTreeBatches.clear();aerialPrepared=false;aerialShadow=false;shadowSpan=$('dayPro').checked&&lastPreset?.time==='day'&&lastPreset?.weather==='sunny'?32:43;sun.shadow.camera.left=-shadowSpan;sun.shadow.camera.right=shadowSpan;sun.shadow.camera.top=shadowSpan;sun.shadow.camera.bottom=-shadowSpan;sun.shadow.camera.updateProjectionMatrix();shadowCenter.set(Infinity,Infinity,Infinity);$('viewMode').textContent=originalDaylight?'С земли · исходное солнце R10.6':'С земли · дневной свет R12.4.2';
 }
 function captureTop(obj,id,w,height){
  const temp=new T.Scene(),copy=obj.clone(true),mats=new Map();
@@ -174,7 +203,7 @@ function followShadows(){
   sun.shadow.camera.left=-span;sun.shadow.camera.right=span;sun.shadow.camera.top=span;sun.shadow.camera.bottom=-span;sun.shadow.camera.updateProjectionMatrix();
   // Invalidate the old aerial/ground contents before the first frame in the new mode.
   clearShadowProxies();shadowCenter.set(Infinity,Infinity,Infinity);renderer.shadowMap.needsUpdate=true;
-  $('viewMode').textContent=next?'Вид сверху · кроны и тени R11':originalDaylight?'С земли · исходное солнце R10.6':'С земли · дневной свет R12.4.1';
+  $('viewMode').textContent=next?'Вид сверху · кроны и тени R11':originalDaylight?'С земли · исходное солнце R10.6':'С земли · дневной свет R12.4.2';
  }
  if(!aerialShadow){followGroundShadows();return changed;}
  const x=Math.round(controls.target.x/8)*8,z=Math.round(controls.target.z/8)*8;if(shadowCenter.x===x&&shadowCenter.z===z)return changed;
@@ -203,7 +232,7 @@ function updateTrees(force=false){if(!ready||!forestTrees.length)return;const no
  }
 
 function pose(kind){if(kind==='top'){camera.position.set(0,Math.min(160,Math.max(32,extent*.55)),.01);controls.target.set(0,0,0);}else if(kind==='side'){const d=solarDir.clone();const flat=new T.Vector3(d.x,0,d.z).normalize(),side=new T.Vector3(flat.z,0,-flat.x);camera.position.copy(flat).multiplyScalar(5).addScaledVector(side,7);camera.position.y=1.7;controls.target.set(0,.85,0);}else if(kind==='sun'){const d=sun.position.clone().sub(sun.target.position).normalize(),flat=new T.Vector3(d.x,0,d.z).normalize();camera.position.copy(flat).multiplyScalar(-4);camera.position.y=1.7;controls.target.copy(camera.position).addScaledVector(d,14);controls.target.y-=.65;}else if(kind==='close'){camera.position.set(1.8,1.2,2.1);controls.target.set(0,.55,0)}else if(kind==='ground'){camera.position.set(4,1.65,6);controls.target.set(0,.6,0)}else{camera.position.set(extent*.65,extent*.9,extent*.85);controls.target.set(0,.3,0)}controls.update();followShadows();updateForestDaylight();updateLOD(true);updateTrees(true);makeGrass(true)}
-async function build(){if(active)return;active=true;$('build').disabled=true;clear();const start=performance.now();try{const id=$('species').value,count=Number($('count').value),ids=id==='mixed'?types:[id];for(const k of ids){$('status').textContent='Загрузка оригинала · '+k;await new Promise(r=>requestAnimationFrame(r));await prototype(k)}plants=makeLayout(count,id);for(const k of ids){const n=plants.filter(p=>p.id===k).length;if(n)for(const t of ['middle','far'])makeBatch(k,t,n)}await buildTrees(Number($('trees').value));await buildSamples();ground.scale.setScalar(Math.max(1,extent*2.3/130));groundTex.repeat.set(32.5*ground.scale.x,32.5*ground.scale.x);$('treeLOD').textContent=forestTrees.length?'Деревья · '+forestTrees.length:'Деревья · выключены';groundMat.map=$('grass').value==='off'?null:groundTex;groundMat.color.set($('grass').value==='off'?'#8d8b78':'#e0e0d4');groundMat.needsUpdate=true;atmosphere.contacts([...plants.map(p=>({x:p.x,z:p.z,rot:p.rot,width:cache.get(p.id).w*p.scale*1.30})),...forestTrees.map(p=>({x:p.x,z:p.z,rot:p.rot,width:Math.max(1.2,LIBRARY[p.id].ages[p.age].w*p.s*.32)}))],$('contacts').checked);ready=true;pose(['sun','side','top','air'].includes(new URLSearchParams(location.search).get('view'))?new URLSearchParams(location.search).get('view'):count===1?'close':'ground');$('ms').textContent=fmt(performance.now()-start);$('status').textContent='Готово · '+fmt(plants.length)+' кустарников / злаков · '+fmt(forestTrees.length)+' деревьев · R12.4.1: автоматический переход земля / верх'}catch(e){$('status').textContent='Ошибка: '+e.message;console.error(e);clear()}finally{active=false;$('build').disabled=false;resize()}}
+async function build(){if(active)return;active=true;$('build').disabled=true;clear();const start=performance.now();try{const id=$('species').value,count=Number($('count').value),ids=id==='mixed'?types:[id];for(const k of ids){$('status').textContent='Загрузка оригинала · '+k;await new Promise(r=>requestAnimationFrame(r));await prototype(k)}plants=makeLayout(count,id);for(const k of ids){const n=plants.filter(p=>p.id===k).length;if(n)for(const t of ['middle','far'])makeBatch(k,t,n)}await buildTrees(Number($('trees').value));await buildSamples();ground.scale.setScalar(Math.max(1,extent*2.3/130));groundTex.repeat.set(32.5*ground.scale.x,32.5*ground.scale.x);$('treeLOD').textContent=forestTrees.length?'Деревья · '+forestTrees.length:'Деревья · выключены';groundMat.map=$('grass').value==='off'?null:groundTex;groundMat.color.set($('grass').value==='off'?'#8d8b78':'#e0e0d4');groundMat.needsUpdate=true;atmosphere.contacts([...plants.map(p=>({x:p.x,z:p.z,rot:p.rot,width:cache.get(p.id).w*p.scale*1.30})),...forestTrees.map(p=>({x:p.x,z:p.z,rot:p.rot,width:Math.max(1.2,LIBRARY[p.id].ages[p.age].w*p.s*.32)}))],$('contacts').checked);ready=true;pose(['sun','side','top','air','close'].includes(new URLSearchParams(location.search).get('view'))?new URLSearchParams(location.search).get('view'):count===1?'close':'ground');$('ms').textContent=fmt(performance.now()-start);$('status').textContent='Готово · '+fmt(plants.length)+' кустарников / злаков · '+fmt(forestTrees.length)+' деревьев · R12.4.2: автоматический переход земля / верх'}catch(e){$('status').textContent='Ошибка: '+e.message;console.error(e);clear()}finally{active=false;$('build').disabled=false;resize()}}
 $('build').onclick=build;$('close').onclick=()=>pose('close');$('ground').onclick=()=>pose('ground');$('air').onclick=()=>pose('air');$('sunView').onclick=()=>pose('sun');$('sideView').onclick=()=>pose('side');$('topView').onclick=()=>pose('top');$('mode').onchange=()=>updateLOD(true);$('shadow').onchange=()=>{renderer.shadowMap.enabled=$('shadow').value==='yes';changeLight();updateLOD(true);updateTrees(true);};
 function setQuality(mode){const max=mode==='mobile'?1.15:mode==='tablet'?1.55:mode==='photo'?2:1.35;qualityRatio=Math.min(devicePixelRatio,max);renderer.setPixelRatio(qualityRatio);resize();$('qualityInfo').textContent=mode+' · DPR '+qualityRatio.toFixed(2);if(mode==='mobile')$('rayMode').value='low';else if(mode==='photo')$('rayMode').value='high';if(ready){makeGrass(true);renderer.shadowMap.needsUpdate=true;}}
 $('quality').onchange=()=>setQuality($('quality').value);
