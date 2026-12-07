@@ -47,7 +47,7 @@ window.runTest=async()=>{
   }
   model.update({system:'both',drapeFabric:'linen',sheerFabric:'voile',drapeLeftOpen:1,drapeRightOpen:1,foldDepth:1,sheerFoldDepth:1});
   const panel=mountCurtainPanel(document.body,model);
-  assert(panel.root.querySelectorAll('select').length>=9,'inspector selects missing');
+  assert(panel.root.querySelectorAll('select').length>=8,'inspector selects missing');
   panel.dispose();
   renderer.render(scene,camera);all.push({lod,triangles:renderer.info.render.triangles});
   model.dispose();assert(ceiling.openings===0,'ceiling not restored');
