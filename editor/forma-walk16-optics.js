@@ -1,0 +1,112 @@
+/* Local reflection projection and Type C IES spot photometry for the WebGL editor. */
+(() => {
+ function parallax(T,material,box){
+  if(material.userData.walk16Parallax)return;
+  material.userData.walk16Parallax=true;
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'|walk16-local-probe';
+  material.onBeforeCompile=(shader,renderer)=>{
+   compile.call(material,shader,renderer);
+   Object.assign(shader.uniforms,box);
+   shader.vertexShader='varying vec3 walk16World;\n'+shader.vertexShader.replace('#include <project_vertex>',
+    '#include <project_vertex>\nwalk16World=(modelMatrix*vec4(transformed,1.)).xyz;');
+   shader.fragmentShader='varying vec3 walk16World;\nuniform vec3 walk16BoxMin,walk16BoxMax,walk16Probe;\n'+shader.fragmentShader;
+   const environment=T.ShaderChunk.envmap_physical_pars_fragment.replace(
+    'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );',`
+    reflectVec = inverseTransformDirection( reflectVec, viewMatrix );
+    if(all(greaterThanEqual(walk16World,walk16BoxMin))&&all(lessThanEqual(walk16World,walk16BoxMax))){
+     vec3 safeRay=mix(vec3(-1.),vec3(1.),step(0.,reflectVec))*max(abs(reflectVec),vec3(.0001));
+     vec3 distanceToFace=(mix(walk16BoxMin,walk16BoxMax,step(0.,reflectVec))-walk16World)/safeRay;
+     float distanceToRoom=min(distanceToFace.x,min(distanceToFace.y,distanceToFace.z));
+     reflectVec=normalize(walk16World+reflectVec*distanceToRoom-walk16Probe);
+    }`);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',environment);
+  };
+  material.needsUpdate=true;
+ }
+ function windowSun(T,material,lens){
+  if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
+  material.userData.walk16Sun=true;
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'|walk16-sun-'+lens.count;
+  material.onBeforeCompile=(shader,renderer)=>{
+   compile.call(material,shader,renderer);
+   Object.assign(shader.uniforms,lens.uniforms);
+   shader.vertexShader='varying vec3 walk16SunWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',
+    '#include <project_vertex>\nwalk16SunWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
+   shader.fragmentShader=`
+    varying vec3 walk16SunWorld;
+    uniform vec3 walk16SunDirection;
+    uniform vec4 walk16WindowAxis[${lens.count}];
+    uniform vec4 walk16WindowSize[${lens.count}];
+    uniform float walk16Sheer;
+    float walk16SunTransmission(){
+     float transmission=0.;
+     for(int i=0;i<${lens.count};i++){
+      vec4 axis=walk16WindowAxis[i],size=walk16WindowSize[i];
+      float denominator=dot(walk16SunDirection.xz,axis.zw);
+      if(denominator>=-.0001)continue;
+      float t=dot(axis.xy-walk16SunWorld.xz,axis.zw)/denominator;
+      if(t<0.)continue;
+      vec3 hit=walk16SunWorld+t*walk16SunDirection;
+      float lateral=abs(dot(hit.xz-axis.xy,vec2(axis.w,-axis.z)));
+      float edge=min(size.x-lateral,min(hit.y-size.y,size.z-hit.y));
+      float feather=.028;
+      float cloth=smoothstep(size.x*.55,size.x*.73,lateral)*walk16Sheer;
+      transmission=max(transmission,smoothstep(-feather,feather,edge)*mix(.96,.60,cloth));
+     }
+     return transmission;
+    }
+   `+shader.fragmentShader;
+   const lighting=T.ShaderChunk.lights_fragment_begin.replace(
+    'getDirectionalLightInfo( directionalLight, directLight );',
+    'getDirectionalLightInfo( directionalLight, directLight );\n directLight.color *= walk16SunTransmission();');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lighting);
+  };
+  material.needsUpdate=true;
+ }
+ function parseIES(text){
+  const tilt=/^TILT\s*=\s*([^\r\n]+)/im.exec(text);
+  if(tilt?.[1].trim().toUpperCase()!=='NONE')throw Error('Поддерживаются профили Type C с TILT=NONE');
+  const values=text.slice(tilt.index+tilt[0].length).trim().split(/[\s,]+/).map(Number);
+  const [, , multiplier,nv,nh,type]=values;
+  if(type!==1||![nv,nh].every(Number.isInteger)||nv<2||nh<1||nv*nh>60000||
+     values.length<13+nv+nh+nv*nh||values.some(v=>!Number.isFinite(v)))throw Error('Некорректный файл IES Type C');
+  const vertical=values.slice(13,13+nv),horizontal=values.slice(13+nv,13+nv+nh);
+  const candela=values.slice(13+nv+nh,13+nv+nh+nv*nh).map(v=>Math.max(0,v*multiplier));
+  const ordered=a=>a.every((v,i)=>v>=0&&(!i||v>a[i-1]));
+  const max=Math.max(...candela),azimuth=horizontal[nh-1];
+  if(!ordered(vertical)||!ordered(horizontal)||horizontal[0]!==0||!(max>0)||
+      ![0,90,180,360].includes(azimuth)||vertical[nv-1]>180)throw Error('Неподдерживаемая симметрия IES');
+  const sample=(theta,phi)=>{
+   if(theta<vertical[0]||theta>vertical[nv-1])return 0;
+   if(azimuth===0)phi=0;
+   if(azimuth===90){phi%=180;if(phi>90)phi=180-phi}
+   if(azimuth===180&&phi>180)phi=360-phi;
+   const bracket=(a,value)=>{
+    const hi=a.findIndex(v=>v>=value);
+    if(hi<=0)return [Math.max(0,hi),Math.max(0,hi),0];
+    return [hi-1,hi,(value-a[hi-1])/(a[hi]-a[hi-1])];
+   };
+   const [a,b,x]=bracket(vertical,theta),[c,d,y]=bracket(horizontal,phi);
+   const lo=candela[c*nv+a]*(1-x)+candela[c*nv+b]*x;
+   const hi=candela[d*nv+a]*(1-x)+candela[d*nv+b]*x;
+   return (lo*(1-y)+hi*y)/max;
+  };
+  return {sample,angle:Math.min(85,vertical[nv-1])*Math.PI/180};
+ }
+ function iesMap(T,text){
+  const {sample,angle}=parseIES(text),size=128,data=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=(2*(x+.5)/size-1),v=(2*(y+.5)/size-1);
+   const theta=Math.atan(Math.hypot(u,v)*Math.tan(angle))*180/Math.PI;
+   const phi=(Math.atan2(v,u)*180/Math.PI+360)%360;
+   const i=4*(y*size+x),n=Math.round(sample(theta,phi)*255);
+   data.set([n,n,n,255],i);
+  }
+  const map=new T.DataTexture(data,size,size);
+  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
+  return {map,angle,sample};
+ }
+ window.FormaWalk16Optics={parallax,iesMap,windowSun};
+})();
