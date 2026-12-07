@@ -27,14 +27,25 @@ jobs:
       - name: Install browser test dependencies
         working-directory: curtain-web
         run: |
-          npm install --no-audit --no-fund three@0.160.1 playwright@1.51.1
+          npm install --no-audit --no-fund three@0.160.1 playwright@1.51.1 esbuild@0.25.0
           npx playwright install --with-deps chromium
       - name: Check real WebGL with all three GLB levels
         working-directory: curtain-web
         run: |
           node --check forma-curtains-v6.mjs
           node --check ceiling-pocket.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          source=Path('test.html').read_text()
+          scripts=re.findall(r'<script type="module">([\s\S]*?)</script>',source)
+          assert len(scripts)==1, 'Expected one test module'
+          Path('test-entry.mjs').write_text(scripts[0])
+          Path('test-bundled.html').write_text('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body><script type="module" src="./test-bundle.mjs"></script></body>')
+          PY
+          npx esbuild test-entry.mjs --bundle --platform=browser --format=esm --outfile=test-bundle.mjs
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/forma-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/test-bundled.html >/dev/null && break; sleep 1; done
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           import fs from 'node:fs';
@@ -42,16 +53,21 @@ jobs:
           try {
             const page=await browser.newPage();
             const errors=[];
-            page.on('pageerror',e=>errors.push(String(e)));
-            page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-            await page.goto('http://127.0.0.1:8765/test.html',{waitUntil:'networkidle'});
-            await page.waitForFunction(()=>typeof window.runTest==='function');
+            page.on('pageerror',e=>{errors.push(String(e));console.error('PAGE ERROR',e.stack||e);});
+            page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error('BROWSER ERROR',m.text());}});
+            page.on('requestfailed',r=>{console.error('REQUEST FAILED',r.url(),r.failure());});
+            page.on('response',r=>{if(r.status()>=400)console.error('HTTP',r.status(),r.url());});
+            await page.goto('http://127.0.0.1:8765/test-bundled.html',{waitUntil:'load'});
+            await page.waitForFunction(()=>typeof window.runTest==='function',{},{timeout:15000});
             const result=await page.evaluate(()=>window.runTest());
             console.log(JSON.stringify({result,errors}));
             fs.writeFileSync('browser-proof.json',JSON.stringify({result,errors},null,2));
             if(errors.length||result.count!==72)throw Error('Browser verification failed');
-          } finally {await browser.close();}
+          } catch(e) {console.error('Test failed:',e,JSON.stringify(errors));throw e;} finally {await browser.close();}
           JS
+      - name: HTTP diagnostics
+        if: failure()
+        run: cat /tmp/forma-http.log || true
       - name: Assemble V6 package
         working-directory: curtain-web
         run: |
