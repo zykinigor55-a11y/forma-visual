@@ -1,6 +1,6 @@
 import {ASSETS, LIGHT, SEASON, WEATHER, LOCKS, SURFACES, EDGES} from './forma-photo-studio-r4-contract.js';
 import {aspect, bitmap, canvas, clamp, composite, cropRect, dataUrl, delay, encode, localTone, makeMask, objectProxy, objectRegion, renderCrop} from './forma-photo-studio-r4-imaging.js';
-import {activeProject, listProjects, setActiveProject, writeProject} from './forma-photo-studio-r4-storage.js';
+import {activeProject, listProjects, setActiveProject, writeProject, storageMessage} from './forma-photo-studio-r4-storage.js';
 
 import {newSurface, surfaceReady, surfacePreview, surfaceMask, compositeSurface} from './forma-photo-studio-r4-surfaces.js';
 
@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const stage = $('stage'), frame = $('frame'), ctx = frame.getContext('2d');
 const formats = {auto: 'Как снято', '1:1': '1:1', '4:3': '4:3', '3:4': '3:4', '3:2': '3:2', '2:3': '2:3', '16:9': '16:9', '9:16': '9:16', '4:5': '4:5', '5:4': '5:4', '21:9': '21:9'};
-const panels = {camera: 'Камера', light: 'Свет', scene: 'Атмосфера', objects: 'Объекты', surfaces: 'Поверхности', locks: 'Защита сцены'};
+const panels = {camera: 'Камера', light: 'Свет', scene: 'Атмосфера', objects: 'Объекты', surfaces: 'Поверхности', locks: 'Защита сцены', storage: 'Память проекта'};
 const cameraDefaults = () => ({mode: 'crop', lens: 35, zoom: 1, height: 1.6, yaw: 0, pitch: 0, vertical: 0, aimX: .5, aimY: .5, positionX: .5, positionY: .65, format: 'auto'});
 const lightDefaults = () => ({preset: 'keep', azimuth: 0, elevation: 38, manualSun: false, intensity: 50, softness: 50, temperature: 5600, exposure: 0, contrast: 0, windows: false, decor: false, garden: false});
 const settings = () => ({
@@ -41,7 +41,7 @@ function invalidate() {
 function saveSoon(immediate = false) {
   clearTimeout(persistTimer);
   const current = project;
-  const save = () => writeProject(current).catch(() => say('Память браузера заполнена. Скачайте нужные кадры.'));
+  const save = () => writeProject(current).catch(error => say(storageMessage(error)));
   if (immediate) void save();
   else persistTimer = setTimeout(save, 260);
 }
@@ -56,7 +56,9 @@ function mutate(fn, {refresh = false, snapshot = true} = {}) {
 }
 async function flush() {
   clearTimeout(persistTimer);
-  if (project) await writeProject(project);
+  if (project) {
+    try { await writeProject(project); } catch (error) { throw Error(storageMessage(error), {cause: error}); }
+  }
 }
 const element = (type, text, attributes = {}) => {
   const node = document.createElement(type);
@@ -236,6 +238,9 @@ function cameraPanel() {
   const tune = (...args) => range(...args, {disabled: fixed, change: () => { view = 'edit'; guideOnce = args[0]; }});
   const nodes = [chips(...Object.entries({crop: 'Photo Crop', depth: 'Photo Depth', cad: 'CAD Camera'}).map(([key, label]) =>
     action(label, () => void changeCamera(key), {pressed: c.mode === key, disabled: busy})))];
+  if (!flat && !(depth ? depthScene : cadScene || technical)) nodes.push(
+    note(depth ? 'Обход станет доступен после загрузки карты глубины.' : 'Режиму CAD нужен GLB или готовый технический кадр.'),
+    chips(action('Кадрировать это фото', () => void changeCamera('crop'), {disabled: busy})));
   if (flat) nodes.push(chips(
     action('Рамка на исходнике', () => { overview = true; invalidate(); renderPanel(); }, {pressed: overview}),
     action('Готовый кроп', () => { overview = false; invalidate(); renderPanel(); }, {pressed: !overview})));
@@ -411,11 +416,48 @@ function surfacesPanel() {
     note('Цветная область показывает, где Banana может изменить фото. Кисть вычитает из неё ступени, растения, бордюр и другие детали.')
   ];
 }
+function storagePanel() {
+  const count = project.history.length;
+  const busyProject = busy || !!project.pending;
+  return [
+    note(`Кадров в истории проекта «${project.name}» — ${count}. Текущий исходник и настройки хранятся отдельно от истории.`),
+    chips(
+      action('Сохранить проект сейчас', () => safely(async () => { await flush(); say('Проект сохранён.'); }), {disabled: busy}),
+      action('Удалить старые кадры', () => safely(clearOldFrames), {disabled: busyProject || count < 2}),
+      action('Очистить всю историю', () => safely(() => clearOldFrames(true)), {disabled: busyProject || count < 1})
+    ),
+    note('Исходник остаётся в проекте при любой очистке. Перед удалением нужные кадры можно скачать из истории.')
+  ];
+}
+async function clearOldFrames(all = false) {
+  if (project.pending || project.history.length < (all ? 1 : 2)) return;
+  const retained = activeResult() || project.history.at(-1);
+  const message = all ? 'Удалить всю историю кадров? Текущий исходник и настройки сохранятся.' :
+    `Удалить старые кадры (${project.history.length - 1})? Исходник и выбранный результат сохранятся.`;
+  if (!confirm(message)) return;
+  const previous = [project.history, project.result, project.appliedResult];
+  project.history = all ? [] : [retained];
+  if (all) project.result = project.appliedResult = null;
+  try { await flush(); } catch (error) {
+    [project.history, project.result, project.appliedResult] = previous;
+    throw error;
+  }
+  if (all) {
+    output?.close();
+    before?.close();
+    output = before = null;
+    switchView('edit');
+  }
+  showHistory();
+  renderPanel();
+  update();
+  say(all ? 'История очищена. Исходник и настройки сохранены.' : 'Старые кадры удалены. Исходник и выбранный результат сохранены.');
+}
 function renderPanel() {
   if (!project) return;
   const oldScroll = $('panel').scrollTop;
   $('panelTitle').textContent = panels[tab];
-  $('panel').replaceChildren(...{camera: cameraPanel, light: lightPanel, scene: scenePanel, objects: objectsPanel, surfaces: surfacesPanel, locks: locksPanel}[tab]());
+  $('panel').replaceChildren(...{camera: cameraPanel, light: lightPanel, scene: scenePanel, objects: objectsPanel, surfaces: surfacesPanel, locks: locksPanel, storage: storagePanel}[tab]());
   $('panel').scrollTop = oldScroll;
 }
 function update() {
@@ -423,7 +465,7 @@ function update() {
   const locked = busy || navigation || !!project.pending;
   const object = selectedObject();
   const c = state().camera;
-  const canProcess = tab === 'objects' ? object && !object.applied : tab === 'surfaces' ? surfaceReady(state().surface) : c.mode === 'crop' || lockFor('camera') || (c.mode === 'depth' ? depthScene : cadScene || technical);
+  const canProcess = tab === 'objects' ? object && !object.applied : tab === 'surfaces' ? surfaceReady(state().surface) : tab !== 'camera' || lockFor('camera') || cameraAvailable(c);
   $('preview').disabled = !sourceReady() || locked || !canProcess;
   $('final').disabled = $('preview').disabled;
   $('resolution').disabled = locked;
@@ -431,6 +473,7 @@ function update() {
   $('fit').hidden = viewTransform.scale === 1 && !viewTransform.x && !viewTransform.y;
   $('pixel').disabled = !sourceReady();
   $('save').disabled = !sourceReady() || busy;
+  $('manageStorage').disabled = busy || navigation;
   $('upscale').disabled = !sourceReady() || busy;
   $('adopt').disabled = !output || !activeResult()?.adoptable || locked || activeResult()?.id === project.appliedResult;
   $('recover').hidden = !project.pending || busy;
@@ -575,6 +618,9 @@ function lightGuide() {
   dot(Math.sin(angle) * radius, -Math.cos(angle) * radius, '☼', '#e2c69b');
   ctx.restore();
 }
+function cameraAvailable(c) {
+  return c.mode === 'crop' || (c.mode === 'depth' ? !!depthScene : !!(cadScene || technical));
+}
 function draw() {
   if (!source) {
     ctx.clearRect(0, 0, frame.width, frame.height);
@@ -627,7 +673,7 @@ function draw() {
     dot(border, clamp(box.y + box.h / 2, 18, dimensions.h - 18), '↔', '#f5e8ce');
   }
   const c = state().camera;
-  if (view === 'edit' && tab === 'camera' && !full) {
+  if (view === 'edit' && tab === 'camera' && !full && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) {
     if (c.mode === 'crop' && overview) cropGuides(c, box);
     else if (arm === 'aim' || (guideOnce && c.mode !== 'crop')) dot(box.x + c.aimX * box.w, box.y + c.aimY * box.h, '⊕', '#bce0d5');
   }
@@ -643,9 +689,12 @@ function draw() {
     });
   }
   ctx.restore();
-  if (view === 'edit' && tab === 'camera' && !full && dimensions.h > 80) cameraDiagram(c);
+  if (view === 'edit' && tab === 'camera' && !full && dimensions.h > 80 && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) cameraDiagram(c);
   if (toned && !full) lightGuide();
-  const info = view === 'edit' && tab === 'camera' ?
+  const info = view === 'edit' && tab === 'camera' && !cameraAvailable(c) ?
+    (c.mode === 'depth' ? 'Photo Depth · нужна карта глубины' : 'CAD Camera · нужен GLB или техкадр') :
+    view === 'edit' && tab === 'camera' && c.mode === 'cad' && !cadScene && technical ? 'CAD Camera · фиксированный техкадр' :
+    view === 'edit' && tab === 'camera' ?
     (c.mode === 'crop' ? `${c.lens} мм · ${c.zoom.toFixed(1)}× · кроп ${Math.round(cropRect(source, c).w)} × ${Math.round(cropRect(source, c).h)} · вертикали ${c.vertical}` :
       `${c.lens} мм · ${c.height.toFixed(1)} м · обход ${c.yaw}° · наклон ${c.pitch}° · ${c.zoom.toFixed(1)}×`) :
     `${image.width} × ${image.height}${toned ? ' · оценка тона' : view === 'compare' ? ' · до ← → после' : ''}`;
@@ -943,6 +992,11 @@ async function upload(file) {
 }
 async function applyCrop() {
   if (!source || project.pending) return;
+  const crop = cropRect(source, state().camera);
+  if (Math.abs(crop.w - source.width) < .5 && Math.abs(crop.h - source.height) < .5 && !state().camera.vertical) {
+    say('Кроп совпадает с текущим фото. Сдвиньте рамку, измените приближение или формат.');
+    return;
+  }
   if (state().objects.length && !confirm('После кадрирования текущие направляющие будут сброшены. Применить кроп?')) return;
   busy = true;
   update();
@@ -1029,7 +1083,7 @@ async function prepare(res, object, surface) {
     payload.image = await uploadable(base, source);
     payload.mask = await dataUrl(await makeMask(source, region));
     if (objectReference) payload.material = await uploadable(objectReference);
-  } else if (c.mode === 'cad' && !locks.camera) {
+  } else if (c.mode === 'cad' && !locks.camera && cameraAvailable(c)) {
     q.camera = 'cad';
     const guides = cadScene ? await cadScene.capture(c, source) : {technical: project.technical};
     if (!guides.technical) throw Error('Загрузите модель или технический кадр.');
@@ -1041,7 +1095,7 @@ async function prepare(res, object, surface) {
     }
     if (cadScene) payload.outputAspect = c.format === 'auto' ? aspectHint(source) : c.format;
     else payload.outputAspect = aspectHint(technical);
-  } else if (c.mode === 'depth' && !locks.camera) {
+  } else if (c.mode === 'depth' && !locks.camera && cameraAvailable(c)) {
     if (!depthScene) throw Error('Загрузите карту глубины.');
     const image = depthScene.render(c, source, 1800);
     const depthPreview = await encode(image, 'image/jpeg', .94);
@@ -1131,7 +1185,7 @@ async function generate(res) {
     const key = 'studio-r4-' + crypto.randomUUID();
     const pending = {key, job: null, label: res + ' · ' + title, base, region, object: object?.id || null, surface};
     project.pending = pending;
-    try { await flush(); } catch { project.pending = null; throw Error('Освободите память браузера для сохранения номера задания.'); }
+    try { await flush(); } catch (error) { project.pending = null; throw error; }
     say('Отправляем один запрос…');
     try {
       const job = await request('/api/render/jobs', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Forma-Idempotency-Key': key}, body: JSON.stringify(payload)});
@@ -1193,7 +1247,14 @@ async function upscale() {
   if (!source) return;
   const reference = view === 'result' && output && activeResult()?.adoptable ? output : source;
   const target = Number($('resolution').value[0]) * 1024;
-  const scale = Math.max(1, target / Math.max(reference.width, reference.height));
+  const scale = target / Math.max(reference.width, reference.height);
+  if (scale <= 1) {
+    const blob = reference === output ? activeResult().blob : project.source;
+    const ext = blob.type === 'image/jpeg' ? 'jpg' : blob.type === 'image/webp' ? 'webp' : 'png';
+    download(blob, 'forma-' + reference.width + 'x' + reference.height + '.' + ext);
+    say(`Кадр уже ${reference.width} × ${reference.height}. Скачан в текущем размере.`);
+    return;
+  }
   const dst = canvas(reference.width * scale, reference.height * scale);
   const d = dst.getContext('2d');
   d.imageSmoothingQuality = 'high';
@@ -1309,6 +1370,7 @@ $('preview').onclick = () => void generate('1K');
 $('final').onclick = () => void generate($('resolution').value);
 $('adopt').onclick = () => void safely(adopt);
 $('save').onclick = () => void safely(exportImage);
+$('manageStorage').onclick = () => changeTab('storage');
 $('upscale').onclick = () => void safely(upscale);
 $('recover').onclick = recover;
 $('release').onclick = () => safely(async () => {
