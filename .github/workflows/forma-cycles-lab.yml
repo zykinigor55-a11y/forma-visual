@@ -1,0 +1,75 @@
+name: FORMA Cycles Lighting Lab
+on:
+  push:
+    branches: [lab/cycles-lighting-ci]
+    paths:
+      - '.github/workflows/forma-cycles-lab.yml'
+      - 'editor/cycles-ci-export.mjs'
+      - 'editor/forma-cycles-bake.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forma-cycles-lab
+  cancel-in-progress: true
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Blender and Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          blender --version
+      - name: Export actual showcase scene
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/forma-http.log 2>&1 &
+          node editor/cycles-ci-export.mjs
+      - name: Bake with Cycles
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python editor/forma-cycles-bake.py -- cycles-scene.json cycles-lightmaps.json --samples 128 --ppm 24
+          python3 - <<'PY'
+          import json, math
+          s=json.load(open('cycles-scene.json'))
+          p=json.load(open('cycles-lightmaps.json'))
+          assert p['signature']==s['signature']
+          assert len(p['maps'])==len(s['charts'])
+          for m in p['maps']:
+              assert len(m['data'])==m['width']*m['height']*3
+              assert all(math.isfinite(v) and 0<=v<=65504 for v in m['data'])
+          assert any(any(v>0 for v in m['data'][::3]) for m in p['maps'])
+          print('Validated maps',len(p['maps']))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-cycles-test
+          path: |
+            cycles-scene.json
+            cycles-lightmaps.json
+            cycles-source.png
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish isolated lightmap asset
+        run: |
+          cp cycles-lightmaps.json /tmp/forma-cycles-lightmaps.json
+          git fetch origin gh-pages --depth=1
+          git worktree add --detach /tmp/forma-pages FETCH_HEAD
+          cd /tmp/forma-pages
+          mkdir -p editor/cycles-baked
+          cp /tmp/forma-cycles-lightmaps.json editor/cycles-baked/showcase.json
+          git add editor/cycles-baked/showcase.json
+          git config user.name "FORMA Lighting CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish isolated Cycles showcase lightmaps"
+          git push origin HEAD:gh-pages
