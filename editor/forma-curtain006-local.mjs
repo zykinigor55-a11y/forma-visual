@@ -1,14 +1,21 @@
-// Curtain 006 preview for actual FORMA WALK 15. The user supplies GLB locally.
-// No uploaded model data is sent to a server. Imported assets remain in browser memory.
+// Built-in Curtain 006 parameterized object for FORMA WALK 15. Author mesh is a bundled editor asset.
 import {FABRICS,fabricMaps} from './forma-curtain006-fabrics.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const names=['outer_left','outer_right','inner_left','inner_right','sheer'];
 const metrics={outer_left:[.1646,.2002],outer_right:[.162,.2002],inner_left:[4.535,3.146],inner_right:[4.535,3.146],sheer:[3.398,3.037]};
-let remembered=null;let rememberedParams=null;
-function assetDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('forma-curtain006-assets',1);req.onupgradeneeded=()=>req.result.createObjectStore('assets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-async function cachedAsset(){const db=await assetDB();try{return await new Promise((resolve,reject)=>{const t=db.transaction('assets','readonly'),req=t.objectStore('assets').get('light');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}finally{db.close();}}
-async function storeAsset(data){const db=await assetDB();try{await new Promise((resolve,reject)=>{const t=db.transaction('assets','readwrite');t.objectStore('assets').put(data,'light');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
-
+let rememberedParams=null,builtinPromise=null;
+const assetUrl=new URL('./assets/curtain006-light.glb?v=1',import.meta.url);
+function builtinAsset(){
+ if(!builtinPromise)builtinPromise=(async()=>{
+  const response=await fetch(assetUrl);
+  if(!response.ok)throw Error('Ресурс Curtain 006: HTTP '+response.status);
+  const data=await response.arrayBuffer();
+  if(data.byteLength!==2906992||new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Неверный файл Curtain 006');
+  if(globalThis.crypto?.subtle){const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');if(sha!=='4af2d90d49173a2a3d5931b4a80df2bf6cf6f2041f6a65ae138d5eff1c2bb0d4')throw Error('Контрольная сумма модели не совпала');}
+  return data;
+ })().catch(e=>{builtinPromise=null;throw e});
+ return builtinPromise;
+}
 export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate,active,editWindow}){
  if(!active())return;
  document.getElementById('curtain006Panel')?.remove();
@@ -27,9 +34,8 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
  const head=el('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px';
  el('strong','FORMA · CURTAIN 006',head);
  const fold=el('button','−',head);const body=el('div');fold.onclick=()=>{body.hidden=!body.hidden;fold.textContent=body.hidden?'+':'−'};
- const info=el('div','Модель ещё не загружена. Старые шторы скрыты.',body);info.style.marginBottom='8px';
- const btn=el('button','Загрузить оригинал Curtain 006 (GLB)',body);btn.style.cssText='width:100%;margin-bottom:8px;padding:9px;background:#baa181;color:#211e18;border:0;border-radius:7px';
- const inp=el('input','',body);inp.type='file';inp.accept='.glb';inp.hidden=true;btn.onclick=()=>inp.click();
+ const info=el('div','Загрузка встроенной модели Curtain 006…',body);info.style.marginBottom='8px';
+ const retry=el('button','Повторить загрузку модели',body);retry.hidden=true;retry.style.cssText='width:100%;margin-bottom:8px;padding:9px;background:#baa181;color:#211e18;border:0;border-radius:7px';
  const focusBtn=el('button','К нашему окну',body);focusBtn.style.width='100%';focusBtn.onclick=()=>focus(o,r);
  const win=el('details','',body);win.style.margin='10px 0';el('summary','Окно · откосы и подоконник',win);
  if(editWindow){
@@ -45,7 +51,10 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
  }
  const controls=el('div','',body);controls.style.marginTop='10px';controls.hidden=true;
  let assembly=null,panels=[],mapCache=new Map(),originals=[],textures=new Set(),disposed=false;
- const q={height:r.height-.015,width:o.width+.36,outerMaterial:'original',innerMaterial:'original',sheerMaterial:'voile',outerColor:'#d2c1ab',innerColor:'#e4d9c8',sheerColor:'#f4eee5',outerTint:false,innerTint:false,sheerTint:false,outer:true,inner:true,sheer:true,gap:0,wallOffset:.245,sideOffset:0,sheerWidth:1,sheerOpacity:.72,...(rememberedParams||{})};
+ const paramKey='forma-curtain006-params-v5:'+String(o.openingId||'showcase');
+ let saved={};try{saved=JSON.parse(localStorage.getItem(paramKey)||'{}')||{};}catch{}
+ const q={height:r.height-.015,width:o.width+.36,outerMaterial:'original',innerMaterial:'original',sheerMaterial:'voile',outerColor:'#d2c1ab',innerColor:'#e4d9c8',sheerColor:'#f4eee5',outerTint:false,innerTint:false,sheerTint:false,outer:true,inner:true,sheer:true,gap:0,wallOffset:.245,sideOffset:0,sheerWidth:1,sheerOpacity:.72,...saved,...(rememberedParams||{})};
+ q.height=clamp(Number(q.height)||r.height-.015,1.3,r.height-.005);q.width=clamp(Number(q.width)||o.width+.36,Math.max(.65,o.width*.65),Math.max(1,o.width+1));q.sheerOpacity=clamp(Number(q.sheerOpacity)||.72,.25,1);
  const inputs={};let pending=0;
  function enqueue(){if(pending)return;pending=requestAnimationFrame(()=>{pending=0;if(active()&&!disposed){try{update()}catch(e){info.textContent=e.message;}}});}
  function row(text){const l=el('label','',controls);l.style.cssText='display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;margin:8px 0';el('span',text,l);return l;}
@@ -66,7 +75,7 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
  check('sheer','Тюль');select('sheerMaterial','Тюль',sheers);color('sheerColor','Цвет тюля','sheerTint');
  function mapSet(id){if(!mapCache.has(id)){const maps=fabricMaps(T,id,512);mapCache.set(id,maps);}return mapCache.get(id);}
  function update(){
-  rememberedParams={...q};
+  rememberedParams={...q};try{localStorage.setItem(paramKey,JSON.stringify(q));}catch{}
   if(!assembly)return;
   const sx=q.width/3.4258467;
   for(const p of panels){
@@ -82,24 +91,25 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
    }
    m.color.set(q[role+'Tint']?q[role+'Color']:original?'#ffffff':f.color);m.sheenColor.copy(m.color);
    mesh.visible=q[role];
-   const tex=g.attributes.uv,met=metrics[mesh.name]||[1,1],tile=original?.20:.05;
+   const tex=g.attributes.uv,met=metrics[mesh.name]||[1,1],tile=.05;
    // Cover actual window with the independent sheer, while preserving outer authored positions.
    const localScale=role==='sheer'?(o.width+.10)*q.sheerWidth/(b.max.x-b.min.x):sx;
-   for(let i=0;i<pa.count;i++){
+   const geomKey=[q.height,q.gap,q.width,q.sideOffset,q.wallOffset,q.sheerWidth,id].join('|');
+   if(p.geomKey!==geomKey){for(let i=0;i<pa.count;i++){
     const x=base[i*3],y=base[i*3+1]-b.min.y,z=base[i*3+2];
     const yy=y<=bandBottom?y:y>=h-bandTop?height-(h-y):bandBottom+(y-bandBottom)*sy;
     const xx=role==='sheer'?(x-(b.min.x+b.max.x)/2)*localScale:(x+.04897)*sx;
     // Source depth is preserved; the whole set is offset to the room side of the wall.
     pa.setXYZ(i,xx+q.sideOffset,yy+q.gap,z+q.wallOffset);
-    if(tex&&uv){tex.setXY(i,uv[i*2]*met[0]*localScale/tile,(uv[i*2+1]*met[1]-(yy-y))/tile);}
+    if(tex&&uv){if(original)tex.setXY(i,uv[i*2]*localScale,uv[i*2+1]-(yy-y)/met[1]);else tex.setXY(i,uv[i*2]*met[0]*localScale/tile,(uv[i*2+1]*met[1]-(yy-y))/tile);}
    }
-   pa.needsUpdate=true;if(tex)tex.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+   pa.needsUpdate=true;if(tex)tex.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();p.geomKey=geomKey;}
    if(role==='sheer'){
     m.transparent=true;m.opacity=q.sheerOpacity;m.depthWrite=false;m.side=T.DoubleSide;m.forceSinglePass=true;mesh.castShadow=false;
    }
   }
   const rail=assembly.getObjectByName('CURTAIN006_TRACK');if(rail){rail.scale.x=q.width;rail.position.y=q.height+.008;rail.position.x=q.sideOffset;rail.position.z=q.wallOffset+.015;}
-  const ids=new Set(panels.filter(p=>p.mesh.visible).map(p=>q[p.role+'Material']));
+  const ids=new Set(panels.map(p=>q[p.role+'Material']));
   for(const [id,m] of mapCache){if(mapCache.size<=4)break;if(!ids.has(id)){for(const t of Object.values(m))t.dispose();mapCache.delete(id);}}
   invalidate();
  }
@@ -125,24 +135,17 @@ export function mount006({T,loader,group,rooms,stageRoom,dialog,focus,invalidate
   // Replace only the old curtains at this exact window.
   for(const child of root.children){if(child!==assembly&&child.position.distanceTo(assembly.position)<.10){child.visible=false;originals.push(child);}}
   root.add(assembly);root.visible=true;controls.hidden=false;
-  update();const tris=panels.reduce((a,p)=>a+(p.mesh.geometry.index?.count||p.mesh.geometry.attributes.position.count)/3,0);info.textContent='ЗАГРУЖЕН ОРИГИНАЛ Curtain 006 · '+Math.round(tris).toLocaleString('ru-RU')+' треуг. · '+Math.round(o.width*1000)+' мм окно';
+  update();retry.hidden=true;const tris=panels.reduce((a,p)=>a+(p.mesh.geometry.index?.count||p.mesh.geometry.attributes.position.count)/3,0);info.textContent='ВСТРОЕННАЯ Curtain 006 · '+Math.round(tris).toLocaleString('ru-RU')+' треуг. · '+Math.round(o.width*1000)+' мм окно';
   focus(o,r);
  }
- inp.onchange=async()=>{try{const f=inp.files?.[0];if(!f)return;const bytes=await f.arrayBuffer();await load(bytes.slice(0));remembered=bytes;try{await storeAsset(bytes);}catch(e){console.warn('Local model cache unavailable',e);}}catch(e){info.textContent='Ошибка: '+e.message;}};
- // Optional local launch document passes the user's own GLB directly to this
- // frame. The asset never needs to be published in the repository.
- const bridge=new URLSearchParams(location.hash.slice(1)).get('curtain006');
- let bridgeBusy=false;
- const receive=async e=>{
-  if(!bridge||e.source!==window.parent||e.data?.type!=='forma-curtain006-asset'||e.data?.nonce!==bridge||!(e.data.buffer instanceof ArrayBuffer)||e.data.buffer.byteLength>16000000||bridgeBusy||!active()||disposed)return;
-  bridgeBusy=true;
-  try{const data=e.data.buffer;await load(data.slice(0));remembered=data;try{await storeAsset(data);}catch{}window.parent.postMessage({type:'forma-curtain006-loaded',nonce:bridge},'*');}
-  catch(err){info.textContent='Ошибка оригинальной модели: '+err.message;window.parent.postMessage({type:'forma-curtain006-error',nonce:bridge,message:err.message},'*');}
-  finally{window.removeEventListener('message',receive);}
- };
- if(bridge&&!remembered&&window.parent!==window){window.addEventListener('message',receive);window.parent.postMessage({type:'forma-curtain006-ready',nonce:bridge},'*');}
- focus(o,r);
- if(remembered)load(remembered.slice(0)).catch(e=>info.textContent=e.message);
- else if(!bridge)cachedAsset().then(data=>{if(data&&active()&&!disposed){remembered=data;return load(data.slice(0));}}).catch(e=>console.warn('Curtain cache',e));
- return ()=>{disposed=true;window.removeEventListener('message',receive);if(pending)cancelAnimationFrame(pending);panel.remove();};
+ let loading=false;
+ async function openBuiltin(){if(loading||disposed||!active())return;loading=true;retry.hidden=true;
+  try{const data=await builtinAsset();if(active()&&!disposed)await load(data.slice(0));}
+  catch(e){if(active()&&!disposed){info.textContent='Не удалось загрузить встроенную модель: '+e.message;retry.hidden=false;}}
+  finally{loading=false;}
+ }
+ retry.onclick=openBuiltin;
+ focus(o,r);openBuiltin();
+ return ()=>{disposed=true;if(pending)cancelAnimationFrame(pending);panel.remove();};
+
 }
