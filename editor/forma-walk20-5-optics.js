@@ -28,7 +28,7 @@
   if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
   material.userData.walk16Sun=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|walk2092-sun-'+lens.count;
+  material.customProgramCacheKey=()=>key+'|walk2094-voile-sun-'+lens.count;
   material.onBeforeCompile=(shader,renderer)=>{
    compile.call(material,shader,renderer);
    Object.assign(shader.uniforms,lens.uniforms);
@@ -83,11 +83,11 @@
       float scatter=clamp(walk2090WindowScatter[i],0.,1.);
       vec4 room=walk2091RoomBounds[i];
       if(scatter>.001&&(any(lessThan(walk16SunWorld.xz,room.xy))||any(greaterThan(walk16SunWorld.xz,room.zw))))continue;
-      float spread=clamp(.045+t*.075,.065,.34);
+      float spread=clamp(.095+t*.125,.12,.58);
       float beam=smoothstep(-feather,feather,eX)*smoothstep(-feather,feather,eY);
       float broad=smoothstep(-spread,spread,eX)*smoothstep(-spread,spread,eY);
-      float weight=.86*scatter;
-      float trans=size.w>=0.?mix(.96,clamp(size.w,0.,1.),.24):mix(.96,.88,scatter);
+      float weight=smoothstep(0.,.85,scatter)*.985;
+      float trans=size.w>=0.?clamp(size.w,0.,1.):mix(.96,.68,scatter);
       float power=mix(beam,broad,weight)*trans;
       if(power>profile.x)profile=vec3(power,weight,spread);
      }
@@ -103,8 +103,8 @@
       float walk2090Hard=getShadow(directionalShadowMap[ i ],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[ i ]);
       if(walk2090Profile.y>.001 && walk2090Profile.x>.001){
        // Window/frame silhouettes are softened independently from the real furniture occlusion.
-       float objectVisibility=walk2092ObjectReady>.5?walk2092ObjectVisibility(walk2090Profile.z):mix(walk2090Hard,1.,.30);
-       walk2090Hard=mix(walk2090Hard,objectVisibility,walk2090Profile.y*.83);
+       float objectVisibility=walk2092ObjectReady>.5?walk2092ObjectVisibility(walk2090Profile.z):mix(walk2090Hard,1.,.50);
+       walk2090Hard=mix(walk2090Hard,objectVisibility,walk2090Profile.y*.96);
       }
       directLight.color*=walk2090Hard;
      }
