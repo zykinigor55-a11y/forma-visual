@@ -874,7 +874,7 @@ function labTriangleInput(rs,target){
   if(!inside({x:position.x,z:position.z},r.poly))return;
   const direction=o.isSpotLight?o.target.getWorldPosition(new T.Vector3()).sub(position).normalize().toArray():null;
   fixtures.push({position:position.toArray(),direction,intensity:labNight?(o.userData.labBaseIntensity??o.intensity)*labFixtureGain(o):(o.userData.labBaseIntensity??o.intensity),
-   distance:o.distance||12,outer:direction?Math.cos(o.angle):-1,inner:direction?Math.cos(o.angle*(1-o.penumbra)):0});
+   distance:o.distance||12,outer:direction?Math.cos(o.angle):-1,inner:direction?Math.cos(o.angle*(1-o.penumbra)):0,...(labNight&&direction&&o.userData.walk2075Radial?{iesRadial:o.userData.walk2075Radial}:{})});
  });
  const sheer=!!group.userData.labCurtains?.visible;
  return {room:r,charts,triangles:new Float32Array(data),objectStart:objectStart??triCount,objectBounds:[x0,z0,x0+rect[2],z0+rect[3],r.height],windows:rs.flatMap(r=>r.windows.map(w=>({...w,sheer}))),fixtures,skipped,triCount}
@@ -904,7 +904,7 @@ function labUpdateIES(){
  group.updateMatrixWorld(true);
  for(const {id,light:o} of labSpotList()){
   const profile=labIESProfiles.get(id),base=o.userData.walk2071Optics??={angle:o.angle,penumbra:o.penumbra,map:o.map,target:o.target.position.clone(),shadow:o.castShadow};
-  const beam=o.userData.formaNominalBeam||36,measured=labNight&&!profile?labMeasuredProfile($('labIESPreset').value==='auto'?(beam<=20?'erco-narrow':beam<=44?'erco-spot':'erco-flood'):$('labIESPreset').value):null,chosen=profile||measured;o.map=chosen?.map||(labNight?labDefaultIES:base.map);o.angle=chosen?.angle??(labNight&&id.startsWith('lab-light-')?Math.PI*.225:base.angle);o.penumbra=chosen?0:labNight?.78:base.penumbra;
+  const beam=o.userData.formaNominalBeam||36,measured=labNight&&!profile?labMeasuredProfile($('labIESPreset').value==='auto'?(beam<=20?'erco-narrow':beam<=44?'erco-spot':'erco-flood'):$('labIESPreset').value):null,chosen=profile||measured;o.map=chosen?.map||(labNight?labDefaultIES:base.map);o.angle=chosen?.angle??(labNight&&id.startsWith('lab-light-')?Math.PI*.225:base.angle);o.penumbra=chosen?0:labNight?.78:base.penumbra;if(labNight&&chosen?.sample){if(o.userData.walk2075Profile!==chosen){o.userData.walk2075Profile=chosen;o.userData.walk2075Radial=Array.from({length:91},(_,theta)=>Array.from({length:8},(_,j)=>chosen.sample(theta,j*45)).reduce((a,b)=>a+b,0)/8);}}else{delete o.userData.walk2075Profile;delete o.userData.walk2075Radial;}
   o.target.position.copy(base.target);
   if(labNight&&id.startsWith('lab-light-')&&!profile&&o.target.parent){const p=o.getWorldPosition(new T.Vector3());const toward=id.endsWith('0')||id.endsWith('2')?-1:1;o.target.position.copy(o.target.parent.worldToLocal(new T.Vector3(p.x+toward*.42,.3,p.z)));}
   o.target.updateMatrixWorld(true);
@@ -1159,7 +1159,7 @@ async function labSurfaceBake(rs,target){
  if(labLatest?.key===liveKey&&labRoomActive===room.key){labSurfaceEnable();return}
  if(labSurfaceTicket?.key===liveKey)return;
  const id=++labRequest;
- const cacheKey=(labNight?'walk2075-measured-blue-hour-v4|':'walk2065-ceiling-denoise-v6|')+liveKey;
+ const cacheKey=(labNight?'walk2075-measured-blue-hour-v5|':'walk2065-ceiling-denoise-v6|')+liveKey;
  labRoomActive=room.key;
  labSurfaceTicket={id,key:liveKey};labBakedSun=null;sunUpdate();
  labProgress='GI: проверка кэша';
@@ -1190,7 +1190,7 @@ async function labSurfaceBake(rs,target){
    finish(cached.maps,cached.meta,'cache');return;
   }
   if(!labSurfaceWorker){
-   labSurfaceWorker=new Worker('./forma-walk20-6-rgb-gi.js?v=6');
+   labSurfaceWorker=new Worker('./forma-walk20-6-rgb-gi.js?v=7');
    
   }
   const maps=[];
