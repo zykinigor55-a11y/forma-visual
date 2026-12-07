@@ -24,13 +24,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install browser test dependencies
-        working-directory: curtain-web
+      - name: Isolate browser test dependencies
         run: |
+          mkdir -p /tmp/forma-v6-test
+          cp curtain-web/*.mjs curtain-web/test.html /tmp/forma-v6-test/
+          cp -a curtain-web/assets /tmp/forma-v6-test/
+          cd /tmp/forma-v6-test
+          printf '%s\n' '{"name":"forma-curtain-browser-test","version":"1.0.0","private":true,"type":"module"}' > package.json
           npm install --no-audit --no-fund three@0.160.1 playwright@1.51.1 esbuild@0.25.0
-          npx playwright install --with-deps chromium
+          ./node_modules/.bin/playwright install --with-deps chromium
       - name: Check real WebGL with all three GLB levels
-        working-directory: curtain-web
+        working-directory: /tmp/forma-v6-test
         run: |
           node --check forma-curtains-v6.mjs
           node --check ceiling-pocket.mjs
@@ -43,7 +47,7 @@ jobs:
           Path('test-entry.mjs').write_text(scripts[0])
           Path('test-bundled.html').write_text('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body><script type="module" src="./test-bundle.mjs"></script></body>')
           PY
-          npx esbuild test-entry.mjs --bundle --platform=browser --format=esm --outfile=test-bundle.mjs
+          ./node_modules/.bin/esbuild test-entry.mjs --bundle --platform=browser --format=esm --outfile=test-bundle.mjs
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/forma-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/test-bundled.html >/dev/null && break; sleep 1; done
           node --input-type=module <<'JS'
@@ -69,7 +73,7 @@ jobs:
         if: failure()
         run: cat /tmp/forma-http.log || true
       - name: Assemble V6 package
-        working-directory: curtain-web
+        working-directory: /tmp/forma-v6-test
         run: |
           mkdir -p /tmp/forma-v6
           cp forma-curtains-v6.mjs ceiling-pocket.mjs browser-proof.json /tmp/forma-v6/
