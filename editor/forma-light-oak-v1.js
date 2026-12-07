@@ -34,12 +34,12 @@ async function load(T){
 const presets={matte:[.83,.42,.04,.85],oil:[.59,.48,.10,1],lacquer:[.40,.35,.26,1.05],semigloss:[.25,.28,.42,1.05]};
 function area(poly){return Math.abs(poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.z-q.x*p.z},0)/2)}
 function quantities(lay,net,v){
- const board=v.len*v.width/1e6,pattern=['herringbone','chevron'].includes(v.layout),reserve=Math.max(0,Math.min(35,Number(v.reserve??(pattern?12:8))||0)),boxArea=Math.max(.01,Number(v.boxArea)||2);
+ const board=v.len*v.width/1e6,pattern=['herringbone','chevron'].includes(v.layout),reserve=Math.max(0,Math.min(35,Number(v.reserve??(pattern?12:8))||0)),boxArea=Number(v.boxArea)>0?Number(v.boxArea):null;
  const installed=lay.boards.reduce((n,b)=>n+b.parts.reduce((a,p)=>a+area(p),0),0);
  const full=lay.boards.filter(b=>{const nominal=area(b.shape||[{x:b.x,z:b.z},{x:b.X,z:b.z},{x:b.X,z:b.Z},{x:b.x,z:b.Z}]);return b.parts.reduce((n,p)=>n+area(p),0)>=nominal*.9995}).length;
- const target=net*(1+reserve/100),pieces=Math.ceil(target/Math.max(.001,board)),boxes=Math.ceil(target/boxArea);
- return {net,installed,positions:lay.boards.length,full,cut:lay.boards.length-full,reserve,target,pieces,boxes,boxArea,orderArea:boxes*boxArea,noReuseArea:lay.boards.length*board,board};
+ const target=net*(1+reserve/100),pieces=Math.ceil(target/Math.max(.001,board)),boxes=boxArea?Math.ceil(target/boxArea):null;
+ return {net,installed,positions:lay.boards.length,full,cut:lay.boards.length-full,reserve,target,pieces,boxes,boxArea,orderArea:boxArea?boxes*boxArea:null,noReuseArea:lay.boards.length*board,board};
 }
-function report(q){return 'Чистая площадь: '+q.net.toFixed(2)+' м² · '+q.full+' целых / '+q.cut+' подрезок.\nС запасом '+q.reserve+'%: '+q.target.toFixed(2)+' м² (~'+q.pieces+' шт.).\nУпаковки: '+q.boxes+' × '+q.boxArea.toFixed(2)+' м² = '+q.orderArea.toFixed(2)+' м².\nБез повторного использования обрезков: '+q.noReuseArea.toFixed(2)+' м². Оценка закупки, не карта оптимального раскроя.'}
+function report(q){return 'Чистая площадь: '+q.net.toFixed(2)+' м² · '+q.full+' целых / '+q.cut+' подрезок.\nС запасом '+q.reserve+'%: '+q.target.toFixed(2)+' м² (~'+q.pieces+' шт.).\n'+(q.boxArea?'Упаковки: '+q.boxes+' × '+q.boxArea.toFixed(3)+' м² = '+q.orderArea.toFixed(2)+' м².':'Введите площадь упаковки для расчёта коробок.')+'\nБез повторного использования обрезков: '+q.noReuseArea.toFixed(2)+' м². Оценка закупки, не карта оптимального раскроя.'}
 window.FormaLightOak={save,preview,load,available:()=>!!raw,count,presets,quantities,report};
 })();
