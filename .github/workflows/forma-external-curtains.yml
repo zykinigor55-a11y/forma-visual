@@ -1,0 +1,83 @@
+name: FORMA external curtains - acquire and inspect
+on:
+  push:
+    branches: [lab/remote-blender]
+    paths: ['curtain-library/**', '.github/workflows/forma-external-curtains.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch original public CC0 assets and validate GLB
+        run: |
+          mkdir -p /tmp/forma-external/source
+          python3 - <<'PY'
+          import urllib.request,struct,json,pathlib,hashlib
+          root=pathlib.Path('/tmp/forma-external/source')
+          urls={
+            'closed-lod0':'https://tevy.dev/models/linen-curtains-closed/v1/lod0.glb',
+            'closed-lod1':'https://tevy.dev/models/linen-curtains-closed/v1/lod1.glb',
+            'closed-lod2':'https://tevy.dev/models/linen-curtains-closed/v1/lod2.glb',
+            'sheer':'https://www.innerscene.com/api/library/sheer-curtain-original-interior-furnishing-48661116/download'
+          }
+          results={}
+          for key,url in urls.items():
+            try:
+              req=urllib.request.Request(url,headers={'User-Agent':'FORMA Visual asset acquisition / CC0 source verification'})
+              with urllib.request.urlopen(req,timeout=45) as r: data=r.read(30000001)
+              magic,version,total,length,typ=struct.unpack_from('<4sIIII',data)
+              assert magic==b'glTF' and version==2 and total==len(data) and typ==0x4e4f534a and len(data)<=30000000,'Not valid GLB'
+              doc=json.loads(data[20:20+length])
+              (root/(key+'.glb')).write_bytes(data)
+              results[key]={'url':url,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'extensions':doc.get('extensionsUsed',[]),'nodes':doc.get('nodes',[]),'meshes':[{'name':m.get('name'),'primitives':m.get('primitives',[])} for m in doc.get('meshes',[])],'materials':doc.get('materials',[]),'accessorBounds':[{'type':a.get('type'),'count':a.get('count'),'min':a.get('min'),'max':a.get('max')} for a in doc.get('accessors',[])]}
+              print(key,'verified',len(data),'bytes')
+            except Exception as e:
+              results[key]={'url':url,'error':str(e)};print(key,'FAILED',repr(e))
+          (root/'inspection.json').write_text(json.dumps(results,indent=2))
+          PY
+      - name: Test protected band deformation using Three.js
+        run: |
+          mkdir -p /tmp/forma-cloth-test
+          cp curtain-library/parametric-cloth.mjs /tmp/forma-cloth-test/
+          cd /tmp/forma-cloth-test
+          printf '%s\n' '{"name":"forma-cloth-test","version":"1.0.0","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund three@0.160.1
+          node --input-type=module <<'JS'
+          import * as T from 'three';import {parameterizeCloth} from './parametric-cloth.mjs';import fs from 'node:fs';
+          const g=new T.PlaneGeometry(1,2.4,12,120);g.translate(0,1.2,0);
+          const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.08*Math.sin(p.getX(i)*30));
+          const source=new T.Mesh(g,new T.MeshStandardMaterial());
+          const c=parameterizeCloth(T,source);const base=c.mesh.geometry.attributes.position.array.slice();
+          const result=[];
+          for(const height of [1.6,2.4,3.2,4.0])for(const mirror of [false,true]){
+            c.update({height,width:1.4,mirror});
+            const b=c.mesh.geometry.boundingBox,pa=c.mesh.geometry.attributes.position;
+            if(Math.abs(b.max.y-height)>1e-5||Math.abs(b.min.y)>1e-5)throw Error('height mismatch');
+            for(let i=0;i<pa.count;i++){const y=base[i*3+1];if(y<.19&&Math.abs(pa.getY(i)-y)>1e-5)throw Error('hem changed');if(y>2.25&&Math.abs((height-pa.getY(i))-(2.4-y))>1e-5)throw Error('heading changed');}
+            result.push({height,mirror,actualHeight:b.max.y-b.min.y});
+          }
+          fs.writeFileSync('/tmp/forma-external/deformation-proof.json',JSON.stringify({testMesh:'synthetic test fixture, not source curtain',result},null,2));
+          JS
+      - name: Package inspected source assets and adapter
+        if: always()
+        run: |
+          cp curtain-library/parametric-cloth.mjs /tmp/forma-external/
+          printf '%s\n' 'CC0 source models: tevy and Innerscene; see inspection.json for acquisition outcomes. Sketchfab model by Tesnime Ben Salah (CC BY) must be supplied by user after authorized download. No automatic fabric selection yet. Adapter tested on synthetic geometry only.' > /tmp/forma-external/README.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-external-curtains
+          path: /tmp/forma-external
+          retention-days: 7
+      - name: Require all public source files
+        run: |
+          for f in closed-lod0 closed-lod1 closed-lod2 sheer; do test -s "/tmp/forma-external/source/$f.glb" || exit 1; done
