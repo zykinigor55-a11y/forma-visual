@@ -1,4 +1,4 @@
-import bpy, math, pathlib, json, random, os, numpy as np
+import bpy, math, pathlib, json, random, os, shutil, struct, numpy as np
 from mathutils import Vector
 OUT=pathlib.Path('/tmp/forma-curtains'); OUT.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -234,10 +234,10 @@ led.hide_render=True
 # Keep a physically shaded native Blender scene, and separate browser materials.
 s['led_enabled']=False
 s['reference_target']='Natural linen and voile, concealed continuous pocket, slight floor break'
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'curtains-v4.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'curtains-v5.blend'))
 # Generate seamless PBR fabric maps analytically; no scene rendering.
-# A 0.10 m tile, physical yarn scale, alpha openings for voile.
-N=1024
+# A 0.05 m tile, physical yarn scale, alpha openings for voile.
+N=512
 u=(np.arange(N,dtype=np.float32)+.5)/N
 x,y=np.meshgrid(u,u)
 def image_tex(name,rgba,noncolor=False):
@@ -248,7 +248,7 @@ def image_tex(name,rgba,noncolor=False):
     return im
 def maps(sheer):
     key='voile' if sheer else 'linen'
-    yarn=125 if sheer else 92
+    yarn=63 if sheer else 46
     X=2*np.pi*(yarn*x+.08*np.sin(2*np.pi*7*y))
     Y=2*np.pi*(yarn*y+.07*np.sin(2*np.pi*5*x))
     a=(.5+.5*np.cos(X))**2; b=(.5+.5*np.cos(Y))**2
@@ -279,24 +279,85 @@ def webmat(sheer):
     nm=n.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value=.35; l.new(t.outputs['Color'],nm.inputs['Color']); l.new(nm.outputs[0],p.inputs['Normal'])
     return m
 web={False:webmat(False),True:webmat(True)}
-# Export LOD0 + LOD1 from same simulated geometry, not substitute geometry.
-for lod in [0,1]:
-    bpy.ops.object.select_all(action='DESELECT'); copies=[]
+# Resample structured simulated cloth without regenerating folds.
+# Web meshes are single sided geometry with double sided shading.
+# Nonuniform rows retain more detail near hem and heading.
+def choose_rows(n,m):
+    t=np.linspace(0,1,m+1)
+    # Mild density bias at ends, so puddling and heading survive.
+    t=.5*(1-np.cos(np.pi*t))*.36+t*.64
+    return t*n
+def sampled_grid(original,cols,rows):
+    nx=int(original['nx']); ny=int(original['ny'])
+    data=original.data
+    xyz=np.array([v.co[:] for v in data.vertices],dtype=np.float64).reshape(ny+1,nx+1,3)
+    uv=np.zeros((ny+1,nx+1,2),dtype=np.float64)
+    for p in data.polygons:
+        for li in p.loop_indices:
+            row,col=divmod(data.loops[li].vertex_index,nx+1)
+            uv[row,col]=data.uv_layers.active.data[li].uv[:]
+    xx=np.linspace(0,nx,cols+1); yy=choose_rows(ny,rows)
+    def sample(values,xx,yy):
+        x0=np.floor(xx).astype(int); y0=np.floor(yy).astype(int)
+        x1=np.minimum(x0+1,nx); y1=np.minimum(y0+1,ny)
+        dx=(xx-x0)[None,:,None]; dy=(yy-y0)[:,None,None]
+        aa=values[y0[:,None],x0[None,:]]*(1-dx)+values[y0[:,None],x1[None,:]]*dx
+        bb=values[y1[:,None],x0[None,:]]*(1-dx)+values[y1[:,None],x1[None,:]]*dx
+        return aa*(1-dy)+bb*dy
+    pos=sample(xyz,xx,yy)
+    uvpos=sample(uv,xx,yy)*20
+    # Compare the resampled surface to the source using the original grid parametrization.
+    ix=np.interp(np.arange(nx+1),xx,np.arange(cols+1))
+    iy=np.interp(np.arange(ny+1),yy,np.arange(rows+1))
+    x0=np.floor(ix).astype(int); y0=np.floor(iy).astype(int)
+    x1=np.minimum(x0+1,cols); y1=np.minimum(y0+1,rows)
+    dx=(ix-x0)[None,:,None]; dy=(iy-y0)[:,None,None]
+    approx=(pos[y0[:,None],x0[None,:]]*(1-dx)+pos[y0[:,None],x1[None,:]]*dx)*(1-dy)+(pos[y1[:,None],x0[None,:]]*(1-dx)+pos[y1[:,None],x1[None,:]]*dx)*dy
+    error=np.linalg.norm(xyz-approx,axis=2)
+    faces=[]
+    for j in range(rows):
+        for i in range(cols):
+            k=j*(cols+1)+i
+            faces.append((k,k+1,k+cols+2,k+cols+1))
+    me=bpy.data.meshes.new(original.name+' sampled cloth')
+    me.from_pydata(pos.reshape(-1,3).tolist(),[],faces); me.update()
+    uvout=me.uv_layers.new(name='Fabric physical UV')
+    flat=uvpos.reshape(-1,2)
+    for p in me.polygons:
+        p.use_smooth=True
+        for li in p.loop_indices: uvout.data[li].uv=flat[me.loops[li].vertex_index]
+    ob=bpy.data.objects.new(original.name,me); s.collection.objects.link(ob)
+    me.materials.append(web[original.name=='Mandatory sheer'])
+    return ob,{'triangles':len(faces)*2,'rms_surface_error_mm':float(np.sqrt(np.mean(error**2))*1000),'p95_surface_error_mm':float(np.percentile(error,95)*1000),'max_surface_error_mm':float(np.max(error)*1000)}
+lods={}
+for lod,grid in enumerate([(192,64,64),(144,44,48),(112,30,40)]):
+    bpy.ops.object.select_all(action='DESELECT'); copies=[]; report={}
+    sheer_cols,rows,linen_cols=grid
     for original in assets:
-        ob=original.copy(); ob.data=original.data.copy(); s.collection.objects.link(ob); copies.append(ob)
+        ob,stats=sampled_grid(original,sheer_cols if original.name=='Mandatory sheer' else linen_cols,rows)
         ob.name=original.name+' LOD'+str(lod)
-        ob.data.materials.clear(); ob.data.materials.append(web[original.name=='Mandatory sheer'])
-        for uv in ob.data.uv_layers:
-            for loop in uv.data: loop.uv*=10
-        for mod in list(ob.modifiers):
-            if mod.type=='SUBSURF': mod.levels=0 if lod else 1
-        if lod:
-            d=ob.modifiers.new('LOD simplification','DECIMATE'); d.ratio=.38
+        copies.append(ob); report[original.name]=stats
         ob.select_set(True)
     bpy.context.view_layer.objects.active=copies[0]
-    bpy.ops.export_scene.gltf(filepath=str(OUT/f'curtains-lod{lod}.glb'),export_format='GLB',use_selection=True,export_apply=True)
-    for ob in copies: bpy.data.objects.remove(ob,do_unlink=True)
-(OUT/'proof.json').write_text(json.dumps({'blender':bpy.app.version_string,'frame':180,'geometry':proof,
+    target=OUT/f'curtains-lod{lod}.glb'
+    bpy.ops.export_scene.gltf(filepath=str(target),export_format='GLB',use_selection=True,export_apply=True)
+    with target.open('rb') as stream:
+        assert stream.read(4)==b'glTF'
+        version,total=struct.unpack('<II',stream.read(8))
+        length,chunk=struct.unpack('<II',stream.read(8))
+        doc=json.loads(stream.read(length))
+    assert version==2 and total==target.stat().st_size
+    tris=sum(doc['accessors'][p['indices']]['count']//3 for mesh in doc['meshes'] for p in mesh['primitives'])
+    assert len(doc['meshes'])==3 and tris==sum(v['triangles'] for v in report.values())
+    assert any(m.get('alphaMode')=='BLEND' for m in doc['materials'])
+    lods[str(lod)]={'bytes':target.stat().st_size,'triangles':tris,'panels':report}
+    for ob in copies:
+        me=ob.data; bpy.data.objects.remove(ob,do_unlink=True); bpy.data.meshes.remove(me)
+assert lods['2']['triangles']<=12000
+# Include the unintegrated adapter for the existing editor.
+shutil.copyfile('curtain-web/forma-curtains-v5.mjs',OUT/'forma-curtains-v5.mjs')
+(OUT/'README.txt').write_text('FORMA CURTAINS V5\nNative Blender scene and cloth source, plus three sampled GLB levels. No render performed.\nThe JS adapter takes THREE and GLTFLoader, and provides approximate interactive deformation, rod, blind slats, LED and ceiling opening hooks. Host must implement actual ceiling cut/restore and initialize RectAreaLightUniformsLib. Translucency is an approximation; no live cloth or physical shadow transmission in WebGL.\n')
+(OUT/'proof.json').write_text(json.dumps({'blender':bpy.app.version_string,'frame':180,'geometry':proof,'lods':lods,
     'niche_width_m':NICHE_WIDTH,'niche_depth_m':NICHE_DEPTH,'fascia_bottom_m':FASCIA_BOTTOM,
-    'rendered':False,'exports':['curtains-lod0.glb','curtains-lod1.glb']},indent=2))
-print('VERIFIED CLOTH V4',proof,flush=True)
+    'rendered':False,'exports':[f'curtains-lod{i}.glb' for i in range(3)]},indent=2))
+print('VERIFIED CLOTH V5',json.dumps(lods),flush=True)
