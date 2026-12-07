@@ -1,0 +1,30 @@
+name: FORMA Curtains - Cycles render
+on:
+  push:
+    branches: [lab/remote-blender]
+    paths: ['curtain-tests/**', '.github/workflows/forma-curtain-render.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+          blender --version
+      - name: Simulate cloth and render in Cycles
+        run: blender -b -t 4 --python-exit-code 1 --python curtain-tests/render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forma-curtains-cycles
+          path: /tmp/forma-curtains/
+          if-no-files-found: warn
+          retention-days: 7
