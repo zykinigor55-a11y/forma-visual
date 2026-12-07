@@ -191,11 +191,12 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
  const fine=grids.map(g=>{
   const scale=ppm<=5?13:g.chart.side==='ceiling'?28:g.chart.side==='floor'?24:18;
   const h=raster(g.chart,scale),energy=new Float32Array(h.W*h.H),nearAO=new Float32Array(h.W*h.H);
-  const count=ppm<=5?24:36,aoCount=12;
+  const ceiling=g.chart.side==='ceiling',floor=g.chart.side==='floor';
+  const count=ceiling?(ppm<=5?48:72):(ppm<=5?24:36),aoCount=ceiling?24:12;
   for(let i=0;i<h.valid.length;i++){
    if(!h.valid[i])continue;
    const p=add(Array.from(h.points.slice(i*3,i*3+3)),h.n,.006);
-   const phase=((Math.imul(i+1,0x9e3779b1)>>>0)/4294967296);energy[i]=skyAt(p,h.n,count,phase).energy;
+   const phase=ceiling?.173:((Math.imul(i+1,0x9e3779b1)>>>0)/4294967296);energy[i]=skyAt(p,h.n,count,phase).energy;
    let occ=0;
    for(let j=0;j<aoCount;j++){
     const d=bounce(h.n,(j+.5)/aoCount,(j*.61803398875+.13+phase)%1),hit=ray(root,p,d,.12);
@@ -204,8 +205,9 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
    nearAO[i]=1-occ/aoCount;
    if(i%2048===0)progress('window-shadows',i,h.valid.length);
   }
-  const ceiling=g.chart.side==='ceiling',floor=g.chart.side==='floor';
-  return {...h,energy:smoothDiffuse(energy,h,ceiling?4:floor?2:3,ceiling?1.9:floor?1.05:1.45,.16),nearAO:smoothDiffuse(nearAO,h,2,.95,.24)};
+  // Ceiling receives broad diffuse window light: suppress undersampled curtain-fold visibility without blurring direct solar shadows.
+  const filtered=smoothDiffuse(energy,h,ceiling?7:floor?2:3,ceiling?3.1:floor?1.05:1.45,ceiling?.34:.16);
+  return {...h,energy:ceiling?smoothDiffuse(filtered,h,4,1.8,.34):filtered,nearAO:smoothDiffuse(nearAO,h,ceiling?3:2,ceiling?1.4:.95,.24)};
  });
  return {grids,patches,aperture,fine,objectPatches:patches.length-chartPatchCount,triangles:triangles.length/12};
 }
