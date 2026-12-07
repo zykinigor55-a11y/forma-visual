@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#eee}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {createCurtains,layout} from './forma-curtains-v6.mjs';
+import {createCeilingPocket} from './ceiling-pocket.mjs';
+const assert=(b,m)=>{if(!b)throw Error(m)};
+const finite=(a)=>a.every(Number.isFinite);
+window.runTest=async()=>{
+ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(640,480);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(renderer.domElement);RectAreaLightUniformsLib.init();
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xd8d6d1);
+ const camera=new THREE.PerspectiveCamera(48,640/480,.05,50);camera.position.set(1,1.5,-5.6);camera.lookAt(0,1.45,0);
+ const amb=new THREE.HemisphereLight(0xfff4e5,0x6b675e,.65);scene.add(amb);
+ const sun=new THREE.DirectionalLight(0xffefda,3);sun.position.set(-3,5,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-4;sun.shadow.camera.right=4;sun.shadow.camera.top=4;sun.shadow.camera.bottom=-4;sun.shadow.camera.far=20;sun.shadow.bias=-.0002;scene.add(sun,sun.target);
+ const point=new THREE.PointLight(0xffe2c1,8,8,2);point.position.set(0,2,2);scene.add(point);
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(12,.08,10),new THREE.MeshStandardMaterial({color:0xb09b7e,roughness:.65}));floor.position.set(0,-.04,-3);floor.receiveShadow=true;scene.add(floor);
+ const ceiling=createCeilingPocket(THREE,{width:10,depth:7,centerZ:-3.1,height:2.84});scene.add(ceiling.root);
+ const loader=new GLTFLoader();let count=0;const all=[];
+ for(const lod of [0,1,2]){
+  const model=await createCurtains(THREE,loader,'./assets',{lod},ceiling);scene.add(model.root);
+  for(const width of [.65,2.4,4.84,8])for(const mount of ['niche','rod'])for(const open of [0,.5,1]){
+   model.update({width,mount,drapeOpen:open,sheerOpen:open,blinds:true,blindRaise:open,blindTilt:75,led:true,voileOpacity:1});
+   assert(ceiling.openings===(mount==='niche'?1:0),'wrong opening count');
+   model.root.traverse(o=>{if(o.isMesh&&o.userData.basePos){assert(finite(o.geometry.attributes.position.array),'NaN mesh');assert(o.geometry.boundingBox.min.y>=-.01,'floor penetration');}});
+   renderer.render(scene,camera);count++;
+  }
+  model.update({width:4.84,mount:'niche',drapeOpen:1,sheerOpen:0,led:false,blinds:false});
+  renderer.render(scene,camera);all.push({lod,triangles:renderer.info.render.triangles});
+  model.dispose();assert(ceiling.openings===0,'ceiling not restored');
+ }
+ ceiling.dispose();renderer.dispose();return {count,all};
+};
+</script></body></html>
