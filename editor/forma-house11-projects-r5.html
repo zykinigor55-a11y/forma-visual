@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HOUSE 11-1 · R36.3 · FORMA VISUAL · Projects R5</title><link rel="manifest" href="./forma.webmanifest"><meta name="theme-color" content="#242628"><link rel="apple-touch-icon" href="./assets/brand/forma-pwa-192.png"><link rel="stylesheet" href="./forma-r361-workspace.css?v=362"><script defer src="./forma-pwa-install.js?v=361"></script>
+<title>HOUSE 11-1 · R36.3 · FORMA VISUAL · Projects R6</title><link rel="manifest" href="./forma.webmanifest"><meta name="theme-color" content="#242628"><link rel="apple-touch-icon" href="./assets/brand/forma-pwa-192.png"><link rel="stylesheet" href="./forma-r361-workspace.css?v=362"><script defer src="./forma-pwa-install.js?v=361"></script>
 <link rel="stylesheet" href="forma-studio-plan-link.css?v=studio-p47">
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8ebe8;background:#111716;color-scheme:dark}
@@ -1386,7 +1386,7 @@ let pathTraceR72=null,gpuLostR75=false,gpuMenuR75=null,gpuPendingFallbackR140=fa
 import {updateHDRSky} from './forma-pbr-sky-r64.js?v=R250';
 import {photographicHDR} from './forma-photo-assets-r73.js?v=R73';
 import {makePhotographicSky,updatePhotographicSky,photographicFog,solarAppearance,continuousSkyPalette} from './forma-photographic-environment-r71.js?v=R306';
-import {installSoftPenumbra,bindPhysicalSunShadows,updatePhysicalSunShadow,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=tablet-v2';
+import {installSoftPenumbra,bindPhysicalSunShadows,updatePhysicalSunShadow,renderPhotorealFrame,applyTurfVariation,createPreviewMeadow,releasePhotorealPipeline} from './forma-photoreal-render-r88.js?v=viewport-daylight-1';
 const pbrR63Enabled=new URLSearchParams(location.search).get('pbr')!=='off';
 const r66AOEnabled=pbrR63Enabled&&new URLSearchParams(location.search).get('ao')!=='off';
 let postFXEnabledR236=r66AOEnabled,postFXSlowR236=0,postFXCooldownR236=0,temporalRevisionR238=0;
@@ -1449,8 +1449,10 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-r25.js?v=25';
-import {installLibrary} from './forma-project-library-r3613.js?v=projects-r5-20261207';
-import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain,migrateProjectTerrains} from './forma-project-library-r3613.js?v=projects-r5-20261207';
+import {installLibrary} from './forma-project-library-r3613.js?v=projects-r6-20261207';
+import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain,migrateProjectTerrains} from './forma-project-library-r3613.js?v=projects-r6-20261207';
+import {prepareProjectStorage} from './forma-project-storage.js';
+import {daylightWeight,beginViewportDaylight} from './forma-viewport-daylight.js?v=1';
 let loadedProjectTerrain=[];
 import {editorialR19,migrateForestR19,rosehipR19} from './forma-cedar-editorial-r19.js?v=19';
 import {cedarWaterR26,cedarCamerasR26,clearanceR26,wildlifeR26} from './forma-cedar-woodland-r26-r29-frozen.js?v=26b';
@@ -1632,8 +1634,8 @@ function r36HouseLight(g,house11=false,b=doc.house){
 function r36OpenHouseLight(){const d=document.createElement('dialog');d.className='forma-r36';d.style.cssText='background:#252a2c;color:#eee9df;border:1px solid #776b58;border-radius:14px;width:min(92vw,520px);max-height:86dvh;overflow:auto;padding:16px';const h=document.createElement('h3');h.textContent='FORMA · Освещение дома';const body=document.createElement('div');body.innerHTML=houseInteriorMarkup()+roofGarlandMarkup(doc.house);d.append(h,body);wireHouseInteriorEditor(body);wireRoofGarlandEditor(body,doc.house);const close=document.createElement('button');close.textContent='Готово';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();}
 function r36HouseLightPrompt(){const i=effectiveInteriorR271(doc.atmosphere),g=normalizeRoofGarland(doc.house.garland);return ' AUTHOR CONTROL: existing window lights '+(i.lightsEnabled?'ON':'OFF')+', brightness '+i.brightness+'%, temperature '+i.temperature+', window glow '+i.windowGlow+'%. '+(g.enabled?'Preserve the exact attached '+g.type+' roof garland in the source, '+g.temperature+' bulbs, brightness '+g.brightness+'%, '+g.placement+' placement. Do not invent other garlands.':'No added garlands.')+' No additional windows or invented furniture.';}
 
-function r36SaveProject(){if(!save())return;saveSolarSettings();saveAtmosphereControls();try{if(camera?.isPerspectiveCamera&&controls)localStorage.setItem(KEY+':saved-view-r36',JSON.stringify(mediaSnapV1()));house11Status('Проект сохранён · модель, камеры, освещение и окружение');}catch(e){house11Status('Проект сохранён, но положение камеры не записано: '+e.message)}}
-function r36RestoreView(){try{const v=JSON.parse(localStorage.getItem(KEY+':saved-view-r36')||'null');if(v&&camera&&controls)mediaRestoreV1({...v,r36RestoreSavedClimate:true})}catch(e){console.warn('R36 camera restore',e)}}
+async function r36SaveProject(){if(await saveProjectR3613())house11Status('Проект сохранён · модель, камеры, освещение и окружение');}
+function r36RestoreView(){try{const v=JSON.parse(projectStorage.getItem(KEY+':saved-view-r36')||'null');if(v&&camera&&controls)mediaRestoreV1({...v,r36RestoreSavedClimate:true})}catch(e){console.warn('R36 camera restore',e)}}
 function r361Workspace(){
 const body=document.body,header=$('#shell>header'),main=$('#shell>main'),nav=$('#atelierNavP47');if(!header||!main||!nav)return;
 const mobile=()=>innerWidth<=850,enabled=()=>body.classList.contains('r361-clean'),click=id=>document.getElementById(id)?.click();
@@ -1662,6 +1664,7 @@ let classic=false;try{classic=localStorage.getItem(KEY+':workspace-r361')==='cla
 
 function r36Install(){const climateIds=/^(quick(Time|Season|Weather|Sun|GlobalFill|Cloud|AerialHaze|Night)|time$|season$|weather$|sun(Azimuth|Elevation|Strength|Softness)$|globalFill$|cloud|aerialHaze$|nightGlow$)/i;for(const event of ['input','change'])document.addEventListener(event,e=>{if(climateIds.test(e.target?.id||'')&&e.isTrusted)r36SetMode('manual')},true);$('#save').onclick=r36SaveProject;$('#formaMainMenuExit')?.addEventListener('click',()=>{r36SaveProject()});const menu=$('#moreR75 nav');if(menu){for(const [label,fn] of [['Lighting Studio',r36OpenLighting],['Свет дома',r36OpenHouseLight],['Моя галерея',r36OpenGallery],['Сохранить проект',r36SaveProject]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{b.closest('details').open=false;fn()};menu.prepend(b)}}if(new URLSearchParams(location.search).get('gallery')==='1'){const u=new URL(location.href);u.searchParams.delete('gallery');history.replaceState(null,'',u);r36OpenGallery()}}
 let twoPointR20=false;
+let projectStorage=localStorage;
 let doc,extra=[],heightmap=[],undo=[],redo=[],scene,renderer,camera,controls,terrainMesh,plotOutline,root,raycaster,mouse,brushCursor,underlayTexture=null;
 let pickables=[],pointMode=[],walkYaw=0,walkPitch=0,lastHouseTargetKey='',brushStroke=null,terrainStrokeLast=null,brushRefreshFrame=0,shadowedGardenLights=0,atmosphereSky=null;
 let panoramaR193=null,panoramaPanelR193=null,panoramaSettingsR193=normalizePanorama();
@@ -1693,7 +1696,7 @@ const gardenLightPreviewCache=new Map();let gardenLightPreviewBusy=false;
 let plantSpeciesStored=new Set();
 function readBuildInfo(){
  const el=$('#buildInfo');if(!el)return;
- if(location.pathname.endsWith('/forma-house11-projects-r5.html')){el.textContent='HOUSE 11 · Projects R5';el.classList.remove('stale');return;}
+ if(location.pathname.endsWith('/forma-house11-projects-r5.html')){el.textContent='HOUSE 11 · Projects R6';el.classList.remove('stale');return;}
  if(location.hostname==='zykinigor55-a11y.github.io'){el.textContent='GitHub Pages · R345 · яблоня и туя';return;}
  fetch('/api/build',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Сервер без диагностики релиза');return r.json()}).then(data=>{
   if(!data.deployed){el.textContent='Локальная сборка · диагностика 3D доступна';return}
@@ -1949,7 +1952,7 @@ function activateMobilePanel(name){
 function save(){
  temporalRevisionR238++;
  doc.title=$('#projectName').value.trim()||'Ландшафтный проект';
- try{localStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)));localStorage.setItem(EXTRA,JSON.stringify(extra));queueProjectTerrain(TERRAIN,heightmap).then(()=>status('Проект сохранён. 2D и 3D используют общие координаты.')).catch(e=>status('Ошибка сохранения рельефа: '+e.message));return true;}
+ try{projectStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)));projectStorage.setItem(EXTRA,JSON.stringify(extra));Promise.all([queueProjectTerrain(TERRAIN,heightmap),projectStorage.flush()]).then(()=>status('Проект сохранён. 2D и 3D используют общие координаты.')).catch(e=>status('Ошибка сохранения рельефа: '+e.message));return true;}
  catch(e){status('Сохранение не удалось: '+e.message);return false;}
 }
 function push(){undo.push(JSON.stringify({doc,extra,heightmap}));if(undo.length>60)undo.shift();redo.length=0}
@@ -2582,8 +2585,8 @@ function initialize(){
   if(window.innerWidth>850||!event.target.closest('button.choice'))return;
   setTimeout(()=>{if(document.body.dataset.mobilePanel==='tools')activateMobilePanel('scene')},0);
  });
- try{doc=normalizeProject(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{doc=freshProject()}
- try{extra=JSON.parse(localStorage.getItem(EXTRA)||'[]');if(!Array.isArray(extra))extra=[]}catch{extra=[]}
+ try{doc=normalizeProject(JSON.parse(projectStorage.getItem(KEY)||'null'))}catch{doc=freshProject()}
+ try{extra=JSON.parse(projectStorage.getItem(EXTRA)||'[]');if(!Array.isArray(extra))extra=[]}catch{extra=[]}
  if(cedarForestSceneV15){
   try{
    const ck=KEY+':media-v1',mark=KEY+':original-r29-rollback-v1';
@@ -2599,16 +2602,16 @@ function initialize(){
      console.warn('Original R29 camera backup missing or incomplete; saved camera positions retained.');
     }
     const newerPlant=doc.objects.some(x=>x.id==='cedar-r30-macro-fern'),newerExtra=extra.some(x=>x.id==='cedar-r30-macro-swallowtail');
-    if(newerPlant){localStorage.setItem(KEY+':backup-before-original-r29-rollback',JSON.stringify(doc));doc.objects=doc.objects.filter(x=>x.id!=='cedar-r30-macro-fern');localStorage.setItem(KEY,JSON.stringify(doc));}
-    if(newerExtra){localStorage.setItem(EXTRA+':backup-before-original-r29-rollback',JSON.stringify(extra));extra=extra.filter(x=>x.id!=='cedar-r30-macro-swallowtail');localStorage.setItem(EXTRA,JSON.stringify(extra));}
+    if(newerPlant){localStorage.setItem(KEY+':backup-before-original-r29-rollback',JSON.stringify(doc));doc.objects=doc.objects.filter(x=>x.id!=='cedar-r30-macro-fern');projectStorage.setItem(KEY,JSON.stringify(doc));}
+    if(newerExtra){localStorage.setItem(EXTRA+':backup-before-original-r29-rollback',JSON.stringify(extra));extra=extra.filter(x=>x.id!=='cedar-r30-macro-swallowtail');projectStorage.setItem(EXTRA,JSON.stringify(extra));}
     localStorage.setItem(mark,'1');
    }
   }catch(e){console.warn('R29 saved-state rollback incomplete; existing project retained',e);}
  }
  if(treeLineupMode){doc=makeTreeLineup();extra=fenceTestMode?[{id:'fence-demo',type:'fence',perimeter:true,points:perimeterPoints(doc.site),x:0,y:0,rotation:0,fence:normalizeFence({sideStyles:{0:'profile',1:'brick-mixed',2:'louver',3:'wood-slat'},sideFinishes:{0:{color:'graphite'},1:{color:'brown',brick:'beige',infill:'picket'},2:{color:'graphite'},3:{wood:'larch',color:'graphite'}},openings:[{side:2,kind:'gate',offset:4,width:4,direction:'right'},{side:2,kind:'wicket',offset:1.5,width:1}]})}]:[];if(firTestMode)$('#terrainBuildTag').textContent='R107';if(birchTestMode)$('#terrainBuildTag').textContent='R56';if(lawnTestMode)$('#terrainBuildTag').textContent='R107';}
- if(!localStorage.getItem(KEY)){const d=freshProject();d.title='HOUSE 11-1 · DAYLIGHT SIGNATURE';d.site={width:46,height:52,orientation:0,boundary:null};d.house={...d.house,x:23,y:26,width:12.84,height:12.3,modelKey:HOUSE11_KEY,rotation:0,roof:'hip',roofRise:2.2,exterior:null};d.objects=[];d.buildings=[];d.atmosphere={...d.atmosphere,time:'day',season:'summer',weather:'sunny',effects:normalizeWeatherEffects({...d.atmosphere.effects,rainIntensity:0,surfaceWetness:0,puddles:0})};doc=normalizeProject(d);extra=[];localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(SOLAR,JSON.stringify({time:'day',settings:{azimuth:285,elevation:32,strength:1.12,softness:2.1}}));localStorage.setItem(SOLAR+'-sakura-light-r257','1');localStorage.setItem(ATMO,JSON.stringify({globalFill:24,clouds:12,cloudDensity:12}));}
- if(materialLabV1&&!localStorage.getItem(KEY)){const lab=createMaterialLab(freshProject());doc=normalizeProject(lab.project);extra=lab.extras.map(o=>({...o,basin:normalizeBasin(o.basin)}));}
- if((coastalDemoR298||riverDemoR307)&&!localStorage.getItem(KEY)){
+ if(!projectStorage.getItem(KEY)){const d=freshProject();d.title='HOUSE 11-1 · DAYLIGHT SIGNATURE';d.site={width:46,height:52,orientation:0,boundary:null};d.house={...d.house,x:23,y:26,width:12.84,height:12.3,modelKey:HOUSE11_KEY,rotation:0,roof:'hip',roofRise:2.2,exterior:null};d.objects=[];d.buildings=[];d.atmosphere={...d.atmosphere,time:'day',season:'summer',weather:'sunny',effects:normalizeWeatherEffects({...d.atmosphere.effects,rainIntensity:0,surfaceWetness:0,puddles:0})};doc=normalizeProject(d);extra=[];projectStorage.setItem(KEY,JSON.stringify(doc));projectStorage.setItem(SOLAR,JSON.stringify({time:'day',settings:{azimuth:285,elevation:32,strength:1.12,softness:2.1}}));localStorage.setItem(SOLAR+'-sakura-light-r257','1');projectStorage.setItem(ATMO,JSON.stringify({globalFill:24,clouds:12,cloudDensity:12}));}
+ if(materialLabV1&&!projectStorage.getItem(KEY)){const lab=createMaterialLab(freshProject());doc=normalizeProject(lab.project);extra=lab.extras.map(o=>({...o,basin:normalizeBasin(o.basin)}));}
+ if((coastalDemoR298||riverDemoR307)&&!projectStorage.getItem(KEY)){
   const d=freshProject();d.title='FORMA · ALFA COAST';d.site={width:46,height:50,orientation:0,boundary:null};
   d.house={...d.house,x:23,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:0,garland:{enabled:false}};
   d.atmosphere={...d.atmosphere,time:'evening',season:'summer',weather:'sunny',interior:{lightsEnabled:true,autoWeather:false,visibility:'partial',brightness:52,temperature:'warm',windowGlow:32}};
@@ -2626,7 +2629,7 @@ function initialize(){
  $('#projectName').value=doc.title;$('#plotW').value=doc.site.width;$('#plotH').value=doc.site.height;
  $('#time').value=doc.atmosphere.time;$('#season').value=doc.atmosphere.season;$('#weather').value=doc.atmosphere.weather||'sunny';
  try{
-  const stored=JSON.parse(localStorage.getItem(SOLAR)||'null');
+  const stored=JSON.parse(projectStorage.getItem(SOLAR)||'null');
   solarSettings=stored?.time===doc.atmosphere.time?normalizeSolarSettings(stored.settings,doc.atmosphere.time):materialLabV1?normalizeSolarSettings({azimuth:300,elevation:24,strength:1,softness:2.6},'day'):solarPreset(doc.atmosphere.time);
   if(doc.atmosphere.time==='night'&&solarSettings.elevation>=0)solarSettings=solarPreset('night');if(doc.atmosphere.time==='blue-hour'&&solarSettings.elevation>=0)solarSettings=solarPreset('blue-hour');if(doc.atmosphere.time==='morning'&&solarSettings.azimuth===282&&solarSettings.elevation===20)solarSettings=solarPreset('morning');if(doc.atmosphere.time==='evening'&&solarSettings.azimuth===73&&solarSettings.elevation===6)solarSettings=solarPreset('evening');
  }catch{solarSettings=solarPreset(doc.atmosphere.time)}
@@ -2636,7 +2639,7 @@ function initialize(){
  if(['sakura-webgl-r229','sakura-webgl-r230','sakura-webgl-r231','sakura-webgl-r232','sakura-webgl-r233','sakura-webgl-r234','sakura-webgl-r235','sakura-webgl-r236','sakura-webgl-r237','sakura-webgl-r238','sakura-webgl-r239','sakura-webgl-r240','sakura-webgl-r241','sakura-webgl-r242','sakura-webgl-r243','sakura-webgl-r244','sakura-webgl-r245','sakura-webgl-r246','sakura-webgl-r247','sakura-webgl-r248','sakura-webgl-r249','sakura-webgl-r250','sakura-webgl-r251','sakura-webgl-r252'].includes(treeTestScene)&&doc.atmosphere.time==='day'){solarSettings=normalizeSolarSettings({...solarSettings,...SAKURA_DAY_R257,strength:solarSettings.strength},'day');}
  if(oakTestMode&&pbrR63Enabled&&doc.atmosphere.time==='day'){solarSettings={...solarSettings,azimuth:282,elevation:32,softness:3.8};}
  syncSolarControls();
- try{sceneAtmosphere=normalizeSceneAtmosphere(JSON.parse(localStorage.getItem(ATMO)||'null'))}catch{sceneAtmosphere=normalizeSceneAtmosphere()}
+ try{sceneAtmosphere=normalizeSceneAtmosphere(JSON.parse(projectStorage.getItem(ATMO)||'null'))}catch{sceneAtmosphere=normalizeSceneAtmosphere()}
  syncAtmosphereControls();
  try{gpuRecoveryR140=sessionStorage.getItem('forma-gpu-recovery-r140')==='1';if(cedarLiteRollback&&new URLSearchParams(location.search).get('retry90')==='1'&&!sessionStorage.getItem('forma-retry-90k-r307')){sessionStorage.setItem('forma-retry-90k-r307','1');sessionStorage.removeItem('forma-gpu-recovery-r140');gpuRecoveryR140=false;}}catch{}
  renderer=new THREE.WebGLRenderer({canvas,antialias:!gpuRecoveryR140&&!cedarLiteRollback,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -2723,7 +2726,7 @@ function initialize(){
  }else if(!cedarLiteRollback)requestAnimationFrame(()=>makeHouseThumbnails());
  houseRestorePromiseR322=restoreHouseGlbs().catch(e=>console.warn('Stored house GLB restore:',e));
  restorePlantGlbs().catch(e=>console.warn('Stored vegetation GLB restore:',e));
- const previousDrawing=treeLineupMode?null:localStorage.getItem(UNDERLAY);
+ const previousDrawing=treeLineupMode?null:projectStorage.getItem(UNDERLAY);
  if(previousDrawing)setUnderlay(previousDrawing,false);
  if(['sakura-webgl-r231','sakura-webgl-r232','sakura-webgl-r233','sakura-webgl-r234','sakura-webgl-r235','sakura-webgl-r236','sakura-webgl-r237','sakura-webgl-r238','sakura-webgl-r239','sakura-webgl-r240','sakura-webgl-r241','sakura-webgl-r242','sakura-webgl-r243','sakura-webgl-r244','sakura-webgl-r245','sakura-webgl-r246','sakura-webgl-r247','sakura-webgl-r248','sakura-webgl-r249','sakura-webgl-r250','sakura-webgl-r251','sakura-webgl-r252'].includes(treeTestScene)){lawnTypeR77='universal';lawnHeightR90=135;lawnDensityR90=110;lawnPressedR90=18;const old=cachedGroundTexture;cachedGroundTexture=null;rebuild();old?.dispose();updateTurfDetail();}if(lawnEnabledR90&&!sakuraWebGLDemoR222)setupLawnPreviewR77();if(treeLineupMode&&!lawnTestMode&&!fenceTestMode)setupLineupNavigation();if(fenceTestMode){state.selected='extra:fence-demo';const ratio=Math.max(.35,canvas.clientWidth/Math.max(1,canvas.clientHeight));const dist=Math.max(13,18/(2*Math.tan(25*Math.PI/180)*ratio)*.95);selectedFenceSideR208=2;camera.position.set(dist*.22,dist*.52,dist);controls.target.set(0,0,0);controls.update();renderProps();renderGate.invalidate();}
  window.FORMA_3D_READY=true;$('#loadError').style.display='none';readBuildInfo();
@@ -3214,7 +3217,7 @@ function cedarDroneForestR31(cameras){
  const rev=KEY+':drone-forest-r31';if(localStorage.getItem(rev)==='1')return false;
  const cam=cameras.find(c=>c.id==='cedar-editorial-05');if(!cam)return false;
  const b=doc.house,W=doc.site.width,H=doc.site.height,px=cam.position[0]+W/2,py=cam.position[2]+H/2,dx=b.x-px,dy=b.y-py,L=Math.hypot(dx,dy)||1,fx=dx/L,fy=dy/L,rx=-fy,ry=fx;
- const old=localStorage.getItem(KEY);let count=0;
+ const old=projectStorage.getItem(KEY);let count=0;
  const trees=doc.objects.filter(o=>o.type==='trees');
  const ang=(b.rotation||0)*Math.PI/180,clearHouse=(x,y)=>Math.abs(Math.cos(ang)*(x-b.x)+Math.sin(ang)*(y-b.y))>b.width/2+4||Math.abs(-Math.sin(ang)*(x-b.x)+Math.cos(ang)*(y-b.y))>b.height/2+4;
  for(const d of [Math.max(b.width,b.height)*.65+3,Math.max(b.width,b.height)*.65+8,Math.max(b.width,b.height)*.65+13])for(const side of [-13,-8,-3,2,7,12]){
@@ -3224,7 +3227,7 @@ function cedarDroneForestR31(cameras){
   const sp=i%3===0?'birch':i%2===0?'spruce':'pine',h=15+(i*7%8),obj={id:'cedar-r31-back-'+i,catalogId:sp,type:'trees',x,y,height:h,diameter:4.7+(i%4)*.5,variant:i%3+1,rotation:i*137%360};
   doc.objects.push(obj);trees.push(obj);count++;
  }
- if(count){if(old)localStorage.setItem(KEY+':backup-before-drone-r31',old);localStorage.setItem(KEY,JSON.stringify(doc));}
+ if(count){if(old)localStorage.setItem(KEY+':backup-before-drone-r31',old);projectStorage.setItem(KEY,JSON.stringify(doc));}
  localStorage.setItem(rev,'1');return count>0;
 }
 function cedarClearFacadeR31(cam){
@@ -3345,7 +3348,7 @@ function rebuild(){
 }
 function hasExteriorEditsR18(b){const e=b?.exterior;return Boolean(Object.keys(e?.finishes||{}).length||Object.keys(e?.surfaceOverrides||{}).length||e?.parts?.length);}
 function preserveCedarSourceR18(b){return cedarProjectV1&&b===doc.house&&Boolean(b.modelKey)&&b.importSplit!==true&&!hasExteriorEditsR18(b);}
-function migrateCedarSourceR18(){const b=doc.house;if(!cedarProjectV1||!b?.modelKey||hasExteriorEditsR18(b))return;const k=KEY+':source-preserve-r18:'+b.modelKey;try{if(localStorage.getItem(k)==='1')return;if(b.importSplit===true){const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-source-preserve-r18',raw);b.importSplit=false;localStorage.setItem(KEY,JSON.stringify(doc));}localStorage.setItem(k,'1');}catch(e){console.warn('Source preservation migration',e);}}
+function migrateCedarSourceR18(){const b=doc.house;if(!cedarProjectV1||!b?.modelKey||hasExteriorEditsR18(b))return;const k=KEY+':source-preserve-r18:'+b.modelKey;try{if(localStorage.getItem(k)==='1')return;if(b.importSplit===true){const raw=projectStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-source-preserve-r18',raw);b.importSplit=false;projectStorage.setItem(KEY,JSON.stringify(doc));}localStorage.setItem(k,'1');}catch(e){console.warn('Source preservation migration',e);}}
 function buildingGroup(b){
  const model=b.modelKey&&importedHouseModels.get(b.modelKey);
  if(!model&&cedarForestSceneV15&&b===doc.house){const pending=new THREE.Group();pending.name='Cedar V14 pending — no substitute building';return pending;}
@@ -3390,7 +3393,7 @@ function cedarForestFinishR308(cameras){
  const rev=KEY+':forest-finish-r308';if(localStorage.getItem(rev)==='1')return false;
  const c=cameras.find(x=>x.id==='cedar-editorial-01');if(!c)return false;
  const W=doc.site.width,H=doc.site.height,px=c.position[0]+W/2,py=c.position[2]+H/2,dx=c.target[0]-c.position[0],dy=c.target[2]-c.position[2],L=Math.hypot(dx,dy)||1,fx=dx/L,fy=dy/L,rx=-fy,ry=fx;
- const old=localStorage.getItem(KEY),oldExtra=localStorage.getItem(EXTRA);if(old)localStorage.setItem(KEY+':backup-before-r308',old);if(oldExtra)localStorage.setItem(EXTRA+':backup-before-r308',oldExtra);
+ const old=projectStorage.getItem(KEY),oldExtra=projectStorage.getItem(EXTRA);if(old)localStorage.setItem(KEY+':backup-before-r308',old);if(oldExtra)localStorage.setItem(EXTRA+':backup-before-r308',oldExtra);
  const target=(side,d=5.1)=>({x:Math.max(.7,Math.min(W-.7,px+fx*d+rx*side)),y:Math.max(.7,Math.min(H-.7,py+fy*d+ry*side))});
  const trees=doc.objects.filter(o=>o.catalogId==='oak');
  const right=trees.filter(o=>(o.x-px)*rx+(o.y-py)*ry>0).sort((a,b)=>Math.hypot(a.x-target(3.7).x,a.y-target(3.7).y)-Math.hypot(b.x-target(3.7).x,b.y-target(3.7).y))[0];
@@ -3407,7 +3410,7 @@ function cedarForestFinishR308(cameras){
   let o=extra.find(v=>v.id===id);if(!o){o={id,type:'creature-forest-'+sp,height:.12,rotation:110,shot:'cedar-editorial-'+shot};extra.push(o);}
   Object.assign(o,{x,y,lift,perch:true});
  }
- localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(rev,'1');return true;
+ projectStorage.setItem(KEY,JSON.stringify(doc));projectStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(rev,'1');return true;
 }
 function cedarFrameRepairR309(cameras){
  const rev=KEY+':frame-repair-r309';if(localStorage.getItem(rev)==='1')return false;
@@ -3424,10 +3427,10 @@ function cedarFrameRepairR309(cameras){
  const generated=doc.objects.filter(o=>o.catalogId==='oak'&&/^cedar-r(?:20-frame-0-|308-frame-)/.test(o.id||''));
  const lefts=generated.filter(o=>(o.x-px)*rx+(o.y-py)*ry<0).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));
  let left=lefts[0]||doc.objects.find(o=>o.id==='cedar-r309-frame-left');
- const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-frame-r309',raw);
+ const raw=projectStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-frame-r309',raw);
  if(!left){left={id:'cedar-r309-frame-left',catalogId:'oak',type:'trees'};doc.objects.push(left);}
  Object.assign(left,{x:t.x,y:t.y,height:23,diameter:20,rotation:137,variant:3,oak:{...left.oak,age:150,moss:100}});
- localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(KEY+':left-oak-r309',left.id);localStorage.setItem(rev,'1');
+ projectStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(KEY+':left-oak-r309',left.id);localStorage.setItem(rev,'1');
  return true;
 }
 /* R31.3: approved single-oak composition, scoped migration with backup. */
@@ -3435,7 +3438,7 @@ function cedarSpruceFrameR313(cameras){
  const rev=KEY+':spruce-frame-r313';if(localStorage.getItem(rev)==='1')return false;
  const c=cameras.find(x=>x.id==='cedar-editorial-01');if(!c)return false;
  const W=doc.site.width,H=doc.site.height,px=c.position[0]+W/2,py=c.position[2]+H/2,dx=c.target[0]-c.position[0],dy=c.target[2]-c.position[2],L=Math.hypot(dx,dy)||1,fx=dx/L,fy=dy/L,rx=-fy,ry=fx;
- const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+':backup-before-spruce-r313',old);
+ const old=projectStorage.getItem(KEY);if(old)localStorage.setItem(KEY+':backup-before-spruce-r313',old);
  const leftId=localStorage.getItem(KEY+':left-oak-r309');
  const isLeft=o=>o.catalogId==='oak'&&(o.id===leftId||/^cedar-r(?:20-frame-0-left|308-frame-left|309-frame-left|19-oak-0--1)$/.test(o.id||''));
  const before=doc.objects.filter(isLeft);
@@ -3456,7 +3459,7 @@ function cedarSpruceFrameR313(cameras){
    o.catalogId='fern';o.height=.44;o.diameter=.76;
   }
  }
- localStorage.setItem(KEY,JSON.stringify(doc));localStorage.removeItem(KEY+':left-oak-r309');localStorage.setItem(rev,'1');
+ projectStorage.setItem(KEY,JSON.stringify(doc));localStorage.removeItem(KEY+':left-oak-r309');localStorage.setItem(rev,'1');
  return true;
 }
 function cedarLeftOakAnchorR309(captured){
@@ -4440,7 +4443,7 @@ async function importHouseGlb(file){
   await storeGlb(key,stored);
   if(target!==doc.house&&!doc.buildings.includes(target))throw Error('Выбранная постройка изменилась. Повторите импорт.');
   const previous={...target};push();target.width=size.x;target.height=size.z;target.modelKey=key;target.importSplit=false;target.exterior=null;
-  if(!save()){Object.assign(target,previous);try{localStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)))}catch{}throw Error('Не удалось сохранить замену дома в браузере. Исходная модель оставлена.');}
+  if(!save()){Object.assign(target,previous);try{projectStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)))}catch{}throw Error('Не удалось сохранить замену дома в браузере. Исходная модель оставлена.');}
   rebuild();renderHouseLibrary();renderProps();document.getElementById('cedarMissingHouseR17')?.remove();
   if(cedarForestSceneV15)alert('Дом заменён: '+file.name+'\n'+size.x.toFixed(2)+' × '+size.z.toFixed(2)+' × '+size.y.toFixed(2)+' м.\nСетки и материалы исходной модели сохранены.');
   status('Импорт '+ext.toUpperCase()+': '+meshes+' элементов · '+size.x.toFixed(2)+' × '+size.z.toFixed(2)+' м. Размеры генплана обновлены.');
@@ -4466,7 +4469,7 @@ async function restoreHouseGlbs(){
     const old=JSON.stringify(doc.house);
     doc.house=normalizeProject({...doc,house:{...doc.house,...original,x:doc.house.x,y:doc.house.y}}).house;
     localStorage.setItem(KEY+':backup-house-before-r17',old);
-    localStorage.setItem(KEY,JSON.stringify(doc));
+    projectStorage.setItem(KEY,JSON.stringify(doc));
     recovered=true;
    }}catch(e){console.warn('Original Cedar house unavailable',e)}
   }
@@ -4481,7 +4484,7 @@ async function restoreHouseGlbs(){
       }
       if(forceCedarR334){try{localStorage.setItem(KEY+':backup-house-before-r334',JSON.stringify(previousHouseR322));}catch(e){console.warn('Cedar backup',e);}}
       doc.house=normalizeProject({...doc,house:{...doc.house,modelKey:bundledKeyR322,importSplit:false,exterior:null}}).house;
-      try{localStorage.setItem(KEY,JSON.stringify(doc));}catch(e){console.warn('Cedar web model persistence',e);}
+      try{projectStorage.setItem(KEY,JSON.stringify(doc));}catch(e){console.warn('Cedar web model persistence',e);}
       recovered=true;fallbackR322=true;
       if(previousHouseR322.modelKey&&previousHouseR322.modelKey!==bundledKeyR322){
        const notice=document.createElement('section');notice.id='cedarRestoreNoticeR322';notice.style.cssText='position:fixed;z-index:9700;left:50%;top:100px;transform:translateX(-50%);width:min(440px,90vw);padding:12px;background:#242a2b;border:1px solid #bca67e;border-radius:12px;color:#eee8dd';
@@ -6017,7 +6020,7 @@ function syncSolarControls(){
  syncSolarVisualR215();
 }
 function saveSolarSettings(){
- try{localStorage.setItem(SOLAR,JSON.stringify({time:doc.atmosphere.time,settings:solarSettings}))}
+ try{projectStorage.setItem(SOLAR,JSON.stringify({time:doc.atmosphere.time,settings:solarSettings}))}
  catch(error){status('Не удалось сохранить положение солнца: '+error.message)}
 }
 function syncAtmosphereControls(){
@@ -6030,7 +6033,7 @@ function syncAtmosphereControls(){
  }
 }
 function saveAtmosphereControls(){
- try{localStorage.setItem(ATMO,JSON.stringify(sceneAtmosphere))}
+ try{projectStorage.setItem(ATMO,JSON.stringify(sceneAtmosphere))}
  catch(error){status('Не удалось сохранить атмосферу: '+error.message)}
 }
 function applyAtmosphereControls(){
@@ -6322,13 +6325,13 @@ function walkStructureObstacles(){
   return {x:point.x,z:point.z,width:Number(b.width),depth:Number(b.height),rotation:Number(b.rotation)||0};
  });
 }
-async function saveProjectR3613(){if(aiRenderActive||motionR156.active){status('Завершите рендер или запись.');return false}if(!save())return false;try{await flushProjectTerrain(TERRAIN);saveSolarSettings();saveAtmosphereControls();if(camera?.isPerspectiveCamera)localStorage.setItem(KEY+':saved-view-r36',JSON.stringify(mediaSnapV1()));return true}catch(e){status('Ошибка сохранения: '+e.message);return false}}
+async function saveProjectR3613(){if(!renderer||!camera||typeof projectStorage.flush!=='function')return true;if(aiRenderActive||motionR156.active){status('Завершите рендер или запись.');return false}if(!save())return false;try{await flushProjectTerrain(TERRAIN);saveSolarSettings();saveAtmosphereControls();if(camera?.isPerspectiveCamera)projectStorage.setItem(KEY+':saved-view-r36',JSON.stringify(mediaSnapV1()));await projectStorage.flush();return true}catch(e){status('Ошибка сохранения: '+e.message);return false}}
 function setupProjectMenuR6(){
  const dialog=document.createElement('dialog');dialog.id='formaProjectMenuR6';dialog.style.cssText='width:min(460px,calc(100vw - 28px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid #777168;border-radius:15px;background:#24282b;color:#eee8df;box-shadow:0 20px 60px #0009';
  dialog.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><strong style="font-size:20px">Проект</strong><button data-close type="button" aria-label="Закрыть">✕</button></div><div style="display:grid;gap:8px"><button data-action="json" type="button">Открыть проект · JSON</button><small>Участок, растения, дорожки, настройки и камеры.</small><button data-action="house" type="button">Импортировать дом · GLB / FBX</button><small>Загрузить свою 3D-модель из 3ds Max или Blender.</small><button data-action="drawing" type="button">Загрузить чертёж · PNG / JPG</button><small>Подложка для построения генплана.</small><hr><button data-action="save" type="button">Сохранить изменения в браузере</button><button data-action="export" type="button">Скачать проект · JSON</button><small>3D-модели GLB/FBX хранятся отдельно от JSON.</small></div><input data-file hidden type="file" accept=".json,application/json"><p data-status role="status"></p>';
  document.body.append(dialog);const q=k=>dialog.querySelector(k);const f=q('[data-file]');$('#projectOpenR6').onclick=()=>{if(document.pointerLockElement===canvas)document.exitPointerLock?.();dialog.showModal()};q('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  for(const btn of dialog.querySelectorAll('[data-action]'))btn.onclick=()=>{const a=btn.dataset.action;if(a==='json'){f.click();return;}dialog.close();if(a==='house'){state.selected=null;$('#customHouseGlb').click()}else if(a==='drawing')$('#sourceDrawing').click();else if(a==='save')saveProjectR3613();else if(a==='export')$('#exportJSON').click()};
- f.onchange=async()=>{const file=f.files?.[0];f.value='';if(!file)return;try{if(file.size>20*1024*1024)throw Error('Файл JSON слишком большой');const data=JSON.parse(await file.text());const p=data.project||data;if(!p.site||!Array.isArray(p.objects)||!p.house||!Number.isFinite(Number(p.site.width))||!Number.isFinite(Number(p.site.height))||Number(p.site.width)<=0||Number(p.site.height)<=0)throw Error('Это не файл проекта FORMA. Для 3D-модели выберите GLB / FBX.');const next=normalizeProject(p);if(!confirm('Открыть «'+(next.title||file.name)+'» в текущем редакторе? Предыдущая сцена будет сохранена в локальную резервную копию.'))return;const backup={project:doc,extra,terrain:{grid:GRID,values:heightmap},solar:solarSettings,ambient:sceneAtmosphere,cameras:JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]')};localStorage.setItem(KEY+':backup-before-import-r6',JSON.stringify(backup));push();doc=next;extra=Array.isArray(data.extra)?data.extra:[];heightmap=resampleTerrainGrid(Array.isArray(data.terrain?.values)?data.terrain.values:[],GRID);if(data.solar)solarSettings=normalizeSolarSettings(data.solar,doc.atmosphere.time);if(data.ambient)sceneAtmosphere=normalizeSceneAtmosphere(data.ambient);if(Array.isArray(data.cameras))localStorage.setItem(KEY+':media-v1',JSON.stringify(data.cameras));if(data.naturalEnvironment)localStorage.setItem(KEY+':nature-r8',JSON.stringify(normalizeNature(data.naturalEnvironment,cedarProjectV1)));$('#projectName').value=doc.title||file.name;state.selected=null;readLawnSettingsR90();cachedGroundTexture=null;if(!await saveProjectR3613())throw Error('Не удалось сохранить импортированный проект.');dialog.close();location.reload();}catch(e){q('[data-status]').textContent=e.message}};
+ f.onchange=async()=>{const file=f.files?.[0];f.value='';if(!file)return;try{if(file.size>20*1024*1024)throw Error('Файл JSON слишком большой');const data=JSON.parse(await file.text());const p=data.project||data;if(!p.site||!Array.isArray(p.objects)||!p.house||!Number.isFinite(Number(p.site.width))||!Number.isFinite(Number(p.site.height))||Number(p.site.width)<=0||Number(p.site.height)<=0)throw Error('Это не файл проекта FORMA. Для 3D-модели выберите GLB / FBX.');const next=normalizeProject(p);if(!confirm('Открыть «'+(next.title||file.name)+'» в текущем редакторе? Предыдущая сцена будет сохранена в локальную резервную копию.'))return;const backup={project:doc,extra,terrain:{grid:GRID,values:heightmap},solar:solarSettings,ambient:sceneAtmosphere,cameras:JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]')};projectStorage.setItem(KEY+':backup-before-import-r6',JSON.stringify(backup));await projectStorage.flush();push();doc=next;extra=Array.isArray(data.extra)?data.extra:[];heightmap=resampleTerrainGrid(Array.isArray(data.terrain?.values)?data.terrain.values:[],GRID);if(data.solar)solarSettings=normalizeSolarSettings(data.solar,doc.atmosphere.time);if(data.ambient)sceneAtmosphere=normalizeSceneAtmosphere(data.ambient);if(Array.isArray(data.cameras))localStorage.setItem(KEY+':media-v1',JSON.stringify(data.cameras));if(data.naturalEnvironment)localStorage.setItem(KEY+':nature-r8',JSON.stringify(normalizeNature(data.naturalEnvironment,cedarProjectV1)));$('#projectName').value=doc.title||file.name;state.selected=null;readLawnSettingsR90();cachedGroundTexture=null;if(!await saveProjectR3613())throw Error('Не удалось сохранить импортированный проект.');dialog.close();location.reload();}catch(e){q('[data-status]').textContent=e.message}};
  installLibrary(dialog,{pid,saveCurrent:saveProjectR3613,fresh:freshProject});
 }
 function setView(view){
@@ -6934,12 +6937,12 @@ function place(world){
  }else extra.push({id:id(),type:state.placing,x:point.x,y:point.y,rotation:0});
  save();rebuild();
 }
-function setUnderlay(url,persist=true){
+async function setUnderlay(url,persist=true){
  if(underlayTexture)underlayTexture.dispose();
  const tex=new THREE.TextureLoader().load(url,()=>{rebuild();status('Чертёж наложен на 3D-участок. Координаты остаются в метрах.')},undefined,()=>status('Не удалось загрузить чертёж.'));
  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
  underlayTexture=tex;
- if(persist){try{localStorage.setItem(UNDERLAY,url)}catch{status('Чертёж слишком большой для локального сохранения. Уменьшите изображение.')}}
+ if(persist){try{projectStorage.setItem(UNDERLAY,url);await projectStorage.flush()}catch(e){status('Не удалось сохранить чертёж: '+e.message)}}
 }
 async function importUnderlay(file){
  if(!file)return;
@@ -6951,7 +6954,7 @@ async function importUnderlay(file){
   const scale=Math.min(1,1600/Math.max(picture.width,picture.height));
   const cv=document.createElement('canvas');cv.width=Math.round(picture.width*scale);cv.height=Math.round(picture.height*scale);
   cv.getContext('2d',{alpha:false}).drawImage(picture,0,0,cv.width,cv.height);
-  setUnderlay(cv.toDataURL('image/jpeg',.78));
+  await setUnderlay(cv.toDataURL('image/jpeg',.78));
  }catch(e){status('Не удалось открыть чертёж: '+e.message)}
  finally{URL.revokeObjectURL(source)}
 }
@@ -8297,7 +8300,7 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,release);
  });
  [['focusHouse','build'],['focusSelected','trees'],['fit3dScene','site']].forEach(([id,icon])=>document.getElementById(id)?.insertAdjacentHTML('afterbegin',premiumIcon(icon)));
- $('#save').onclick=save;$('#undo').onclick=()=>restore(undo,redo);$('#redo').onclick=()=>restore(redo,undo);
+ $('#save').onclick=saveProjectR3613;$('#undo').onclick=()=>restore(undo,redo);$('#redo').onclick=()=>restore(redo,undo);
  $('#time').onchange=()=>{push();doc.atmosphere.time=$('#time').value;solarSettings=solarPreset(doc.atmosphere.time);syncSolarControls();saveSolarSettings();save();rebuild();syncNightHomeControls()};
  const onSolarInput=()=>{
   solarSettings=normalizeSolarSettings({azimuth:Number($('#sunAzimuth').value),elevation:Number($('#sunElevation').value),
@@ -8412,11 +8415,11 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
  $('#export3dPdf').onclick=openPlanR347;
  $('#sourceDrawing').onchange=e=>importUnderlay(e.target.files?.[0]);
  $('#underlayOpacity').onchange=()=>{if(underlayTexture)rebuild()};
- $('#removeDrawing').onclick=()=>{localStorage.removeItem(UNDERLAY);underlayTexture?.dispose();underlayTexture=null;rebuild();status('Чертёж убран. Геометрия проекта не изменена.');};
+ $('#removeDrawing').onclick=async()=>{try{await projectStorage.removeItem(UNDERLAY)}catch(e){status(e.message);return;}underlayTexture?.dispose();underlayTexture=null;rebuild();status('Чертёж убран. Геометрия проекта не изменена.');};
  $('#finishContour').onclick=finishContour;
  $('#cancelContour').onclick=()=>{if(pondGestureR139)cancelPondGestureR139();pointMode=[];refreshDraft();status('Черновой контур отменён.');};
  $('#exportJSON').onclick=()=>{const data=JSON.stringify({schema:'FORMA-landscape-3d-v1',project:doc,extra,terrain:{grid:GRID,values:heightmap},solar:solarSettings,ambient:sceneAtmosphere,naturalEnvironment:natureStateR8,cameras:JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]')},null,2),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='FORMA-landscape-3d.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- setupProjectMenuR6();
+
  window.addEventListener('keydown',e=>{
   if(document.body.classList.contains('forma-render-clean-r293')){if(e.key==='Escape')$('#aiProgress').hidden=true;e.preventDefault();return;}
   // Never move the camera or remove objects while editing text/numeric inputs.
@@ -8511,7 +8514,16 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
   }
  }
  function syncBrick11(){const active=Math.abs(camera.position.x+10)<.06 && Math.abs(camera.position.z-22)<.06 && Math.abs(camera.position.y-1.35)<.06;for(const panel of brickPanels11||[])panel.visible=active;return active;}
-function renderPhotoFrame(force=false){if(camera)syncBrick11();if(cedarForestSceneV15&&root&&camera&&state.view!=='2d'&&/^cedar-editorial-/.test(wildlifeShotR21||'')){clearanceR26(THREE,root,doc,camera,wildlifeShotR21);cedarClearFacadeR31(camera);}if(twoPointR20&&state.view!=='2d'&&camera?.isPerspectiveCamera&&!camera.userData.formaTwoPointR20){const original=camera,corrected=correctedCameraR20(THREE,original);if(corrected!==original){camera=corrected;try{return renderPhotoFrame(force)}finally{camera=original}}}if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d'&&!cedarTabletR25&&(!cedarLiteRollback||force&&!gpuRecoveryR140))try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
+function renderPhotoFrame(force=false){if(camera)syncBrick11();if(cedarForestSceneV15&&root&&camera&&state.view!=='2d'&&/^cedar-editorial-/.test(wildlifeShotR21||'')){clearanceR26(THREE,root,doc,camera,wildlifeShotR21);cedarClearFacadeR31(camera);}if(twoPointR20&&state.view!=='2d'&&camera?.isPerspectiveCamera&&!camera.userData.formaTwoPointR20){const original=camera,corrected=correctedCameraR20(THREE,original);if(corrected!==original){camera=corrected;try{return renderPhotoFrame(force)}finally{camera=original}}}if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d'&&!cedarTabletR25&&(!cedarLiteRollback||force&&!gpuRecoveryR140))try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}
+ const liveDaylight=!force&&!aiRenderActive&&!motionR156.active&&state.view!=='2d'&&state.tool!=='terrain'&&!treeLineupMode&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer';
+ const daylight=liveDaylight?daylightWeight(camera.position.y-terrainAt(camera.position.x,camera.position.z),state.view):0;
+ const restoreDaylight=liveDaylight?beginViewportDaylight(scene,renderer,daylight,true):null;
+ if(fog&&daylight){
+  const extent=Math.max(doc.site.width,doc.site.height);
+  fog.near=Math.min(fog.near,Math.max(24,extent*.92)+(1-daylight)*fog.near);
+  fog.far=Math.max(fog.near+Math.max(90,extent*1.8),fog.far*(1-daylight*.09));
+ }
+ let ao;try{
  const phone=mobileDeviceR106(),quality=window.FORMA_GRAPHICS_R105,weak=gpuRecoveryR140||autoReduced;
  const budget=treeLineupMode?{}:(cedarPhotoFullR29?policyV1(false):(activeViewportPolicyV1||policyV1(false)));
  const settled=performance.now()-lastCameraMotionR106>650;
@@ -8520,8 +8532,8 @@ function renderPhotoFrame(force=false){if(camera)syncBrick11();if(cedarForestSce
  const allowed=(!cedarPreviewR29()||force)&&!cedarTabletR25&&postFXEnabledR236&&state.view!=='2d'&&!gpuRecoveryR140&&quality!=='eco'&&(!sakuraWebGLDemoR222||sakuraQualityR222!=='basic')&&(force||performance.now()>postFXCooldownR236)&&(force||!adaptive||sceneDetail||budget.portable)&&(force||detail||!phone||settled||budget.portable);
  const stillTest=sakuraWebGLDemoR222&&new URLSearchParams(location.search).get('still')==='1';
  const temporal=(!cedarLiteRollback||force)&&budget.temporal!==false&&settled&&!weak&&(!phone||new URLSearchParams(location.search).get('taa')==='1'||sceneDetail)&&!state.painting&&!state.down&&!motionR156.active&&effectiveWindR246()===0&&!(liveFogR216.groundDensity>0&&liveFogR216.driftSpeed>0)&&!waterSurfaces.length&&!['rain','snow','fog'].includes(doc.atmosphere.weather)&&(stillTest||winterWindOffR246()||sceneAtmosphere.clouds<=1);
- ao=renderPhotorealFrame(THREE,renderer,scene,camera,{enabled:allowed&&(treeLineupMode||budget.post||force),force,mode:treeLineupMode?(phone||weak?'ssao':'gtao'):budget.aoMode,gi:treeLineupMode?!phone&&!weak&&(force||sceneDetail||['high','ultra'].includes(quality)):!weak&&budget.gi,budget,shafts:treeLineupMode?null:{amount:sunRaysAmountV2,elevation:solarSettings.elevation,weather:doc.atmosphere.weather,foliage:adaptivePlantGroupsR142.length+botanicalGroups.length>0,moving:!settled||!!state.down||!!state.painting},temporal,detailSharp:false,temporalKey:String(temporalRevisionR238),onReady:()=>renderGate.invalidate()});
- }finally{if(authored){fog.near=authored.near;fog.far=authored.far;}scene.userData.formaAtmosphereR70=post;}
+ ao=renderPhotorealFrame(THREE,renderer,scene,camera,{enabled:allowed&&(treeLineupMode||budget.post||force),force,mode:treeLineupMode?(phone||weak?'ssao':'gtao'):budget.aoMode,gi:treeLineupMode?!phone&&!weak&&(force||sceneDetail||['high','ultra'].includes(quality)):!weak&&budget.gi,budget,shafts:treeLineupMode?null:{amount:sunRaysAmountV2,elevation:solarSettings.elevation,weather:doc.atmosphere.weather,foliage:adaptivePlantGroupsR142.length+botanicalGroups.length>0,moving:!settled||!!state.down||!!state.painting},temporal,detailSharp:false,aoStrength:1+.22*daylight,temporalKey:String(temporalRevisionR238),onReady:()=>renderGate.invalidate()});
+ }finally{restoreDaylight?.();if(authored){fog.near=authored.near;fog.far=authored.far;}scene.userData.formaAtmosphereR70=post;}
  scene.userData.formaGTAOR66=ao&&scene.userData.formaPostFXR236.startsWith('gtao');
  const label=scene.userData.formaPostFXR236==='gtao + ssgi'?'GTAO + экранное отражённое освещение':scene.userData.formaPostFXR236==='gtao'?'GTAO · пространственные тени':scene.userData.formaPostFXR236==='ssao'?'SSAO · пространственные тени':'PBR · локальные тени';
  for(const id of ['#sakuraQualityAOStatusR222','#forma-r71-render-status']){const el=$(id);const shown=label+(scene.userData.formaTAAR238?' · TAA '+scene.userData.formaTAAR238+'/4':'');if(el&&el.textContent!==shown)el.textContent=shown;}
@@ -8653,7 +8665,9 @@ function animate(now=0){
   if(!cedarStablePreview&&!sakuraWebGLDemoR222&&!adaptiveSceneEnabledR256()&&phone&&autoReduced&&graphicsChoiceR105==='auto'&&!graphicsAutoLimitR106&&window.FORMA_GRAPHICS_R105!=='eco'&&now-lastCameraMotionR106>450&&!state.painting){graphicsAutoLimitR106=true;applyGraphicsR105();}
  }
 }
-try{await migrateProjectTerrains();loadedProjectTerrain=await readProjectTerrain(TERRAIN);initialize();setupMotionR156();setupWalkMoveR164();setupAtelierP47();const waterP49=new URLSearchParams(location.search).get('water');if(['river','lake','sea'].includes(waterP49)){chooseTool('water');const item=$('#library').querySelector('[data-item="'+waterP49+'-procedural"]');if(item)item.click();else{status('Откройте Вода и выберите тип водоёма.');if(window.innerWidth<=850)activateMobilePanel('tools');}}if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 50 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41'+(cedarProjectV1?'&project=cedar-garden':'');};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};if(new URLSearchParams(location.search).get('album')==='1')openPlanR347();document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
+setupProjectMenuR6();
+$('#reload3d').insertAdjacentElement('afterend',Object.assign(document.createElement('button'),{type:'button',textContent:'Мои проекты',onclick:()=>$('#projectOpenR6').click()}));
+try{projectStorage=await prepareProjectStorage(pid,e=>status('Ошибка сохранения проекта: '+e.message));await migrateProjectTerrains();loadedProjectTerrain=await readProjectTerrain(TERRAIN);initialize();setupMotionR156();setupWalkMoveR164();setupAtelierP47();const waterP49=new URLSearchParams(location.search).get('water');if(['river','lake','sea'].includes(waterP49)){chooseTool('water');const item=$('#library').querySelector('[data-item="'+waterP49+'-procedural"]');if(item)item.click();else{status('Откройте Вода и выберите тип водоёма.');if(window.innerWidth<=850)activateMobilePanel('tools');}}if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 50 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41'+(cedarProjectV1?'&project=cedar-garden':'');};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};if(new URLSearchParams(location.search).get('album')==='1')openPlanR347();document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
 
 /* Save actual editor camera poses, not generated previews. Lens uses 36 mm horizontal full frame and a 16:9 output. */
 
@@ -9045,7 +9059,7 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  const squirrelRev=EXTRA+':remove-squirrel-r24';let removedSquirrelR24=false;
  if(localStorage.getItem(squirrelRev)!=='1'){
  const filtered=extra.filter(o=>o.type!=='creature-forest-squirrel');
- if(filtered.length!==extra.length){const raw=localStorage.getItem(EXTRA);if(raw)localStorage.setItem(EXTRA+':backup-before-squirrel-r24',raw);extra=filtered;localStorage.setItem(EXTRA,JSON.stringify(extra));removedSquirrelR24=true;}
+ if(filtered.length!==extra.length){const raw=projectStorage.getItem(EXTRA);if(raw)localStorage.setItem(EXTRA+':backup-before-squirrel-r24',raw);extra=filtered;projectStorage.setItem(EXTRA,JSON.stringify(extra));removedSquirrelR24=true;}
  try{const cams=JSON.parse(localStorage.getItem(cameraKey)||'[]');const c=cams.find(c=>c.id==='cedar-editorial-03');if(c){delete c.thumb;localStorage.setItem(cameraKey,JSON.stringify(cams));}}catch{}
  localStorage.setItem(squirrelRev,'1');
  }
@@ -9054,12 +9068,12 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
  const b=doc.house, W=doc.site.width,H=doc.site.height,shot='cedar-editorial-02',id='cedar-r23-human-scale';
  const entry=creatureById('creature-hsr0042-body-002');
  if(entry&&!extra.some(o=>o.id===id)){
- const oldExtras=localStorage.getItem(EXTRA);if(oldExtras)localStorage.setItem(EXTRA+':backup-before-human-r23',oldExtras);
+ const oldExtras=projectStorage.getItem(EXTRA);if(oldExtras)localStorage.setItem(EXTRA+':backup-before-human-r23',oldExtras);
  // Front terrace edge; actual photographed human height, not a foreground scale trick.
  const a=-(b.rotation||0)*Math.PI/180,dx=b.width*.24,dz=b.height*.5+1.15;
  const x=b.x+Math.cos(a)*dx+Math.sin(a)*dz,y=b.y-Math.sin(a)*dx+Math.cos(a)*dz;
  extra.push({id,type:entry.id,x:Math.max(.6,Math.min(W-.6,x)),y:Math.max(.6,Math.min(H-.6,y)),height:entry.height,rotation:155,shot});
- localStorage.setItem(EXTRA,JSON.stringify(extra));changedR23=true;
+ projectStorage.setItem(EXTRA,JSON.stringify(extra));changedR23=true;
  try{const cams=JSON.parse(localStorage.getItem(cameraKey)||'[]');const c=cams.find(c=>c.id===shot);if(c){delete c.thumb;localStorage.setItem(cameraKey,JSON.stringify(cams));}}catch{}
  }
  localStorage.setItem(scaleRev,'1');
@@ -9095,13 +9109,13 @@ if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
    let t=null;
    for(const d of [5.1,5.8,6.6,4.7]){const side=1.02*tan*d,x=px+fx*d+rx*side,y=py+fy*d+ry*side;if(x>.7&&x<W-.7&&y>.7&&y<H-.7){t={x,y};break;}}
    if(t){
-    const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-right-oak-r324',raw);
+    const raw=projectStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':backup-before-right-oak-r324',raw);
     const candidates=doc.objects.filter(o=>o.catalogId==='oak'&&(o.x-px)*rx+(o.y-py)*ry>0&&/^cedar-r(?:20-frame-|19-oak-|324-frame-)/.test(o.id||''));
     const near=candidates.filter(o=>Math.hypot(o.x-t.x,o.y-t.y)<4).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
     let oak=doc.objects.find(o=>o.id==='cedar-r20-frame-0-right')||doc.objects.find(o=>o.id==='cedar-r324-frame-right')||near;
     if(!oak){oak={id:'cedar-r324-frame-right',catalogId:'oak',type:'trees'};doc.objects.push(oak);}
     Object.assign(oak,{x:t.x,y:t.y,height:24,diameter:23,variant:3,rotation:222,oak:{...oak.oak,age:150,moss:100}});
-    localStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(rev,'1');
+    projectStorage.setItem(KEY,JSON.stringify(doc));localStorage.setItem(rev,'1');
     rebuild();renderProps();
    }
   }

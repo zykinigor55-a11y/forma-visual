@@ -1,4 +1,4 @@
-
+import {databaseProjectIds,readProjectRecord,writeProjectRecord,readProjectTrash,setProjectTrash} from './forma-project-storage.js';
 const P='forma-landscape-masterplan-v1-',W='house11-white-light-r1',S='forma-alpha-storm-r3613',E='forma-alpha-evening-r3613',I='iowa-premium-garden-r1';
 export const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,75}$/i.test(id);
 const demos=[[W,'Белый дом','Основная сцена','⌂'],[I,'02 · АЙОВА · Architectural Photo R18','Кирпичный дом, лесной сад, 15 камер','▤'],[S,'АЛЬФА · Шторм','Море, скалы, дождь, молнии','ϟ'],[E,'АЛЬФА · Вечер','Туи, самшиты, гирлянды','✦']];
@@ -9,7 +9,7 @@ export async function iowaModelAvailable(){
  }catch{return false}
 }
 export function iowaRestoreUrl(){return new URL('forma-iowa-premium-import.html?v=1741',location.href).href}
-function href(id){const u=new URL(id===W?'forma-house11-projects-r5.html':'forma-landscape-projects-r5.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r5-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
+function href(id){const u=new URL(id===W?'forma-house11-projects-r5.html':'forma-landscape-projects-r5.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r6-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
 export function seed(id,fresh,grid){
  if(id!==S&&id!==E)return null;
  const storm=id===S,d=fresh();d.title=storm?'АЛЬФА · Шторм':'АЛЬФА · Вечер';d.site={width:46,height:50,orientation:0,boundary:null};d.house={...d.house,x:25,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:storm?90:0,garland:{enabled:!storm,type:'retro',temperature:'warm',brightness:85,placement:'perimeter'}};d.buildings=[];
@@ -78,8 +78,6 @@ export function queueProjectTerrain(key,values){
 export async function flushProjectTerrain(key){
  let current;do{current=terrainPending.get(key);if(current)await current}while(terrainPending.get(key)!==current);
 }
-const TRASH='forma-project-trash-v2';
-function readTrash(){try{const v=JSON.parse(localStorage.getItem(TRASH)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
 export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const q=s=>dialog.querySelector(s),actions=q('[data-action="json"]')?.parentElement;
  if(!actions)return;
@@ -97,26 +95,35 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  actions.prepend(list);actions.append(tools);
  dialog.style.width='min(560px,calc(100vw - 24px))';
  dialog.style.maxHeight='85dvh';
- const heading=dialog.querySelector('strong');if(heading)heading.textContent='Мои проекты · R5';
+ const heading=dialog.querySelector('strong');if(heading)heading.textContent='Мои проекты';
  const notice=document.createElement('p');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.style.cssText='display:none;position:sticky;top:0;z-index:5;margin:0 0 10px;padding:12px;background:#382f27;border:1px solid #bdab90;border-radius:8px;color:#ffdfb5;overflow-wrap:anywhere;font-size:14px';dialog.insertBefore(notice,actions);const message=t=>{notice.textContent=t||'';notice.style.display=t?'block':'none';const p=q('[data-status]');if(p)p.textContent=t||''};
  const label=t=>{const e=document.createElement('small');e.textContent=t;e.style.cssText='color:#b8ae9b;letter-spacing:.08em;font-size:11px;padding-top:8px';return e};
- const button=(title,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='min-height:40px;cursor:pointer;white-space:normal;border:1px solid #766e60;border-radius:8px;padding:8px 11px;background:'+(primary?'#d1b58d':'#303335')+';color:'+(primary?'#222527':'#eee8df');b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){message(e?.message||String(e))}finally{b.disabled=false}});return b};
+ let busy=false;
+ const button=(title,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='min-height:40px;cursor:pointer;white-space:normal;border:1px solid #766e60;border-radius:8px;padding:8px 11px;background:'+(primary?'#d1b58d':'#303335')+';color:'+(primary?'#222527':'#eee8df');b.addEventListener('click',async()=>{if(busy||b.disabled)return;busy=true;b.disabled=true;try{await fn()}catch(e){message(e?.message||String(e))}finally{busy=false;b.disabled=false}});return b};
+ if(saveButton)saveButton.onclick=async()=>{if(busy)return;busy=true;saveButton.disabled=true;try{if(await saveBefore())message('Текущий проект сохранён.')}finally{busy=false;saveButton.disabled=false}};
  const protect=id=>demos.some(d=>d[0]===id);
- const saveBefore=async()=>{try{message('Сохраняем текущую сцену…');await migrateProjectTerrains();if(await saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
+ const saveBefore=async()=>{try{message('Сохраняем текущую сцену…');if(await saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
  async function go(id){
   if(id===pid){dialog.close();return}
   if(!await saveBefore())return;
   if(id===I){message('Проверка модели Айовы…');if(!await iowaModelAvailable()){location.assign(iowaRestoreUrl());return}}
   location.assign(href(id));
  }
- function savedRows(){
-  const saved=[];
+ async function savedRows(){
+  const ids=new Set(await databaseProjectIds().catch(()=>[]));
   for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i);if(!k?.startsWith(P))continue;
-   const id=k.slice(P.length);if(!validId(id)||protect(id)||/isolated|material-lab|tree-test/.test(id))continue;
-   try{const p=JSON.parse(localStorage.getItem(k));if(p?.site&&p?.house&&Array.isArray(p.objects))saved.push([id,p.title||'Проект','Сохранённая сцена','▤'])}catch{}
+   const k=localStorage.key(i);
+   if(k?.startsWith(P))ids.add(k.slice(P.length));
   }
-  return saved.sort((a,b)=>a[1].localeCompare(b[1],'ru'));
+  const rows=await Promise.all([...ids].filter(id=>validId(id)&&!protect(id)&&!/isolated|material-lab|tree-test/.test(id)).map(async id=>{
+   try{
+    const raw=await readProjectRecord(id).catch(()=>localStorage.getItem(P+id));
+    const p=JSON.parse(raw);
+    if(p?.site&&p?.house&&Array.isArray(p.objects))return [id,String(p.title||'Проект'),'Сохранённая сцена','▤'];
+   }catch{}
+   return null;
+  }));
+  return rows.filter(Boolean).sort((a,b)=>a[1].localeCompare(b[1],'ru'));
  }
  function row([id,name,desc,icon],deleted=false){
   const box=document.createElement('div');box.style.cssText='display:grid;gap:8px;padding:11px;background:#303335;color:#eee8df;border:1px solid '+(id===pid?'#d1b58d':'#615b52')+';border-radius:9px';
@@ -124,7 +131,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
   const i=document.createElement('span');i.textContent=icon||'⌂';i.style.cssText='display:grid;place-items:center;width:36px;height:36px;flex:none;background:#222527;border-radius:8px;color:#d1b58d;font-size:20px';
   const c=document.createElement('span'),n=document.createElement('b'),d=document.createElement('small');c.style.cssText='display:grid;gap:4px;min-width:0;overflow-wrap:anywhere';n.textContent=name;d.textContent=deleted?'В корзине':(id===pid?'Текущий · ':'')+desc;d.style.color='#b9b2a6';c.append(n,d);header.append(i,c);box.append(header);
   const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
-  if(deleted){bar.append(button('Восстановить',()=>{const t=readTrash();delete t[id];localStorage.setItem(TRASH,JSON.stringify(t));fill();message('Проект восстановлен.')}));}
+  if(deleted){bar.append(button('Восстановить',async()=>{await setProjectTrash(id,null);await fill();message('Проект восстановлен.')}));}
   else{
    bar.append(button(id===pid?'Продолжить':'Открыть',()=>go(id),id===pid));
    if(!protect(id)){
@@ -132,21 +139,23 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
      const value=prompt('Новое название проекта',name);if(!value?.trim())return;
      const title=value.trim().slice(0,75);
      if(id===pid){const input=document.getElementById('projectName');if(!input)throw Error('Поле названия не найдено');const prev=input.value;input.value=title;if(!await saveBefore()){input.value=prev;return}}
-     else{const p=JSON.parse(localStorage.getItem(P+id)||'null');if(!p)throw Error('Проект не найден');p.title=title;localStorage.setItem(P+id,JSON.stringify(p))}
-     fill();message('Название сохранено.');
+     else{const p=JSON.parse(await readProjectRecord(id));if(!p)throw Error('Проект не найден');p.title=title;await writeProjectRecord(id,p)}
+     await fill();message('Название сохранено.');
     }));
     const del=button('Удалить',async()=>{
      if(!confirm('Переместить проект «'+name+'» в корзину? Его можно будет восстановить.'))return;
      if(id===pid&&!await saveBefore())return;
-     const t=readTrash();t[id]={name,deletedAt:Date.now()};localStorage.setItem(TRASH,JSON.stringify(t));
+     await setProjectTrash(id,{name,deletedAt:Date.now()});
      if(id===pid){location.assign(href(W));return}
-     fill();message('Проект перемещён в корзину.');
+     await fill();message('Проект перемещён в корзину.');
     });del.style.color='#f2b5ad';bar.append(del);
    }
   }
   box.append(bar);return box;
  }
- function fill(){
+ let fillVersion=0;
+ async function fill(){
+  const version=++fillVersion;
   list.replaceChildren();
   const create=document.createElement('div');create.style.cssText='display:grid;gap:8px;padding:12px;border:1px solid #8d7d64;border-radius:10px';
   const title=document.createElement('b');title.textContent='Создать новый проект';
@@ -158,15 +167,16 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
    message('Создаём проект «'+title+'»…');
    const id='project-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
    const p=fresh();p.title=title;
-   try{localStorage.setItem(P+id,JSON.stringify(p));if(!localStorage.getItem(P+id))throw Error('Браузер не сохранил проект');}
-   catch(e){message('Не удалось создать проект: '+(e?.name==='QuotaExceededError'?'Хранилище браузера заполнено. Существующие проекты не удалены.':(e?.message||e)));return;}
+   await writeProjectRecord(id,p);
    message('Проект создан. Открываем редактор…');location.assign(href(id));
   },true);
   add.style.setProperty('background','#d1b58d','important');add.style.setProperty('color','#222527','important');add.style.setProperty('font-weight','700','important');
   name.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add.click()}});
   const hint=document.createElement('small');hint.textContent='Отдельная сцена с новым участком и базовым домом.';hint.style.color='#b9b2a6';
   create.append(title,name,add,hint);list.append(create,label('МОИ ПРОЕКТЫ · НА ЭТОМ УСТРОЙСТВЕ'));
-  const all=savedRows(),trash=readTrash(),saved=all.filter(a=>!Object.prototype.hasOwnProperty.call(trash,a[0])),deleted=all.filter(a=>Object.prototype.hasOwnProperty.call(trash,a[0]));
+  const [all,trash]=await Promise.all([savedRows(),readProjectTrash()]);
+  if(version!==fillVersion)return;
+  const saved=all.filter(a=>!trash.has(a[0])),deleted=all.filter(a=>trash.has(a[0]));
   if(saved.length)list.append(...saved.map(a=>row(a)));else list.append(label('Пока нет пользовательских проектов'));
   const examples=document.createElement('details');examples.open=!saved.length;examples.style.cssText='display:grid;gap:8px;border:1px solid #615b52;border-radius:8px;padding:10px';
   const summary=document.createElement('summary');summary.textContent='Готовые сцены · защищены от удаления';examples.append(summary);
@@ -174,7 +184,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
   if(deleted.length){const bin=document.createElement('details');bin.style.cssText='border:1px solid #615b52;border-radius:8px;padding:10px';const s=document.createElement('summary');s.textContent='Корзина ('+deleted.length+')';bin.append(s);const g=document.createElement('div');g.style.cssText='display:grid;gap:8px;margin-top:10px';g.append(...deleted.map(a=>row(a,true)));bin.append(g);list.append(bin)}
  }
  const trigger=document.getElementById('projectOpenR6'),old=trigger?.onclick;
- function open(){message('');try{fill()}catch(e){message('Список проектов: '+(e?.message||e))}if(dialog.open)return;if(old)old.call(trigger);else dialog.showModal()}
+ function open(){if(dialog.open)return;message('');if(old)old.call(trigger);else dialog.showModal();fill().catch(e=>message('Список проектов: '+e.message))}
  if(trigger){trigger.disabled=false;trigger.textContent='Мои проекты ▾';trigger.title='Создать, открыть или удалить проект';trigger.onclick=open;}
  const style=document.createElement('style');style.textContent='@media(max-width:850px){body.r361-clean #shell>header #projectOpenR6{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;min-width:0!important;padding:0!important;overflow:hidden!important}body.r361-clean #r361Top [data-r361="folder"]{min-width:58px!important}}';document.head.append(style);
  function refreshMobile(){
@@ -186,5 +196,4 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  refreshMobile();
  document.addEventListener('click',e=>{if(e.target.closest?.('#r361Top [data-r361="folder"]')){e.preventDefault();e.stopImmediatePropagation();open()}},true);
  new MutationObserver(refreshMobile).observe(document.querySelector('#shell>header')||document.body,{childList:true,subtree:true});
- try{fill()}catch(e){message(e?.message||String(e))}
 }

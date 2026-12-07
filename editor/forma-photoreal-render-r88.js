@@ -192,7 +192,7 @@ function makeTemporalR238(T,w,h){
  const quadScene=new T.Scene(),cam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quad.frustumCulled=false;quadScene.add(quad);
  return {current,history,material,output,quadScene,cam,quad,index:0,count:0,key:''};
 }
-export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force=false,onReady=()=>{},mode='auto',gi=false,temporal=false,detailSharp=false,temporalKey='',budget={},shafts=null}={}){
+export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force=false,onReady=()=>{},mode='auto',gi=false,temporal=false,detailSharp=false,temporalKey='',budget={},shafts=null,aoStrength=1}={}){
  scene.userData.formaSSGIR70=false;scene.userData.formaPostFXR236='pbr';scene.userData.formaTAAR238=0;
  if(!enabled||!camera?.isPerspectiveCamera||!renderer.extensions.has('EXT_color_buffer_float')){const p=pipelines.get(renderer);if(p?.temporal)p.temporal.count=0;renderer.render(scene,camera);return false;}
  const mobile=budget.compact??(typeof window!=='undefined'&&window.innerWidth<=850);
@@ -220,6 +220,7 @@ export function renderPhotorealFrame(T,renderer,scene,camera,{enabled=true,force
    projection=camera.projectionMatrix.clone();camera.projectionMatrix.elements[8]+=2*jitter[0]/w;camera.projectionMatrix.elements[9]+=2*jitter[1]/h;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }else if(taa)taa.count=0;
   const winter=scene.userData.formaWinterLightingR250?1:0;u.winter.value=winter;if(state.aoMat){state.aoMat.uniforms.winter.value=winter;state.aoMat.uniforms.radius.value=winter?.75:scene.userData.formaSakuraR225?.42:scene.userData.formaLawnR86?.22:.65;}u.strength.value=winter?(mobile?.56:.59):scene.userData.formaLawnR86?(mobile?.30:.34):scene.userData.formaSakuraR225?(mobile?.40:.44):(mobile?.34:.41);
+  u.strength.value*=aoStrength;
   u.cameraNear.value=camera.near;u.cameraFar.value=camera.far;
   renderer.setRenderTarget(state.target);renderer.autoClear=true;renderer.render(scene,camera);
   if(state.ao){
