@@ -26,7 +26,8 @@ jobs:
       - name: Install Blender and Chromium
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          blender -b --python-exit-code 1 --python-expr "import bpy, sys, numpy; bpy.context.scene.render.engine='CYCLES'; print('FORMA PREFLIGHT', sys.version, numpy.__version__, bpy.context.scene.render.engine)"
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
           blender --version
