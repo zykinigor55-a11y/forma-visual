@@ -170,7 +170,12 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  function open(){message('');try{fill()}catch(e){message('Список проектов: '+(e?.message||e))}if(dialog.open)return;if(old)old.call(trigger);else dialog.showModal()}
  if(trigger){trigger.disabled=false;trigger.textContent='Мои проекты ▾';trigger.title='Создать, открыть или удалить проект';trigger.onclick=open;}
  const style=document.createElement('style');style.textContent='@media(max-width:850px){body.r361-clean #shell>header #projectOpenR6{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;min-width:0!important;padding:0!important;overflow:hidden!important}body.r361-clean #r361Top [data-r361="folder"]{min-width:58px!important}}';document.head.append(style);
- function refreshMobile(){for(const b of document.querySelectorAll('#r361Top [data-r361="folder"]')){if(b.textContent!=='Проекты')b.textContent='Проекты';b.title='Мои проекты';b.setAttribute('aria-label','Мои проекты');b.style.minWidth='58px';b.style.fontSize='11px';b.disabled=false;}}
+ function refreshMobile(){
+ const buttons=document.querySelectorAll('#r361Top [data-r361="folder"]');
+ if(trigger){const hide=innerWidth<=850&&buttons.length&&document.body.classList.contains('r361-clean');trigger.style.setProperty('display',hide?'none':'inline-flex','important');}
+ for(const b of buttons){if(b.textContent!=='Проекты')b.textContent='Проекты';b.title='Мои проекты';b.setAttribute('aria-label','Мои проекты');b.style.minWidth='58px';b.style.fontSize='11px';b.disabled=false;}
+ }
+ window.addEventListener('resize',refreshMobile);
  refreshMobile();
  document.addEventListener('click',e=>{if(e.target.closest?.('#r361Top [data-r361="folder"]')){e.preventDefault();e.stopImmediatePropagation();open()}},true);
  new MutationObserver(refreshMobile).observe(document.querySelector('#shell>header')||document.body,{childList:true,subtree:true});
