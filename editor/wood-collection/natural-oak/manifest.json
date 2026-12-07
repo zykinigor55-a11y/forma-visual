@@ -1,0 +1,401 @@
+{
+  "id": "forma-wood-01-natural-oak",
+  "revision": 1,
+  "license": "CC0 source material",
+  "sourceLicense": "https://polyhaven.com/license",
+  "count": 30,
+  "masterSize": [
+    4096,
+    512
+  ],
+  "masterDetail": "Resampled aligned photographic crops, not native 4096px independent scans",
+  "grid": [
+    4,
+    8
+  ],
+  "atlas": {
+    "desktop": {
+      "tile": [
+        1024,
+        144
+      ],
+      "gutter": 8,
+      "files": {
+        "albedo": "desktop-albedo.webp",
+        "normal": "desktop-normal.png",
+        "roughness": "desktop-roughness.png",
+        "height": "desktop-height.png"
+      }
+    },
+    "mobile": {
+      "tile": [
+        512,
+        72
+      ],
+      "gutter": 4,
+      "files": {
+        "albedo": "mobile-albedo.webp",
+        "normal": "mobile-normal.png",
+        "roughness": "mobile-roughness.png",
+        "height": "mobile-height.png"
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "oak_veneer_01",
+      "url": "https://polyhaven.com/a/oak_veneer_01",
+      "rotatedClockwise": true,
+      "nativeSize": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "id": "oak_veneer_03",
+      "url": "https://polyhaven.com/a/oak_veneer_03",
+      "rotatedClockwise": false,
+      "nativeSize": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "id": "oak_veneer_04",
+      "url": "https://polyhaven.com/a/oak_veneer_04",
+      "rotatedClockwise": false,
+      "nativeSize": [
+        4096,
+        4096
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": 1,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0719473,
+        0,
+        0.8711322,
+        0.1088915
+      ]
+    },
+    {
+      "id": 2,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0263192,
+        0.0881969,
+        0.9310657,
+        0.1163832
+      ]
+    },
+    {
+      "id": 3,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.1345061,
+        0.2054113,
+        0.8411257,
+        0.1051407
+      ]
+    },
+    {
+      "id": 4,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0518438,
+        0.2993117,
+        0.8981694,
+        0.1122712
+      ]
+    },
+    {
+      "id": 5,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0798107,
+        0.385528,
+        0.8638998,
+        0.1079875
+      ]
+    },
+    {
+      "id": 6,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0945682,
+        0.4921099,
+        0.8575697,
+        0.1071962
+      ]
+    },
+    {
+      "id": 7,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0172896,
+        0.596204,
+        0.9028887,
+        0.1128611
+      ]
+    },
+    {
+      "id": 8,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0620973,
+        0.6891705,
+        0.9053067,
+        0.1131633
+      ]
+    },
+    {
+      "id": 9,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.1561599,
+        0.8065182,
+        0.8183067,
+        0.1022883
+      ]
+    },
+    {
+      "id": 10,
+      "source": "oak_veneer_01",
+      "crop": [
+        0.0396739,
+        0.8840147,
+        0.9278824,
+        0.1159853
+      ]
+    },
+    {
+      "id": 11,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0095703,
+        0,
+        0.8915809,
+        0.1114476
+      ]
+    },
+    {
+      "id": 12,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0209624,
+        0.0956431,
+        0.7552823,
+        0.0944103
+      ]
+    },
+    {
+      "id": 13,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0046831,
+        0.198153,
+        0.9106266,
+        0.1138283
+      ]
+    },
+    {
+      "id": 14,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0727855,
+        0.2905309,
+        0.7744606,
+        0.0968076
+      ]
+    },
+    {
+      "id": 15,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.043529,
+        0.4023659,
+        0.8727679,
+        0.109096
+      ]
+    },
+    {
+      "id": 16,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0118355,
+        0.4899557,
+        0.916294,
+        0.1145368
+      ]
+    },
+    {
+      "id": 17,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.025616,
+        0.6116385,
+        0.7439694,
+        0.0929962
+      ]
+    },
+    {
+      "id": 18,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0126186,
+        0.6906167,
+        0.9383442,
+        0.117293
+      ]
+    },
+    {
+      "id": 19,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0969686,
+        0.80555,
+        0.7915032,
+        0.0989379
+      ]
+    },
+    {
+      "id": 20,
+      "source": "oak_veneer_03",
+      "crop": [
+        0.0739106,
+        0.886147,
+        0.9108243,
+        0.113853
+      ]
+    },
+    {
+      "id": 21,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.0333493,
+        0.0142946,
+        0.7265992,
+        0.0908249
+      ]
+    },
+    {
+      "id": 22,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.0368517,
+        0.097912,
+        0.8160727,
+        0.1020091
+      ]
+    },
+    {
+      "id": 23,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.0498556,
+        0.1875223,
+        0.9454274,
+        0.1181784
+      ]
+    },
+    {
+      "id": 24,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.1840634,
+        0.2951135,
+        0.7353691,
+        0.0919211
+      ]
+    },
+    {
+      "id": 25,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.1511952,
+        0.3906872,
+        0.8481293,
+        0.1060162
+      ]
+    },
+    {
+      "id": 26,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.1703117,
+        0.5103856,
+        0.7586929,
+        0.0948366
+      ]
+    },
+    {
+      "id": 27,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.1283275,
+        0.6099187,
+        0.8059044,
+        0.1007381
+      ]
+    },
+    {
+      "id": 28,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.0503689,
+        0.6879304,
+        0.9125293,
+        0.1140662
+      ]
+    },
+    {
+      "id": 29,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.0753062,
+        0.8109373,
+        0.7448029,
+        0.0931004
+      ]
+    },
+    {
+      "id": 30,
+      "source": "oak_veneer_04",
+      "crop": [
+        0.0483615,
+        0.9027241,
+        0.7216175,
+        0.0902022
+      ]
+    }
+  ],
+  "finishes": {
+    "matte": {
+      "roughness": 0.83,
+      "normalScale": 0.42,
+      "clearcoat": 0.04,
+      "envMultiplier": 0.85
+    },
+    "oil": {
+      "roughness": 0.59,
+      "normalScale": 0.48,
+      "clearcoat": 0.1,
+      "envMultiplier": 1
+    },
+    "lacquer": {
+      "roughness": 0.4,
+      "normalScale": 0.35,
+      "clearcoat": 0.26,
+      "envMultiplier": 1.05
+    },
+    "semigloss": {
+      "roughness": 0.25,
+      "normalScale": 0.28,
+      "clearcoat": 0.42,
+      "envMultiplier": 1.05
+    }
+  }
+}
