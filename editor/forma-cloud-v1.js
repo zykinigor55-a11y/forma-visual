@@ -1,4 +1,5 @@
-// FORMA Cloud v2: complete local packages and user-authorized Google Drive. No render calls.
+// FORMA Cloud v3: preserve exact IndexedDB terrain in compatible cloud packages.
+import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain} from './forma-project-library-r3613.js?v=projects-r4-20261207';
 const MAX=96*1024*1024, HEAD=8*1024*1024, MAGIC='FORMA-CLOUD-1';
 const enc=new TextEncoder(), dec=new TextDecoder();
 const validId=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(s);
@@ -9,6 +10,7 @@ async function readModels(pid){const db=await dbOpen();try{return await new Prom
 async function pack(pid){
  if(!validId(pid))throw Error('Некорректный проект');
  const keys={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed(k,pid))keys[k]=localStorage.getItem(k);}
+ await flushProjectTerrain(prefixes[2]+pid);keys[prefixes[2]+pid]=JSON.stringify(await readProjectTerrain(prefixes[2]+pid));
  const p=JSON.parse(keys[prefixes[0]+pid]||'null');if(!p?.house||!p?.site||!Array.isArray(p.objects))throw Error('Сначала сохраните проект в редакторе.');
  const models=[],parts=[];let n=0;
  for(const [key,stored] of await readModels(pid)){const r=stored instanceof ArrayBuffer?{bytes:stored,format:'glb',unit:1}:stored;if(!(r?.bytes instanceof ArrayBuffer)||!['glb','fbx'].includes(r.format))continue;models.push({key,format:r.format,unit:Number(r.unit)||1,size:r.bytes.byteLength});parts.push(r.bytes);n+=r.bytes.byteLength;if(n>MAX)throw Error('Модели превышают лимит пакета 96 МБ.');}
@@ -30,14 +32,15 @@ async function unpack(blob,pid){
  return {keys:h.keys,items};
 }
 async function restore(blob,pid){
- const {keys,items}=await unpack(blob,pid);const old={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed(k,pid))old[k]=localStorage.getItem(k);}
+ const {keys,items}=await unpack(blob,pid);const terrainKey=prefixes[2]+pid,terrain=JSON.parse(keys[terrainKey]||'[]');if(!Array.isArray(terrain)||terrain.some(x=>!Number.isFinite(x)))throw Error('Некорректный рельеф в пакете');delete keys[terrainKey];await flushProjectTerrain(terrainKey);const oldTerrain=await readProjectTerrain(terrainKey);const old={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed(k,pid))old[k]=localStorage.getItem(k);}
  if(!confirm('Восстановить облачную копию в текущем проекте? Сначала будет скачана резервная копия текущей сцены.'))return;
  if(old[prefixes[0]+pid])download(await pack(pid),pid+'-before-restore.forma');
  const db=await dbOpen();
  try{
   for(const k of Object.keys(old))localStorage.removeItem(k);for(const [k,v] of Object.entries(keys))localStorage.setItem(k,v);
+  await queueProjectTerrain(terrainKey,terrain);
   await new Promise((ok,no)=>{const t=db.transaction('models','readwrite');for(const [k,v] of items)t.objectStore('models').put(v,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);});
- }catch(e){for(const k of Object.keys(keys))localStorage.removeItem(k);for(const [k,v] of Object.entries(old))localStorage.setItem(k,v);throw e;}finally{db.close();}
+ }catch(e){for(const k of Object.keys(keys))localStorage.removeItem(k);for(const [k,v] of Object.entries(old))localStorage.setItem(k,v);await queueProjectTerrain(terrainKey,oldTerrain);throw e;}finally{db.close();}
  location.reload();
 }
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}
