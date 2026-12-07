@@ -53,6 +53,24 @@ for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const u=(k+.5)/W,v=(j+.5)/H,wa=((
 return {chart,W,H,points,valid,out,n,uv};}
 
 
+// Filter only diffuse aperture visibility and near contact occlusion, within the same chart.
+function smoothDiffuse(field,g,radius,sigma,range){
+ const out=new Float32Array(field.length),{W,H,valid,points}=g;
+ const kernel=Array.from({length:radius+1},(_,i)=>Math.exp(-i*i/(2*sigma*sigma)));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=y*W+x;if(!valid[i])continue;
+  let sum=0,weight=0;
+  for(let yy=Math.max(0,y-radius);yy<=Math.min(H-1,y+radius);yy++)for(let xx=Math.max(0,x-radius);xx<=Math.min(W-1,x+radius);xx++){
+   const j=yy*W+xx;if(!valid[j])continue;
+   const dx=points[j*3]-points[i*3],dy=points[j*3+1]-points[i*3+1],dz=points[j*3+2]-points[i*3+2];
+   if(Math.abs(dx*g.n[0]+dy*g.n[1]+dz*g.n[2])>.035)continue;
+   const d=field[j]-field[i],w=kernel[Math.abs(xx-x)]*kernel[Math.abs(yy-y)]/(1+d*d/(range*range));
+   sum+=field[j]*w;weight+=w;
+  }
+  out[i]=weight?sum/weight:field[i];
+ }
+ return out;
+}
 function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=triangles.length/12,objectBounds=null},progress){
  const root=makeBVH(triangles);
  if(!root)throw Error('Нет геометрии');
@@ -90,7 +108,7 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
   const transmission=windowTransmission(p,d,windows);
   return transmission&&!ray(root,p,d)?transmission:0;
  };
- function skyAt(p,n,rayCount=Math.max(48,samples)){
+ function skyAt(p,n,rayCount=Math.max(48,samples),phase=0){
   if(!area)return {energy:0,moment:[0,0,0]};
   let sum=0,moment=[0,0,0];
   const count=rayCount;
@@ -100,7 +118,7 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
     pick-=candidate.width*candidate.height;
     if(pick<=0){w=candidate;break}
    }
-   const u=(i*.754877666+.31)%1-.5,v=(i*.56984029+.17)%1;
+   const u=(i*.754877666+.31+phase)%1-.5,v=(i*.56984029+.17+phase*.61803398875)%1;
    const delta=sub([w.x+w.ux*w.width*u,w.sill+w.height*v,w.z+w.uz*w.width*u],p);
    const d2=dot(delta,delta);
    if(d2<.0001)continue;
@@ -173,20 +191,21 @@ function prepare({triangles,charts,windows,fixtures,ppm,samples,objectStart=tria
  const fine=grids.map(g=>{
   const scale=ppm<=5?13:g.chart.side==='ceiling'?28:g.chart.side==='floor'?24:18;
   const h=raster(g.chart,scale),energy=new Float32Array(h.W*h.H),nearAO=new Float32Array(h.W*h.H);
-  const count=ppm<=5?16:24,aoCount=8;
+  const count=ppm<=5?24:36,aoCount=12;
   for(let i=0;i<h.valid.length;i++){
    if(!h.valid[i])continue;
    const p=add(Array.from(h.points.slice(i*3,i*3+3)),h.n,.006);
-   energy[i]=skyAt(p,h.n,count).energy;
+   const phase=((Math.imul(i+1,0x9e3779b1)>>>0)/4294967296);energy[i]=skyAt(p,h.n,count,phase).energy;
    let occ=0;
    for(let j=0;j<aoCount;j++){
-    const d=bounce(h.n,(j+.5)/aoCount,(j*.61803398875+.13)%1),hit=ray(root,p,d,.12);
+    const d=bounce(h.n,(j+.5)/aoCount,(j*.61803398875+.13+phase)%1),hit=ray(root,p,d,.12);
     if(hit)occ+=Math.max(0,1-hit.t/.12);
    }
    nearAO[i]=1-occ/aoCount;
    if(i%2048===0)progress('window-shadows',i,h.valid.length);
   }
-  return {...h,energy,nearAO};
+  const ceiling=g.chart.side==='ceiling',floor=g.chart.side==='floor';
+  return {...h,energy:smoothDiffuse(energy,h,ceiling?4:floor?2:3,ceiling?1.9:floor?1.05:1.45,.16),nearAO:smoothDiffuse(nearAO,h,2,.95,.24)};
  });
  return {grids,patches,aperture,fine,objectPatches:patches.length-chartPatchCount,triangles:triangles.length/12};
 }
