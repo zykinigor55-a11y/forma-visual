@@ -1,5 +1,5 @@
 // FORMA Cloud v3: preserve exact IndexedDB terrain in compatible cloud packages.
-import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain} from './forma-project-library-r3613.js?v=projects-r4-20261207';
+import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain} from './forma-project-library-r3613.js?v=projects-r5-20261207';
 const MAX=96*1024*1024, HEAD=8*1024*1024, MAGIC='FORMA-CLOUD-1';
 const enc=new TextEncoder(), dec=new TextDecoder();
 const validId=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(s);
