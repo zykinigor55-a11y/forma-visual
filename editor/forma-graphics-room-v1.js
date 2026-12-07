@@ -38,7 +38,18 @@ function decorate(T,group,r,sofa,rounded,inside){
  let p=at(1.05,0);if(fits(p,2.3,1.45)){const rug=mesh(new T.BoxGeometry(2.3,.014,1.45),mats.rug,p.x,.019,p.z);rug.rotation.y=angle;rug.castShadow=false}
  p=at(1.15,0);if(fits(p,.76,.76)){mesh(new T.CylinderGeometry(.38,.38,.045,48),mats.stone,p.x,.40,p.z);mesh(new T.CylinderGeometry(.18,.24,.36,48),mats.metal,p.x,.20,p.z);mesh(new T.BoxGeometry(.24,.026,.17),mats.book,p.x+.07,.438,p.z)}
  p=at(.45,(sofa.width||3.09)/2+.22);if(fits(p,.36,.36)){mesh(new T.CylinderGeometry(.18,.18,.026,32),mats.metal,p.x,.025,p.z);mesh(new T.CylinderGeometry(.012,.012,1.44,16),mats.metal,p.x,.75,p.z);mesh(new T.CylinderGeometry(.16,.23,.27,40,1,true),mats.shade,p.x,1.48,p.z)}
- if(rounded)for(const s of [-.92,.92]){const q=at(.12,s);const o=mesh(new rounded(.39,.39,.15,5,.07),mats.pillow,q.x,.66,q.z);o.rotation.set(-.12,angle,.13*Math.sign(s))}
+ // Only place decorative cushions where the actual sofa mesh supports them.
+ const sofaNode=group.children.find(o=>o.userData.formaEditId===sofa.id);
+ if(rounded&&sofaNode&&(sofa.width||0)>1.8){
+  sofaNode.updateWorldMatrix(true,true);
+  const ray=new T.Raycaster(),offset=Math.min(.92,sofa.width*.25);
+  for(const s of [-offset,offset]){
+   const q=at(.12,s);ray.set(new T.Vector3(q.x,1.2,q.z),new T.Vector3(0,-1,0));
+   const hit=ray.intersectObject(sofaNode,true).find(h=>h.point.y>.28&&h.point.y<.63);
+   if(!hit)continue;
+   const o=mesh(new rounded(.39,.39,.15,5,.07),mats.pillow,q.x,hit.point.y+.18,q.z);o.rotation.set(-.12,angle,.13*Math.sign(s));
+  }
+ }
  group.add(root);return root
 }
 window.FormaLabRoom={splitWalls,decorate};
