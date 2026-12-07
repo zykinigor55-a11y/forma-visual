@@ -28,7 +28,7 @@
   if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
   material.userData.walk16Sun=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|walk16-sun-'+lens.count;
+  material.customProgramCacheKey=()=>key+'|walk2088-sun-'+lens.count;
   material.onBeforeCompile=(shader,renderer)=>{
    compile.call(material,shader,renderer);
    Object.assign(shader.uniforms,lens.uniforms);
@@ -53,6 +53,9 @@
       float edge=min(size.x-lateral,min(hit.y-size.y,size.z-hit.y));
       // Solar angular radius (about 0.27 degrees); aperture penumbra grows with travel distance.
       float feather=clamp(.003+max(0.,t)*.00465,.004,.035);
+      // WALK 20.8.8: transmitted light is spread by voile, not just attenuated.
+      float textile=size.w>=0.?clamp((1.-size.w)*2.5,0.,1.):clamp(walk16Sheer,0.,1.);
+      feather=mix(feather,clamp(.045+t*.045,.055,.22),textile);
       float cloth=smoothstep(size.x*.55,size.x*.73,lateral)*walk16Sheer;
       transmission=max(transmission,smoothstep(-feather,feather,edge)*(size.w>=0.?size.w:mix(.96,.60,cloth)));
      }
