@@ -9,7 +9,7 @@ export async function iowaModelAvailable(){
  }catch{return false}
 }
 export function iowaRestoreUrl(){return new URL('forma-iowa-premium-import.html?v=1741',location.href).href}
-function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r3-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
+function href(id){const u=new URL(id===W?'forma-house11-r36.html':'forma-landscape-3d.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r4-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
 export function seed(id,fresh,grid){
  if(id!==S&&id!==E)return null;
  const storm=id===S,d=fresh();d.title=storm?'АЛЬФА · Шторм':'АЛЬФА · Вечер';d.site={width:46,height:50,orientation:0,boundary:null};d.house={...d.house,x:25,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:storm?90:0,garland:{enabled:!storm,type:'retro',temperature:'warm',brightness:85,placement:'perimeter'}};d.buildings=[];
@@ -25,6 +25,52 @@ export function seed(id,fresh,grid){
 }
 export function cameras(id){return (id===S?[['С моря · общий',[-19,10,7],[1,5,-1],49],['Берег и ступени',[-12,3.8,4],[-5,2,-1],48],['Дом над морем',[-10,6,-12],[2,5,-1],44]]:id===E?[['Вечер · общий',[13,4,18],[2,2,-1],48],['Дорожка и свет',[2,1.25,12],[2,1.1,4],35],['Самшит · макро',[-1.8,.85,9],[-.2,.55,8],25],['Гирлянда · детали',[6,4.8,7],[2,4,-1],30]]:[]).map(([name,position,target,fov],i)=>({id:'demo-camera-'+i,name,position,target,fov,zoom:1,aspect:'16:9',lens:18/((16/9)*Math.tan(fov*Math.PI/360))}))}
 
+// Terrain grids are too large for the Web Storage quota. Keep exact arrays in IndexedDB.
+const TERRAIN_PREFIX='forma-landscape-3d-terrain-v1-';
+let terrainDbPromise;
+const terrainPending=new Map();
+function terrainDb(){
+ if(!terrainDbPromise)terrainDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('FORMA_PROJECT_TERRAIN_V1',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain')};
+  req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();terrainDbPromise=null};resolve(req.result)};
+  req.onerror=()=>reject(req.error||Error('IndexedDB недоступна'));
+  req.onblocked=()=>reject(Error('Хранилище заблокировано другой вкладкой'));
+ }).catch(e=>{terrainDbPromise=null;throw e});
+ return terrainDbPromise;
+}
+async function terrainTransaction(mode,operation){
+ const db=await terrainDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('terrain',mode),req=operation(tx.objectStore('terrain'));
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onerror=tx.onabort=()=>reject(tx.error||req.error||Error('Не удалось сохранить рельеф'));
+ });
+}
+export async function readProjectTerrain(key){
+ const raw=localStorage.getItem(key);
+ if(raw!==null){
+  const data=JSON.parse(raw);if(!Array.isArray(data))throw Error('Некорректный формат рельефа');
+  // Only discard the legacy copy after a committed, exact replacement.
+  try{await terrainTransaction('readwrite',s=>s.put(data,key));if(localStorage.getItem(key)===raw)localStorage.removeItem(key)}catch(e){console.warn('Terrain migration retained original',e)}
+  return data;
+ }
+ const data=await terrainTransaction('readonly',s=>s.get(key));
+ return Array.isArray(data)?data:[];
+}
+export function queueProjectTerrain(key,values){
+ const snapshot=Array.from(values);
+ const previous=terrainPending.get(key)||Promise.resolve();
+ const next=previous.catch(()=>{}).then(async()=>{
+  const raw=localStorage.getItem(key);
+  try{await terrainTransaction('readwrite',s=>s.put(snapshot,key));if(raw!==null&&localStorage.getItem(key)===raw)localStorage.removeItem(key)}
+  catch(e){localStorage.setItem(key,JSON.stringify(snapshot))}
+ });
+ terrainPending.set(key,next);next.catch(()=>{});return next;
+}
+export async function flushProjectTerrain(key){
+ let current;do{current=terrainPending.get(key);if(current)await current}while(terrainPending.get(key)!==current);
+}
 const TRASH='forma-project-trash-v2';
 function readTrash(){try{const v=JSON.parse(localStorage.getItem(TRASH)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
 export function installLibrary(dialog,{pid,saveCurrent,fresh}){
@@ -49,10 +95,10 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const label=t=>{const e=document.createElement('small');e.textContent=t;e.style.cssText='color:#b8ae9b;letter-spacing:.08em;font-size:11px;padding-top:8px';return e};
  const button=(title,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='min-height:40px;cursor:pointer;white-space:normal;border:1px solid #766e60;border-radius:8px;padding:8px 11px;background:'+(primary?'#d1b58d':'#303335')+';color:'+(primary?'#222527':'#eee8df');b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){message(e?.message||String(e))}finally{b.disabled=false}});return b};
  const protect=id=>demos.some(d=>d[0]===id);
- const saveBefore=()=>{try{if(saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
+ const saveBefore=async()=>{try{if(await saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
  async function go(id){
   if(id===pid){dialog.close();return}
-  if(!saveBefore())return;
+  if(!await saveBefore())return;
   if(id===I){message('Проверка модели Айовы…');if(!await iowaModelAvailable()){location.assign(iowaRestoreUrl());return}}
   location.assign(href(id));
  }
@@ -75,16 +121,16 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
   else{
    bar.append(button(id===pid?'Продолжить':'Открыть',()=>go(id),id===pid));
    if(!protect(id)){
-    bar.append(button('Переименовать',()=>{
+    bar.append(button('Переименовать',async()=>{
      const value=prompt('Новое название проекта',name);if(!value?.trim())return;
      const title=value.trim().slice(0,75);
-     if(id===pid){const input=document.getElementById('projectName');if(!input)throw Error('Поле названия не найдено');const prev=input.value;input.value=title;if(!saveBefore()){input.value=prev;return}}
+     if(id===pid){const input=document.getElementById('projectName');if(!input)throw Error('Поле названия не найдено');const prev=input.value;input.value=title;if(!await saveBefore()){input.value=prev;return}}
      else{const p=JSON.parse(localStorage.getItem(P+id)||'null');if(!p)throw Error('Проект не найден');p.title=title;localStorage.setItem(P+id,JSON.stringify(p))}
      fill();message('Название сохранено.');
     }));
-    const del=button('Удалить',()=>{
+    const del=button('Удалить',async()=>{
      if(!confirm('Переместить проект «'+name+'» в корзину? Его можно будет восстановить.'))return;
-     if(id===pid&&!saveBefore())return;
+     if(id===pid&&!await saveBefore())return;
      const t=readTrash();t[id]={name,deletedAt:Date.now()};localStorage.setItem(TRASH,JSON.stringify(t));
      if(id===pid){location.assign(href(W));return}
      fill();message('Проект перемещён в корзину.');
@@ -98,14 +144,15 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
   const create=document.createElement('div');create.style.cssText='display:grid;gap:8px;padding:12px;border:1px solid #8d7d64;border-radius:10px';
   const title=document.createElement('b');title.textContent='Создать новый проект';
   const name=document.createElement('input');name.type='text';name.placeholder='Название проекта';name.maxLength=75;name.setAttribute('aria-label','Название нового проекта');name.style.cssText='width:100%;box-sizing:border-box;min-height:42px;padding:10px;border-radius:8px;border:1px solid #766e60;background:#222527;color:#eee8df';
-  const add=button('＋ Создать проект',()=>{
+  const add=button('＋ Создать проект',async()=>{
    const title=name.value.trim()||'Новый проект';
+   message('Сохраняем текущую сцену…');
+   if(!await saveBefore())return;
    message('Создаём проект «'+title+'»…');
    const id='project-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
    const p=fresh();p.title=title;
    try{localStorage.setItem(P+id,JSON.stringify(p));if(!localStorage.getItem(P+id))throw Error('Браузер не сохранил проект');}
    catch(e){message('Не удалось создать проект: '+(e?.name==='QuotaExceededError'?'Хранилище браузера заполнено. Существующие проекты не удалены.':(e?.message||e)));return;}
-   if(!saveBefore()){const reason=notice.textContent;fill();message('Новый проект «'+title+'» создан и добавлен в список. '+reason);return;}
    message('Проект создан. Открываем редактор…');location.assign(href(id));
   },true);
   add.style.setProperty('background','#d1b58d','important');add.style.setProperty('color','#222527','important');add.style.setProperty('font-weight','700','important');
@@ -122,7 +169,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const trigger=document.getElementById('projectOpenR6'),old=trigger?.onclick;
  function open(){message('');try{fill()}catch(e){message('Список проектов: '+(e?.message||e))}if(dialog.open)return;if(old)old.call(trigger);else dialog.showModal()}
  if(trigger){trigger.disabled=false;trigger.textContent='Мои проекты ▾';trigger.title='Создать, открыть или удалить проект';trigger.onclick=open;}
- const style=document.createElement('style');style.textContent='@media(max-width:850px){body.r361-clean #shell>header #projectOpenR6{display:none!important}body.r361-clean #r361Top [data-r361="folder"]{min-width:58px!important}}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='@media(max-width:850px){body.r361-clean #shell>header #projectOpenR6{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;min-width:0!important;padding:0!important;overflow:hidden!important}body.r361-clean #r361Top [data-r361="folder"]{min-width:58px!important}}';document.head.append(style);
  function refreshMobile(){for(const b of document.querySelectorAll('#r361Top [data-r361="folder"]')){if(b.textContent!=='Проекты')b.textContent='Проекты';b.title='Мои проекты';b.setAttribute('aria-label','Мои проекты');b.style.minWidth='58px';b.style.fontSize='11px';b.disabled=false;}}
  refreshMobile();
  document.addEventListener('click',e=>{if(e.target.closest?.('#r361Top [data-r361="folder"]')){e.preventDefault();e.stopImmediatePropagation();open()}},true);
