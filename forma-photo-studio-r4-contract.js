@@ -60,6 +60,16 @@ export const LOCKS = {
   color: ['Цветокоррекция', 'Preserve the source grade and hue relationships. Only specified illumination and weather may change their physical appearance.']
 };
 
+export const SURFACES = {
+  path: {label: 'Дорожка', materials: {slabs: ['Шаговые плиты', 'separated rectangular stepping slabs'], pavers: ['Брусчатка', 'matte stone pavers'], gravel: ['Гравий', 'compacted gravel']}},
+  gravel: {label: 'Отсыпка', materials: {granite: ['Серый гранит', 'natural grey crushed granite'], limestone: ['Светлый известняк', 'light neutral limestone chips'], pebbles: ['Галька', 'rounded river pebbles']}},
+  water: {label: 'Лужа', materials: {rain: ['Дождевая вода', 'a shallow irregular rain puddle']}}
+};
+export const EDGES = {
+  soft: ['Естественный', 'an uneven, physically plausible edge'],
+  straight: ['Чёткий', 'a crisp, aligned and restrained edge']
+};
+
 export function studioR4Prompt(q, {material, reference, mask}) {
   const fail = () => { throw Object.assign(Error('Некорректные настройки PHOTO STUDIO R4.'), {status: 400, code: 'studio_r4_invalid'}); };
   const n = (v, min, max) => {
@@ -82,6 +92,23 @@ export function studioR4Prompt(q, {material, reference, mask}) {
     ...rules,
     'Return exactly one clean photograph. No guide graphics, borders, captions, duplicates or collage.'
   ];
+  if (q.operation === 'surface') {
+    const spec = q.surface;
+    if (!mask || reference || material || !q.locks.camera || !spec) fail();
+    const category = pick(SURFACES, spec.kind);
+    const [, description] = pick(category.materials, spec.material);
+    const [, edge] = pick(EDGES, spec.edge);
+    const detail = spec.kind === 'water'
+      ? 'Existing sky, building and vegetation must be reflected consistently with the source camera and light. Reflection strength ' + n(spec.reflection, 0, 100) + '/100. Match ground depressions with restrained highlights and realistic shallow water contact.'
+      : spec.kind === 'gravel' ? 'Approximate grain size ' + n(spec.grain, 4, 60) + ' mm. Keep aggregate irregular with fine contact shadows.'
+        : 'Follow the supplied winding corridor along the existing terrain. Respect its width and perspective taper, and keep individual paving elements plausibly sized.';
+    return [...base,
+      'IMAGE 1 is the pixel registration target. Preserve camera, crop, exposure, existing atmospheric conditions, geometry, structures, steps and objects.',
+      'IMAGE 2 is the PNG mask. Only transparent areas may change. The requested surface material supersedes the existing material inside the editable area only. Opaque islands inside the mask are protected, including plants, borders, steps and objects.',
+      'Render ' + description + ' within the transparent contour with ' + edge + '. ' + detail,
+      'Preserve every exterior pixel and keep the original aspect ratio. No new objects elsewhere.'
+    ].join('\n');
+  }
   if (q.operation === 'object') {
     const o = q.object;
     if (!mask || reference || !q.locks.camera || !o || !/^[a-zA-Z0-9-]{8,50}$/.test(o.id)) fail();

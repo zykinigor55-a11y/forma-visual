@@ -1,17 +1,19 @@
-import {ASSETS, LIGHT, SEASON, WEATHER, LOCKS} from './forma-photo-studio-r4-contract.js';
+import {ASSETS, LIGHT, SEASON, WEATHER, LOCKS, SURFACES, EDGES} from './forma-photo-studio-r4-contract.js';
 import {aspect, bitmap, canvas, clamp, composite, cropRect, dataUrl, delay, encode, localTone, makeMask, objectProxy, objectRegion, renderCrop} from './forma-photo-studio-r4-imaging.js';
 import {activeProject, listProjects, setActiveProject, writeProject} from './forma-photo-studio-r4-storage.js';
+
+import {newSurface, surfaceReady, surfacePreview, surfaceMask, compositeSurface} from './forma-photo-studio-r4-surfaces.js';
 
 const $ = id => document.getElementById(id);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const stage = $('stage'), frame = $('frame'), ctx = frame.getContext('2d');
 const formats = {auto: 'Как снято', '1:1': '1:1', '4:3': '4:3', '3:4': '3:4', '3:2': '3:2', '2:3': '2:3', '16:9': '16:9', '9:16': '9:16', '4:5': '4:5', '5:4': '5:4', '21:9': '21:9'};
-const panels = {camera: 'Камера', light: 'Свет', scene: 'Атмосфера', objects: 'Объекты', locks: 'Защита сцены'};
+const panels = {camera: 'Камера', light: 'Свет', scene: 'Атмосфера', objects: 'Объекты', surfaces: 'Поверхности', locks: 'Защита сцены'};
 const cameraDefaults = () => ({mode: 'crop', lens: 35, zoom: 1, height: 1.6, yaw: 0, pitch: 0, vertical: 0, aimX: .5, aimY: .5, positionX: .5, positionY: .65, format: 'auto'});
 const lightDefaults = () => ({preset: 'keep', azimuth: 0, elevation: 38, manualSun: false, intensity: 50, softness: 50, temperature: 5600, exposure: 0, contrast: 0, windows: false, decor: false, garden: false});
 const settings = () => ({
   camera: cameraDefaults(), light: lightDefaults(), season: 'keep', weather: 'keep',
-  objects: [], locks: {architecture: true, materials: true, camera: true, environment: true, placement: true, lighting: false, color: false}
+  objects: [], surface: null, locks: {architecture: true, materials: true, camera: true, environment: true, placement: true, lighting: false, color: false}
 });
 const fresh = name => ({id: crypto.randomUUID(), name, state: settings(), history: [], result: null, source: null, cad: null, depth: null, technical: null, pending: null});
 const shape = {x: 0, y: 0, w: 1, h: 1};
@@ -36,16 +38,18 @@ function invalidate() {
   previewCache = null;
   scheduleDraw();
 }
-function saveSoon() {
+function saveSoon(immediate = false) {
   clearTimeout(persistTimer);
   const current = project;
-  persistTimer = setTimeout(() => writeProject(current).catch(() => say('Память браузера заполнена. Скачайте нужные кадры.')), 260);
+  const save = () => writeProject(current).catch(() => say('Память браузера заполнена. Скачайте нужные кадры.'));
+  if (immediate) void save();
+  else persistTimer = setTimeout(save, 260);
 }
 function mutate(fn, {refresh = false, snapshot = true} = {}) {
   if (navigation || busy) return;
   if (snapshot) checkpoint();
   fn(state());
-  saveSoon();
+  saveSoon(refresh);
   if (refresh) renderPanel();
   invalidate();
   update();
@@ -366,11 +370,52 @@ function objectsPanel() {
   }
   return nodes;
 }
+function surfacesPanel() {
+  const surface = state().surface;
+  const draft = surface || newSurface();
+  const disabled = !sourceReady() || busy || !!project.pending;
+  const switchMode = mode => {
+    arm = arm === mode ? '' : mode;
+    switchView('edit', false);
+    renderPanel();
+  };
+  const tune = (id, label, min, max, unit) => range(id, label, draft, id, min, max, 1, unit, {disabled: disabled || !surface});
+  return [
+    chips(...Object.entries(SURFACES).map(([key, config]) => action(config.label, () => {
+      mutate(s => {
+        const points = s.surface?.points || [];
+        const protection = s.surface?.protection || [];
+        s.surface = {...newSurface(key), points, protection};
+      }, {refresh: true});
+      if (arm !== 'surface') switchMode('surface');
+    }, {pressed: surface?.kind === key, disabled}))),
+    note(draft.kind === 'path'
+      ? 'Ведите пальцем по оси дорожки или поставьте точки касаниями. Ширина указана от короткой стороны кадра.'
+      : 'Обведите область пальцем или поставьте точки по краю. Контур замкнётся автоматически.'),
+    chips(
+      action('Рисовать', () => switchMode('surface'), {pressed: arm === 'surface', disabled: disabled || !surface}),
+      action('Защитная кисть', () => switchMode('protect'), {pressed: arm === 'protect', disabled: disabled || !surfaceReady(surface)}),
+      action('Готово', () => { arm = ''; scheduleDraw(); renderPanel(); }, {disabled: disabled || !arm}),
+      action('Очистить контур', () => mutate(s => { s.surface.points = []; s.surface.protection = []; }, {refresh: true}), {disabled: disabled || !surface?.points.length})
+    ),
+    group(
+      selectField('surface-material', 'Материал', Object.fromEntries(Object.entries(SURFACES[draft.kind].materials).map(([k, [label]]) => [k, label])), draft.material,
+        material => mutate(s => { s.surface.material = material; }), disabled || !surface),
+      selectField('surface-edge', 'Край', Object.fromEntries(Object.entries(EDGES).map(([k, [label]]) => [k, label])), draft.edge,
+        edge => mutate(s => { s.surface.edge = edge; }), disabled || !surface),
+      ...(draft.kind === 'path' ? [tune('width', 'Ширина дорожки', 1, 32, '%'), tune('taper', 'Сужение вдаль', 0, 85, '%')] : []),
+      ...(draft.kind === 'gravel' ? [tune('grain', 'Размер фракции', 4, 60, ' мм')] : []),
+      ...(draft.kind === 'water' ? [tune('reflection', 'Сила отражения', 0, 100, '%')] : []),
+      tune('brush', 'Защитная кисть', 1, 22, '%')
+    ),
+    note('Цветная область показывает, где Banana может изменить фото. Кисть вычитает из неё ступени, растения, бордюр и другие детали.')
+  ];
+}
 function renderPanel() {
   if (!project) return;
   const oldScroll = $('panel').scrollTop;
   $('panelTitle').textContent = panels[tab];
-  $('panel').replaceChildren(...{camera: cameraPanel, light: lightPanel, scene: scenePanel, objects: objectsPanel, locks: locksPanel}[tab]());
+  $('panel').replaceChildren(...{camera: cameraPanel, light: lightPanel, scene: scenePanel, objects: objectsPanel, surfaces: surfacesPanel, locks: locksPanel}[tab]());
   $('panel').scrollTop = oldScroll;
 }
 function update() {
@@ -378,7 +423,7 @@ function update() {
   const locked = busy || navigation || !!project.pending;
   const object = selectedObject();
   const c = state().camera;
-  const canProcess = tab === 'objects' ? object && !object.applied : c.mode === 'crop' || lockFor('camera') || (c.mode === 'depth' ? depthScene : cadScene || technical);
+  const canProcess = tab === 'objects' ? object && !object.applied : tab === 'surfaces' ? surfaceReady(state().surface) : c.mode === 'crop' || lockFor('camera') || (c.mode === 'depth' ? depthScene : cadScene || technical);
   $('preview').disabled = !sourceReady() || locked || !canProcess;
   $('final').disabled = $('preview').disabled;
   $('resolution').disabled = locked;
@@ -406,7 +451,7 @@ function update() {
 
 function readyPreview() {
   const c = state().camera;
-  if (tab === 'objects' || (c.mode !== 'crop' && lockFor('camera'))) return source;
+  if (tab === 'objects' || tab === 'surfaces' || (c.mode !== 'crop' && lockFor('camera'))) return source;
   if (c.mode === 'cad') return cadScene?.render(c, source) || technical || source;
   if (c.mode === 'depth') return depthScene?.render(c, source) || source;
   if (tab === 'camera' && overview) return source;
@@ -586,6 +631,12 @@ function draw() {
     if (c.mode === 'crop' && overview) cropGuides(c, box);
     else if (arm === 'aim' || (guideOnce && c.mode !== 'crop')) dot(box.x + c.aimX * box.w, box.y + c.aimY * box.h, '⊕', '#bce0d5');
   }
+  if (view === 'edit' && tab === 'surfaces' && !full) {
+    const surface = state().surface;
+    if (surface && drag?.type === 'surface') surfacePreview(ctx, {...surface, points: [...surface.points, ...drag.trace]}, box, arm);
+    else if (surface && drag?.type === 'protect') surfacePreview(ctx, {...surface, protection: [...surface.protection, {points: drag.trace, width: surface.brush}]}, box, arm);
+    else surfacePreview(ctx, surface, box, arm);
+  }
   if (view === 'edit' && tab === 'objects' && !full) {
     state().objects.forEach((o, i) => {
       if (!o.applied || selected === o.id) objectProxy(ctx, o, box, selected === o.id, i + 1);
@@ -663,6 +714,7 @@ stage.addEventListener('pointerdown', event => {
   let type = 'pan', object = null;
   if (view === 'compare' && Math.abs(at.x - (shape.x + shape.w * split)) <= 30) type = 'split';
   if (!busy && view === 'edit' && inside(at) && !full) {
+    if (tab === 'surfaces' && state().surface && ['surface', 'protect'].includes(arm) && !project.pending) type = arm;
     if (tab === 'objects' && arm !== 'object') {
       object = [...state().objects].reverse().find(o => {
         const d = Math.hypot((o.x * shape.w + shape.x) - at.x, (o.y * shape.h + shape.y) - at.y);
@@ -682,6 +734,10 @@ stage.addEventListener('pointerdown', event => {
     }
   }
   drag = {type, at, start: at, object, moved: false, committed: false};
+  if (type === 'surface' || type === 'protect') {
+    drag.trace = [normalized(event)];
+    scheduleDraw();
+  }
 });
 stage.addEventListener('pointermove', event => {
   if (!pointers.has(event.pointerId) || !drag) return;
@@ -699,7 +755,10 @@ stage.addEventListener('pointermove', event => {
   }
   if (Math.hypot(at.x - drag.start.x, at.y - drag.start.y) > 4) drag.moved = true;
   if (!drag.moved) return;
-  if (drag.type === 'split') {
+  if (drag.type === 'surface' || drag.type === 'protect') {
+    if (drag.trace.length < 180 && Math.hypot(at.x - drag.at.x, at.y - drag.at.y) > 3) drag.trace.push(normalized(event));
+    else return;
+  } else if (drag.type === 'split') {
     split = normalized(event).x;
     $('compare').value = Math.round(split * 100);
   } else if (drag.type === 'object' || drag.type === 'aim') {
@@ -723,6 +782,15 @@ function finishPointer(event) {
   const old = drag;
   drag = null;
   if (!old) return;
+  if (old.type === 'surface' || old.type === 'protect') {
+    if (event.type !== 'pointerup' || lostCapture) { scheduleDraw(); return; }
+    mutate(s => {
+      if (old.type === 'protect') {
+        if (s.surface.protection.length < 40) s.surface.protection.push({points: old.trace, width: s.surface.brush});
+      } else s.surface.points.push(...old.trace.slice(0, Math.max(0, 500 - s.surface.points.length)));
+    }, {refresh: true});
+    return;
+  }
   if (old.committed) { saveSoon(); renderPanel(); update(); }
   if (old.moved || event.type !== 'pointerup' || lostCapture) return;
   const at = local(event);
@@ -897,16 +965,16 @@ async function adopt() {
   const item = activeResult();
   if (!item?.adoptable || project.appliedResult === item.id || project.pending) return;
   const object = item.object && state().objects.find(o => o.id === item.object);
-  if (item.object && item.base !== project.source && !(await sameBlob(item.base, project.source))) {
+  if ((item.object || item.surface) && item.base !== project.source && !(await sameBlob(item.base, project.source))) {
     throw Error('Этот результат сделан из другой версии исходника. Откройте актуальный кадр.');
   }
   if (item.object && !confirm('Проверьте вид, количество, опору и тень. Принять этот объект и сделать результат исходником?')) return;
-  if (!item.object && state().objects.length && !confirm('Сделать новый кадр исходником и сбросить старые направляющие?')) return;
+  if (!item.object && !item.surface && state().objects.length && !confirm('Сделать новый кадр исходником и сбросить старые направляющие?')) return;
   busy = true;
   update();
   try {
     if (object) object.applied = true;
-    await replaceSource(item.blob, {preserveObjects: !!item.object});
+    await replaceSource(item.blob, {preserveObjects: !!item.object || !!item.surface});
     project.appliedResult = item.id;
     await flush();
     say(item.object ? 'Объект принят. Можно править следующий.' : 'Результат стал новым исходником.');
@@ -938,14 +1006,20 @@ async function uploadable(blob, image = null, limit = 4096) {
 function overlaps(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
-async function prepare(res, object) {
+async function prepare(res, object, surface) {
   const from = state(), c = from.camera;
   const light = {...from.light, azimuth: from.light.manualSun ? from.light.azimuth : null, elevation: from.light.manualSun ? from.light.elevation : null};
   const locks = {...from.locks};
   const q = {version: 4, operation: 'scene', camera: 'prepared', locks, light, season: from.season, weather: from.weather};
   const payload = {quantity: 1, quality: 'high', outputResolution: res, outputAspect: aspectHint(source), cameraOrbit: {mode: 'photo-studio-r4', studio: q}};
   let base = project.source, region = null;
-  if (object) {
+  if (surface) {
+    const {kind, material, edge, reflection, grain} = surface;
+    Object.assign(q, {operation: 'surface', surface: {kind, material, edge, reflection, grain},
+      locks: {...locks, camera: true, lighting: true, color: true}, season: 'keep', weather: 'keep'});
+    payload.image = await uploadable(base, source);
+    payload.mask = await dataUrl(await surfaceMask(source, surface));
+  } else if (object) {
     region = objectRegion(object, source.width / source.height);
     const r = from.objects.filter(o => o.applied).find(o => overlaps(region, objectRegion(o, source.width / source.height)));
     if (r) throw Error('Маска пересекает принятую правку. Сместите опору или уменьшите область маски.');
@@ -1015,17 +1089,17 @@ async function poll(pending) {
   const ai = await bitmap(raw);
   let image = ai, blob = raw, warning = '', baseImage;
   try {
-    if (pending.region) {
+    if (pending.region || pending.surface) {
       baseImage = await bitmap(pending.base);
       try {
-        blob = await composite(baseImage, ai, pending.region);
+        blob = pending.surface ? await compositeSurface(baseImage, ai, pending.surface) : await composite(baseImage, ai, pending.region);
         image = await bitmap(blob);
       } catch (error) {
         blob = raw;
         warning = error.message;
       }
     }
-    const item = {id, blob, base: pending.base, label: pending.label, object: pending.object, adoptable: !warning, thumb: await thumbnail(image)};
+    const item = {id, blob, base: pending.base, label: pending.label, object: pending.object, surface: !!pending.surface, adoptable: !warning, thumb: await thumbnail(image)};
     await showResult(item);
     addHistory(item);
     showHistory();
@@ -1042,18 +1116,20 @@ async function generate(res) {
   if (busy || navigation || !source || project.pending) return;
   const object = tab === 'objects' ? selectedObject() : null;
   if (tab === 'objects' && (!object || object.applied)) return;
+  const surface = tab === 'surfaces' ? state().surface : null;
+  if (tab === 'surfaces' && !surfaceReady(surface)) return;
   busy = true;
   update();
   renderPanel();
   try {
-    const {payload, base, region} = await prepare(res, object);
+    const {payload, base, region} = await prepare(res, object, surface);
     const status = await request('/api/status');
     if (!status.ready) throw Error('AI на Render не подключён.');
     if (status.dailyRemaining === 0) throw Error('Дневной лимит сервера исчерпан.');
-    const title = object ? ASSETS[object.kind][0] : LIGHT[state().light.preset][0];
+    const title = surface ? SURFACES[surface.kind].label : object ? ASSETS[object.kind][0] : LIGHT[state().light.preset][0];
     if (!confirm(`${res} · ${title}. Отправить один платный запрос Banana? Стоимость зависит от тарифа API Market.`)) return;
     const key = 'studio-r4-' + crypto.randomUUID();
-    const pending = {key, job: null, label: res + ' · ' + title, base, region, object: object?.id || null};
+    const pending = {key, job: null, label: res + ' · ' + title, base, region, object: object?.id || null, surface};
     project.pending = pending;
     try { await flush(); } catch { project.pending = null; throw Error('Освободите память браузера для сохранения номера задания.'); }
     say('Отправляем один запрос…');
@@ -1101,7 +1177,7 @@ async function exportImage() {
     return;
   }
   const c = state().camera;
-  if (view === 'source' || tab === 'objects') {
+  if (view === 'source' || tab === 'objects' || tab === 'surfaces') {
     download(project.source, 'forma-source.' + (project.source.type === 'image/jpeg' ? 'jpg' : project.source.type === 'image/webp' ? 'webp' : 'png'));
   } else if (c.mode === 'cad' && cadScene) {
     const frame = await cadScene.capture(c, source);

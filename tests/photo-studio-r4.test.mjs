@@ -58,3 +58,14 @@ test('Recovering a studio job by submission key never enqueues another generatio
   assert.equal(queue.getByKey(idempotencyKey), null);
   assert.equal(calls, 1);
 });
+
+test('Surface edits explicitly protect opaque islands and keep the source camera', () => {
+  const surface = {kind: 'water', material: 'rain', edge: 'soft', reflection: 62};
+  const q = {...scene, operation: 'surface', surface};
+  const prompt = studioR4Prompt(q, {mask});
+  assert.match(prompt, /Opaque islands inside the mask are protected/);
+  assert.match(prompt, /Reflection strength 62/);
+  assert.match(prompt, /Preserve camera, crop/);
+  assert.throws(() => studioR4Prompt(q, {}), {status: 400});
+  assert.throws(() => studioR4Prompt({...q, surface: {...surface, material: 'granite'}}, {mask}), {status: 400});
+});
