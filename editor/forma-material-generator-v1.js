@@ -19,7 +19,7 @@ export function interpret(prompt,previous={}){
  let family=has(/ков[её]р|ковр|ковролин/)?'carpet':has(/скал|рваный камень|каменная стена/)?'rock':has(/стекл|зеркал/)?'glass':has(/кож[аиуы]|кожан/)?'leather':has(/пластик|акрил|поликарбонат/)?'plastic':has(/краск|окрашенн|эмаль/)?'paint':has(/дерев|дуб|ясен|орех|листвен|кл[её]н|сосн|wood|oak/)?'wood':has(/мрамор|камень|камен|травертин|гранит|сланец|stone/)?'stone':has(/металл|латун|бронз|сталь|мед[ьи]|алюмин|титан|metal/)?'metal':has(/ткан|л[её]н|бархат|велюр|шерст|хлоп|рогож|портьер|штор|тюл|вуал|букле|шелк|текстил|textile/)?'textile':has(/плит|керами|керамогранит|tile/)?'tile':has(/бетон|штукатур|цемент|гипс|plaster|concrete/)?'plaster':previous.family||null;
  if(!family)return null;
  const f=families[family],v={family,color:f.color,grain:55,knots:family==='wood'?16:0,relief:35,variation:35,veins:35,patina:0,seed:Math.floor(Math.random()*2147483646)+1,roughness:f.roughness};
- if(has(/светл|бел[ыёе]|белен|белён|молоч|white/))v.color=family==='wood'?'#d4c5ab':'#e4e1d9';
+ if(has(/светл|бел[ыёеаяо]|белен|белён|молоч|white/))v.color=family==='wood'?'#d4c5ab':'#e4e1d9';
  if(has(/т[её]мн|копч[её]н|ч[её]рн|графит|dark/))v.color=family==='wood'?'#6e5140':'#4c4d4a';
  if(has(/орех/))v.color='#82624b';if(has(/вотан/))v.color='#b79466';if(has(/галифакс/))v.color='#a98963';
  if(has(/латун|золот/))v.color='#b5a06c';if(has(/бронз/))v.color='#94734f';if(has(/мед[ьи]/))v.color='#b57e66';if(has(/сер[ыоеая]|gray|grey/))v.color='#8d8e8d';if(has(/графит|антрацит/))v.color='#303337';else if(has(/черн/))v.color='#242527';
