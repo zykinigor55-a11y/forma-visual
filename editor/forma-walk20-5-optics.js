@@ -28,10 +28,12 @@
   if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
   material.userData.walk16Sun=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|walk2089-sun-'+lens.count;
+  material.customProgramCacheKey=()=>key+'|walk2090-sun-'+lens.count;
   material.onBeforeCompile=(shader,renderer)=>{
    compile.call(material,shader,renderer);
    Object.assign(shader.uniforms,lens.uniforms);
+   shader.uniforms.walk2090WindowScatter??={value:Array(lens.count).fill(0)};
+   shader.uniforms.walk2090ShadowExtent??={value:12};
    shader.vertexShader='varying vec3 walk16SunWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',
     '#include <project_vertex>\nwalk16SunWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
    shader.fragmentShader=`
@@ -40,8 +42,11 @@
     uniform vec4 walk16WindowAxis[${lens.count}];
     uniform vec4 walk16WindowSize[${lens.count}];
     uniform float walk16Sheer;
-    float walk16SunTransmission(){
-     float transmission=0.;
+    uniform float walk2090WindowScatter[${lens.count}];
+    uniform float walk2090ShadowExtent;
+    // Analytic forward-scattering aperture, in world units. No image-space blur.
+    vec3 walk2090SunProfile(){
+     vec3 profile=vec3(0.);
      for(int i=0;i<${lens.count};i++){
       vec4 axis=walk16WindowAxis[i],size=walk16WindowSize[i];
       float denominator=dot(walk16SunDirection.xz,axis.zw);
@@ -50,25 +55,55 @@
       if(t<0.)continue;
       vec3 hit=walk16SunWorld+t*walk16SunDirection;
       float lateral=abs(dot(hit.xz-axis.xy,vec2(axis.w,-axis.z)));
-      float edge=min(size.x-lateral,min(hit.y-size.y,size.z-hit.y));
-      // Solar angular radius (about 0.27 degrees); aperture penumbra grows with travel distance.
-      float feather=clamp(.003+max(0.,t)*.00465,.004,.035);
-      // WALK 20.8.8: transmitted light is spread by voile, not just attenuated.
-      float textile=size.w>=0.?clamp((1.-size.w)*2.5,0.,1.):clamp(walk16Sheer,0.,1.);
-      float broad=clamp(.065+t*.085,.085,.38);
-      float beam=smoothstep(-feather,feather,edge);
-      float spread=smoothstep(-broad,broad,edge);
-      // A narrow transmitted lobe plus a wide forward-scattering lobe.
-      float aperture=mix(beam,mix(beam,spread,.82),textile);
-      float cloth=smoothstep(size.x*.55,size.x*.73,lateral)*walk16Sheer;
-      transmission=max(transmission,aperture*(size.w>=0.?mix(.96,clamp(size.w,0.,1.),.65):mix(.96,.60,cloth)));
+      float eX=size.x-lateral, eY=min(hit.y-size.y,size.z-hit.y);
+      float feather=clamp(.003+t*.00465,.004,.035);
+      float scatter=clamp(walk2090WindowScatter[i],0.,1.);
+      float spread=clamp(.055+t*.145,.08,.62);
+      float beam=smoothstep(-feather,feather,eX)*smoothstep(-feather,feather,eY);
+      float broad=smoothstep(-spread,spread,eX)*smoothstep(-spread,spread,eY);
+      float weight=.94*scatter;
+      float trans=size.w>=0.?mix(.96,clamp(size.w,0.,1.),.55):mix(.96,.72,scatter);
+      float power=mix(beam,broad,weight)*trans;
+      if(power>profile.x)profile=vec3(power,weight,spread);
      }
-     return transmission;
+     return profile;
     }
    `+shader.fragmentShader;
-   const lighting=T.ShaderChunk.lights_fragment_begin.replace(
-    'getDirectionalLightInfo( directionalLight, directLight );',
-    'getDirectionalLightInfo( directionalLight, directLight );\n directLight.color *= walk16SunTransmission();');
+   // Use a world-scale disk kernel only for the sun scattered by textile.
+   // Keep the stock shadow for unfiltered light and preserve local contact occlusion.
+   shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',`
+    #include <shadowmap_pars_fragment>
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    float walk2090SoftShadow(sampler2D tex,vec4 coord,float bias,float intensity,float radius){
+     vec3 p=coord.xyz/coord.w;
+     vec3 dx=dFdx(p),dy=dFdy(p);
+     float det=dx.x*dy.y-dx.y*dy.x;
+     vec2 slope=abs(det)>1e-10?vec2(dx.z*dy.y-dy.z*dx.y,dx.x*dy.z-dy.x*dx.z)/det:vec2(0.);
+     slope=clamp(slope,vec2(-2.),vec2(2.));
+     if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
+     float sum=0.;
+     for(int j=0;j<16;j++){
+      float k=float(j)+.5;
+      float a=k*2.39996323;
+      vec2 off=vec2(cos(a),sin(a))*sqrt(k/16.)*radius;
+      vec2 uv=clamp(p.xy+off,vec2(.001),vec2(.999));
+      sum+=texture2DCompare(tex,uv,p.z+bias+dot(slope,uv-p.xy));
+     }
+     return mix(1.,sum/16.,intensity);
+    }
+    #endif
+   `);
+   const standardShadow='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
+   const lighting=T.ShaderChunk.lights_fragment_begin
+    .replace('DirectionalLight directionalLight;','DirectionalLight directionalLight;\\n vec3 walk2090Profile=walk2090SunProfile();')
+    .replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\\n directLight.color *= walk2090Profile.x;')
+    .replace(standardShadow,`
+     directLight.color *= ( directLight.visible && receiveShadow ) ? mix(
+      getShadow(directionalShadowMap[ i ],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[ i ]),
+      walk2090SoftShadow(directionalShadowMap[ i ],vDirectionalShadowCoord[ i ],directionalLightShadow.shadowBias,directionalLightShadow.shadowIntensity,clamp(walk2090Profile.z/max(1.,walk2090ShadowExtent),.0005,.07)),
+      walk2090Profile.y
+     ) : 1.;
+    `);
    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lighting);
   };
   material.needsUpdate=true;
