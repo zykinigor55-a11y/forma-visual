@@ -1,0 +1,76 @@
+name: Import approved TEAK 01 V9 assets
+on:
+  push:
+    branches: ['feature/outdoor-teak-01-v6']
+    paths: ['.github/workflows/import-teak-v9.yml']
+permissions:
+  contents: write
+concurrency:
+  group: teak-v9-asset-import
+  cancel-in-progress: false
+jobs:
+  verify-and-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Reassemble and validate exact approved asset bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find _teak_transfer -maxdepth 1 -type f -name 'part*' | wc -l)" -eq 78
+          cat _teak_transfer/part* > /tmp/teak-v9.zip
+          echo "d4b0032a5f2dba3982ca83ce21d6fdc5d96401d3d1ee97db01a8a55792fc11a0  /tmp/teak-v9.zip" | sha256sum -c -
+          python - <<'PY'
+          import hashlib, json, pathlib, struct, zipfile
+          root=pathlib.Path('assets/forma-outdoor-teak-01')
+          with zipfile.ZipFile('/tmp/teak-v9.zip') as z:
+              assert z.testzip() is None
+              names=z.namelist()
+              assert len(names)==156 and len(set(names))==156
+              for name in names:
+                  p=pathlib.PurePosixPath(name)
+                  assert not p.is_absolute() and '..' not in p.parts and name.startswith(str(root)+'/')
+                  assert name.endswith(('.glb','.webp','/manifest.json'))
+              z.extractall('.')
+          m=json.loads((root/'manifest.json').read_text())
+          assert len(m['assets'])==31
+          count=0
+          for a in m['assets']:
+              assert len(a['levels'])==4
+              for i,v in enumerate(a['levels']):
+                  assert v['path']==f"models/lod{i}/{a['id']}.glb"
+                  p=root/v['path']; data=p.read_bytes()
+                  assert len(data)==v['bytes'] and hashlib.sha256(data).hexdigest()==v['sha256'], str(p)
+                  magic,version,length=struct.unpack('<4sII',data[:12])
+                  assert magic==b'glTF' and version==2 and length==len(data),str(p)
+                  count+=1
+              card=root/'cards'/f"{a['id']}.webp"
+              d=card.read_bytes(); assert d[:4]==b'RIFF' and d[8:12]==b'WEBP'
+          assert count==124
+          print('Verified all 124 original/LOD GLBs and 31 WebP cards; original archive SHA-256 matches.')
+          PY
+          node --check assets/forma-outdoor-teak-01/outdoor-lod.mjs
+          node --input-type=module --check < forma-outdoor-teak-v6.js
+          python - <<'PY'
+          import re,pathlib,subprocess
+          source=pathlib.Path('forma-landscape-3d.html').read_text()
+          parts=re.findall(r'<script\b[^>]*type=["\']module["\'][^>]*>(.*?)</script>',source,re.S)
+          assert parts
+          for part in parts:
+              if part.strip():
+                  subprocess.run(['node','--input-type=module','--check'],input=part,text=True,check=True)
+          PY
+      - name: Commit validated assets to integration branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'FORMA asset importer'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r _teak_transfer
+          git add assets/forma-outdoor-teak-01
+          git diff --cached --stat
+          git commit -m 'Install approved TEAK 01 V9: 124 exact GLBs and 31 cards'
+          git push origin HEAD:refs/heads/feature/outdoor-teak-01-v6
