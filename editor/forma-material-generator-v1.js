@@ -16,13 +16,27 @@ export const families={
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 export function interpret(prompt,previous={}){
  const p=prompt.toLowerCase().replace(/ё/g,'е'),has=r=>r.test(p);
- let family=has(/ков[её]р|ковр|ковролин/)?'carpet':has(/скал|рваный камень|каменная стена/)?'rock':has(/стекл|зеркал/)?'glass':has(/кож[аиуы]|кожан/)?'leather':has(/пластик|акрил|поликарбонат/)?'plastic':has(/краск|окрашенн|эмаль/)?'paint':has(/дерев|дуб|ясен|орех|листвен|кл[её]н|сосн|wood|oak/)?'wood':has(/мрамор|камень|камен|травертин|гранит|сланец|stone/)?'stone':has(/металл|латун|бронз|сталь|мед[ьи]|алюмин|титан|metal/)?'metal':has(/ткан|л[её]н|бархат|велюр|плюш|микрофибр|замш|шенилл|шерст|хлоп|рогож|портьер|штор|тюл|вуал|букле|шелк|текстил|textile/)?'textile':has(/плит|керами|керамогранит|tile/)?'tile':has(/бетон|штукатур|цемент|гипс|plaster|concrete/)?'plaster':previous.family||null;
+ const rules=[
+ ['carpet',/ковер|ковр|ковролин|циновк|шегги|carpet|rug/],
+ ['rock',/скал|рваный камень|каменная стена|rock/],
+ ['glass',/стекл|зеркал|триплекс|витраж|glass|mirror/],
+ ['leather',/кож[аиуы]|кожан|экокож|дерматин|нубук|leather/],
+ ['textile',/ткан|лен|льня|бархат|велюр|плюш|микрофибр|замш|шенилл|шенил|шерст|хлоп|рогож|портьер|штор|тюл|вуал|букле|шелк|атлас|гобелен|жаккард|флок|фетр|войлок|вискоз|полиэстер|текстил|канвас|деним|парусин|textile|fabric|velvet|linen|plush/],
+ ['tile',/плит|керами|керамогранит|кафел|мозаик|терраццо|глазур|фарфор|фаянс|кирпич|клинкер|tile|ceramic|brick/],
+ ['stone',/мрамор|камень|камен|травертин|гранит|сланец|оникс|кварц|базальт|песчаник|известняк|агат|доломит|малахит|лабрадорит|кориан|stone|marble|granite/],
+ ['wood',/дерев|дуб|ясен|орех|листвен|клен|сосн|берез|бук(?:ов|\s|$)|тик|венге|палисандр|кедр|ольх|махагон|шпон|ламинат|паркет|фанер|мдф|дсп|пробк|бамбук|ротанг|wood|oak|walnut/],
+ ['metal',/металл|латун|бронз|сталь|мед[ьи]|алюмин|титан|хром|никел|желез|чугун|цинк|серебр|золот|нержав|metal|steel|brass|chrome/],
+ ['plastic',/пластик|акрил|поликарбонат|силикон|резин|каучук|пвх|полимер|линолеум|винил|эпоксид|смол|бакелит|тефлон|полипропилен|plastic|rubber/],
+ ['plaster',/бетон|штукатур|цемент|гипс|микроцемент|известков|шпаклев|шпатлев|plaster|concrete/],
+ ['paint',/краск|окрашенн|эмаль|paint/]
+ ];
+ const family=rules.find(([k,re])=>has(re))?.[0]||null;
  if(!family)return null;
  const f=families[family],v={family,color:f.color,grain:55,knots:family==='wood'?16:0,relief:35,variation:35,veins:35,patina:0,seed:Math.floor(Math.random()*2147483646)+1,roughness:f.roughness};
  if(has(/светл|бел[ыёеаяо]|белен|белён|молоч|white/))v.color=family==='wood'?'#d4c5ab':'#e4e1d9';
  if(has(/т[её]мн|копч[её]н|ч[её]рн|графит|dark/))v.color=family==='wood'?'#6e5140':'#4c4d4a';
  if(has(/орех/))v.color='#82624b';if(has(/вотан/))v.color='#b79466';if(has(/галифакс/))v.color='#a98963';
- if(has(/латун|золот/))v.color='#b5a06c';if(has(/бронз/))v.color='#94734f';if(has(/мед[ьи]/))v.color='#b57e66';if(has(/сер[ыоеая]|gray|grey/))v.color='#8d8e8d';if(has(/графит|антрацит/))v.color='#303337';else if(has(/черн/))v.color='#242527';
+ if(has(/латун|золот/))v.color='#b5a06c';if(has(/бронз/))v.color='#94734f';if(has(/мед[ьи]/))v.color='#b57e66';if(has(/сер[ыоеая]|gray|grey/))v.color='#8d8e8d';if(has(/беж|песочн/))v.color='#bfb19b';if(has(/олив/))v.color='#69705a';if(has(/син[ийеюя]|индиго/))v.color='#405779';if(has(/бордо|бордов/))v.color='#713c42';if(has(/графит|антрацит/))v.color='#303337';else if(has(/черн/))v.color='#242527';
  const hex=p.match(/#[0-9a-f]{6}\b/i);if(hex)v.color=hex[0];
  if(has(/без суч|минимум суч|минимальн.*суч|мало суч/))v.knots=0;else if(has(/много суч|сучковат/))v.knots=72;
  if(has(/мелк|тонк|деликат/))v.grain=78;if(has(/крупн|груб/))v.grain=25;
@@ -31,7 +45,7 @@ export function interpret(prompt,previous={}){
  if(has(/патин|окисл|состар/))v.patina=55;if(has(/без прожил/))v.veins=0;else if(has(/прожил/))v.veins=75;
  if(has(/однород|спокой|нейтрал/))v.variation=15;else if(has(/неоднород|пестр|пёстр/))v.variation=65;
  if(family==='textile'){
-  v.weave=has(/рогож/)?'basket':has(/плюш|шенилл/)?'plush':has(/бархат|велюр|замш/)?'velvet':has(/тюл|вуал/)?'sheer':has(/букле/)?'boucle':'linen';
+  v.weave=has(/рогож|гобелен|жаккард/)?'basket':has(/плюш|шенилл/)?'plush':has(/бархат|велюр|замш/)?'velvet':has(/тюл|вуал/)?'sheer':has(/букле/)?'boucle':'linen';
   v.grain=v.weave==='basket'?38:v.weave==='sheer'?80:v.grain;
   v.relief=v.weave==='basket'?68:v.weave==='plush'?68:v.weave==='velvet'?22:v.weave==='sheer'?22:45;
   v.roughness=has(/глянц|шелк/)? .45:.88;
