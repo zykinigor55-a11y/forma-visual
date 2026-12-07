@@ -66,6 +66,12 @@ def main():
     assert data["format"]=="forma-cycles-scene-v1"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.samples=a.samples;sc.cycles.max_bounces=8;sc.cycles.diffuse_bounces=8
+    # Ubuntu's Blender package has no OpenImageDenoise device. Do not abort the bake implicitly.
+    sc.cycles.use_denoising=False
+    for layer in sc.view_layers:
+        layer.cycles.use_denoising=False
+    sc.cycles.device="CPU"
+    print("FORMA device",sc.cycles.device,"denoise",sc.cycles.use_denoising,flush=True)
     if a.gpu:
         prefs=bpy.context.preferences.addons["cycles"].preferences
         for backend in ("OPTIX","CUDA","HIP","METAL","ONEAPI"):
@@ -117,9 +123,12 @@ def main():
         sky=bake(o,w,h,"sky")
         bg.inputs["Strength"].default_value=0;sd.energy=1
         sun=bake(o,w,h,"sun")
+        print("FORMA irradiance",c["side"],"sky max",float(sky.max()),"sun max",float(sun.max()),flush=True)
         # Diffuse pass is color-free, stored in the same irradiance convention as the browser shader.
         values=np.stack([sky*math.pi,np.ones_like(sky),sun*math.pi],axis=1)
         maps.append(dict(key=c["key"],side=c["side"],rect=c["rect"],width=w,height=h,covered=w*h,data=values.reshape(-1).tolist()))
+    if not any(any(v>0 for v in m["data"][::3]) for m in maps):
+        raise RuntimeError("All sky irradiance maps are black; refusing publication")
     out=dict(format="forma-cycles-maps-v1",signature=data["signature"],samples=a.samples,ppm=a.ppm,bounces=8,maps=maps)
     with open(a.output,"w",encoding="utf-8") as f:json.dump(out,f,separators=(",",":"),allow_nan=False)
     print("FORMA CYCLES DONE",len(maps),flush=True)
