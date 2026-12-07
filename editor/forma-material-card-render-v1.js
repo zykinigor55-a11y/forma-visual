@@ -19,7 +19,7 @@ async function init(){
 function disposeEngine(){if(!engine)return;engine.env.dispose();engine.glassEnv.dispose();engine.renderer.dispose();engine.renderer.forceContextLoss();engine=null}
 function texture(T,src,key){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=key==='map'?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=src})}
 async function draw(id){
- const {T,renderer,env,glassEnv,RoundedBoxGeometry}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло',metal=d.category==='Металл';
+ const {T,renderer,env,glassEnv,RoundedBoxGeometry}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло',metal=d.category==='Металл',cloth=d.category==='Ткань',leather=d.category==='Кожа';
  const scene=new T.Scene();scene.background=new T.Color('#e4e1da');scene.environment=env.texture;scene.environmentIntensity=1.1;
  const camera=new T.PerspectiveCamera(32,1.5,.1,35);camera.position.set(2.45,1.83,4.55);camera.lookAt(0,.69,0);
  const resources=new Set();
@@ -33,7 +33,7 @@ async function draw(id){
  const m=new T.MeshPhysicalMaterial({color:d.color,roughness:d.roughness,metalness:d.metalness||0,ior:d.ior||1.52,transmission:d.transmission||0,thickness:d.thickness||0,clearcoat:d.clearcoat||0,clearcoatRoughness:d.clearcoatRoughness||.3,anisotropy:d.anisotropy||0,specularIntensity:d.specularIntensity??1,dithering:true});resources.add(m);
  try{
  for(const k of ['map','normalMap','roughnessMap','bumpMap','aoMap','specularIntensityMap','metalnessMap'])if(d.maps?.[k]&&k in m){const t=await texture(T,d.maps[k],k);m[k]=t;resources.add(t)}
- m.normalScale.setScalar(d.normal??.8);m.bumpScale=(d.bump??0)/1000;
+ m.sheen=d.sheen||0;m.sheenColor.set(d.color);m.sheenRoughness=.92;m.normalScale.setScalar(d.normal??.8);m.bumpScale=(d.bump??0)/1000;
  if(glass){
  // Macro architectural glass sample, without distracting miniature props.
  scene.background.set('#262c30');scene.environment=glassEnv.texture;scene.environmentIntensity=1.0;
@@ -49,6 +49,19 @@ async function draw(id){
  const edge=new T.MeshPhysicalMaterial({color:optics.edge,roughness:.11,ior:1.52,transmission:optics.edgePass*.66,thickness:Math.max(.025,thick*3),attenuationColor:optics.absorption,attenuationDistance:optics.distance,metalness:0,envMapIntensity:1});resources.add(edge);
  const sample=add(new T.BoxGeometry(1.65,1.36,displayThickness),m,0,.76,.10);
  sample.material=[edge,edge,edge,edge,m,m];sample.rotation.y=-.26;sample.rotation.z=-.075;sample.castShadow=false;sample.receiveShadow=false;
+ }else if(cloth||leather){
+ scene.background.set('#777974');floor.material.color.set('#777974');scene.environmentIntensity=.68;
+ camera.position.set(.58,1.31,2.48);camera.fov=34;camera.lookAt(0,.78,0);camera.updateProjectionMatrix();
+ renderer.toneMappingExposure=.87;hemi.intensity=.42;light.color.set('#fffaf4');light.position.set(-2.6,3.1,1.8);light.intensity=1.7;fill.intensity=.35;
+ if(cloth){
+ const pass=d.fabricPass||0;m.side=T.DoubleSide;m.opacity=1-.78*pass;m.transparent=pass>.02;m.depthWrite=!m.transparent;
+ if(pass>.1){const wall=add(new T.PlaneGeometry(6,4),matte('#a1a7a1'),0,1.5,-.65);wall.castShadow=false;for(let i=0;i<5;i++){const stripe=add(new T.BoxGeometry(.10,1.8,.02),matte('#4b5653'),-.85+i*.42,.90,-.58);stripe.castShadow=false}}
+ const geo=new T.PlaneGeometry(1.86,1.43,96,72),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.095*Math.sin(x*11.3)+.035*Math.sin(x*22.6+y*1.3)+.07*(x*x));p.setY(i,y-.025*Math.cos(x*8)*(y+.7)/1.4)}geo.computeVertexNormals();geo.setAttribute('uv1',geo.attributes.uv.clone());
+ const sample=add(geo,m,0,.8,.12);sample.rotation.y=-.10;sample.rotation.z=-.045;sample.castShadow=pass<.2;
+ }else{
+ const geo=new T.PlaneGeometry(1.87,1.40,80,60),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.17*(1-Math.min(1,(x/.96)**2))+.055*Math.sin(y*7+x*2))}geo.computeVertexNormals();geo.setAttribute('uv1',geo.attributes.uv.clone());m.side=T.DoubleSide;
+ const sample=add(geo,m,0,.79,.07);sample.rotation.y=-.12;sample.rotation.z=-.045;
+ }
  }else if(metal){
  // Large curved metallic coupon: highlight rolls over a bevel into the face.
  scene.background.set('#34393e');floor.material.color.set('#383d42');scene.environment=glassEnv.texture;scene.environmentIntensity=1.12;
