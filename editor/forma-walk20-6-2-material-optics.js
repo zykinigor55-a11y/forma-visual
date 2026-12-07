@@ -83,8 +83,8 @@
      vec3 clothNormal=inverseTransformDirection(normal,viewMatrix);
      float foldFace=.28+.72*sqrt(abs(dot(clothNormal,openingDirection)));
      float sunFace=max(0.,dot(openingDirection,textileSun.xyz));
-     float scatter=coverage*foldFace*(textileSky+textileSun.w*sunFace*.10);
-     totalEmissiveRadiance+=diffuseColor.rgb*scatter*${sheer?'1.0':'.19'};
+     float scatter=coverage*foldFace*(abs(textileSky)+textileSun.w*sunFace*.10);
+     totalEmissiveRadiance+=diffuseColor.rgb*scatter*${sheer?'1.0':'.19'}*(textileSky<0.?vec3(.61,.80,1.):vec3(1.));
      ${sheer?`float face=abs(dot(normal,normalize(vViewPosition)));
      diffuseColor.a*=mix(1.20,.88,sqrt(face));`:''}
     `);
@@ -93,7 +93,7 @@
   textile(root.userData.fabric,false);
   textile(root.userData.voile,true);
   return {update(power,cloudy,night,solar,intensity){
-   sky.value=night?0:power*(cloudy?.94:1.36);
+   sky.value=night?-power*.10:power*(cloudy?.94:1.36);
    sun.value.set(...solar,intensity);
   }};
  }
