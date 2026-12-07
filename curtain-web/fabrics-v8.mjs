@@ -6,7 +6,7 @@ const details={
  linen:{warp:46,weft:38,kind:'plain',width:.40,slub:.24,fuzz:.09,relief:.22,variation:.085},
  softLinen:{warp:56,weft:48,kind:'plain',width:.43,slub:.14,fuzz:.15,relief:.15,variation:.055},
  cotton:{warp:72,weft:68,kind:'twill',width:.43,slub:.04,fuzz:.055,relief:.11,variation:.038},
- wool:{warp:34,weft:30,kind:'twill',width:.48,slub:.20,fuzz:.37,relief:.18,variation:.08},
+ wool:{warp:36,weft:32,kind:'twill',width:.48,slub:.20,fuzz:.37,relief:.18,variation:.08},
  velvet:{warp:96,weft:86,kind:'pile',width:.47,slub:.04,fuzz:.80,relief:.055,variation:.045},
  silk:{warp:100,weft:90,kind:'satin',width:.45,slub:.035,fuzz:.015,relief:.045,variation:.032},
  blackout:{warp:68,weft:64,kind:'plain',width:.49,slub:.035,fuzz:.035,relief:.075,variation:.028},
@@ -14,7 +14,7 @@ const details={
  denseVoile:{warp:78,weft:72,kind:'plain',width:.35,slub:.055,fuzz:.04,relief:.13,variation:.04},
  mesh:{warp:36,weft:32,kind:'mesh',width:.14,slub:.04,fuzz:.015,relief:.15,variation:.035}
 };
-export const FABRICS=Object.freeze(Object.fromEntries(Object.entries(OLD).map(([id,f])=>[id,Object.freeze({...f,...details[id],tileMeters:.05})])));
+export const FABRICS=Object.freeze(Object.fromEntries(Object.entries(OLD).map(([id,f])=>[id,Object.freeze({...f,...details[id],normalStrength:id==='velvet'?.38:id==='silk'?.48:.72,tileMeters:.05})])));
 const mod=(x,n)=>((x%n)+n)%n,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 function hash(x,y,seed){let h=Math.imul(x+seed*13,374761393)^Math.imul(y+seed*7,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
@@ -43,8 +43,8 @@ export function sampleFabric(id,u,v){
  // Interlacing remains periodic even at the last/first strand.
  // Plain weave alternates over/under; twill and satin use periodic cell phase.
  let over;
- if(f.kind==='twill')over=mod(Math.floor(wx*4/f.warp)*0+wx+wy,2)===0?.73:.27;
- else if(f.kind==='satin')over=.72+.22*Math.cos(2*Math.PI*(2*wx/f.warp+4*wy/f.weft));
+ if(f.kind==='twill')over=mod(wx+wy,4)<2?.85:.15;
+ else if(f.kind==='satin')over=mod(wx+2*wy,5)<4?.91:.09;
  else over=(wx+wy)%2===0?.86:.14;
  const crossing=coverW*coverF;
  const warpH=cylW*(1-.48*crossing*(1-over));
