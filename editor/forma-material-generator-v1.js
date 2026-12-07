@@ -84,7 +84,7 @@ export function generate(cfg,size=512){
   }else if(cfg.family==='stone'){
    const kind=cfg.stoneType||'marble';
    if(kind==='travertine'){
-    const layer=Math.sin(TAU*(v*7+noise(u,v,3,9,s+8)*.6)), pores=noise(u,v,Math.round(45+g*60),Math.round(80+g*85),s+23), pit=Math.pow(1-pores,7);
+    const layer=.65*Math.sin(TAU*(v*7+noise(u,v,3,9,s+8)*.6))+.35*Math.sin(TAU*(v*23+noise(u,v,5,11,s+29)*.45)), pores=noise(u,v,Math.round(45+g*60),Math.round(80+g*85),s+23), poreMask=noise(u,v,12,33,s+97), pit=Math.pow(clamp((.58-pores)*2.7),2.2)*(.4+.6*poreMask);
     h=.52+layer*.045+(fine-.5)*.075-pit*.65;t=layer*.085+(low-.5)*.19-pit*.38;q+=pit*.28;oc=1-pit*.64;
    }else if(kind==='granite'){
     const a=noise(u,v,Math.round(35+g*100),Math.round(35+g*100),s+24),b=noise(u,v,Math.round(55+g*100),Math.round(55+g*100),s+54);
@@ -95,7 +95,7 @@ export function generate(cfg,size=512){
    }else if(kind==='limestone'){
     const pit=Math.pow(1-fine,5);h=.5+(low-.5)*.12+(fine-.5)*.18-pit*.36;t=(low-.5)*.17+(fine-.5)*.08-pit*.16;q+=pit*.2;oc=1-pit*.38;
    }else{
-    const warp=noise(u,v,4,5,s+8)*1.05+noise(u,v,11,13,s+13)*.28, phase=TAU*(u*2+v*1+warp),z=Math.abs(Math.sin(phase)),z2=Math.abs(Math.sin(phase*2+noise(u,v,9,9,s+91)*.9)), vein=(Math.exp(-z*20)*.85+Math.exp(-z2*34)*.15)*ve,cloud=Math.exp(-z*3)*ve;
+    const warp=noise(u,v,3,4,s+8)*.85+noise(u,v,7,9,s+13)*.28+noise(u,v,17,19,s+99)*.065, phase=TAU*(u+v*2+warp),z=Math.abs(Math.sin(phase)),branch=Math.abs(Math.sin(phase*2+noise(u,v,5,7,s+91)*2.2)), mask=.25+.75*noise(u,v,4,6,s+31),vein=(Math.exp(-z*(18+12*fine))*.83+Math.exp(-branch*55)*.17*mask)*ve,cloud=Math.exp(-z*3.5)*ve;
     h=.5+(low-.5)*.045+(fine-.5)*.035-vein*.025;t=(low-.5)*.16+(fine-.5)*.045-vein*.60-cloud*.10;q+=vein*.10;oc=1-vein*.025;
    }
   }else if(cfg.family==='plaster'){
@@ -119,14 +119,14 @@ export function generate(cfg,size=512){
   else{
    const gx=Math.min(u,1-u),gy=Math.min(v,1-v),joint=1-clamp(Math.min(gx,gy)/.013);h=.55-joint*.42+(fine-.5)*.07;t=(low-.5)*.13-joint*.20;q+=joint*.38;oc=1-joint*.3;
   }
-  height[i]=clamp(.5+(h-.5)*r*1.8+micro*.008*r);rough[i]=clamp(.86+(q-cfg.roughness)*.8,.45,1);ao[i]=clamp(1-(1-oc)*r);
+  height[i]=clamp(.5+(h-.5)*r*1.8+micro*.008*r);rough[i]=clamp(.88+(q-cfg.roughness)*1.7,.35,1);ao[i]=clamp(1-(1-oc)*r);
   for(let c=0;c<3;c++)albedo[k+c]=clamp(base[c]*(1+t*(.35+vr*1.4))+micro*2,0,255)*(1-pat*.3)+(c===1?125:75)*pat*.3;
   albedo[k+3]=255;
  }
  const output={map:albedo},at=(x,y)=>height[((y+N)%N)*N+(x+N)%N];
  for(const k of ['normalMap','roughnessMap','bumpMap','heightMap','aoMap']){
   const a=new Uint8ClampedArray(N*N*4);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,j=i*4;if(k==='normalMap'){let dx=(at(x+1,y)-at(x-1,y))*2,dy=(at(x,y+1)-at(x,y-1))*2,n=Math.hypot(dx,dy,1);a[j]=127.5-127.5*dx/n;a[j+1]=127.5+127.5*dy/n;a[j+2]=127.5+127.5/n}else{const v=k==='roughnessMap'?rough[i]:k==='heightMap'?height[i]:k==='bumpMap'?clamp(.5+(height[i]-(at(x-2,y)+at(x+2,y)+at(x,y-2)+at(x,y+2))*.25)*2.2):ao[i];a[j]=a[j+1]=a[j+2]=v*255}a[j+3]=255}output[k]=a;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,j=i*4;if(k==='normalMap'){let strength=2.6*N/512,dx=(at(x+1,y)-at(x-1,y))*strength,dy=(at(x,y+1)-at(x,y-1))*strength,n=Math.hypot(dx,dy,1);a[j]=127.5-127.5*dx/n;a[j+1]=127.5+127.5*dy/n;a[j+2]=127.5+127.5/n}else{const v=k==='roughnessMap'?rough[i]:k==='heightMap'?height[i]:k==='bumpMap'?clamp(.5+(height[i]-.5)*.55+(height[i]-(at(x-2,y)+at(x+2,y)+at(x,y-2)+at(x,y+2))*.25)*1.5):ao[i];a[j]=a[j+1]=a[j+2]=v*255}a[j+3]=255}output[k]=a;
  }
  return output;
 }
