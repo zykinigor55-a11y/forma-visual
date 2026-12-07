@@ -5,16 +5,16 @@ let engine=null,chain=Promise.resolve(),releaseTimer;
 const pause=()=>new Promise(resolve=>setTimeout(resolve,35));
 async function init(){
  if(engine)return engine;
- const [T,{RoomEnvironment}]=await Promise.all([import(base),import(base+'/examples/jsm/environments/RoomEnvironment.js')]);
+ const [T,{RoomEnvironment},{RoundedBoxGeometry}]=await Promise.all([import(base),import(base+'/examples/jsm/environments/RoomEnvironment.js'),import(base+'/examples/jsm/geometries/RoundedBoxGeometry.js')]);
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
  renderer.setSize(480,320,false);renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.transmissionResolutionScale=1;
  const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer),env=pmrem.fromScene(room,.045);room.dispose();pmrem.dispose();
- engine={T,renderer,env};return engine;
+ engine={T,renderer,env,RoundedBoxGeometry};return engine;
 }
 function disposeEngine(){if(!engine)return;engine.env.dispose();engine.renderer.dispose();engine.renderer.forceContextLoss();engine=null}
 function texture(T,src,key){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=key==='map'?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=src})}
 async function draw(id){
- const {T,renderer,env}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло';
+ const {T,renderer,env,RoundedBoxGeometry}=await init(),d=await window.FormaMaterialPresets.record(id),glass=d.category==='Стекло',metal=d.category==='Металл';
  const scene=new T.Scene();scene.background=new T.Color('#e4e1da');scene.environment=env.texture;scene.environmentIntensity=1.1;
  const camera=new T.PerspectiveCamera(32,1.5,.1,35);camera.position.set(2.45,1.83,4.55);camera.lookAt(0,.69,0);
  const resources=new Set();
@@ -40,6 +40,9 @@ async function draw(id){
  const edge=new T.MeshPhysicalMaterial({color:optics.edge,roughness:.075,ior:1.52,transmission:optics.edgePass,thickness:Math.max(.018,d.thickness||.008)*2,attenuationColor:optics.absorption,attenuationDistance:optics.distance,metalness:0,envMapIntensity:1.1});resources.add(edge);
  const sample=add(new T.BoxGeometry(1.55,1.12,Math.max(.006,d.thickness||.008)),m,0,.67,.18);
  sample.material=[edge,edge,edge,edge,m,m];sample.rotation.y=-.13;sample.castShadow=false;sample.receiveShadow=false;
+ }else if(metal){
+ const sample=add(new RoundedBoxGeometry(1.48,.96,.16,5,.075),m,-.15,.62,.05);sample.rotation.y=-.16;sample.rotation.x=-.10;
+ const knob=add(new T.SphereGeometry(.27,40,24),m,.58,.37,.38);
  }else{
  const sample=add(new T.BoxGeometry(1.65,1.02,.065,1,1,1),m,0,.65,.04);
  sample.rotation.y=-.10;sample.rotation.x=-.10;
