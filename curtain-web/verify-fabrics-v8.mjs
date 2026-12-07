@@ -1,4 +1,5 @@
 import {FABRICS,sampleFabric,generateFabricData} from './fabrics-v8.mjs';
+import {buildTextileBlock} from './banana-textiles-v8.mjs';
 import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import crypto from 'node:crypto';
 const root=process.argv[2]||'/tmp/forma-fabric-v8';fs.mkdirSync(root,{recursive:true});
 const assert=(v,m)=>{if(!v)throw Error(m)};
@@ -23,6 +24,14 @@ for(const id of Object.keys(FABRICS)){
   assert(edgeMean<=Math.max(4,interiorMean*3.5),id+' suspicious edge '+key);
   png(path.join(dir,key+'.png'),d,n);
  }
+ // Material-only opaque swatch for the image editor; alpha stays separate in PBR maps.
+ const rgb=FABRICS[id].color.slice(1).match(/../g).map(v=>parseInt(v,16));
+ const swatch=new Uint8Array(p.color.length);
+ for(let k=0;k<swatch.length;k+=4){
+   for(let j=0;j<3;j++)swatch[k+j]=Math.round(rgb[j]*p.color[k+j]/255);
+   swatch[k+3]=255;
+ }
+ png(path.join(dir,'banana-swatch.png'),swatch,n);
  const digest=crypto.createHash('sha256').update(p.normal).digest('hex');assert(!seen.has(digest),id+' repeated normal');seen.add(digest);
  report[id]={size:n,tileMeters:p.tileMeters,meanOpacity:p.meanOpacity,maxPeriodError,seam,normalSHA256:digest};
  console.log(id,JSON.stringify({meanOpacity:p.meanOpacity,maxPeriodError}));
@@ -30,4 +39,13 @@ for(const id of Object.keys(FABRICS)){
 assert(report.denseVoile.meanOpacity>report.voile.meanOpacity&&report.voile.meanOpacity>report.mesh.meanOpacity,'Incorrect sheer density ordering');
 fs.writeFileSync(path.join(root,'proof.json'),JSON.stringify(report,null,2));
 fs.writeFileSync(path.join(root,'README.txt'),'10 periodic fabric sets, each 1024 x 1024, 50 mm square repeat. color.png is neutral sRGB albedo with opacity in alpha; multiply by profile color. normal, roughness, height, opacity are non-color data. Standard PNG orientation. Procedural maps, not scanned textiles. Height normalized; use material-specific relief in millimeters. No baked lighting. For Blender use Repeat image extension and UV scale 20 repeats/m. For WebGL use RepeatWrapping and mipmaps. Actual visual quality still requires viewing.');
-console.log('VERIFIED',Object.keys(report).length,'fabric sets');
+const promptLibrary={};
+for(const id of Object.keys(FABRICS)){
+ const params=FABRICS[id].sheer?{system:'sheer',sheerFabric:id}:{system:'both',drapeFabric:id,sheerFabric:'voile'};
+ promptLibrary[id]=buildTextileBlock(params);
+ assert(promptLibrary[id].prompt.includes('preserve'),'missing geometry guard');
+}
+fs.writeFileSync(path.join(root,'banana-prompts.json'),JSON.stringify(promptLibrary,null,2));
+for(const file of ['fabrics-v7.mjs','fabrics-v8.mjs','banana-textiles-v8.mjs','forma-curtains-v8.mjs'])
+ fs.copyFileSync(new URL('./'+file,import.meta.url),path.join(root,file));
+console.log('VERIFIED',Object.keys(report).length,'fabric sets and prompt blocks');
