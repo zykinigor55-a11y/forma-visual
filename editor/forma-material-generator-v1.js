@@ -16,7 +16,7 @@ export const families={
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 export function interpret(prompt,previous={}){
  const p=prompt.toLowerCase().replace(/ё/g,'е'),has=r=>r.test(p);
- let family=has(/ков[её]р|ковр|ковролин/)?'carpet':has(/скал|рваный камень|каменная стена/)?'rock':has(/стекл|зеркал/)?'glass':has(/кож[аиуы]|кожан/)?'leather':has(/пластик|акрил|поликарбонат/)?'plastic':has(/краск|окрашенн|эмаль/)?'paint':has(/дерев|дуб|ясен|орех|листвен|кл[её]н|сосн|wood|oak/)?'wood':has(/мрамор|камень|камен|травертин|гранит|сланец|stone/)?'stone':has(/металл|латун|бронз|сталь|мед[ьи]|алюмин|титан|metal/)?'metal':has(/ткан|л[её]н|бархат|велюр|шерст|хлоп|рогож|портьер|штор|тюл|вуал|букле|шелк|текстил|textile/)?'textile':has(/плит|керами|керамогранит|tile/)?'tile':has(/бетон|штукатур|цемент|гипс|plaster|concrete/)?'plaster':previous.family||null;
+ let family=has(/ков[её]р|ковр|ковролин/)?'carpet':has(/скал|рваный камень|каменная стена/)?'rock':has(/стекл|зеркал/)?'glass':has(/кож[аиуы]|кожан/)?'leather':has(/пластик|акрил|поликарбонат/)?'plastic':has(/краск|окрашенн|эмаль/)?'paint':has(/дерев|дуб|ясен|орех|листвен|кл[её]н|сосн|wood|oak/)?'wood':has(/мрамор|камень|камен|травертин|гранит|сланец|stone/)?'stone':has(/металл|латун|бронз|сталь|мед[ьи]|алюмин|титан|metal/)?'metal':has(/ткан|л[её]н|бархат|велюр|плюш|микрофибр|замш|шенилл|шерст|хлоп|рогож|портьер|штор|тюл|вуал|букле|шелк|текстил|textile/)?'textile':has(/плит|керами|керамогранит|tile/)?'tile':has(/бетон|штукатур|цемент|гипс|plaster|concrete/)?'plaster':previous.family||null;
  if(!family)return null;
  const f=families[family],v={family,color:f.color,grain:55,knots:family==='wood'?16:0,relief:35,variation:35,veins:35,patina:0,seed:Math.floor(Math.random()*2147483646)+1,roughness:f.roughness};
  if(has(/светл|бел[ыёеаяо]|белен|белён|молоч|white/))v.color=family==='wood'?'#d4c5ab':'#e4e1d9';
@@ -31,9 +31,9 @@ export function interpret(prompt,previous={}){
  if(has(/патин|окисл|состар/))v.patina=55;if(has(/без прожил/))v.veins=0;else if(has(/прожил/))v.veins=75;
  if(has(/однород|спокой|нейтрал/))v.variation=15;else if(has(/неоднород|пестр|пёстр/))v.variation=65;
  if(family==='textile'){
-  v.weave=has(/рогож/)?'basket':has(/бархат|велюр/)?'velvet':has(/тюл|вуал/)?'sheer':has(/букле/)?'boucle':'linen';
+  v.weave=has(/рогож/)?'basket':has(/плюш|шенилл/)?'plush':has(/бархат|велюр|замш/)?'velvet':has(/тюл|вуал/)?'sheer':has(/букле/)?'boucle':'linen';
   v.grain=v.weave==='basket'?38:v.weave==='sheer'?80:v.grain;
-  v.relief=v.weave==='basket'?68:v.weave==='velvet'?22:v.weave==='sheer'?22:45;
+  v.relief=v.weave==='basket'?68:v.weave==='plush'?68:v.weave==='velvet'?22:v.weave==='sheer'?22:45;
   v.roughness=has(/глянц|шелк/)? .45:.88;
   v.fabricPass=v.weave==='sheer'?.68:has(/портьер|штор/)? .12:.03;
  }else if(family==='glass'){v.relief=has(/рифлен|рифл/)?70:0;v.roughness=has(/матов|мороз/)? .48:.06;v.glassPass=has(/зеркал/)?0:1}
@@ -64,11 +64,12 @@ export function generate(cfg,size=512){
   }else if(cfg.family==='metal'){
    const brush=noise(u,v,3,Math.round(65+g*160),s+11);pat=Math.max(0,(low-.35)*pt*1.8);h=.5+(brush-.5)*.12;t=(brush-.5)*.10+(low-.5)*.06-pat*.24;q+=pat*.38+(brush-.5)*.12;
    }else if(cfg.family==='textile'||cfg.family==='carpet'){
-   const basket=cfg.weave==='basket',velvet=cfg.weave==='velvet',n=2*Math.round((basket?18+g*42:34+g*84)/2),ux=u*n,vy=v*n;
+   const basket=cfg.weave==='basket',plush=cfg.weave==='plush',velvet=cfg.weave==='velvet',n=2*Math.round((basket?18+g*42:34+g*84)/2),ux=u*n,vy=v*n;
    const px=ux-Math.floor(ux),py=vy-Math.floor(vy),warp=Math.pow(Math.sin(Math.PI*px),.65),weft=Math.pow(Math.sin(Math.PI*py),.65);
    const parity=(Math.floor(ux/(basket?2:1))+Math.floor(vy/(basket?2:1)))%2;
    const yarn=parity?weft*(.76+.24*warp):warp*(.76+.24*weft),gap=Math.min(warp,weft),fiber=noise(u,v,n*3,n*5,s+52);
-   if(velvet){h=.5+(fine-.5)*.11;t=(low-.5)*.12+(fine-.5)*.06;oc=.98}
+   if(plush){const pile=noise(u,v,48,70,s+81),nap=noise(u,v,22,65,s+89);h=.45+(pile-.5)*.25+(fiber-.5)*.16;t=(nap-.5)*.26+(pile-.5)*.10+(fiber-.5)*.10;oc=.9+pile*.1}
+   else if(velvet){h=.5+(fine-.5)*.11;t=(low-.5)*.12+(fine-.5)*.06;oc=.98}
    else if(cfg.family==='carpet'){h=.4+fine*.36+fiber*.14;t=(fine-.5)*.20+(low-.5)*.14;oc=.8+fine*.2}
    else{h=.28+yarn*.48+fiber*.07;t=(yarn-.65)*.36+(fiber-.5)*.14+(low-.5)*.13;oc=.72+gap*.28}
    q+=.015+(fiber-.5)*.08;
@@ -84,9 +85,9 @@ export function generate(cfg,size=512){
   albedo[k+3]=255;
  }
  const output={map:albedo},at=(x,y)=>height[((y+N)%N)*N+(x+N)%N];
- for(const k of ['normalMap','roughnessMap','bumpMap','aoMap']){
+ for(const k of ['normalMap','roughnessMap','bumpMap','heightMap','aoMap']){
   const a=new Uint8ClampedArray(N*N*4);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,j=i*4;if(k==='normalMap'){let dx=(at(x+1,y)-at(x-1,y))*2,dy=(at(x,y+1)-at(x,y-1))*2,n=Math.hypot(dx,dy,1);a[j]=127.5-127.5*dx/n;a[j+1]=127.5+127.5*dy/n;a[j+2]=127.5+127.5/n}else{const v=k==='roughnessMap'?rough[i]:k==='bumpMap'?height[i]:ao[i];a[j]=a[j+1]=a[j+2]=v*255}a[j+3]=255}output[k]=a;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,j=i*4;if(k==='normalMap'){let dx=(at(x+1,y)-at(x-1,y))*2,dy=(at(x,y+1)-at(x,y-1))*2,n=Math.hypot(dx,dy,1);a[j]=127.5-127.5*dx/n;a[j+1]=127.5+127.5*dy/n;a[j+2]=127.5+127.5/n}else{const v=k==='roughnessMap'?rough[i]:k==='heightMap'?height[i]:k==='bumpMap'?clamp(.5+(height[i]-(at(x-2,y)+at(x+2,y)+at(x,y-2)+at(x,y+2))*.25)*2.2):ao[i];a[j]=a[j+1]=a[j+2]=v*255}a[j+3]=255}output[k]=a;
  }
  return output;
 }
