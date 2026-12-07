@@ -28,12 +28,18 @@
   if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
   material.userData.walk16Sun=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|walk2091-sun-'+lens.count;
+  material.customProgramCacheKey=()=>key+'|walk2092-sun-'+lens.count;
   material.onBeforeCompile=(shader,renderer)=>{
    compile.call(material,shader,renderer);
    Object.assign(shader.uniforms,lens.uniforms);
    shader.uniforms.walk2090WindowScatter??={value:Array(lens.count).fill(0)};
    shader.uniforms.walk2090ShadowExtent??={value:12};
+   shader.uniforms.walk2092ObjectDepth??={value:null};
+   shader.uniforms.walk2092ObjectMatrix??={value:new T.Matrix4()};
+   shader.uniforms.walk2092ObjectReady??={value:0};
+   shader.uniforms.walk2092ObjectTexel??={value:1/512};
+   shader.uniforms.walk2092ObjectBias??={value:.0004};
+   shader.uniforms.walk2092ObjectSpan??={value:10};
    shader.uniforms.walk2091RoomBounds??={value:Array.from({length:lens.count},()=>new T.Vector4(-10000,-10000,10000,10000))};
    shader.vertexShader='varying vec3 walk16SunWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',
     '#include <project_vertex>\nwalk16SunWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -46,6 +52,21 @@
     uniform float walk2090WindowScatter[${lens.count}];
     uniform float walk2090ShadowExtent;
     uniform vec4 walk2091RoomBounds[${lens.count}];
+    uniform sampler2D walk2092ObjectDepth;
+    uniform mat4 walk2092ObjectMatrix;
+    uniform float walk2092ObjectReady,walk2092ObjectTexel,walk2092ObjectBias,walk2092ObjectSpan;
+    float walk2092DepthTest(vec2 uv,float z){
+      return step(z-walk2092ObjectBias,texture2D(walk2092ObjectDepth,uv).r);
+    }
+    float walk2092ObjectVisibility(float spread){
+      vec4 h=walk2092ObjectMatrix*vec4(walk16SunWorld,1.);
+      vec3 p=h.xyz/h.w*.5+.5;
+      if(any(lessThan(p,vec3(.0)))||any(greaterThan(p,vec3(1.))))return 1.;
+      // Small spatial penumbra: five taps in an independently cached furniture-only depth map.
+      float r=clamp(spread*.24/max(.1,walk2092ObjectSpan),walk2092ObjectTexel*.75,walk2092ObjectTexel*5.);
+      vec2 d=vec2(r,0.);
+      return .28*walk2092DepthTest(p.xy,p.z)+.18*(walk2092DepthTest(p.xy+d,p.z)+walk2092DepthTest(p.xy-d,p.z)+walk2092DepthTest(p.xy+d.yx,p.z)+walk2092DepthTest(p.xy-d.yx,p.z));
+    }
     // Analytic forward-scattering aperture, in world units. No image-space blur.
     vec3 walk2090SunProfile(){
      vec3 profile=vec3(0.);
@@ -81,8 +102,9 @@
      if(directLight.visible && receiveShadow){
       float walk2090Hard=getShadow(directionalShadowMap[ i ],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[ i ]);
       if(walk2090Profile.y>.001 && walk2090Profile.x>.001){
-       // Analytic broad component is bounded to the receiving room. The narrow component retains real occlusion.
-       walk2090Hard=mix(walk2090Hard,1.,walk2090Profile.y*.83);
+       // Window/frame silhouettes are softened independently from the real furniture occlusion.
+       float objectVisibility=walk2092ObjectReady>.5?walk2092ObjectVisibility(walk2090Profile.z):mix(walk2090Hard,1.,.30);
+       walk2090Hard=mix(walk2090Hard,objectVisibility,walk2090Profile.y*.83);
       }
       directLight.color*=walk2090Hard;
      }
