@@ -1,0 +1,67 @@
+name: FORMA WOOD 01 - Natural Oak
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - 'tools/forma_wood/build_natural_oak.py'
+      - '.github/workflows/forma-wood-natural-oak.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forma-wood-natural-oak
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image processing dependencies
+        run: python -m pip install pillow numpy requests
+      - name: Generate aligned photographic PBR planks
+        run: python tools/forma_wood/build_natural_oak.py
+      - name: Validate files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          p=Path('editor/wood-collection/natural-oak')
+          m=json.loads((p/'manifest.json').read_text())
+          assert len(m['boards'])==30 and len(set(x['id'] for x in m['boards']))==30
+          for label,atlas in m['atlas'].items():
+              for channel,f in atlas['files'].items():
+                  with Image.open(p/f) as im:
+                      assert im.size==(atlas['tile'][0]*4,atlas['tile'][1]*8)
+                      im.verify()
+          for folder in Path('wood-masters/natural-oak').glob('plank-*'):
+              files=list(folder.iterdir())
+              assert len(files)==4
+              for f in files:
+                  with Image.open(f) as im: assert im.size==(4096,512)
+          assert len(list(Path('wood-masters/natural-oak').glob('plank-*')))==30
+          print('Verified 30 boards, 120 master textures, 8 runtime atlases.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-wood-01-natural-oak-masters
+          path: wood-masters/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Commit only optimized collection assets
+        run: |
+          git add editor/wood-collection/natural-oak
+          git config user.name "FORMA Wood CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish FORMA Wood 01 natural oak PBR atlas collection"
+          for attempt in 1 2 3; do
+            git fetch origin gh-pages
+            git rebase origin/gh-pages
+            if git push origin HEAD:gh-pages; then exit 0; fi
+          done
+          exit 1
