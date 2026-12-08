@@ -28,6 +28,7 @@ window.addEventListener('message',async e=>{
  if(e.data.type!=='forma-wall-apply')return;
  const a=(await manifest()).find(v=>v.id===e.data.id),p=e.data.params;
  if(!a||!p||![1,-1].includes(p.side)||!finite(p.width,.099,L+.001)||!finite(p.height,.099,H+.001)||!finite(p.offsetX,0,L)||!finite(p.offsetY,0,H)||p.offsetX+p.width>L+.001||p.offsetY+p.height>H+.001||!finite(p.patternX,.25,2.5)||!finite(p.patternY,.25,2.5)||!finite(p.depth,.1,2.5)||!finite(p.gap,0,.1)||!/^#[0-9a-f]{6}$/i.test(p.tint)||!finite(p.led,0,2)||p.kelvin!==null&&!finite(p.kelvin,2700,6500))throw Error('Проверьте параметры и границы участка.');
+ if(p.ribs&&(![19,22,23,24,25,26,33,34,35].includes(a.id)||!finite(p.ribs.width,.01,.2)||!finite(p.ribs.gap,0,.1)||a.id===26&&p.ribs.gap<.008))throw Error('Проверьте ширину и зазор реек.');
  if(w.tile?.[String(p.side)]||w.tile?.both)throw Error('На этой стороне уже есть плитка. Сначала снимите облицовку в редакторе плитки.');
  checkpoint();w.formaWallPanels??={};w.formaWallPanels[String(p.side)]={id:a.id,params:{...p},title:a.title};refresh();msg('Панели сохранены на стене. Откройте 3D интерьера.');send(e,'forma-wall-result',{message:'Сохранено в проекте · '+a.title+'. Откройте 3D интерьера.'});
  }catch(err){send(e,'forma-wall-result',{message:err.message})}
