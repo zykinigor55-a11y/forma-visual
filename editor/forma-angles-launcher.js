@@ -1,4 +1,4 @@
-const studio = new URL('https://dom-render-nanobanana.onrender.com/forma-photo-studio-r4.html');
+const studio = new URL('https://dom-render-nanobanana.onrender.com/forma-photo-studio-r4.html?v=a462e9e');
 
 export function mountAngles({icon, close}) {
   const dialog = document.createElement('dialog');
@@ -7,7 +7,7 @@ export function mountAngles({icon, close}) {
   dialog.dataset.tool = 'angles';
   dialog.setAttribute('aria-labelledby', 'studioWorkspaceTitle');
   dialog.innerHTML = `<header class="fa-studio-work-head">
-    <div class="fa-studio-work-brand">${icon}<h1 id="studioWorkspaceTitle">Ракурсы</h1></div>
+    <div class="fa-studio-work-brand">${icon}<h1 id="studioWorkspaceTitle">Новый ракурс</h1></div>
     <div class="fa-angles-actions">
       <button type="button" data-angle-source hidden>Кадр проекта</button>
       <button type="button" data-angle-install hidden>На главный экран</button>
@@ -20,7 +20,7 @@ export function mountAngles({icon, close}) {
   embedded.searchParams.set('embedded', '1');
   embedded.searchParams.set('from', 'forma-pages');
   frame.className = 'fa-studio-angle-frame';
-  frame.title = 'Ракурсы · FORMA PHOTO STUDIO';
+  frame.title = 'Новый ракурс · FORMA PHOTO STUDIO';
   frame.allowFullscreen = true;
   frame.src = embedded.href;
 
@@ -60,7 +60,7 @@ export function mountAngles({icon, close}) {
         file
       }, studio.origin);
     } catch {
-      if (!controller.signal.aborted) window.FORMA_ART_BRIDGE?.notify?.('Не удалось открыть кадр проекта. Загрузите фото в «Ракурсах».');
+      if (!controller.signal.aborted) window.FORMA_ART_BRIDGE?.notify?.('Не удалось открыть кадр проекта. Загрузите фото в «Новом ракурсе».');
     } finally {
       project.disabled = false;
     }
