@@ -25,8 +25,15 @@ jobs:
       - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 vtk==9.6.2
       - name: Rebuild approved R6
         run: python scripts/approved-oleandro-r6/build.py
+      - name: Install software OpenGL for catalog rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libosmesa6
       - name: Verify originals, render real GLBs and integrate catalog
-        run: python scripts/approved-oleandro-r6/publish.py
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          VTK_DEFAULT_OPENGL_WINDOW: vtkXOpenGLRenderWindow
+        run: xvfb-run -a -s "-screen 0 1280x1024x24" python -X faulthandler scripts/approved-oleandro-r6/publish.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
