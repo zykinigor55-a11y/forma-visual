@@ -1,0 +1,50 @@
+name: Publish approved OLEANDRO R6
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-approved-oleandro-r6.yml'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: forma-approved-oleandro-r6
+  cancel-in-progress: false
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 vtk==9.6.2
+      - name: Rebuild approved R6
+        run: python scripts/approved-oleandro-r6/build.py
+      - name: Verify originals, render real GLBs and integrate catalog
+        run: python scripts/approved-oleandro-r6/publish.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-oleandro-r6
+          path: |
+            scripts/approved-oleandro-r6/*.glb
+            editor/assets/interior-chairs/oleandro-approved-r6/
+      - name: Save verified assets and cards
+        run: |
+          git config user.name "FORMA asset pipeline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/interior-chairs/oleandro-approved-r6/ editor/forma-interior-lab.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish approved OLEANDRO R6 chair pair with verified GLBs and catalog cards"
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages
+      - name: Request Pages build
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds
