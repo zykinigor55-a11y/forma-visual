@@ -1,5 +1,5 @@
 {
-  "collection": "FORMA FLOOR LIGHTS R5",
+  "collection": "FORMA FLOOR LIGHTS · 10 · R5 + R3",
   "models": [
     {
       "id": "01_gravity_R5",
@@ -50,6 +50,61 @@
       "model": "models/22_lamina_165.glb",
       "preview": "renders/22_lamina_165_off.jpg",
       "previewOn": "renders/22_lamina_165_on.jpg"
+    },
+    {
+      "id": "ic_f1",
+      "name": "IC F1 · латунь",
+      "width": 0.6625,
+      "height": 1.35,
+      "length": 0.4637,
+      "batch": 2,
+      "model": "models/ic_f1.glb",
+      "preview": "renders/ic_f1_off.jpg",
+      "previewOn": "renders/ic_f1_on.jpg"
+    },
+    {
+      "id": "panthella",
+      "name": "Panthella · опал",
+      "width": 0.775,
+      "height": 1.29,
+      "length": 0.6102,
+      "batch": 2,
+      "model": "models/panthella.glb",
+      "preview": "renders/panthella_off.jpg",
+      "previewOn": "renders/panthella_on.jpg"
+    },
+    {
+      "id": "captain_flint",
+      "name": "Captain Flint · латунь / мрамор",
+      "width": 0.697,
+      "height": 1.54,
+      "length": 0.5082,
+      "batch": 2,
+      "model": "models/captain_flint.glb",
+      "preview": "renders/captain_flint_off.jpg",
+      "previewOn": "renders/captain_flint_on.jpg"
+    },
+    {
+      "id": "mite",
+      "name": "Mite · графит / карбон",
+      "width": 0.636,
+      "height": 1.85,
+      "length": 0.4042,
+      "batch": 2,
+      "model": "models/mite.glb",
+      "preview": "renders/mite_off.jpg",
+      "previewOn": "renders/mite_on.jpg"
+    },
+    {
+      "id": "tolomeo_mega",
+      "name": "Tolomeo Mega · алюминий / пергамент",
+      "width": 1.656,
+      "height": 2.0625,
+      "length": 0.5642,
+      "batch": 2,
+      "model": "models/tolomeo_mega.glb",
+      "preview": "renders/tolomeo_mega_off.jpg",
+      "previewOn": "renders/tolomeo_mega_on.jpg"
     }
   ]
 }
