@@ -1,0 +1,54 @@
+[
+  {
+    "key": "textile-cc0-shapespark",
+    "name": "Shapespark · комплект текстиля",
+    "width": 20.0,
+    "height": 3.50162,
+    "length": 20.0,
+    "mount": 0,
+    "type": "textile",
+    "file": "textile-cc0-shapespark.glb",
+    "url": "https://github.com/shapespark/shapespark-assets/tree/main/shapespark-textiles-set",
+    "license": "CC0",
+    "triangles": 17758
+  },
+  {
+    "key": "textile-cc0-cushion",
+    "name": "Grab3D · комплект из трёх подушек",
+    "width": 0.58737,
+    "height": 0.31717,
+    "length": 0.67106,
+    "mount": 0.42,
+    "type": "textile",
+    "file": "textile-cc0-cushion.glb",
+    "url": "https://grab3d.com/models/furniture/cushion/",
+    "license": "CC0",
+    "triangles": 14960
+  },
+  {
+    "key": "textile-cc0-blanket",
+    "name": "Grab3D · пледы и табурет",
+    "width": 1.22248,
+    "height": 0.46225,
+    "length": 0.37728,
+    "mount": 0,
+    "type": "textile",
+    "file": "textile-cc0-blanket.glb",
+    "url": "https://grab3d.com/models/furniture/blanket/",
+    "license": "CC0",
+    "triangles": 14048
+  },
+  {
+    "key": "textile-cc0-throw",
+    "name": "Innerscene · плед",
+    "width": 1.35,
+    "height": 0.1967,
+    "length": 1.75138,
+    "mount": 0.42,
+    "type": "textile",
+    "file": "textile-cc0-throw.glb",
+    "url": "https://www.innerscene.com/tools/library/3d-parts/throw-blanket-original-interior-decor-f452871f",
+    "license": "CC0",
+    "triangles": 5256
+  }
+]
