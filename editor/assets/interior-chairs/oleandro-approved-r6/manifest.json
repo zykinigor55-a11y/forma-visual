@@ -1,0 +1,46 @@
+{
+  "collection": "OLEANDRO",
+  "version": "R6",
+  "approved": true,
+  "units": "m",
+  "axis": "Y-up",
+  "models": [
+    {
+      "id": "oleandro-dining-r6",
+      "name": "OLEANDRO · обеденный",
+      "file": "oleandro_dining_r6.glb",
+      "preview": "oleandro_dining_r6.webp",
+      "dimensions_mm": [
+        580,
+        800,
+        575
+      ],
+      "triangles": 30120,
+      "parts": 15,
+      "geometry_sha256": "aab535859101e0ef94a46c040e3361cb16261e3944d42a422efb3a878ed789f0",
+      "sha256": "c7d2c6356e4cc83f9d8de8aec7364d9d383f60ada7a50f9c72040b34e0e9a374",
+      "seat_height_mm": 485,
+      "rebuilt_sha256": "c7d2c6356e4cc83f9d8de8aec7364d9d383f60ada7a50f9c72040b34e0e9a374",
+      "byte_identical": true
+    },
+    {
+      "id": "oleandro-counter-r6",
+      "name": "OLEANDRO · полубарный",
+      "file": "oleandro_counter_r6.glb",
+      "preview": "oleandro_counter_r6.webp",
+      "dimensions_mm": [
+        580,
+        920,
+        550
+      ],
+      "triangles": 30632,
+      "parts": 19,
+      "geometry_sha256": "26fdae18981d97e7a5c4649c05eb43fa31393d94aebe002ead8850c4ac9be13d",
+      "sha256": "793c1188f325d8211fff5b12fedcffa2f1ccdeb1d69e1a8d0aeff34682bf3462",
+      "seat_height_mm": 665,
+      "rebuilt_sha256": "793c1188f325d8211fff5b12fedcffa2f1ccdeb1d69e1a8d0aeff34682bf3462",
+      "byte_identical": true
+    }
+  ],
+  "verification": "Geometry at 10 micrometer precision and texture pixel hashes verified; reconstruction from photos, not manufacturer CAD"
+}
