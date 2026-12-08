@@ -267,6 +267,20 @@ async function newAngle() {
     update();
   }
 }
+async function quickAngle(direction) {
+  if (!sourceReady() || busy || project.pending) return;
+  if (state().camera.mode === 'crop' || !cameraAvailable(state().camera)) await newAngle();
+  const c = state().camera;
+  if (c.mode === 'crop' || !cameraAvailable(c) || lockFor('camera')) return;
+  const wide = c.mode === 'cad';
+  mutate(s => {
+    Object.assign(s.camera, {yaw: direction === 'left' ? -(wide ? 30 : 12) : direction === 'right' ? (wide ? 30 : 12) : 0,
+      pitch: direction === 'high' ? -(wide ? 15 : 8) : direction === 'low' ? (wide ? 10 : 6) : 0,
+      height: direction === 'high' ? 2.5 : direction === 'low' ? .75 : 1.6});
+    arm = ''; guideOnce = 'aim'; view = 'edit';
+  }, {refresh: true});
+  say(wide ? 'Камера 3D-модели изменена.' : 'Приблизительный ракурс по глубине фото. Проверьте края и перекрытия.');
+}
 function cameraPanel() {
   const c = state().camera, flat = c.mode === 'crop', depth = c.mode === 'depth';
   const fixed = busy || (!flat && lockFor('camera')) || (!flat && !(depth ? depthScene : cadScene));
@@ -277,7 +291,12 @@ function cameraPanel() {
   advanced.open = !flat && !cameraAvailable(c);
   advanced.append(element('summary', 'Расширенные режимы'), chips(...Object.entries({crop: 'Photo Crop', depth: 'Photo Depth', cad: 'CAD Camera'}).map(([key, label]) =>
     action(label, () => void changeCamera(key), {pressed: c.mode === key, disabled: busy}))));
-  const nodes = [chips(primary, action('Кадрировать фото', () => void changeCamera('crop'), {pressed: flat, disabled: busy})), advanced];
+  const nodes = [chips(primary, action('Кадрировать фото', () => void changeCamera('crop'), {pressed: flat, disabled: busy})),
+    heading('Быстрые ракурсы'),
+    chips(...[['left','← Слева'],['right','Справа →'],['high','↑ Выше'],['low','↓ Ниже'],['front','Прямо']].map(([key,label]) =>
+      action(label, () => safely(() => quickAngle(key)), {disabled: busy || !sourceReady() || !!project.pending}))),
+    note('Нажмите на ракурс или выберите точку взгляда. Для фото глубина вычисляется автоматически; скрытые стороны остаются приблизительными.'),
+    advanced];
   if (!flat && cameraAvailable(c)) nodes.push(note(c.mode === 'depth'
     ? 'Перетащите кадр для небольшого обхода. Шахматные участки показывают, где за объектом отсутствуют данные.'
     : 'Перетащите кадр для обхода по 3D-модели.'));
@@ -348,6 +367,10 @@ function lightPanel() {
     presetCards(LIGHT, 'light'),
     note('На фото видна локальная оценка тона. Солнце, тени, окна и фонари пересчитывает Banana при генерации.'),
     checkbox('Задать положение солнца', light.manualSun, value => mutate(s => { s.light.manualSun = value; }, {refresh: true}), noLight),
+    chips(action(arm === 'sun' ? 'Коснитесь кадра для солнца' : '☼ Задать солнце на фото', () => {
+      arm = arm === 'sun' ? '' : 'sun'; switchView('edit'); renderPanel();
+    }, {pressed: arm === 'sun', disabled: noLight || !sourceReady()})),
+    note('Положение на фото задаёт условное направление и высоту солнца. Реальные тени появятся после AI-рендера.'),
     group(
       tune('azimuth', 'Направление солнца', -180, 180, 1, '°', noLight || !light.manualSun),
       tune('elevation', 'Высота солнца', 0, 85, 1, '°', noLight || !light.manualSun),
@@ -375,7 +398,7 @@ function objectsPanel() {
   const catalog = Object.fromEntries(Object.entries(ASSETS).map(([key, item]) => [key, item[1] + ' · ' + item[0]]));
   const actions = {add: 'Добавить', replace: 'Заменить', remove: 'Убрать'};
   const nodes = [
-    note('Сначала утвердите ракурс и свет. Затем разместите объекты и отправляйте их по одному. Каждый AI-кадр — один запрос.'),
+    note('Сначала утвердите ракурс и свет. Затем разместите объекты по одному. Перетаскивайте силуэт целиком; верхняя ручка ↕ меняет размер. Каждый AI-кадр — один запрос.'),
     group(selectField('kind', 'Объект', catalog, draftKind, value => { draftKind = value; }, busy),
       selectField('objectAction', 'Действие', actions, draftAction, value => { draftAction = value; }, busy)),
     chips(action(arm === 'object' ? 'Коснитесь места на фото' : 'Указать опору на фото', () => {
@@ -730,6 +753,7 @@ function draw() {
   if (view === 'edit' && tab === 'objects' && !full) {
     state().objects.forEach((o, i) => {
       if (!o.applied || selected === o.id) objectProxy(ctx, o, box, selected === o.id, i + 1);
+      if (!o.applied && selected === o.id) dot(box.x + o.x * box.w, box.y + (o.y - o.screenHeight) * box.h, '↕', '#ffdb9e');
     });
   }
   ctx.restore();
@@ -790,7 +814,7 @@ function addAt(p) {
   selected = item.id;
   arm = '';
   mutate(s => { s.objects.push(item); }, {refresh: true});
-  say('Перетащите опору или настройте размер и область тени.');
+  say('Перетащите силуэт для перемещения, верхнюю ручку ↕ — для изменения размера.');
 }
 stage.addEventListener('pointerdown', event => {
   if (!source || (event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('label')) return;
@@ -811,11 +835,14 @@ stage.addEventListener('pointerdown', event => {
     if (tab === 'objects' && arm !== 'object') {
       object = [...state().objects].reverse().find(o => {
         const d = Math.hypot((o.x * shape.w + shape.x) - at.x, (o.y * shape.h + shape.y) - at.y);
-        return d <= 24;
+        const r = objectRegion(o, shape.w / shape.h);
+        const p = normalized(event);
+        return d <= 24 || (p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
       });
       if (object) {
         selected = object.id;
-        type = object.applied ? 'pan' : 'object';
+        const topHandle = Math.hypot(at.x - (shape.x + object.x * shape.w), at.y - (shape.y + (object.y - object.screenHeight) * shape.h));
+        type = object.applied ? 'pan' : topHandle <= 20 ? 'objectSize' : 'object';
         renderPanel();
         update();
         scheduleDraw();
@@ -829,6 +856,7 @@ stage.addEventListener('pointerdown', event => {
     }
   }
   drag = {type, at, start: at, object, moved: false, committed: false};
+  if (type === 'object' && object) { const p = normalized(event); drag.offset = {x: object.x - p.x, y: object.y - p.y}; }
   if (type === 'orbit') { drag.yaw = state().camera.yaw; drag.pitch = state().camera.pitch; }
   if (type === 'surface' || type === 'protect') {
     drag.trace = [normalized(event)];
@@ -862,12 +890,14 @@ stage.addEventListener('pointermove', event => {
     const c = state().camera, cap = c.mode === 'depth' ? [20, 12] : [90, 45];
     c.yaw = clamp(Math.round(drag.yaw - (at.x - drag.start.x) * cap[0] * 2 / shape.w), -cap[0], cap[0]);
     c.pitch = clamp(Math.round(drag.pitch + (at.y - drag.start.y) * cap[1] * 2 / shape.h), -cap[1], cap[1]);
-  } else if (drag.type === 'object' || drag.type === 'aim') {
+  } else if (drag.type === 'object' || drag.type === 'objectSize' || drag.type === 'aim') {
     if (!drag.committed) { checkpoint(); drag.committed = true; }
     const p = normalized(event);
     if (drag.type === 'object') {
-      drag.object.x = p.x;
-      drag.object.y = p.y;
+      drag.object.x = clamp(p.x + drag.offset.x, 0, 1);
+      drag.object.y = clamp(p.y + drag.offset.y, 0, 1);
+    } else if (drag.type === 'objectSize') {
+      drag.object.screenHeight = clamp(drag.object.y - p.y, .02, .75);
     } else setAim(p, false);
   } else {
     viewTransform.x += at.x - drag.at.x;
@@ -899,7 +929,13 @@ function finishPointer(event) {
   if (!busy && view === 'edit' && !full && arm) {
     const p = normalized(event);
     if (arm === 'object') addAt(p);
-    else { arm = ''; setAim(p); renderPanel(); }
+    else if (arm === 'sun') {
+      arm = '';
+      if (tab === 'light' && !lockFor('lighting')) {
+        mutate(s => { s.light.manualSun = true; s.light.azimuth = Math.round((p.x - .5) * 180); s.light.elevation = Math.round((1 - p.y) * 85); }, {refresh: true});
+        say('Солнце задано. Направление приблизительное; тени пересчитает AI.');
+      }
+    } else if (arm === 'aim') { arm = ''; setAim(p); renderPanel(); }
     return;
   }
   const now = performance.now();
