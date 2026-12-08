@@ -1,0 +1,99 @@
+name: FORMA Textile CC0 import
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-textile-cc0.yml']
+permissions:
+  contents: write
+concurrency:
+  group: forma-textile-cc0
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Download genuine CC0 GLBs
+        run: |
+          mkdir -p /tmp/forma-textiles
+          curl -fL --retry 2 --max-time 120 'https://media.githubusercontent.com/media/shapespark/shapespark-assets/main/shapespark-textiles-set/shapespark_textiles-set.glb' -o /tmp/forma-textiles/shapespark.glb || rm -f /tmp/forma-textiles/shapespark.glb
+          curl -fL --retry 2 --max-time 90 'https://grab3d.com/dl/cushion/cushion.glb' -o /tmp/forma-textiles/cushion.glb || rm -f /tmp/forma-textiles/cushion.glb
+          curl -fL --retry 2 --max-time 90 'https://grab3d.com/dl/blanket/blanket.glb' -o /tmp/forma-textiles/blanket.glb || rm -f /tmp/forma-textiles/blanket.glb
+          curl -fL --retry 2 --max-time 90 'https://www.innerscene.com/api/library/throw-blanket-original-interior-decor-f452871f/download' -o /tmp/forma-textiles/throw.glb || rm -f /tmp/forma-textiles/throw.glb
+      - name: Verify and measure files
+        run: |
+          python -m pip install --quiet trimesh numpy
+          python - <<'PY'
+          import pathlib, struct, json, shutil, trimesh
+          root=pathlib.Path('editor/assets/interior-approved-v1')
+          root.mkdir(parents=True,exist_ok=True)
+          src=pathlib.Path('/tmp/forma-textiles')
+          sources=[
+              ('shapespark','Shapespark · комплект текстиля','https://github.com/shapespark/shapespark-assets/tree/main/shapespark-textiles-set',0),
+              ('cushion','Grab3D · комплект из трёх подушек','https://grab3d.com/models/furniture/cushion/',0.42),
+              ('blanket','Grab3D · пледы и табурет','https://grab3d.com/models/furniture/blanket/',0),
+              ('throw','Innerscene · плед','https://www.innerscene.com/tools/library/3d-parts/throw-blanket-original-interior-decor-f452871f',0.42),
+          ]
+          entries=[]
+          for stem,name,url,mount in sources:
+              p=src/(stem+'.glb')
+              if not p.exists(): continue
+              try:
+                  data=p.read_bytes()
+                  assert len(data)>20 and struct.unpack_from('<4sII',data)==(b'glTF',2,len(data))
+                  scene=trimesh.load(p,force='scene')
+                  w,h,d=map(float,scene.extents)
+                  assert min(w,h,d)>0.001 and max(w,h,d)<30
+                  tris=sum(len(m.faces) for m in scene.geometry.values())
+                  assert tris>0
+                  key='textile-cc0-'+stem
+                  shutil.copyfile(p,root/(key+'.glb'))
+                  entries.append(dict(key=key,name=name,width=round(w,5),height=round(h,5),length=round(d,5),mount=mount,type='textile',file=key+'.glb',url=url,license='CC0',triangles=tris))
+                  print(name,w,h,d,tris)
+              except Exception as e: print('Skipped invalid',stem,e)
+          if not entries: raise SystemExit('No valid source models were downloaded')
+          (root/'textile-cc0-catalog.json').write_text(json.dumps(entries,ensure_ascii=False,indent=2))
+          html=pathlib.Path('editor/forma-interior-lab.html')
+          s=html.read_text()
+          def patch(a,b):
+              global s
+              if s.count(a)!=1: raise RuntimeError('Expected unique anchor: '+a[:100])
+              s=s.replace(a,b,1)
+          if 'FORMA_TEXTILE_CC0_V1' not in s:
+              patch('<button id="diningCatalog">Обеденные столы</button>','<button id="diningCatalog">Обеденные столы</button><button id="textileCatalog">Декор · Текстиль</button>')
+              patch('<option value="dining">Обеденные столы · 10</option>','<option value="dining">Обеденные столы · 10</option><option value="textile">Декор · Текстиль</option>')
+              patch('const FORMA_ONLINE_SANITARY_V1=new Set(', 'const FORMA_TEXTILE_CC0_V1='+json.dumps(entries,ensure_ascii=False,separators=(',',':'))+';SAN.push(...FORMA_TEXTILE_CC0_V1);\nconst FORMA_ONLINE_SANITARY_V1=new Set(')
+              patch('const formaOnlinePending=new Map();','for(const a of FORMA_TEXTILE_CC0_V1)FORMA_ONLINE_SANITARY_V1.add(a.file);\nconst formaOnlinePending=new Map();')
+              patch("!['dining','mbb','mbb-built','mbb-preset'].includes(a.type)","!['dining','mbb','mbb-built','mbb-preset','textile'].includes(a.type)")
+              patch("f==='dining'?'FORMA · DINING V03':'FORMA · САНТЕХНИКА'","f==='dining'?'FORMA · DINING V03':f==='textile'?'FORMA · ДЕКОР / ТЕКСТИЛЬ':'FORMA · САНТЕХНИКА'")
+              patch("for(let a of visible){let c=document.createElement('article');c.className='sanCard';","if(f==='textile')$('sanStatus').textContent='Оригинальные GLB · CC0 · '+visible.length+' моделей и комплектов';for(let a of visible){let c=document.createElement('article');c.className='sanCard';if(a.type==='textile'){let h=document.createElement('h4');h.textContent=a.name;let p=document.createElement('small');p.textContent='CC0 · '+[a.width,a.length,a.height].map(n=>Math.round(n*1000)).join(' × ')+' мм';let l=document.createElement('a');l.href=a.url;l.target='_blank';l.rel='noopener noreferrer';l.textContent='Источник модели';let view=document.createElement('button'),place=document.createElement('button');view.textContent='Открыть 3D';place.textContent='Установить на план';const load=async next=>{view.disabled=place.disabled=true;try{await sanGet(a.file);sanReady.add(a.key);next()}catch(e){$('sanStatus').textContent='Не удалось загрузить GLB: '+e.message}finally{view.disabled=place.disabled=false}};view.onclick=()=>load(()=>sanShow(a));place.onclick=()=>load(()=>{$('sanDialog').close();sanActive=a;choose('sanitary');msg('Укажите положение: '+a.name)});c.append(h,p,l,view,place);g.append(c);continue}")
+              patch("mount:['dining','shower','mbb','mbb-built','mbb-preset'].includes(a.type)?0:","mount:a.type==='textile'?(a.mount||0):['dining','shower','mbb','mbb-built','mbb-preset'].includes(a.type)?0:")
+              patch("if(def.type==='dining'||window.FormaSofaFabrics.sofa(def)){pivot.scale.set","if(def.type==='dining'||def.type==='textile'||window.FormaSofaFabrics.sofa(def)){pivot.scale.set")
+              patch("if(a.type==='vanity'){vanityFields(root,a);return}","if(a.type==='textile'){for(const [k,l] of [['width','Ширина'],['length','Глубина'],['height','Высота']])field(root,l+', мм',Math.round(a[k]*1000),1,10,5000,n=>a[k]=n/1000)}if(a.type==='vanity'){vanityFields(root,a);return}")
+              patch("$('mbbCatalog').onclick=()=>{","$('textileCatalog').onclick=()=>{$('sanFilter').value='textile';$('sanDialog').showModal();sanList();sanCards()};$('mbbCatalog').onclick=()=>{")
+          else:
+              import re
+              s,n=re.subn(r'const FORMA_TEXTILE_CC0_V1=.*?;SAN\.push\(\.\.\.FORMA_TEXTILE_CC0_V1\);','const FORMA_TEXTILE_CC0_V1='+json.dumps(entries,ensure_ascii=False,separators=(',',':'))+';SAN.push(...FORMA_TEXTILE_CC0_V1);',s,count=1)
+              assert n==1
+          html.write_text(s)
+          PY
+      - name: Check scripts and publish
+        run: |
+          python - <<'PY'
+          import re,pathlib
+          s=pathlib.Path('editor/forma-interior-lab.html').read_text()
+          for i,t in enumerate(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S|re.I)):
+              if t.strip(): pathlib.Path(f'/tmp/textile-check-{i}.mjs').write_text(t)
+          PY
+          for f in /tmp/textile-check-*.mjs; do node --check "$f" || exit 1; done
+          git config user.name 'FORMA asset pipeline'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add editor/assets/interior-approved-v1/textile-cc0-* editor/forma-interior-lab.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Add verified CC0 textile models to interior decor catalog'
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages
