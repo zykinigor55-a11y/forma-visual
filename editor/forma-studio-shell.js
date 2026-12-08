@@ -1,10 +1,10 @@
 import {premiumIcon} from './forma-premium-icons.js';
 import {mainNavIcon} from './forma-main-nav-icons.js?v=R178';
-import {mountAngles} from './forma-angles-launcher.js';
+import {mountAngles} from './forma-angles-launcher.js?v=angles13';
 /* A single active workspace; existing controls are moved, never duplicated. */
 const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 export const studioIcon=id=>premiumIcon(id==='angles'?'camera':id);
-const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['angles','Ракурсы','Новый ракурс по фото или 3D-модели']];
+const tasks=[['render','Экстерьеры','AI-фоторендер'],['interior','Интерьеры','AI-фоторендер'],['materials','Материалы','Цвет и фактура поверхности'],['landscape','Благоустройство','Растения, дорожки и свет на готовом рендере'],['landscape-project','Ландшафтный проект','Генплан участка · точный вид сверху'],['atmosphere','Атмосфера','Цвет и характер фотографии'],['plan','Проектирование интерьера','Чертёж 2D / 3D · стены, мебель и встроенные шкафы'],['animation','FORMA CINEMA','Камера и видео'],['angles','Новый ракурс','Камера, свет и объекты на готовом фото']];
 let workspace=null,moves=[],active=null,bypass=false,origin=null;const confirmedSources=new Set();
 const bindingKey=snap=>snap?`${active}:${snap.projectId}:${snap.sourceKey}`:'';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -120,7 +120,7 @@ function init(){
  document.addEventListener('forma:project-updated',()=>{refreshHome();refreshSource();});
  const breadcrumb=$('#breadcrumbName');if(breadcrumb)new MutationObserver(()=>{refreshHome();refreshSource();}).observe(breadcrumb,{childList:true,subtree:true,characterData:true});
  document.addEventListener('change',e=>{if(e.target.id==='sourceFile'){const tick=setInterval(()=>{refreshSource();if(!workspace||!workspace.classList.contains('needs-source'))clearInterval(tick);},200);setTimeout(()=>clearInterval(tick),12000);}});
- document.querySelectorAll('[data-nav="variants"] .rail-name,[data-mobile="variants"] span').forEach(e=>e.textContent='Серии');
+ document.querySelectorAll('[data-nav="variants"],[data-mobile="variants"]').forEach(button=>{button.title='Новый ракурс';button.setAttribute('aria-label','Новый ракурс');const label=button.querySelector('.rail-name,span');if(label)label.textContent='Ракурс';});
  document.querySelectorAll('[data-nav="animation"] .rail-name,[data-mobile="animation"] span').forEach(e=>e.textContent='Cinema');
  document.querySelectorAll('.fa-flow-rail .rail-name,.fa-flow-mobile span').forEach(e=>e.textContent='Сценарии');
  refreshHome();
