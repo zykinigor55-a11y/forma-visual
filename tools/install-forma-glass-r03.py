@@ -35,7 +35,7 @@ def main():
                 wanted.add(e[k])
                 if e[k].endswith(".glb"):
                     data=z.read(e[k])
-                    if data[:8] != b"glTF\\x02\\x00\\x00\\x00" or int.from_bytes(data[8:12],"little") != len(data):
+                    if data[:4] != b"glTF" or int.from_bytes(data[4:8],"little") != 2 or int.from_bytes(data[8:12],"little") != len(data):
                         raise SystemExit("Invalid GLB: "+e[k])
         if not wanted <= set(z.namelist()):
             raise SystemExit("Missing archive files")
