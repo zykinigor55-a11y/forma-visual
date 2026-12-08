@@ -1,0 +1,52 @@
+{
+  "title": "Комплектация текущего интерьерного проекта — закупочные ссылки",
+  "updated": "2026-12-08",
+  "status": "Рабочий список; выбор проекта, не заказ",
+  "items": [
+    {
+      "id": "purr-k120-folding",
+      "category": "Стол обеденный",
+      "name": "Пурр К 120 орех раскладной",
+      "selection": "выбран пользователем",
+      "maker": "ChiedoCover / ZiP-mebel",
+      "sku": "CH-084-538 / IMR-2210636",
+      "url": "https://www.inmyroom.ru/products/2210636-razdvizhnoj-obedennyj-stol-purr-k-120-cveta-orekh",
+      "manufacturerUrl": "https://chiedocover.ru/product/stol-purr-k-120-orekh-raskladnoy",
+      "lastListedPriceRub": 62590,
+      "availability": "INMYROOM: отсутствует на проверенной странице; уточнить у производителя",
+      "closedDimensionsMm": [
+        1200,
+        1200,
+        750
+      ],
+      "extensionMm": null,
+      "previewAssumptionExtensionMm": 400,
+      "finish": "Орех в карточке; целевой оттенок табачный дуб, согласовать образец и возможность",
+      "qty": 1
+    },
+    {
+      "id": "oleandro-dining-r6",
+      "category": "Стул обеденный",
+      "name": "Олеандро",
+      "selection": "3D R6 утверждена; поставщик-кандидат",
+      "maker": "ТехноБар",
+      "sku": "06-2537",
+      "url": "https://tehno-bar.ru/catalog/mebel-dlya-restoranov/stulya/stul-oleandro-06-2537/",
+      "alternativeUrl": "https://calligaris.shop/ru/catalog/stlcz/stlcz/stlecz-1009",
+      "finish": "молочное букле, табачный дуб; согласовать реальные образцы",
+      "qty": null,
+      "priceRub": null
+    },
+    {
+      "id": "oleandro-counter-r6",
+      "category": "Стул полубарный",
+      "name": "OLEANDRO R6",
+      "selection": "3D R6 утверждена; конкретный поставщик полубарной высоты не подтверждён",
+      "referenceUrl": "https://calligarismoscow.ru/product/CS2035/",
+      "finish": "молочное букле, табачный дуб; согласовать высоту сиденья и опоры",
+      "qty": null,
+      "priceRub": null
+    }
+  ],
+  "rules": "Сохранять артикул, реальные URL, цены с датой проверки, наличие, отделку, размеры, количество после согласования. Перед выдачей клиенту перепроверить цену и наличие; не считать визуальную модель гарантией совпадения с товаром."
+}
