@@ -12,11 +12,11 @@ export const DOORS=[
 {id:'pd-1xn',name:'1XN',style:'two',color:'#a88763',series:'XN',wood:true},
 {id:'pd-230xn',name:'2.30XN',style:'threeFine',color:'#a39a87',series:'XN',wood:true},
 {id:'pd-461pd',name:'4.6.1PD',style:'threeOrnate',color:'#e1d9cb',series:'PD'}];
-export const REVISION='2.3';
+export const REVISION='2.4';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function doorParams(id,opts={}){
 const d=DOORS.find(v=>v.id===id)||DOORS[0],n=(k,v,a,b)=>clamp(Number.isFinite(+opts[k])&&opts[k]!==null?+opts[k]:v,a,b);
-return {id:d.id,width:n('width',.8,.6,1),height:n('height',2,1.9,2.4),wall:n('wall',.15,.074,.4),leaf:n('leaf',.04,.035,.055),trim:n('trim',d.series==='PD'?.09:.08,.04,.12),trimDepth:n('trimDepth',d.series==='PD'?.016:.01,.008,.025),trimStyle:opts.trimStyle|| (d.series==='PD'?'profile':'flat'),joint:opts.joint==='square'?'square':'miter',color:opts.color||d.color,trimColor:opts.trimColor||opts.color||d.color,metal:opts.metal||'satin',hingeMetal:opts.hingeMetal||'satin',glass:opts.glass||'frost',hinge:opts.hinge==='right'?'right':'left',swing:opts.swing===-1?-1:1,angle:n('angle',0,0,110),wood:opts.wood??!!d.wood,frameDepth:n('frameDepth',['E','PD'].includes(d.series)?.085:.074,.06,.127),frameWidth:d.series==='PD'?.046:d.series==='E'?.04:.033,finish:['matte','satin','gloss'].includes(opts.finish)?opts.finish:'satin',handle:HANDLES.some(h=>h.id===opts.handle)?opts.handle:opts.handle==='round'?'sphere':'block',lock:opts.lock==='key'?'key':opts.lock==='none'?'none':'wc'};
+return {id:d.id,width:n('width',.8,.6,1),height:n('height',2,1.9,2.4),wall:n('wall',.15,.074,.4),leaf:n('leaf',.04,.035,.055),trim:n('trim',d.series==='PD'?.09:.08,.04,.12),trimDepth:n('trimDepth',d.series==='PD'?.016:.01,.008,.025),trimStyle:opts.trimStyle|| (d.series==='PD'?'profile':'flat'),joint:opts.joint==='square'?'square':'miter',color:opts.color||d.color,trimColor:opts.trimColor||opts.color||d.color,metal:opts.metal||'satin',hingeMetal:opts.hingeMetal||'satin',hingeCount:opts.hingeCount===3?3:2,glass:opts.glass||'frost',hinge:opts.hinge==='right'?'right':'left',swing:opts.swing===-1?-1:1,angle:n('angle',0,0,110),wood:opts.wood??!!d.wood,frameDepth:n('frameDepth',['E','PD'].includes(d.series)?.085:.074,.06,.127),frameWidth:d.series==='PD'?.046:d.series==='E'?.04:.033,finish:['matte','satin','gloss'].includes(opts.finish)?opts.finish:'satin',handle:HANDLES.some(h=>h.id===opts.handle)?opts.handle:opts.handle==='round'?'sphere':'block',lock:opts.lock==='key'?'key':opts.lock==='none'?'none':'wc'};
 }
 export function openingDimensions(p){const f=p.frameWidth??.033;return {width:p.width+.008+2*f,height:p.height+.014+f};}
 export function buildDoor(T,id,options={}){
@@ -67,7 +67,7 @@ function casingProfile(a,h,b,side){
  for(let m of ['left','right','head'])make(m);
 }
 for(let side of [-1,1]){let a=A+Math.min(F-.004,.020);casingProfile(a,Y+(a-A),p.trim,side);}
-const sign=p.hinge==='right'?1:-1,axisX=sign*(W/2+.004),axisZ=p.swing*(D/2+.010);
+const sign=p.hinge==='right'?1:-1,axisX=sign*(W/2+.002),axisZ=leafZ+p.swing*(t/2+.006);
 const pivot=new T.Group();pivot.name='DOOR_LEAF_PIVOT';pivot.position.set(axisX,bottom,axisZ);pivot.rotation.y=sign*p.swing*p.angle*Math.PI/180;pivot.userData={interactive:'door',targetAngle:pivot.rotation.y,openAngle:sign*p.swing*Math.PI*110/180,leafWidth:W,leafSign:sign};root.add(pivot);
 const leaf=new T.Group();leaf.name='leaf_geometry';leaf.position.set(-axisX,0,leafZ-axisZ);pivot.add(leaf);
 const B=(x,y,z,w,h,dep,m,name,b)=>block(leaf,x,y,z,w,h,dep,m,name,b);
@@ -122,39 +122,35 @@ for(let y of [hy-.065,hy+.053]){let screw=cylinder(leaf,.003,.0015,ex-sign*.001,
 const strikeX=-sign*(A+.0008);
 block(root,strikeX,hy+bottom,leafZ,.002,.082,.022,metal,'strike_plate',.0006);
 block(root,strikeX+sign*.0015,hy+bottom,leafZ,.001,.025,.013,hardwareDark,'strike_recess',.0001);
-// Three 100 mm butt hinges. Continuous pin/core; the moving leaves rotate around the actual hinge axis.
-for(const y of [.22,H*.52,H-.22]){
- const length=.10,rad=.0065,section=length/5,seam=.00018;
- cylinder(root,rad-.0004,length,axisX,y+bottom,axisZ,'y',hingeMetal,'hinge_continuous_core');
+// Mortised butt hinges: cards lie in the two opposing EDGE surfaces,
+// not on the visible broad faces. 100 mm height, 2.5 mm card thickness.
+const hingeYs=p.hingeCount===3?[.25,H*.52,H-.25]:[.25,H-.25];
+const plateT=.0025,plateH=.096,plateDepth=Math.min(.030,t-.008),protrusion=.00065;
+const leafFace=leafZ+p.swing*t/2;
+const cardZ=leafFace-p.swing*plateDepth/2;
+const fixedX=sign*(A+plateT/2-protrusion), movingX=sign*(W/2-plateT/2+protrusion);
+for(const y of hingeYs){
+ const length=.10,rad=.0055,section=length/5,seam=.00035;
+ cylinder(root,.0048,length-.001,axisX,y+bottom,axisZ,'y',hingeMetal,'hinge_pin');
  for(let k=0;k<5;k++){
-  const yy=(k-2)*section, fixed=k%2===0;
+  const yy=(k-2)*section,fixed=k%2===0;
   if(fixed)cylinder(root,rad,section-seam,axisX,y+bottom+yy,axisZ,'y',hingeMetal,'fixed_hinge_knuckle');
   else cylinder(pivot,rad,section-seam,0,y+yy,0,'y',hingeMetal,'moving_hinge_knuckle');
+  // Narrow tangent web in the door reveal; does not spread across the visible leaf.
+  const xx=fixed?fixedX:movingX,zz=(axisZ+leafFace)/2-p.swing*.002,depth=Math.abs(axisZ-leafFace)+.004;
+  if(fixed)block(root,xx,y+bottom+yy,zz,plateT,section-seam,depth,hingeMetal,'fixed_hinge_web',.00015);
+  else B(xx,y+yy,zz-leafZ,plateT,section-seam,depth,hingeMetal,'moving_hinge_web',.00015);
  }
- for(const cap of [-1,1])cylinder(root,.0058,.0016,axisX,y+bottom+cap*(length/2+.0008),axisZ,'y',hingeMetal,'hinge_end_cap');
- const plateH=.096,plateT=.0025;
- // Jamb and leaf plates face the same direction when the door is shut.
- const fixedX=sign*(A+.012), fixedZ=axisZ-p.swing*.004;
- block(root,fixedX,y+bottom,fixedZ,.027,plateH,plateT,hingeMetal,'jamb_hinge_plate',.00045);
- const leafPlateX=sign*(W/2-.016),leafPlateZ=p.swing*(t/2+.001);
- B(leafPlateX,y,leafPlateZ,.030,plateH,plateT,hingeMetal,'leaf_hinge_plate',.00045);
- // Short hinge webs connect each alternating knuckle to its own mounting plate.
- // Moving webs are local to the pivot so they remain attached when opening.
- for(let k=0;k<5;k++){
-  const yy=(k-2)*section;
-  if(k%2===0){
-   const z=(axisZ+fixedZ)/2;
-   block(root,(axisX+fixedX)/2,y+bottom+yy,z,Math.abs(fixedX-axisX)+.006,section-.001,Math.abs(axisZ-fixedZ)+.002,hingeMetal,'fixed_hinge_web',.00025);
-  }else{
-   const px=leafPlateX-axisX,pz=leafZ-axisZ+leafPlateZ;
-   block(pivot,px/2,y+yy,pz/2,Math.abs(px)+.006,section-.001,Math.abs(pz)+.002,hingeMetal,'moving_hinge_web',.00025);
-  }
- }
- for(const dy of [-.031,0,.031]){
-  cylinder(leaf,.0027,.0012,leafPlateX-sign*.004,y+dy,leafPlateZ+p.swing*.0016,'z',hingeMetal,'leaf_hinge_screw');
-  cylinder(root,.0027,.0012,fixedX+sign*.004,y+bottom+dy,fixedZ+p.swing*.0016,'z',hingeMetal,'jamb_hinge_screw');
+ for(const cap of [-1,1])cylinder(root,.0052,.0012,axisX,y+bottom+cap*(length/2-.0006),axisZ,'y',hingeMetal,'hinge_end_cap');
+ // Cards embedded in edge timber with a minimal projection into the 4 mm reveal.
+ block(root,fixedX,y+bottom,cardZ,plateT,plateH,plateDepth,hingeMetal,'jamb_mortise_card',.00015);
+ B(movingX,y,cardZ-leafZ,plateT,plateH,plateDepth,hingeMetal,'leaf_mortise_card',.00015);
+ for(const dy of [-.030,0,.030]){
+  const sz=cardZ-p.swing*.004;
+  const fs=cylinder(root,.0023,.00055,sign*(A-protrusion-.00025),y+bottom+dy,sz,'y',hingeMetal,'jamb_countersunk_screw');fs.rotation.z=Math.PI/2;
+  const ms=cylinder(leaf,.0023,.00055,sign*(W/2+protrusion+.00025),y+dy,sz-leafZ,'y',hingeMetal,'leaf_countersunk_screw');ms.rotation.z=Math.PI/2;
  }
 }
-
+root.userData.hingeSpec={count:p.hingeCount,type:'mortised butt',barrelDiameterMm:11,barrelHeightMm:100,cardThicknessMm:2.5,edgeMount:true,loadCheckRequired:true};
 root.userData.parts=0;root.traverse(o=>{if(o.isMesh)root.userData.parts++});return root;
 }
