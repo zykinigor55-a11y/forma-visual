@@ -27,9 +27,16 @@ g.userData.purrPose=pose;pose(progress(a));return g
 }
 // Surface anchors stay in local metres. The centre of a serving piece is moved with its panel.
 function remapX(x,oldP,newP,extension=E){const delta=(slide(newP)-slide(oldP))*extension/2;if(Math.abs(x)<.012)return x;return x+Math.sign(x)*delta}
-function seatSlots(a,n,gap=.035){const count=clamp(Math.round(n)||4,2,8),R=.6+.575/2+gap,ext=is(a)?(width(a)-D)/2:0,w=is(a)?1.2:a.width,l=is(a)?1.2:a.length;return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count,cs=Math.cos(t),sn=Math.sin(t);return {x:(is(a)?R:w/2+.2875+gap)*cs+Math.sign(cs)*ext,z:(is(a)?R:l/2+.2875+gap)*sn,rotation:Math.atan2(cs,-sn)*180/Math.PI}})}
+function seatSlots(a,n,gap){
+ const count=clamp(Math.round(n)||4,2,8),purr=is(a);
+ // Tuck OLEANDRO seat under the tabletop by 130 mm rather than leaving a gap.
+ // Keep a minimum 20 mm between adjacent chair envelopes for dense groups.
+ const g=Number.isFinite(gap)?gap:(purr?-.13:.035),minR=.60/(2*Math.sin(Math.PI/count));
+ const radius=Math.max(.6+.575/2+g,minR),ext=purr?(width(a)-D)/2:0,w=purr?1.2:a.width,l=purr?1.2:a.length;
+ return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count,cs=Math.cos(t),sn=Math.sin(t);return {x:(purr?radius:w/2+.2875+g)*cs+(Math.abs(cs)<1e-7?0:Math.sign(cs)*ext),z:(purr?radius:l/2+.2875+g)*sn,rotation:Math.atan2(cs,-sn)*180/Math.PI}})
+}
 function linked(arch,a){return arch.filter(v=>v.type==='chair'&&v.seatAnchor?.id===a.id)}
-function sync(arch){for(const c of arch){if(c.type!=='chair'||!c.seatAnchor)continue;const b=c.seatAnchor,t=arch.find(v=>v.id===b.id);if(!t||t.type!=='dining'){delete c.seatAnchor;continue}const p=seatSlots(t,b.count,b.gap)[b.slot];if(!p){delete c.seatAnchor;continue}c.a=xy(t,p);c.b={...c.a};c.rotation=((t.rotation||0)+p.rotation+360)%360;c.mount=0}}
+function sync(arch){for(const c of arch){if(c.type!=='chair'||!c.seatAnchor)continue;const b=c.seatAnchor,t=arch.find(v=>v.id===b.id);if(!t||t.type!=='dining'){delete c.seatAnchor;continue}if(is(t)&&b.gap===.035)b.gap=-.13;const p=seatSlots(t,b.count,b.gap)[b.slot];if(!p){delete c.seatAnchor;continue}c.a=xy(t,p);c.b={...c.a};c.rotation=((t.rotation||0)+p.rotation+360)%360;c.mount=0}}
 function setProgress(arch,a,p){const old=progress(a),ext=Number(a.purrExtension)||E;p=clamp(p,0,1);for(const d of arch){if(d.decorAnchor?.id!==a.id||!Array.isArray(d.decorAnchor.point))continue;const k=d.decorAnchor.point;const x=remapX(k[0],old,p,ext);const z=k[2];const reach=Math.sqrt(Math.max(0,.6*.6-z*z))+ext*slide(p)/2;const margin=Math.min(.25,Math.max(d.width||.06,d.length||.06)/2);k[0]=clamp(x,-Math.max(0,reach-margin),Math.max(0,reach-margin));d.a=xy(a,{x:k[0],z});d.b={...d.a}}
 a.purrOpen=p;a.width=width(a);a.length=D;a.height=H;sync(arch)}
 G.FormaPurr={KEY,D,H,E,is,progress,slide,width,xy,local,outline,build,remapX,seatSlots,linked,sync,setProgress};

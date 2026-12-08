@@ -61,12 +61,62 @@ function chairUV(T,o,mode,seed=0){
  }
  uv.needsUpdate=true;o.geometry=g;
 }
+
+// R5: 45.45 mm repeat corresponds to the original 22 UV units/metre.
+// Raised irregular loop-yarn clusters, coherent albedo/normal/roughness and cloth sheen.
+const boucleCache=new WeakMap();
+function boucleMaterial(T){
+ if(boucleCache.has(T))return boucleCache.get(T);
+ const N=512,H=new Float32Array(N*N);let seed=17493;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const wrap=i=>(i+N)%N;
+ const at=(x,y)=>H[wrap(y)*N+wrap(x)];
+ for(let k=0;k<1050;k++){
+  const cx=rand()*N,cy=rand()*N,rx=3.0+rand()*5.6,ry=2.8+rand()*4.4,a=rand()*Math.PI,cs=Math.cos(a),sn=Math.sin(a),amp=.48+rand()*.52;
+  for(let dy=-14;dy<=14;dy++)for(let dx=-14;dx<=14;dx++){
+   const X=dx*cs+dy*sn,Y=-dx*sn+dy*cs,r=Math.hypot(X/rx,Y/ry),angle=Math.atan2(Y/ry,X/rx);
+   const wobble=.08*Math.sin(3*angle+k)+.04*Math.cos(5*angle+k*.7);
+   const loop=Math.exp(-Math.pow((r-1-wobble)/.31,2))*amp;
+   const fuzz=.12*Math.exp(-Math.pow((r-1-wobble)/.58,2))*(.5+.5*Math.sin(dx*2.7+dy*1.9+k));
+   const j=wrap(Math.floor(cy)+dy)*N+wrap(Math.floor(cx)+dx);
+   H[j]=Math.max(H[j],loop+fuzz)
+  }
+ }
+ for(let i=0;i<H.length;i++)H[i]+=.04*rand();
+ const colors=new Uint8ClampedArray(N*N*4),normals=new Uint8ClampedArray(colors.length),rough=new Uint8ClampedArray(colors.length);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const i=(y*N+x)*4,z=at(x,y),shade=.87+.13*Math.min(1,z)+.035*(rand()-.5);
+  colors[i]=234*shade;colors[i+1]=226*shade;colors[i+2]=211*shade;colors[i+3]=255;
+  const dx=(at(x+1,y)-at(x-1,y))*1.6,dy=(at(x,y+1)-at(x,y-1))*1.6,len=Math.hypot(dx,dy,1);
+  normals[i]=127.5-127.5*dx/len;normals[i+1]=127.5+127.5*dy/len;normals[i+2]=127.5+127.5/len;normals[i+3]=255;
+  rough[i]=rough[i+1]=rough[i+2]=Math.round(235+15*Math.min(z,1));rough[i+3]=255
+ }
+ function tex(data,srgb){const q=document.createElement('canvas');q.width=q.height=N;const ctx=q.getContext('2d'),im=ctx.createImageData(N,N);im.data.set(data);ctx.putImageData(im,0,0);const t=new T.CanvasTexture(q);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.minFilter=T.LinearMipmapLinearFilter;return t}
+ const m=new T.MeshPhysicalMaterial({name:'FORMA · Bouclé Ivory Loft R5',map:tex(colors,true),normalMap:tex(normals,false),normalScale:new T.Vector2(.82,.82),roughnessMap:tex(rough,false),roughness:.98,metalness:0,sheen:1,sheenColor:new T.Color(0xece1cf),sheenRoughness:.85,specularIntensity:.24,ior:1.45,clearcoat:0,flatShading:false});
+ m.userData={formaFabricId:'forma-boucle-ivory-loft-r5',formaFinish:'matte',formaFabric:'ivory loop-yarn boucle',loopRepeatMetres:1/22,formaPile:'raised loops and soft fibre sheen',interiorLightingSurface:true};
+ boucleCache.set(T,m);return m
+}
+function applyBoucle(T,o){
+ if(o.userData.formaBoucleRevision===5)return;
+ const g=o.geometry.clone();if(!g.attributes.position||!g.attributes.uv)return;
+ if(!g.attributes.normal)g.computeVertexNormals();
+ // Smooth duplicate seam vertices on the upholstery without changing positions.
+ const p=g.attributes.position,n=g.attributes.normal,sums=new Map();
+ for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e6)).join(',');let a=sums.get(key);if(!a){a=[0,0,0];sums.set(key,a)}a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i)}
+ for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e6)).join(','),a=sums.get(key),l=Math.hypot(...a);if(l>1e-8)n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}
+ n.needsUpdate=true;g.deleteAttribute('tangent');
+ // Preserve original continuous seam-aware UVs and physical scale.
+ o.geometry=g;o.material=boucleMaterial(T).clone();
+ o.userData.formaBoucleRevision=5;
+}
+
 async function apply(T,root,kind){
  const base=await material(T);let n=0;
  root.traverse(o=>{
   if(!o.isMesh||o.userData.formaDiningOakRevision===4)return;
   const name=o.name||'',mat=Array.isArray(o.material)?o.material[0]:o.material;
   if(kind==='chair'){
+   if(/Ivory_Boucle/i.test(mat?.name||'')||/^(Seat_Boucle|Backrest_Boucle)/i.test(name)){applyBoucle(T,o);return}
    if(!/Tobacco_Oak/i.test(mat?.name||'')&&!/Seat_Plywood|Backrest_Inner|External_Bentwood|FrontLeg|RearStile|DiagonalSeatApron|Footrest|Stretcher/.test(name))return;
    if(/Glide|Boucle/i.test(name)&&!/Plywood|Bentwood/.test(name))return;
    const mode=/Seat_Plywood/.test(name)?'seat':/Backrest_Inner/.test(name)?'back':/Apron/.test(name)?'apron':/Leg|Stile/.test(name)?'leg':'rod';
