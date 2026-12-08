@@ -86,7 +86,7 @@ export function studioR4Prompt(q, {material, reference, mask}) {
   };
   const coord = v => (n(v, 0, 1) * 100).toFixed(1) + '%';
   if (!q || q.version !== 4 || !q.locks) fail();
-  const rules = Object.entries(LOCKS).filter(([key]) => flag(q.locks[key])).map(([, [, rule]]) => rule);
+  const rules = Object.entries(LOCKS).filter(([key]) => flag(q.locks[key])).map(([key, [, rule]]) => key === 'placement' && Array.isArray(q.objects) && q.objects.length ? 'Preserve every existing subject except for the explicitly numbered placement edits.' : rule);
   const base = [
     'FORMA PHOTO STUDIO R4. Edit the supplied, approved architectural photograph. Preserve the identity of the site and existing vehicles. Geometry and composition have priority over decorative detail. Retain natural material hues and restrained vegetation saturation.',
     ...rules,
