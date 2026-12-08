@@ -1,0 +1,113 @@
+name: FORMA Textile R2
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/forma-textile-r2.yml']
+permissions:
+  contents: write
+concurrency:
+  group: forma-textile-r2
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Fetch and prepare real models
+        run: |
+          mkdir -p /tmp/forma-r2
+          cd /tmp/forma-r2
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
+          curl -fL --retry 2 --max-time 100 'https://www.innerscene.com/api/library/throw-pillows-17b186e2/download' -o poly.glb
+          for id in B07JKJSJ9F B07JL5PLPK B074VLRP5T; do
+            curl -fL --retry 2 --max-time 100 "https://huggingface.co/datasets/codepawl/abo-glb/resolve/main/objects/$id/$id.glb" -o "$id.glb"
+          done
+          cat > build.mjs <<'JS'
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import {NodeIO} from '@gltf-transform/core';
+          import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+          import {prune,getBounds,simplify} from '@gltf-transform/functions';
+          import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
+          import sharp from 'sharp';
+          await Promise.all([MeshoptDecoder.ready,MeshoptEncoder.ready,MeshoptSimplifier.ready]);
+          const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+          const out=path.join(process.env.GITHUB_WORKSPACE,'editor/assets/interior-approved-v1');
+          const entries=[];
+          const sources=[['poly.glb','01','throw_pillows_01_pillow01'],['poly.glb','02','throw_pillows_01_pillow02'],['B07JKJSJ9F.glb','03'],['B07JL5PLPK.glb','04'],['B074VLRP5T.glb','05']];
+          for(const [file,num,nodeName] of sources){
+            const doc=await io.read(file),root=doc.getRoot();
+            if(nodeName){
+              const selected=root.listNodes().find(n=>n.getName()===nodeName);
+              if(!selected)throw Error('Missing pillow '+nodeName);
+              for(const scene of root.listScenes())for(const n of scene.listChildren())if(n!==selected)scene.removeChild(n);
+              await doc.transform(prune());
+            }
+            if(num==='03')await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:.30,error:.0005,lockBorder:true}));
+            // Decode meshopt into standard GLB buffers for the existing viewer.
+            for(const ext of root.listExtensionsUsed())if(ext.extensionName==='EXT_meshopt_compression'||ext.extensionName==='KHR_mesh_quantization')ext.dispose();
+            for(const tex of root.listTextures()){
+              const data=tex.getImage();if(!data)continue;
+              const im=sharp(data),meta=await im.metadata();
+              if(Math.max(meta.width||0,meta.height||0)>1024){
+                const resized=await im.resize({width:1024,height:1024,fit:'inside',withoutEnlargement:true}).png().toBuffer();
+                tex.setImage(new Uint8Array(resized)).setMimeType('image/png');
+              }
+            }
+            const scene=root.getDefaultScene()||root.listScenes()[0],b=getBounds(scene),dims=b.max.map((v,i)=>v-b.min[i]);
+            if(dims.some(v=>!Number.isFinite(v)||v<.005||v>3))throw Error('Bad dimensions '+num+' '+dims);
+            let triangles=0;
+            for(const m of root.listMeshes())for(const p of m.listPrimitives())triangles+=(p.getIndices()?.getCount()||p.getAttribute('POSITION')?.getCount()||0)/3;
+            if(triangles<10)throw Error('Empty model '+num);
+            const key='textile-pillow-r2-'+num,filename=key+'.glb',license=nodeName?'CC0':'CC BY 4.0';
+            const url=nodeName?'https://polyhaven.com/a/throw_pillows_01':'https://huggingface.co/datasets/codepawl/abo-glb/tree/main/objects/'+file.slice(0,-4);
+            await io.write(path.join(out,filename),doc);
+            entries.push({key,name:'Подушка '+num,width:dims[0],height:dims[1],length:dims[2],mount:.42,type:'textile',file:filename,url,license,triangles:Math.round(triangles),attribution:nodeName?'Poly Haven · Serhii Khromov':'Amazon Berkeley Objects · Amazon.com; optimized by CodePawl and FORMA VISUAL',fabricEditable:true});
+            console.log(key,triangles,dims,(await fs.stat(path.join(out,filename))).size);
+          }
+          await fs.writeFile(path.join(out,'textile-r2-catalog.json'),JSON.stringify(entries,null,2));
+          JS
+          node build.mjs
+      - name: Connect catalog and per-object PBR materials
+        run: |
+          python - <<'PY'
+          import pathlib,json,re
+          p=pathlib.Path('editor/forma-interior-lab.html')
+          s=p.read_text()
+          entries=json.loads(pathlib.Path('editor/assets/interior-approved-v1/textile-r2-catalog.json').read_text())
+          if 'FORMA_TEXTILE_R2_V1' not in s:
+              def patch(a,b):
+                  global s
+                  if s.count(a)!=1: raise RuntimeError('Expected unique anchor: '+a[:120]+' got '+str(s.count(a)))
+                  s=s.replace(a,b,1)
+              patch('const formaOnlinePending=new Map();','const FORMA_TEXTILE_R2_V1='+json.dumps(entries,ensure_ascii=False,separators=(',',':'))+';SAN.push(...FORMA_TEXTILE_R2_V1);for(const a of FORMA_TEXTILE_R2_V1)FORMA_ONLINE_SANITARY_V1.add(a.file);\nconst formaOnlinePending=new Map();')
+              patch("'Оригинальные GLB · CC0 · '+visible.length","'Оригинальные GLB · '+visible.length")
+              patch("p.textContent='CC0 · '+[a.width","p.textContent=(a.license||'CC0')+' · '+[a.width")
+              patch("l.textContent='Источник модели';let view=","l.textContent=a.attribution||'Источник модели';let view=")
+              patch("function sofaPreviewControls(asset){","function formaTextileOptions(){return [['original','Оригинальная ткань'],...(window.FormaInteriorPBR?.optionEntries()||[])];}\nasync function formaTextileApply(T,model,id){if(!id||id==='original')return;const m=await window.FormaInteriorPBR.material(T,id);m.metalness=0;m.metalnessMap=null;m.userData={...m.userData,formaFabricId:id,formaCustomPBR:id};model.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.uv){o.material=m;o.castShadow=o.receiveShadow=true}})}\nfunction sofaPreviewControls(asset){")
+              patch("const F=window.FormaSofaFabrics;if(!asset||!F?.sofa(asset))","const F=window.FormaSofaFabrics;if(asset?.type==='textile'){el.style.display='flex';const sel=document.createElement('select');sel.setAttribute('aria-label','Материал ткани');sel.append(...formaTextileOptions().map(([id,name])=>new Option(name,id)));sel.value=asset.textileMaterial||'original';sel.onchange=()=>{const obj=S.arch.find(a=>a.id===asset.upholsteryObjectId);if(obj){checkpoint();obj.textileMaterial=sel.value;refresh()}sanShow({...asset,textileMaterial:sel.value})};el.append(document.createTextNode('Материал ткани · Мои PBR'),sel);return}if(!asset||!F?.sofa(asset))")
+              patch("finish:asset.finish,upholstery:asset.upholstery,config:asset.config","finish:asset.finish,upholstery:asset.upholstery,textileMaterial:asset.textileMaterial,config:asset.config")
+              patch("if(a.upholstery&&window.FormaSofaFabrics.sofa(def)){","if(def.type==='textile'&&a.textileMaterial&&a.textileMaterial!=='original'){try{await formaTextileApply(T,model,a.textileMaterial)}catch(e){upholsteryNotes.push(def.name+': '+e.message)}if(run!==sanGeneration)return}if(a.upholstery&&window.FormaSofaFabrics.sofa(def)){")
+              patch("if(a.type==='textile'){for(const [k,l]","if(a.type==='textile'){optionField(root,'Материал ткани',a.textileMaterial||'original',formaTextileOptions(),n=>{checkpoint();a.textileMaterial=n});for(const [k,l]")
+              patch("finish:a.finish,upholstery:a.upholstery,upholsteryObjectId:a.id","finish:a.finish,upholstery:a.upholstery,textileMaterial:a.textileMaterial,upholsteryObjectId:a.id")
+              patch("sofa=F.sofa(a);\n if(sofa&&def?.family","sofa=F.sofa(a);\n if(a.type==='textile'){const fabric=select('Материал ткани · Мои PBR',formaTextileOptions(),a.textileMaterial||'original');fabric.onchange=()=>save(()=>{a.textileMaterial=fabric.value});}\n if(sofa&&def?.family")
+          else:
+              s,n=re.subn(r'const FORMA_TEXTILE_R2_V1=.*?;SAN\.push\(\.\.\.FORMA_TEXTILE_R2_V1\);','const FORMA_TEXTILE_R2_V1='+json.dumps(entries,ensure_ascii=False,separators=(',',':'))+';SAN.push(...FORMA_TEXTILE_R2_V1);',s,count=1)
+              assert n==1
+          p.write_text(s)
+          for i,t in enumerate(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S|re.I)):
+              if t.strip(): pathlib.Path(f'/tmp/forma-textile-r2-{i}.mjs').write_text(t)
+          PY
+          for f in /tmp/forma-textile-r2-*.mjs; do node --check "$f" || exit 1; done
+          git config user.name 'FORMA asset pipeline'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add editor/assets/interior-approved-v1/textile-pillow-r2-* editor/assets/interior-approved-v1/textile-r2-catalog.json editor/forma-interior-lab.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Add five genuine pillows and individual textile PBR controls'
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages
