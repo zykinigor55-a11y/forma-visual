@@ -95,7 +95,7 @@ async function draw(id){
  camera.position.set(0,.76,4);camera.lookAt(0,.76,0);camera.updateProjectionMatrix();renderer.render(scene,camera);return renderer.domElement.toDataURL('image/webp',.92);
  }finally{renderer.toneMappingExposure=1.03;for(const r of resources)r.dispose();light.shadow.map?.dispose();scene.clear()}
 }
-function preview(id){if(cache.has(id))return Promise.resolve(cache.get(id));if(pending.has(id))return pending.get(id);
+function preview(id){const photo=window.FormaMaterialPresets?.entries.find(e=>e.id===id)?.preview;if(photo)return Promise.resolve(photo);if(cache.has(id))return Promise.resolve(cache.get(id));if(pending.has(id))return pending.get(id);
  clearTimeout(releaseTimer);
  const job=chain.then(async()=>{await pause();const src=await draw(id);cache.set(id,src);return src});
  pending.set(id,job);chain=job.catch(()=>{}).then(()=>{pending.delete(id);if(!pending.size){clearTimeout(releaseTimer);releaseTimer=setTimeout(disposeEngine,1500)}});return job;
