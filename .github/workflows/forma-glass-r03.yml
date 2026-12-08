@@ -1,0 +1,41 @@
+name: Build FORMA GLASS R03
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['tools/glass-r03/READY']
+permissions:
+  contents: write
+concurrency:
+  group: forma-glass-r03
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 numba==0.65.1 pillow==12.3.0
+      - name: Restore and verify approved sources
+        run: python tools/glass-r03/restore.py
+      - name: Build original models and previews
+        run: |
+          cd tools/glass-r03
+          python build.py
+          python render.py
+          python finish.py
+      - name: Verify and integrate collection
+        run: python tools/glass-r03/integrate.py
+      - name: Save and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish FORMA GLASS R03: 20 glassware assets and walk controls"
+          git push origin HEAD:gh-pages
