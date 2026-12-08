@@ -12,6 +12,8 @@ async function material(T){
 }
 
 const L=1.8,W=1.0125;
+// R6: fit the full 1200 mm tabletop within the actual 16:9 albedo image.
+const TOP_L=2.24,TOP_W=1.26;
 function uvGeo(T,o,fn){
  const src=o.geometry,g=src.index?src.toNonIndexed():src.clone(),p=g.attributes.position;
  const uv=new Float32Array(p.count*2),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3();
@@ -32,12 +34,15 @@ function tableUV(T,o,i){
  if(/tabletop|Extension leaf|base plate/i.test(name)||o.geometry.type==='CylinderGeometry'){
   const off=/Extension leaf/i.test(name)?o.position.z:0;
   uvGeo(T,o,(x,y,z,n)=>{
-   if(Math.abs(n.y)>.65)return [.48+x/L,.49+(z+off)/W];
+   if(Math.abs(n.y)>.65)return [.5+x/TOP_L,.5+(z+off)/TOP_W];
    // Veneered rim: grain follows the edge, never a repeated cross-section.
-   if(/Extension leaf/i.test(name))return [.48+(Math.abs(n.x)>.5?z+off:x)/L,.14+y/W];
-   if(/tabletop/i.test(name)&&Math.abs(x)<.003)return [.48+z/L,.14+y/W];
-   const r=Math.hypot(x,z),arc=Math.atan2(z,x)*r;
-   return [.48+arc/L,.14+y/W];
+   if(/Extension leaf/i.test(name))return [.5+(Math.abs(n.x)>.5?z+off:x)/TOP_L,.14+y/TOP_W];
+   if(/tabletop/i.test(name)&&Math.abs(x)<.003&&Math.abs(n.x)>.9)return [.5+z/TOP_L,.14+y/TOP_W];
+   const r=Math.hypot(x,z);let theta=Math.atan2(z,x);
+   // The left half crosses atan2's branch cut; unwrap it before interpolating UVs.
+   if(/Left sliding tabletop/i.test(name)){if(theta<0)theta+=2*Math.PI;theta-=Math.PI;}
+   const arc=theta*r;
+   return [.5+arc/TOP_L,.14+y/TOP_W];
   });return
  }
 }
@@ -62,7 +67,7 @@ function chairUV(T,o,mode,seed=0){
  uv.needsUpdate=true;o.geometry=g;
 }
 
-// R5: 45.45 mm repeat corresponds to the original 22 UV units/metre.
+// R6: 56.82 mm repeat, 25% larger loop-yarn clusters.
 // Raised irregular loop-yarn clusters, coherent albedo/normal/roughness and cloth sheen.
 const boucleCache=new WeakMap();
 function boucleMaterial(T){
@@ -92,12 +97,12 @@ function boucleMaterial(T){
   rough[i]=rough[i+1]=rough[i+2]=Math.round(235+15*Math.min(z,1));rough[i+3]=255
  }
  function tex(data,srgb){const q=document.createElement('canvas');q.width=q.height=N;const ctx=q.getContext('2d'),im=ctx.createImageData(N,N);im.data.set(data);ctx.putImageData(im,0,0);const t=new T.CanvasTexture(q);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.minFilter=T.LinearMipmapLinearFilter;return t}
- const m=new T.MeshPhysicalMaterial({name:'FORMA · Bouclé Ivory Loft R5',map:tex(colors,true),normalMap:tex(normals,false),normalScale:new T.Vector2(.82,.82),roughnessMap:tex(rough,false),roughness:.98,metalness:0,sheen:1,sheenColor:new T.Color(0xece1cf),sheenRoughness:.85,specularIntensity:.24,ior:1.45,clearcoat:0,flatShading:false});
- m.userData={formaFabricId:'forma-boucle-ivory-loft-r5',formaFinish:'matte',formaFabric:'ivory loop-yarn boucle',loopRepeatMetres:1/22,formaPile:'raised loops and soft fibre sheen',interiorLightingSurface:true};
+ const m=new T.MeshPhysicalMaterial({name:'FORMA · Bouclé Ivory Loft R6',map:tex(colors,true),normalMap:tex(normals,false),normalScale:new T.Vector2(.88,.88),roughnessMap:tex(rough,false),roughness:.98,metalness:0,sheen:1,sheenColor:new T.Color(0xece1cf),sheenRoughness:.85,specularIntensity:.24,ior:1.45,clearcoat:0,flatShading:false});
+ m.userData={formaFabricId:'forma-boucle-ivory-loft-r6',formaFinish:'matte',formaFabric:'ivory loop-yarn boucle',loopRepeatMetres:1.25/22,formaPile:'raised loops and soft fibre sheen',interiorLightingSurface:true};
  boucleCache.set(T,m);return m
 }
 function applyBoucle(T,o){
- if(o.userData.formaBoucleRevision===5)return;
+ if(o.userData.formaBoucleRevision===6)return;
  const g=o.geometry.clone();if(!g.attributes.position||!g.attributes.uv)return;
  if(!g.attributes.normal)g.computeVertexNormals();
  // Smooth duplicate seam vertices on the upholstery without changing positions.
@@ -105,15 +110,17 @@ function applyBoucle(T,o){
  for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e6)).join(',');let a=sums.get(key);if(!a){a=[0,0,0];sums.set(key,a)}a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i)}
  for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e6)).join(','),a=sums.get(key),l=Math.hypot(...a);if(l>1e-8)n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}
  n.needsUpdate=true;g.deleteAttribute('tangent');
- // Preserve original continuous seam-aware UVs and physical scale.
- o.geometry=g;o.material=boucleMaterial(T).clone();
- o.userData.formaBoucleRevision=5;
+ // Retain the seam-aware UV layout; increase all yarn dimensions by 25%.
+ const m=boucleMaterial(T).clone();
+ for(const k of ['map','normalMap','roughnessMap']){m[k]=m[k].clone();m[k].repeat.set(.8,.8);m[k].needsUpdate=true;}
+ o.geometry=g;o.material=m;
+ o.userData.formaBoucleRevision=6;
 }
 
 async function apply(T,root,kind){
  const base=await material(T);let n=0;
  root.traverse(o=>{
-  if(!o.isMesh||o.userData.formaDiningOakRevision===4)return;
+  if(!o.isMesh||o.userData.formaDiningOakRevision===6)return;
   const name=o.name||'',mat=Array.isArray(o.material)?o.material[0]:o.material;
   if(kind==='chair'){
    if(/Ivory_Boucle/i.test(mat?.name||'')||/^(Seat_Boucle|Backrest_Boucle)/i.test(name)){applyBoucle(T,o);return}
@@ -131,7 +138,7 @@ async function apply(T,root,kind){
   const m=base.clone();m.bumpMap=kind==='chair'?null:base.bumpMap;m.bumpScale=.00012;
   m.specularIntensityMap=null;m.roughness=.66;m.clearcoat=.08;m.color.set(0xffffff);
   m.flatShading=false;m.needsUpdate=true;
-  o.material=m;o.userData.formaDiningOak=ID;o.userData.formaDiningOakRevision=4;
+  o.material=m;o.userData.formaDiningOak=ID;o.userData.formaDiningOakRevision=6;
  });return root
 }
 G.FormaDiningOak={ID,apply,material};
