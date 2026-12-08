@@ -1,0 +1,38 @@
+/* FORMA METRIC UV V1. Object-local metres, independent of object dimensions.
+   Use for generated rigid surfaces; preserve authored GLB UV and floor atlases. */
+(function(G){'use strict';
+function tile(id,map){if(/^forma_oak06_|^forma_wild_oak_/.test(id||''))return [1.6,.2];if(/^forma_v2_/.test(id||''))return [1.2,1.2];const im=map?.image,aspect=(im?.width||1)/(im?.height||1);return [1.2,1.2/Math.max(.15,aspect)];}
+function axes(n,grain){const a=n.map(Math.abs),face=a.indexOf(Math.max(...a)),end=face===grain;const other=[0,1,2].filter(v=>v!==face);return {end,u:end?other[0]:grain,v:end?other[1]:other.find(v=>v!==grain)};}
+function uvAt(p,n,grain,L,W,offset=[0,0,0],solid=false){const a=axes(n,grain),end=solid&&a.end;return [(p[a.u]+offset[a.u])/(end?.24:L),(p[a.v]+offset[a.v])/(end?.24:W),end?1:0];}
+function geometry(T,source,opts={}){
+ if(!source?.attributes?.position||!source.attributes.normal)return source;
+ const grain=opts.grain??0,L=opts.length||1.6,W=opts.width||.2,offset=opts.offset||[0,0,0];
+ const g=source.index?source.toNonIndexed():source.clone(),p=g.attributes.position,uv=new Float32Array(p.count*2),end=!!opts.solid;
+ // One projection per triangle: no collapsed UV across sharp edges or diagonal bevels.
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),ab=new T.Vector3(),ac=new T.Vector3();
+ const runs=[];let previous=-1;
+ for(let i=0;i+2<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);n.crossVectors(ab.subVectors(b,a),ac.subVectors(c,a)).normalize();const normal=[n.x,n.y,n.z];let material=0;
+  for(let j=0;j<3;j++){const v=[p.getX(i+j),p.getY(i+j),p.getZ(i+j)],q=uvAt(v,normal,grain,L,W,offset,end);uv[(i+j)*2]=q[0];uv[(i+j)*2+1]=q[1];material=q[2];}
+  if(end){if(previous===material)runs.at(-1).count+=3;else{runs.push({start:i,count:3,materialIndex:material});previous=material;}}
+ }
+ g.setAttribute('uv',new T.BufferAttribute(uv,2));if(end){g.clearGroups();for(const r of runs)g.addGroup(r.start,r.count,r.materialIndex);}
+ g.userData={...g.userData,formaMetricUV:true};return g;
+}
+function resetMaps(T,m){const seen=new Set();for(const k of ['map','normalMap','roughnessMap','bumpMap','aoMap','metalnessMap','specularIntensityMap','clearcoatRoughnessMap','displacementMap']){const t=m[k];if(!t||seen.has(t))continue;seen.add(t);t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(1,1);t.rotation=0;t.offset.set(0,0);t.center.set(0,0);t.anisotropy=Math.max(t.anisotropy||1,8);t.needsUpdate=true;}m.needsUpdate=true;}
+function endMaterial(T,base){
+ // Approximate solid end grain, sampled from the actual board's mean color.
+ const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const ctx=cv.getContext('2d',{willReadFrequently:true});let rgb=[164,130,92];
+ try{ctx.drawImage(base.map.image,0,0,1,1);rgb=Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);}catch{}
+ const im=ctx.createImageData(N,N),bump=document.createElement('canvas');bump.width=bump.height=N;const bc=bump.getContext('2d'),bi=bc.createImageData(N,N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,rad=Math.hypot((u-.35)*.8,v+.24),wave=rad*39+.24*Math.sin(u*19+v*9)+.12*Math.sin(v*41);const ring=Math.pow(.5+.5*Math.cos(wave*6.283),9);const hash=Math.sin(x*127.1+y*311.7)*43758.5453,noise=hash-Math.floor(hash);const pores=noise>.97?.22:0,shade=.98-ring*.12-pores+(noise-.5)*.045;const i=(y*N+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,rgb[k]*shade));im.data[i+3]=255;const h=128-ring*24-pores*120;bi.data[i]=bi.data[i+1]=bi.data[i+2]=h;bi.data[i+3]=255;}
+ ctx.putImageData(im,0,0);bc.putImageData(bi,0,0);
+ const m=base.clone();m.map=new T.CanvasTexture(cv);m.map.colorSpace=T.SRGBColorSpace;m.bumpMap=new T.CanvasTexture(bump);m.bumpScale=.00018;m.normalMap=null;m.roughnessMap=null;m.clearcoatRoughnessMap=null;m.specularIntensityMap=null;m.aoMap=null;m.roughness=.64;m.clearcoat=.08;m.clearcoatRoughness=.48;m.userData={...base.userData,formaWoodFace:'end-grain',formaMetricUV:true};resetMaps(T,m);return m;
+}
+function woodMesh(T,mesh,{id,grain=0,solid=false,offset=[0,0,0],length,width}={}){
+ if(!mesh.geometry||Array.isArray(mesh.material))return false;
+ const m=mesh.material,[L,W]=tile(id||m.userData.woodId,m.map),old=mesh.geometry;
+ mesh.geometry=geometry(T,old,{grain,length:length||L,width:width||W,solid,offset});
+ if(mesh.geometry!==old)old.dispose();resetMaps(T,m);m.userData.formaMetricUV=true;m.userData.formaWoodFace=solid?'longitudinal':'veneer';m.userData.formaTileMetres=[length||L,width||W];if(solid)mesh.material=[m,endMaterial(T,m)];return true;
+}
+G.FormaMetricUV=Object.freeze({tile,axes,uvAt,geometry,woodMesh,resetMaps});
+})(typeof window==='undefined'?globalThis:window);
