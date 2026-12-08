@@ -122,6 +122,7 @@ function textileMaps(e){
  }g.putImageData(d,0,0);maps[key]=c.toDataURL(key==='map'?'image/webp':'image/png',.90)
  }return maps;
 }
+for(const e of glass)e.preview='./assets/material-previews/'+e.id+'.webp';
 const entries=[...woods,...glass,...metals,...textiles],cache=new Map();
 function cv(w,h){return Object.assign(document.createElement('canvas'),{width:w,height:h})}
 function img(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Текстура не загружена'));i.src=src})}
