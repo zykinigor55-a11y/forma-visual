@@ -16,7 +16,7 @@ function geometry(T,source,opts={}){
   if(end){if(previous===material)runs.at(-1).count+=3;else{runs.push({start:i,count:3,materialIndex:material});previous=material;}}
  }
  g.setAttribute('uv',new T.BufferAttribute(uv,2));if(end){g.clearGroups();for(const r of runs)g.addGroup(r.start,r.count,r.materialIndex);}
- g.userData={...g.userData,formaMetricUV:true};return g;
+ g.userData={...g.userData,formaMetricUV:true};g.type=source.type;if(source.parameters)g.parameters={...source.parameters};return g;
 }
 function resetMaps(T,m){const seen=new Set();for(const k of ['map','normalMap','roughnessMap','bumpMap','aoMap','metalnessMap','specularIntensityMap','clearcoatRoughnessMap','displacementMap']){const t=m[k];if(!t||seen.has(t))continue;seen.add(t);t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(1,1);t.rotation=0;t.offset.set(0,0);t.center.set(0,0);t.anisotropy=Math.max(t.anisotropy||1,8);t.needsUpdate=true;}m.needsUpdate=true;}
 function endMaterial(T,base){
