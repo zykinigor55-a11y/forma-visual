@@ -1,0 +1,215 @@
+{
+  "models": [
+    {
+      "file": "01_soft_wave.glb",
+      "sha256": "f5a13977c82714ac6a37e0e973bca898860ccaa8af4754388d9f5d3975a57c97",
+      "original_sha256": "66e06d914e8a7b45ad13cda727ade3554ece6d6da665dd7adba2d2d70f9ac294",
+      "byte_identical": false
+    },
+    {
+      "file": "02_flame.glb",
+      "sha256": "bb985c50774e8b690abae63d1a7d0bcd6279721b40f743c8a3a0ea217581236c",
+      "original_sha256": "17aaad931efec9e912eecf57e02662fb326a483b237da56dd1d08282642a7f4e",
+      "byte_identical": false
+    },
+    {
+      "file": "03_flute.glb",
+      "sha256": "21efdffe715d0970bc757431567c3ef7a64d1781ac5597b659371e57d842f2fe",
+      "original_sha256": "e7c9b8531aa4c5459fbcee0015744e34542dac20919f0a22cbd42251ff7c3a8d",
+      "byte_identical": false
+    },
+    {
+      "file": "04_arch.glb",
+      "sha256": "c24889044124d93c275a3a46f23e16e49fd4a736115192764bdbae9aac13ac10",
+      "original_sha256": "dd71c552285895597757324856f625f0a0305f31779c46d0dbbcd1eeccc83de6",
+      "byte_identical": false
+    },
+    {
+      "file": "05_optic.glb",
+      "sha256": "4a08928bb7b84b178ef609b800938e067682df4ef9fc0fd27073be0f4f410ffd",
+      "original_sha256": "b6a05dcd24d2413045bf86685d9584cea3bbbc5981a681ae0d4167110b604ce5",
+      "byte_identical": false
+    },
+    {
+      "file": "06_dune.glb",
+      "sha256": "f188c85a18103909b9a9c40fa61fb257cdb561db60442f687e053558772daf99",
+      "original_sha256": "02106d543a7e8a8f60ee383b1c94866a6b3524d1ce0215835135af342a1c710d",
+      "byte_identical": false
+    },
+    {
+      "file": "07_rock.glb",
+      "sha256": "491c6c12ce92bcaaad66adeda86d02c6808af681e8f2aec5511e8f9dea8b9133",
+      "original_sha256": "419d290f7d7d3f2fcf7377a0705b5306be77708b3fdb3990e7664f6f98268a3c",
+      "byte_identical": false
+    },
+    {
+      "file": "08_travertine.glb",
+      "sha256": "1b47d35dfc7bd9dc8a70011f6d624698415999046d25788dfecd01e9bdff3530",
+      "original_sha256": "bfb941d631ceabdbe85fbdd12512603307c5d02702b00e8434d187880603cc8d",
+      "byte_identical": false
+    },
+    {
+      "file": "09_chalk.glb",
+      "sha256": "d19b56909426c10f7ecfe50f8074f35c314505ef2d263e0c0c6aa56753d4d97b",
+      "original_sha256": "d6e791bae7e6d02841cb404b09bd8d75d03891295cf1403f4ddf71b188aa4826",
+      "byte_identical": false
+    },
+    {
+      "file": "10_rift.glb",
+      "sha256": "0db048b4d54e06c56a23819069c436dbc0078e69c498aebee09b025888ac152a",
+      "original_sha256": "f8c0e79b3c8cdf71e20f41d86db4e43c6e68e9d93ceacedaefdeeacfb82a9d6c",
+      "byte_identical": false
+    },
+    {
+      "file": "11_basalt.glb",
+      "sha256": "54831013876cd58ed24a2ea269534099fd9f762883a2302c68d9a602795e24c8",
+      "original_sha256": "93df9f3bd830f14a3db41371d4d79509b34a2c1d506ee3762e3f8b649c287da9",
+      "byte_identical": false
+    },
+    {
+      "file": "12_sheets.glb",
+      "sha256": "b06624d3d37d998072758c2e6a666f9a19683a23e85d395563cfb70064d4dc21",
+      "original_sha256": "c79d7fdcbe4b273a256cd602b5a3235df24952f8b0a12454f6afd179e902c60e",
+      "byte_identical": false
+    },
+    {
+      "file": "13_round_mill.glb",
+      "sha256": "389414ba0d3fff94b1d4c672ec01f61d24b1a1285edf554c4fc9cf2978b52627",
+      "original_sha256": "aff07b526a48ee9f14904f0c1ea33f0847f3d04c16db8b1d9b64420e7b6c4a10",
+      "byte_identical": false
+    },
+    {
+      "file": "14_geo_mill.glb",
+      "sha256": "ec324605eebceabcf696841b5118f5e7336571a482b734c8968edc85233a54cc",
+      "original_sha256": "d98eb993f49d45a21e8174ee68431a11e7ed34d9f4bc74b0db50e9e63c813c69",
+      "byte_identical": false
+    },
+    {
+      "file": "15_mosaic.glb",
+      "sha256": "de34015d0fac02e3b35eeee5576d67feb2f2c2ddffac7f7186e2e5a0c6a2bf21",
+      "original_sha256": "de34015d0fac02e3b35eeee5576d67feb2f2c2ddffac7f7186e2e5a0c6a2bf21",
+      "byte_identical": true
+    },
+    {
+      "file": "16_bookmatch.glb",
+      "sha256": "4339e440c57042d886ad288cb82ff1e0cff900065919d38b7f5e4e9600adf243",
+      "original_sha256": "4339e440c57042d886ad288cb82ff1e0cff900065919d38b7f5e4e9600adf243",
+      "byte_identical": true
+    },
+    {
+      "file": "17_boiserie.glb",
+      "sha256": "9761a37d6cf9184572a63a72a32369fb93ee4845990a267db4168b004944c0cc",
+      "original_sha256": "9761a37d6cf9184572a63a72a32369fb93ee4845990a267db4168b004944c0cc",
+      "byte_identical": true
+    },
+    {
+      "file": "18_topo.glb",
+      "sha256": "8bc2619a8fb9acb9a59406705cac01bd9c351619a1280963e13ddeb664324fc3",
+      "original_sha256": "8bc2619a8fb9acb9a59406705cac01bd9c351619a1280963e13ddeb664324fc3",
+      "byte_identical": true
+    },
+    {
+      "file": "19_plywave.glb",
+      "sha256": "31bc7e43fe9f52ba8babbab1b15293b7eb748e24a6af4f27c3bb58c003d96571",
+      "original_sha256": "31bc7e43fe9f52ba8babbab1b15293b7eb748e24a6af4f27c3bb58c003d96571",
+      "byte_identical": true
+    },
+    {
+      "file": "20_plysheet.glb",
+      "sha256": "d66504a3a000ba9f6c51be1c16fceceb992210a90ad80eea8c94b1cc2c25fc4c",
+      "original_sha256": "d66504a3a000ba9f6c51be1c16fceceb992210a90ad80eea8c94b1cc2c25fc4c",
+      "byte_identical": true
+    },
+    {
+      "file": "21_perforated.glb",
+      "sha256": "c6a106371021c5ac4f0980d69bb1b0c7799dbd6e69aac67074fddf3449765ed5",
+      "original_sha256": "c6a106371021c5ac4f0980d69bb1b0c7799dbd6e69aac67074fddf3449765ed5",
+      "byte_identical": true
+    },
+    {
+      "file": "22_slats.glb",
+      "sha256": "02d2494f148f47abafdec8bd231d1316ff8738200be4fe0c33f652157c7f63bd",
+      "original_sha256": "02d2494f148f47abafdec8bd231d1316ff8738200be4fe0c33f652157c7f63bd",
+      "byte_identical": true
+    },
+    {
+      "file": "23_round_slats.glb",
+      "sha256": "a779a2357546a9f84a63dec425d81a3e97f26b1c1afb0cade6a5459ad0b74310",
+      "original_sha256": "a779a2357546a9f84a63dec425d81a3e97f26b1c1afb0cade6a5459ad0b74310",
+      "byte_identical": true
+    },
+    {
+      "file": "24_param_slats.glb",
+      "sha256": "0ff8836529f8df05a81576e8c123db2d1e26b74d8ea35afc07c9bbe7ed444061",
+      "original_sha256": "0ff8836529f8df05a81576e8c123db2d1e26b74d8ea35afc07c9bbe7ed444061",
+      "byte_identical": true
+    },
+    {
+      "file": "25_mixed_slats.glb",
+      "sha256": "4dff7be580d95798e9d833dbae4ad06d83170e3faf2cdf80bc13c2d49b0184de",
+      "original_sha256": "4dff7be580d95798e9d833dbae4ad06d83170e3faf2cdf80bc13c2d49b0184de",
+      "byte_identical": true
+    },
+    {
+      "file": "26_led_slats.glb",
+      "sha256": "9951084e6391768da3ccc8d3b2633ecbe335f95366c804bfd00e899a5bc31ee5",
+      "original_sha256": "9951084e6391768da3ccc8d3b2633ecbe335f95366c804bfd00e899a5bc31ee5",
+      "byte_identical": true
+    },
+    {
+      "file": "27_textile.glb",
+      "sha256": "34d18e1ce0a460c715a3703f2dce18eb757a726bf1018c4bf0965a64dd3e2fbe",
+      "original_sha256": "2bd2a3fc46b47d614c681262bd6c8d6f03144dbc0fa1b69e12c49343b986f14d",
+      "byte_identical": false
+    },
+    {
+      "file": "28_leather.glb",
+      "sha256": "313a3a7ae69b7e68dff7c927f801e656d354218ef1d5fb95c70c555af7ab0a4e",
+      "original_sha256": "a58075c763161cc023cad7e203d757586accc07e4612f8c71c7bc22ca45bf72c",
+      "byte_identical": false
+    },
+    {
+      "file": "29_concrete.glb",
+      "sha256": "6f7396bb244b6d30a57038dd4364da3e6f1c92e7f317dde03e840bf252188304",
+      "original_sha256": "6f7396bb244b6d30a57038dd4364da3e6f1c92e7f317dde03e840bf252188304",
+      "byte_identical": true
+    },
+    {
+      "file": "30_bronze.glb",
+      "sha256": "f77ae2ceabc0df206358d0b69f862dded0b852330089e7ee2e92356add879cc4",
+      "original_sha256": "f77ae2ceabc0df206358d0b69f862dded0b852330089e7ee2e92356add879cc4",
+      "byte_identical": true
+    },
+    {
+      "file": "31_blocks_led.glb",
+      "sha256": "a8760e1171357be1c56882e0d0099d0953f7ef14677d10b573538693bd0b1631",
+      "original_sha256": "a8760e1171357be1c56882e0d0099d0953f7ef14677d10b573538693bd0b1631",
+      "byte_identical": true
+    },
+    {
+      "file": "32_cnc_milled.glb",
+      "sha256": "8dee84e06a2973f0deede6e4687bd043f84bf084a05967658fee81749107cf31",
+      "original_sha256": "8dee84e06a2973f0deede6e4687bd043f84bf084a05967658fee81749107cf31",
+      "byte_identical": true
+    },
+    {
+      "file": "33_gypsum_rect.glb",
+      "sha256": "5d94b439a844e812faab2ebeee2e9b877ae18824e4c5c546e6112dce53ed75d3",
+      "original_sha256": "5d94b439a844e812faab2ebeee2e9b877ae18824e4c5c546e6112dce53ed75d3",
+      "byte_identical": true
+    },
+    {
+      "file": "34_gypsum_round.glb",
+      "sha256": "9cd7e062e9f6192d3ad8369884659e13a07fe533e7c2f35728cc30eb6bb851a0",
+      "original_sha256": "9cd7e062e9f6192d3ad8369884659e13a07fe533e7c2f35728cc30eb6bb851a0",
+      "byte_identical": true
+    },
+    {
+      "file": "35_gypsum_trap.glb",
+      "sha256": "79184f4d81badf5d243eca84a2592c40f99f529504973ef1ed5dade6ea97c023",
+      "original_sha256": "79184f4d81badf5d243eca84a2592c40f99f529504973ef1ed5dade6ea97c023",
+      "byte_identical": true
+    }
+  ],
+  "count": 35
+}
