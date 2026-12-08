@@ -92,6 +92,32 @@ export function studioR4Prompt(q, {material, reference, mask}) {
     ...rules,
     'Return exactly one clean photograph. No guide graphics, borders, captions, duplicates or collage.'
   ];
+  function placementInstructions(objects, required = false) {
+    if (!Array.isArray(objects) || objects.length > 12 || (required && !objects.length)) fail();
+    const ids = new Set();
+    return objects.map((o,i) => {
+      if (!o || !/^[a-zA-Z0-9-]{8,50}$/.test(o.id) || ids.has(o.id)) fail();
+      ids.add(o.id);
+      const a = pick(ASSETS, o.kind);
+      if (o.quantity !== a[3]) fail();
+      const action = pick({add:'Add',replace:'Replace the indicated nonstructural subject with',remove:'Remove the indicated nonstructural subject (do not add)'},o.action);
+      const r = o.region;
+      if (!r || r.left >= r.right || r.top >= r.bottom) fail();
+      const area = [r.left,r.top,r.right,r.bottom].map(coord).join(', ');
+      const note = typeof o.note === 'string' ? o.note.replace(/[\r\n]/g,' ').slice(0,180) : '';
+      return `MARKER ${i+1}: ${action} ${a[2]}. Count ${a[3]}; source-image ground anchor ${coord(o.x)} left, ${coord(o.y)} top; source-image height ${coord(n(o.screenHeight,.02,.75))}; physical height ${n(o.height,.1,8)}m, width ${n(o.physicalWidth,.01,80).toFixed(2)}m, orientation ${n(o.rotation,-180,180)} degrees; source region ${area}. ${a[1] === 'Люди' ? 'Gaze '+n(o.gaze,-90,90)+' degrees.' : ''} ${note ? 'Appearance: '+note : ''} ${a[1] === 'Животные' ? 'This is an animal, never a human.' : ''}`;
+    });
+  }
+  if (q.operation === 'objects') {
+    if (!mask || !material || reference || !q.locks.camera || q.object) fail();
+    const instructions = placementInstructions(q.objects,true);
+    return [...base,
+      'IMAGE 1 is the exact original photograph and registration target. IMAGE 2 is a numbered placement diagram on the original photo, not a style reference. IMAGE 3 is a PNG mask: only transparent regions may change. Keep original camera, lighting and every unmasked pixel.',
+      'Complete EVERY numbered edit independently in the same result. Multiple identical subjects at different markers are separate individuals, never merge or omit them. Match ground contact, perspective, scale and natural contact shadows. No changes elsewhere.',
+      ...instructions,
+      'Before returning, check each numbered edit and exact requested subject count. Remove all diagram graphics from the final photograph.'
+    ].join('\n');
+  }
   if (q.operation === 'surface') {
     const spec = q.surface;
     if (!mask || reference || material || !q.locks.camera || !spec) fail();
@@ -140,6 +166,14 @@ export function studioR4Prompt(q, {material, reference, mask}) {
       if (!reference) fail();
       base.push('IMAGE 4 is a registered contour image, not an edit mask. Use the linework only to preserve silhouettes and occlusions.');
     }
+  } else if (q.camera === 'points') {
+    if (!material || reference || mask || q.locks.camera || !q.view) fail();
+    const c = q.view;
+    const instructions = placementInstructions(q.objects || []);
+    base.push('IMAGE 1 is the pristine source photograph and the identity authority. IMAGE 2 is a schematic camera-and-placement diagram on that same original photograph. Never copy its marks, text or cones. Infer a plausible new photographic viewpoint, not a stretched or warped version of the source.',
+      `Camera ground position on original photo: ${coord(c.positionX)} from left, ${coord(c.positionY)} from top. Look at source point ${coord(c.aimX)} from left, ${coord(c.aimY)} from top. Camera height ${n(c.height,.3,12)} m, full-frame focal length ${n(c.lens,16,135)} mm, zoom cue ${n(c.zoom,1,5)}x. Relative yaw ${n(c.yaw,-90,90)}°, tilt ${n(c.pitch,-45,45)}°. Keep all structural lines straight, preserve column proportions and roof geometry. Position and aim are semantic guidance, not calibrated 3D coordinates. Reconstruct only plausibly inferred occluded portions.`,
+      ...instructions,
+      instructions.length ? 'Apply EVERY requested numbered edit in the new camera view, maintaining its world placement relative to the original scene landmarks; do not omit any visible requested subject. Keep all unedited subjects. Check count and type before returning.' : 'Preserve existing objects and do not introduce new ones.');
   } else {
     if (material || reference || mask) fail();
     if (q.camera === 'depth') {
@@ -150,7 +184,7 @@ export function studioR4Prompt(q, {material, reference, mask}) {
     } else if (q.camera !== 'prepared') fail();
     else base.push('IMAGE 1 is the final camera and crop reference. Preserve its field of view, framing, verticals, perspective and geometry.');
   }
-  base.push('No new objects, no object removal or replacement.');
+  if (q.camera !== 'points') base.push('No new objects, no object removal or replacement.');
   if (!q.locks.lighting) {
     const l = q.light;
     if (!l) fail();
