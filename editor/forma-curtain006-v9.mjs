@@ -1,3 +1,4 @@
+import {fitCurtainNiche} from './forma-curtain-niche-shared-v1.js';
 // Built-in Curtain 006 parameterized object for FORMA WALK 15. Author mesh is a bundled editor asset.
 import {FABRICS,fabricMaps} from './forma-curtain006-fabrics.mjs?v=9';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -107,17 +108,7 @@ export function mount006({T,loader,group,rooms,stageRoom,ceilings,dialog,focus,i
  function clearNiche(){if(niche){niche.removeFromParent();niche.traverse(n=>{if(n.isMesh){n.geometry.dispose();n.material.dispose();}if(n.isLight)n.dispose?.();});niche=null;}restoreCeiling?.();restoreCeiling=null;}
  const textileLight={value:0};
  group.userData.curtain006Sky=textileLight;
- function fitTracks(){
-  const z0=-.022;
-  const sheerStart=Math.max(sillProjection+.012,q.wallOffset);
-  const sheerDepth=.049*q.sheerDepth;
-  const outerStart=sheerStart+sheerDepth+.016;
-  const outerDepth=.074*q.outerDepth;
-  const width=Math.max(q.nicheWidth,outerStart+outerDepth+.038-z0);
-  const half=(q.width+.06)/2;
-  const offset=clamp(q.sideOffset,half-left,right-half);
-  return {width,z0,z1:z0+width,half,offset,sheerStart,sheerDepth,outerStart,outerDepth};
- }
+ function fitTracks(){return fitCurtainNiche(q,{sillProjection,left,right});}
  function updateNiche(layout){
   const {width,z0,z1,half,offset}=layout,depth=q.nicheDepth,length=half*2;
   const key=[q.width,width,offset,depth,q.sheerDepth,q.outerDepth,q.wallOffset,q.nicheLED,q.ledPower,q.ledKelvin].join('|');
