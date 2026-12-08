@@ -32,7 +32,7 @@ function ledColor(k){const t=clamp((k-2700)/3800,0,1);return new T.Color().setRG
 export function buildPanel(src,p){
  const {size,parts}=src,W=p.width,H=p.height,sx=p.patternX,sy=p.patternY,sz=p.depth, gap=p.gap||0;
  if(![W,H,sx,sy,sz,gap].every(Number.isFinite)||W<=0||H<=0||sx<=0||sy<=0||sz<=0||gap<0)throw Error('Неверные размеры');
- const tw=size.x*sx,th=size.y*sy,nx=Math.ceil((W+EPS)/(tw+gap)),ny=Math.ceil((H+EPS)/(th+gap)),tris=parts.reduce((s,p)=>s+(p.g.index?.count||p.g.attributes.position.count)/3,0);
+ const tw=size.x*sx,th=size.y*sy,nx=Math.max(1,Math.ceil((W-EPS)/(tw+gap))),ny=Math.max(1,Math.ceil((H-EPS)/(th+gap))),tris=parts.reduce((s,p)=>s+(p.g.index?.count||p.g.attributes.position.count)/3,0);
  if(nx*ny>160||tris*nx*ny>2000000)throw Error('Слишком много геометрии для браузера. Увеличьте масштаб рисунка или разделите стену на участки.');
  const root=new T.Group();root.name='FORMA '+src.entry.title;root.userData={formaWallPanel:src.entry.id,parameters:{...p}};
  const mm=new Map(), tint=new T.Color(p.tint||'#ffffff'),led=ledColor(p.kelvin||3000);
