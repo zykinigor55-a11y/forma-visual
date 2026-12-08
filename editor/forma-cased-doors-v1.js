@@ -1,3 +1,4 @@
+import {HANDLES,attachHandlePair,handleMaterial} from './forma-handles-v1.js?v=1';
 // FORMA | parameterized cased door blocks. All dimensions in meters.
 // Catalog-based visual reconstructions, not manufacturer fabrication CAD.
 export const DOORS=[
@@ -15,7 +16,7 @@ export const REVISION='2.0';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function doorParams(id,opts={}){
 const d=DOORS.find(v=>v.id===id)||DOORS[0],n=(k,v,a,b)=>clamp(Number.isFinite(+opts[k])&&opts[k]!==null?+opts[k]:v,a,b);
-return {id:d.id,width:n('width',.8,.6,1),height:n('height',2,1.9,2.4),wall:n('wall',.15,.074,.4),leaf:n('leaf',.04,.035,.055),trim:n('trim',d.series==='PD'?.09:.08,.04,.12),trimDepth:n('trimDepth',d.series==='PD'?.016:.01,.008,.025),trimStyle:opts.trimStyle|| (d.series==='PD'?'profile':'flat'),joint:opts.joint==='square'?'square':'miter',color:opts.color||d.color,trimColor:opts.trimColor||opts.color||d.color,metal:opts.metal||'satin',glass:opts.glass||'frost',hinge:opts.hinge==='right'?'right':'left',swing:opts.swing===-1?-1:1,angle:n('angle',0,0,110),wood:opts.wood??!!d.wood,frameDepth:n('frameDepth',['E','PD'].includes(d.series)?.085:.074,.06,.127),frameWidth:d.series==='PD'?.046:d.series==='E'?.04:.033,finish:['matte','satin','gloss'].includes(opts.finish)?opts.finish:'satin',handle:opts.handle==='round'?'round':'lever',lock:opts.lock==='key'?'key':opts.lock==='none'?'none':'wc'};
+return {id:d.id,width:n('width',.8,.6,1),height:n('height',2,1.9,2.4),wall:n('wall',.15,.074,.4),leaf:n('leaf',.04,.035,.055),trim:n('trim',d.series==='PD'?.09:.08,.04,.12),trimDepth:n('trimDepth',d.series==='PD'?.016:.01,.008,.025),trimStyle:opts.trimStyle|| (d.series==='PD'?'profile':'flat'),joint:opts.joint==='square'?'square':'miter',color:opts.color||d.color,trimColor:opts.trimColor||opts.color||d.color,metal:opts.metal||'satin',glass:opts.glass||'frost',hinge:opts.hinge==='right'?'right':'left',swing:opts.swing===-1?-1:1,angle:n('angle',0,0,110),wood:opts.wood??!!d.wood,frameDepth:n('frameDepth',['E','PD'].includes(d.series)?.085:.074,.06,.127),frameWidth:d.series==='PD'?.046:d.series==='E'?.04:.033,finish:['matte','satin','gloss'].includes(opts.finish)?opts.finish:'satin',handle:HANDLES.some(h=>h.id===opts.handle)?opts.handle:opts.handle==='round'?'sphere':'block',lock:opts.lock==='key'?'key':opts.lock==='none'?'none':'wc'};
 }
 export function openingDimensions(p){const f=p.frameWidth??.033;return {width:p.width+.008+2*f,height:p.height+.014+f};}
 export function buildDoor(T,id,options={}){
@@ -23,7 +24,7 @@ const p=doorParams(id,options),d=DOORS.find(v=>v.id===p.id),root=new T.Group();r
 const W=p.width,H=p.height,t=p.leaf,F=p.frameWidth,g=.004,bottom=.01,A=W/2+g,Y=H+bottom+g,D=p.wall,fd=Math.min(D,p.frameDepth),z0=p.swing>0?D/2-fd:-D/2,zc=z0+fd/2;
 const rough={matte:.64,satin:.37,gloss:.18}[p.finish],paint=new T.MeshPhysicalMaterial({color:p.color,roughness:rough,metalness:0,clearcoat:p.finish==='gloss'?.35:.10,clearcoatRoughness:rough}),trim=new T.MeshPhysicalMaterial({color:p.trimColor,roughness:rough,clearcoat:.10,clearcoatRoughness:rough}),rubber=new T.MeshStandardMaterial({color:0x57534f,roughness:.9});
 const metals={satin:[0xb4b5b4,.31],chrome:[0xd8dbe0,.15],black:[0x25272a,.37],brass:[0xb29a64,.29]};
-const [mc,mr]=metals[p.metal]||metals.satin,metal=new T.MeshStandardMaterial({color:mc,metalness:.94,roughness:mr});
+const metal=handleMaterial(T,p.metal);
 const glazing=new T.MeshPhysicalMaterial({color:p.glass==='smoke'?0x777d80:0xe0e7e4,roughness:p.glass==='clear'?.055:p.glass==='smoke'?.15:p.glass==='fluted'?.12:.49,transmission:p.glass==='clear'?.97:p.glass==='smoke'?.7:p.glass==='fluted'?.91:.65,thickness:.006,ior:1.5,metalness:0});
 let woodV,woodH;
 if(p.wood&&typeof document!=='undefined'){
@@ -106,19 +107,9 @@ if(d.style==='flush'||d.style==='inlay'){
 const hx=-sign*(W/2-.065),hy=Math.min(1,H*.53);
 function cylinder(parent,r,h,x,y,z,axis,mat,name){let m=add(parent,new T.CylinderGeometry(r,r,h,24),mat,name,x,y,z);if(axis==='z')m.rotation.x=Math.PI/2;return m}
 const hardwareDark=new T.MeshStandardMaterial({color:0x242527,roughness:.62,metalness:.45});
-function sphere(parent,r,x,y,z,mat,name){return add(parent,new T.SphereGeometry(r,20,12),mat,name,x,y,z);}
+attachHandlePair(T,leaf,p.handle,{x:hx,y:hy,thickness:t,hingeSign:sign,finish:p.metal});
 for(let side of [-1,1]){
  const z=side*(t/2+.004);
- cylinder(leaf,.026,.008,hx,hy,z,'z',metal,'handle_rosette');
- cylinder(leaf,.022,.001,hx,hy,z+side*.0045,'z',metal,'rosette_face');
- cylinder(leaf,.012,.037,hx,hy,side*(t/2+.022),'z',metal,'handle_spindle');
- if(p.handle==='round'){sphere(leaf,.025,hx,hy,side*(t/2+.054),metal,'round_knob');}
- else{
- const v=side*(t/2+.044),dir=sign;
- const curve=new T.CatmullRomCurve3([new T.Vector3(hx,hy,side*(t/2+.024)),new T.Vector3(hx,hy,v),new T.Vector3(hx+dir*.018,hy,v+side*.006),new T.Vector3(hx+dir*.108,hy-.002,v+side*.006),new T.Vector3(hx+dir*.12,hy-.003,v)]);
- add(leaf,new T.TubeGeometry(curve,24,.0095,12,false),metal,'rounded_lever');
- sphere(leaf,.0095,hx+dir*.12,hy-.003,v,metal,'lever_end');
- }
  if(p.lock!=='none'){const y=hy-.095;cylinder(leaf,.022,.007,hx,y,z,'z',metal,'lock_rosette');
  if(p.lock==='wc')B(hx,y,z+side*.009,.012,.030,.011,metal,'wc_turn',.003);
  else {B(hx,y,z+side*.0045,.008,.018,.001,hardwareDark,'keyway',.0003);cylinder(leaf,.006,.001,hx,y+.004,z+side*.005,'z',hardwareDark,'keyway_head');}}
