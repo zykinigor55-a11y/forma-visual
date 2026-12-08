@@ -35,7 +35,7 @@ function endMaterial(T,base){
  const im=ctx.createImageData(N,N),bump=document.createElement('canvas');bump.width=bump.height=N;const bc=bump.getContext('2d'),bi=bc.createImageData(N,N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,rad=Math.hypot((u-.35)*.8,v+.24),wave=rad*39+.24*Math.sin(u*19+v*9)+.12*Math.sin(v*41);const ring=Math.pow(.5+.5*Math.cos(wave*6.283),9);const hash=Math.sin(x*127.1+y*311.7)*43758.5453,noise=hash-Math.floor(hash);const pores=noise>.97?.22:0,shade=.98-ring*.12-pores+(noise-.5)*.045;const i=(y*N+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,rgb[k]*shade));im.data[i+3]=255;const h=128-ring*24-pores*120;bi.data[i]=bi.data[i+1]=bi.data[i+2]=h;bi.data[i+3]=255;}
  ctx.putImageData(im,0,0);bc.putImageData(bi,0,0);
- const m=base.clone();m.map=new T.CanvasTexture(cv);m.map.colorSpace=T.SRGBColorSpace;m.bumpMap=new T.CanvasTexture(bump);m.bumpScale=.00018;m.normalMap=null;m.roughnessMap=null;m.clearcoatRoughnessMap=null;m.specularIntensityMap=null;m.aoMap=null;m.roughness=.64;m.clearcoat=.08;m.clearcoatRoughness=.48;m.userData={...base.userData,formaWoodFace:'end-grain',formaMetricUV:true};resetMaps(T,m);return m;
+ const m=base.clone();m.map=new T.CanvasTexture(cv);m.map.colorSpace=T.SRGBColorSpace;m.bumpMap=new T.CanvasTexture(bump);m.bumpScale=.00018;m.normalMap=null;m.roughnessMap=null;m.clearcoatRoughnessMap=null;m.specularIntensityMap=null;m.aoMap=null;m.metalnessMap=null;m.displacementMap=null;m.clearcoatNormalMap=null;m.roughness=.64;m.clearcoat=.08;m.clearcoatRoughness=.48;m.userData={...base.userData,formaWoodFace:'end-grain',formaMetricUV:true,formaTileMetres:[.24,.24]};resetMaps(T,m);return m;
 }
 function woodMesh(T,mesh,{id,grain=0,solid=false,offset=[0,0,0],length,width}={}){
  if(!mesh.geometry||Array.isArray(mesh.material))return false;
@@ -44,5 +44,16 @@ function woodMesh(T,mesh,{id,grain=0,solid=false,offset=[0,0,0],length,width}={}
  // Source geometry may be shared by other instances; never dispose it here.
  resetMaps(T,m);m.userData.formaMetricUV=true;m.userData.formaWoodFace=solid?'longitudinal':'veneer';m.userData.formaTileMetres=[length||L,width||W];if(solid)mesh.material=[m,endMaterial(T,m)];return true;
 }
-G.FormaMetricUV=Object.freeze({tile,axes,uvAt,geometry,woodMesh,resetMaps});
+function fitMesh(T,mesh,{grain,offset=[0,0,0],solid=false}={}){
+ const m=mesh.material;if(!m||Array.isArray(m)||!mesh.geometry)return false;
+ const f=m.userData.formaTextureFit;if(!f?.autoFit)return false;
+ mesh.updateWorldMatrix(true,false);const scale=mesh.getWorldScale(new T.Vector3()).toArray().map(Math.abs);
+ const base=mesh.geometry;base.computeBoundingBox();const b=base.boundingBox,d=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z].map((v,i)=>v*scale[i]),a=[0,1,2].sort((i,j)=>d[j]-d[i]);
+ const L=Math.max(.02,Number(f.textureLength)/1000||1),W=Math.max(.02,Number(f.textureWidth)/1000||1);
+ const g=geometry(T,base,{grain:grain??(f.grain==='v'?a[1]:a[0]),length:L,width:W,offset,scale,solid});
+ mesh.geometry=g;resetMaps(T,m);for(const t of new Set(['map','normalMap','roughnessMap','bumpMap','aoMap','metalnessMap','specularIntensityMap','clearcoatRoughnessMap','displacementMap'].map(k=>m[k]).filter(Boolean))){t.repeat.set(f.repeatX||1,f.repeatY||1);t.rotation=(f.rotation||0)*Math.PI/180;t.needsUpdate=true;}
+ m.userData.formaMetricUV=true;m.userData.formaTileMetres=[L,W];if(f.category==='Дерево')m.userData.formaWoodFace=solid?'longitudinal':'veneer';
+ if(solid&&f.category==='Дерево')mesh.material=[m,endMaterial(T,m)];return true;
+}
+G.FormaMetricUV=Object.freeze({tile,axes,uvAt,geometry,woodMesh,resetMaps,endMaterial,fitMesh});
 })(typeof window==='undefined'?globalThis:window);
