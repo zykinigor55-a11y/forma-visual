@@ -1,0 +1,76 @@
+{
+  "id": "purr-oleandro-dining-set-r6",
+  "project": "FORMA VISUAL",
+  "revision": 6,
+  "kind": "styled-scene",
+  "viewer": "viewer.html?mode=set&v=6",
+  "table": {
+    "modelId": "purr-k120-folding",
+    "width": 1.2,
+    "length": 1.2,
+    "height": 0.75,
+    "purrExtension": 0.4,
+    "purrOpen": 0,
+    "material": "albedo-pack-forma-oak12-08",
+    "standalone": "viewer.html?mode=table&v=6"
+  },
+  "chairs": {
+    "modelId": "oleandro-dining-r6",
+    "count": 4,
+    "seatAnchor": true,
+    "gap": -0.13,
+    "material": "forma-boucle-ivory-loft-r6",
+    "standalone": "../interior-chairs/oleandro-approved-r6/viewer.html?model=dining&v=6"
+  },
+  "decor": [
+    {
+      "type": "botanical",
+      "config": {
+        "type": "vase",
+        "vessel": "sand",
+        "fill": "dryMix",
+        "palette": "natural",
+        "density": 0.85,
+        "plantScale": 0.8,
+        "seed": 17,
+        "spread": 0.88,
+        "water": false
+      },
+      "finish": "white",
+      "position": [
+        -0.21,
+        0.75,
+        0
+      ]
+    },
+    {
+      "type": "glassware",
+      "catalogId": "01",
+      "fill": "empty",
+      "ice": 0,
+      "positions": [
+        [
+          -0.33,
+          0.75,
+          -0.31
+        ],
+        [
+          -0.33,
+          0.75,
+          0.31
+        ],
+        [
+          0.33,
+          0.75,
+          -0.31
+        ],
+        [
+          0.33,
+          0.75,
+          0.31
+        ]
+      ]
+    }
+  ],
+  "notes": "Scene recipe mirrors the R6 viewer. Table and chairs remain separate independently placeable catalog objects. This is a shared Pages project asset, not a private account storage or manufacturer CAD."
+}
