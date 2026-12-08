@@ -1,0 +1,66 @@
+name: Publish 15 approved FORMA chairs
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-approved-chairs-catalog.yml'
+permissions:
+  contents: write
+concurrency:
+  group: forma-approved-chairs-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      VTK_DEFAULT_OPENGL_WINDOW: vtkEGLRenderWindow
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 shapely==2.1.2 networkx==3.6.1 scikit-image==0.26.0 vtk
+      - name: Rebuild approved JAPANDI R5
+        run: python scripts/approved-japandi-chairs/build.py
+      - name: Verify five models against approved original geometry
+        run: python scripts/approved-japandi-chairs/publish.py verify
+      - name: Render model cards and integrate approved catalogue
+        run: |
+          git pull --rebase origin gh-pages
+          python scripts/approved-japandi-chairs/publish.py publish
+      - name: Verify all assets and JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,re
+          base=Path('editor/assets/interior-chairs')
+          rows=json.loads((base/'approved-catalog.json').read_text())
+          assert len(rows)==15
+          for r in rows:
+            assert (base/r['model']).is_file()
+            assert (base/r['preview']).is_file()
+          s=Path('editor/forma-interior-lab.html').read_text()
+          for i,script in enumerate(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S|re.I)):
+            if script.strip():Path(f'/tmp/forma-chair-{i}.mjs').write_text(script)
+          PY
+          for f in /tmp/forma-chair-*.mjs; do node --check "$f"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-15-chair-review
+          path: |
+            editor/assets/interior-chairs/
+            scripts/approved-japandi-chairs/manifest.json
+      - name: Save approved assets and catalogue atomically
+        run: |
+          git config user.name "FORMA asset pipeline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/interior-chairs editor/forma-interior-lab.html
+          git commit -m "Publish 15 approved MINIMAL, PREMIUM SOFT and JAPANDI chairs with real model cards"
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages
