@@ -1,3 +1,4 @@
+import './forma-material-presets-v2.js';
 // FORMA HANDLES 1.0 — original visual reconstructions, metric geometry in metres.
 // Local origin is the centre of the spindle on the outside surface of the leaf.
 // +X is towards hinge, +Z is outward. No global scene dependencies.
@@ -22,13 +23,26 @@ export const FINISHES={
  black:{name:'Матовый чёрный',color:0x212327,metalness:.70,roughness:.43},
  graphite:{name:'Графит',color:0x55595d,metalness:.95,roughness:.33},
  chrome:{name:'Хром',color:0xd9dce1,metalness:1,roughness:.12},
- satin:{name:'Сатин',color:0xbfc2c3,metalness:.98,roughness:.32},
+ satin:{name:'Сатин · нержавейка шлифованная FORMA',color:0xb4b9be,metalness:1,roughness:.34},
  brass:{name:'Латунь',color:0xc2a36a,metalness:.98,roughness:.29},
  champagne:{name:'Шампань',color:0xc4b49d,metalness:.94,roughness:.33},
- bronze:{name:'Бронза',color:0x82604a,metalness:.96,roughness:.37},
+ bronze:{name:'Бронза натуральная · FORMA',color:0xa38765,metalness:1,roughness:.34},
+ copper:{name:'Медь',color:0xc78e76,metalness:1,roughness:.34},
  white:{name:'Белый матовый',color:0xecebe5,metalness:.12,roughness:.48}
 };
-export function handleMaterial(T,finish='satin'){let f=FINISHES[finish]||FINISHES.satin;return new T.MeshPhysicalMaterial({color:f.color,metalness:f.metalness,roughness:f.roughness,anisotropy:['satin','graphite','brass','bronze','champagne'].includes(finish)?.35:0,clearcoat:finish==='white'?.12:0});}
+// Hardware uses the same canonical PBR records as the FORMA materials catalog.
+const metalMapCache=new WeakMap();
+export function handleMaterial(T,finish='satin'){
+ const f=FINISHES[finish]||FINISHES.satin,ids={satin:'forma-metal-stainless-brushed',bronze:'forma-metal-bronze',copper:'forma-metal-copper'};
+ const id=ids[finish],lib=globalThis.FormaMaterialPresets,e=id&&lib?.entries?.find(x=>x.id===id),p=e?{...e,...lib.metalFinish(e,'semi')}:null;
+ const m=new T.MeshPhysicalMaterial({color:p?.color??f.color,metalness:p?.metalness??f.metalness,roughness:p?.roughness??f.roughness,anisotropy:p?.anisotropy??(['satin','graphite','brass','bronze','champagne'].includes(finish)?.35:0),clearcoat:finish==='white'?.12:0});
+ if(id)m.userData.formaMaterialId=id;
+ if(p&&typeof document!=='undefined'&&T.TextureLoader){
+  let cache=metalMapCache.get(T);if(!cache){cache=new Map();metalMapCache.set(T,cache)}
+  if(!cache.has(id))cache.set(id,lib.record(id).then(rec=>{const loader=new T.TextureLoader(),out={};for(const k of ['normalMap','roughnessMap','metalnessMap','bumpMap'])if(rec.maps[k])out[k]=loader.load(rec.maps[k]);return out;}).catch(err=>{cache.delete(id);console.warn('FORMA hardware maps',err);return null;}));
+  cache.get(id).then(maps=>{if(!maps)return;Object.assign(m,maps);m.normalScale.set(p.normal??.22,p.normal??.22);m.bumpScale=.00006;m.needsUpdate=true;});
+ }return m;
+}
 export function buildHandle(T,id='block',options={}){
  const spec=HANDLES.find(d=>d.id===id)||HANDLES[8],finish=options.finish||'satin',rose=options.rose||spec.rose;
  const root=new T.Group();root.name='FORMA_HANDLE_'+spec.id;root.userData={handleId:spec.id,finish,rose,nominalWidth:spec.width,nominalProjection:spec.projection};

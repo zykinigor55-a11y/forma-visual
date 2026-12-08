@@ -1,4 +1,4 @@
-import {HANDLES,attachHandlePair,handleMaterial} from './forma-handles-v1.js?v=1';
+import {HANDLES,attachHandlePair,handleMaterial} from './forma-handles-v1.js?v=2';
 // FORMA | parameterized cased door blocks. All dimensions in meters.
 // Catalog-based visual reconstructions, not manufacturer fabrication CAD.
 export const DOORS=[
@@ -12,11 +12,11 @@ export const DOORS=[
 {id:'pd-1xn',name:'1XN',style:'two',color:'#a88763',series:'XN',wood:true},
 {id:'pd-230xn',name:'2.30XN',style:'threeFine',color:'#a39a87',series:'XN',wood:true},
 {id:'pd-461pd',name:'4.6.1PD',style:'threeOrnate',color:'#e1d9cb',series:'PD'}];
-export const REVISION='2.0';
+export const REVISION='2.3';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function doorParams(id,opts={}){
 const d=DOORS.find(v=>v.id===id)||DOORS[0],n=(k,v,a,b)=>clamp(Number.isFinite(+opts[k])&&opts[k]!==null?+opts[k]:v,a,b);
-return {id:d.id,width:n('width',.8,.6,1),height:n('height',2,1.9,2.4),wall:n('wall',.15,.074,.4),leaf:n('leaf',.04,.035,.055),trim:n('trim',d.series==='PD'?.09:.08,.04,.12),trimDepth:n('trimDepth',d.series==='PD'?.016:.01,.008,.025),trimStyle:opts.trimStyle|| (d.series==='PD'?'profile':'flat'),joint:opts.joint==='square'?'square':'miter',color:opts.color||d.color,trimColor:opts.trimColor||opts.color||d.color,metal:opts.metal||'satin',glass:opts.glass||'frost',hinge:opts.hinge==='right'?'right':'left',swing:opts.swing===-1?-1:1,angle:n('angle',0,0,110),wood:opts.wood??!!d.wood,frameDepth:n('frameDepth',['E','PD'].includes(d.series)?.085:.074,.06,.127),frameWidth:d.series==='PD'?.046:d.series==='E'?.04:.033,finish:['matte','satin','gloss'].includes(opts.finish)?opts.finish:'satin',handle:HANDLES.some(h=>h.id===opts.handle)?opts.handle:opts.handle==='round'?'sphere':'block',lock:opts.lock==='key'?'key':opts.lock==='none'?'none':'wc'};
+return {id:d.id,width:n('width',.8,.6,1),height:n('height',2,1.9,2.4),wall:n('wall',.15,.074,.4),leaf:n('leaf',.04,.035,.055),trim:n('trim',d.series==='PD'?.09:.08,.04,.12),trimDepth:n('trimDepth',d.series==='PD'?.016:.01,.008,.025),trimStyle:opts.trimStyle|| (d.series==='PD'?'profile':'flat'),joint:opts.joint==='square'?'square':'miter',color:opts.color||d.color,trimColor:opts.trimColor||opts.color||d.color,metal:opts.metal||'satin',hingeMetal:opts.hingeMetal||'satin',glass:opts.glass||'frost',hinge:opts.hinge==='right'?'right':'left',swing:opts.swing===-1?-1:1,angle:n('angle',0,0,110),wood:opts.wood??!!d.wood,frameDepth:n('frameDepth',['E','PD'].includes(d.series)?.085:.074,.06,.127),frameWidth:d.series==='PD'?.046:d.series==='E'?.04:.033,finish:['matte','satin','gloss'].includes(opts.finish)?opts.finish:'satin',handle:HANDLES.some(h=>h.id===opts.handle)?opts.handle:opts.handle==='round'?'sphere':'block',lock:opts.lock==='key'?'key':opts.lock==='none'?'none':'wc'};
 }
 export function openingDimensions(p){const f=p.frameWidth??.033;return {width:p.width+.008+2*f,height:p.height+.014+f};}
 export function buildDoor(T,id,options={}){
@@ -24,7 +24,7 @@ const p=doorParams(id,options),d=DOORS.find(v=>v.id===p.id),root=new T.Group();r
 const W=p.width,H=p.height,t=p.leaf,F=p.frameWidth,g=.004,bottom=.01,A=W/2+g,Y=H+bottom+g,D=p.wall,fd=Math.min(D,p.frameDepth),z0=p.swing>0?D/2-fd:-D/2,zc=z0+fd/2;
 const rough={matte:.64,satin:.37,gloss:.18}[p.finish],paint=new T.MeshPhysicalMaterial({color:p.color,roughness:rough,metalness:0,clearcoat:p.finish==='gloss'?.35:.10,clearcoatRoughness:rough}),trim=new T.MeshPhysicalMaterial({color:p.trimColor,roughness:rough,clearcoat:.10,clearcoatRoughness:rough}),rubber=new T.MeshStandardMaterial({color:0x57534f,roughness:.9});
 const metals={satin:[0xb4b5b4,.31],chrome:[0xd8dbe0,.15],black:[0x25272a,.37],brass:[0xb29a64,.29]};
-const metal=handleMaterial(T,p.metal);
+const metal=handleMaterial(T,p.metal),hingeMetal=handleMaterial(T,p.hingeMetal);
 const glazing=new T.MeshPhysicalMaterial({color:p.glass==='smoke'?0x777d80:0xe0e7e4,roughness:p.glass==='clear'?.055:p.glass==='smoke'?.15:p.glass==='fluted'?.12:.49,transmission:p.glass==='clear'?.97:p.glass==='smoke'?.7:p.glass==='fluted'?.91:.65,thickness:.006,ior:1.5,metalness:0});
 let woodV,woodH;
 if(p.wood&&typeof document!=='undefined'){
@@ -122,13 +122,39 @@ for(let y of [hy-.065,hy+.053]){let screw=cylinder(leaf,.003,.0015,ex-sign*.001,
 const strikeX=-sign*(A+.0008);
 block(root,strikeX,hy+bottom,leafZ,.002,.082,.022,metal,'strike_plate',.0006);
 block(root,strikeX+sign*.0015,hy+bottom,leafZ,.001,.025,.013,hardwareDark,'strike_recess',.0001);
-for(let y of H>2.15?[.22,H*.52,H-.22]:[.23,H-.23]){
- for(let k of [-2,0,2])cylinder(root,.0065,.017,axisX,y+bottom+k*.018,axisZ,'y',metal,'fixed_hinge_knuckle');
- for(let k of [-1,1])cylinder(pivot,.0063,.017,0,y+k*.018,0,'y',metal,'moving_hinge_knuckle');
- cylinder(root,.004,.094,axisX,y+bottom,axisZ,'y',metal,'hinge_pin');
- block(root,sign*(A+.012),y+bottom,axisZ-p.swing*.004,.027,.090,.0025,metal,'jamb_hinge_plate',.0006);
- B(sign*(W/2-.016),y,p.swing*(t/2+.001),.030,.090,.0025,metal,'leaf_hinge_plate',.0006);
- for(let dy of [-.028,.028]){cylinder(leaf,.003,.0015,sign*(W/2-.019),y+dy,p.swing*(t/2+.003),'z',metal,'hinge_screw');}
+// Three 100 mm butt hinges. Continuous pin/core; the moving leaves rotate around the actual hinge axis.
+for(const y of [.22,H*.52,H-.22]){
+ const length=.10,rad=.0065,section=length/5,seam=.00018;
+ cylinder(root,rad-.0004,length,axisX,y+bottom,axisZ,'y',hingeMetal,'hinge_continuous_core');
+ for(let k=0;k<5;k++){
+  const yy=(k-2)*section, fixed=k%2===0;
+  if(fixed)cylinder(root,rad,section-seam,axisX,y+bottom+yy,axisZ,'y',hingeMetal,'fixed_hinge_knuckle');
+  else cylinder(pivot,rad,section-seam,0,y+yy,0,'y',hingeMetal,'moving_hinge_knuckle');
+ }
+ for(const cap of [-1,1])cylinder(root,.0058,.0016,axisX,y+bottom+cap*(length/2+.0008),axisZ,'y',hingeMetal,'hinge_end_cap');
+ const plateH=.096,plateT=.0025;
+ // Jamb and leaf plates face the same direction when the door is shut.
+ const fixedX=sign*(A+.012), fixedZ=axisZ-p.swing*.004;
+ block(root,fixedX,y+bottom,fixedZ,.027,plateH,plateT,hingeMetal,'jamb_hinge_plate',.00045);
+ const leafPlateX=sign*(W/2-.016),leafPlateZ=p.swing*(t/2+.001);
+ B(leafPlateX,y,leafPlateZ,.030,plateH,plateT,hingeMetal,'leaf_hinge_plate',.00045);
+ // Short hinge webs connect each alternating knuckle to its own mounting plate.
+ // Moving webs are local to the pivot so they remain attached when opening.
+ for(let k=0;k<5;k++){
+  const yy=(k-2)*section;
+  if(k%2===0){
+   const z=(axisZ+fixedZ)/2;
+   block(root,(axisX+fixedX)/2,y+bottom+yy,z,Math.abs(fixedX-axisX)+.006,section-.001,Math.abs(axisZ-fixedZ)+.002,hingeMetal,'fixed_hinge_web',.00025);
+  }else{
+   const px=leafPlateX-axisX,pz=leafZ-axisZ+leafPlateZ;
+   block(pivot,px/2,y+yy,pz/2,Math.abs(px)+.006,section-.001,Math.abs(pz)+.002,hingeMetal,'moving_hinge_web',.00025);
+  }
+ }
+ for(const dy of [-.031,0,.031]){
+  cylinder(leaf,.0027,.0012,leafPlateX-sign*.004,y+dy,leafPlateZ+p.swing*.0016,'z',hingeMetal,'leaf_hinge_screw');
+  cylinder(root,.0027,.0012,fixedX+sign*.004,y+bottom+dy,fixedZ+p.swing*.0016,'z',hingeMetal,'jamb_hinge_screw');
+ }
 }
+
 root.userData.parts=0;root.traverse(o=>{if(o.isMesh)root.userData.parts++});return root;
 }
