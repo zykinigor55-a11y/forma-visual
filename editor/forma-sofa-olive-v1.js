@@ -29,10 +29,10 @@ function seamLoop(T,g,w,d,r,mat,x,y,z){const points=[],rx=w/2-r,rz=d/2-r;for(let
 function build(T,raw={},opt={}){const c=config(raw),dim=dimensions(c),g=new T.Group(),m=materials(T,c),detail=opt.lod==='low'?10:22;g.name='FORMA_OLIVE_LOUNGE_R1';g.userData={formaModelId:KEY,formaSofaConfig:c,dimensions:dim,formaFabric:c.fabric};
  let x=-dim.width/2;for(const [i,w,d] of [[0,c.leftWidth,c.leftDepth],[1,c.rightWidth,c.rightDepth]]){const part=new T.Group();part.name=i?'Right lounge module':'Left lounge module';g.add(part);part.position.set(x+w/2,0,-dim.length/2+d/2);x+=w+.008;const a= i===0?['left','both'].includes(c.arm):['right','both'].includes(c.arm),side=i===0?-1:1,arm=a?c.armWidth:0,back=.17,seatW=w-arm+.016,seatD=d-back+.018,seatX=-side*arm/2,seatZ=back/2-.009;
  const plinth=soft(T,part,w-.075,.047,d-.08,.018,m.base,'Recessed concealed plinth',0,.028,0,detail);plinth.castShadow=true;
- const bodyH=c.seatHeight-.045;soft(T,part,w,bodyH,d,.105,m.m,'Full upholstered low platform',0,.045+bodyH/2,0,detail);
+ const bodyH=c.seatHeight-.16;soft(T,part,w,bodyH,d,.105,m.m,'Full upholstered low platform',0,.045+bodyH/2,0,detail);
  const padH=.205,padY=c.seatHeight-padH/2+.011;
  soft(T,part,seatW-.012,padH,seatD-.01,.095,m.m,'Continuous deep rounded seat',seatX,padY,seatZ,detail);
- seamLoop(T,part,seatW-.022,seatD-.02,.11,m.seam,seatX,padY-.020,seatZ);
+ seamLoop(T,part,seatW-.010,seatD-.008,.095,m.seam,seatX,padY-.020,seatZ);
  const bh=c.backHeight-.085;
  soft(T,part,w-.003,bh,back,.074,m.m,'Continuous upholstered low backrest',0,.085+bh/2,-d/2+back/2,detail);
  if(a){soft(T,part,arm,bh,d-back+.018,.065,m.m,'Full depth upholstered side bolster',side*(w-arm)/2,.085+bh/2,back/2-.009,detail)}
