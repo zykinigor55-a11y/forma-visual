@@ -96,10 +96,11 @@ function buildKitchenAndFloor(parent){
  buildHouseFloor(T,{parent,oak:parquetOak,tile:tileFinish,bronze:tileJoint,box});
  const KG=window.FORMAKitchen,S=KG.modernGold(),marker='houseSmokedOak';
  KG.MAT[marker]=['Копчёный дуб FORMA','#b17f52','matte'];
+ KG.MAT.houseSoftOlive=['Мягкая олива · матовая эмаль','#777b60','matte'];
  S.finish=marker;S.top='marble';S.openings=[{id:'OK22',x:2138,z:0,r:0,w:875,y:963,h:1629,depth:900,kind:'window'}];S.openingsFromRoom=true;
  // Retain original cabinet arrangement; colour zones rather than individual arbitrary parts.
  for(const m of S.modules){if(['base','corner','sink','hob','dishwasher','stack','tall','island','vitrine'].includes(m.type))m.finish=marker;
- if(m.type==='upper')m.finish=m.y>=2100?'ivory':marker;
+ if(m.type==='upper')m.finish=m.y>=2100?'ivory':'houseSoftOlive';
  if(m.type==='fridge')m.finish='steel';
  if(m.type==='sink'){m.tapFinish='sinkBronze';m.sinkFinish='sinkBronze';delete m.sinkDepth;}
  if(m.type==='island')m.z+=200;
@@ -129,9 +130,9 @@ let diningTable=null,diningChairs=[],diningState=null,diningProgress=0,diningTar
 const furnitureLoader=new GLTFLoader();let lemanRoot=null;
  function sofaDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('forma-house-leman-k9',1);r.onupgradeneeded=()=>r.result.createObjectStore('models');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
  async function sofaCache(write){const db=await sofaDB();return new Promise((resolve,reject)=>{const tr=db.transaction('models',write?'readwrite':'readonly'),store=tr.objectStore('models'),r=write?store.put(write,'leman'):store.get('leman');let value;r.onsuccess=()=>{value=r.result;};tr.oncomplete=()=>{db.close();resolve(value)};tr.onerror=()=>{db.close();reject(tr.error)};});}
- async function loadLeman(target,provided){try{let data=provided||await sofaCache().catch(()=>null),gltf=data?await furnitureLoader.parseAsync(data,''):await furnitureLoader.loadAsync('./assets/leman-k9/leman-k9-deep-olive-light-pillows.glb');if(target!==lemanRoot)return;const m=gltf.scene,b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3());if(!Number.isFinite(b.min.y))throw Error('Invalid GLB');m.position.sub(new T.Vector3(c.x,b.min.y,c.z));target.clear();target.add(m);m.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});sun.shadow.needsUpdate=true;$('lemanImport').textContent='Leman K9 · загружен';}catch(e){target.userData.loadError=String(e);$('lemanImport').textContent='Загрузить Leman K9 (.glb)';console.warn(e);}}
+ async function loadLeman(target,provided){try{let gltf;if(provided){gltf=await furnitureLoader.parseAsync(provided,'')}else{try{gltf=await furnitureLoader.loadAsync('./assets/leman-k9/leman-k9-deep-olive-light-pillows.glb?v=softolive2')}catch(networkError){const data=await sofaCache().catch(()=>null);if(!data)throw networkError;gltf=await furnitureLoader.parseAsync(data,'')}}if(target!==lemanRoot)return;const m=gltf.scene,b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3());if(!Number.isFinite(b.min.y))throw Error('Invalid GLB');m.position.sub(new T.Vector3(c.x,b.min.y,c.z));target.clear();delete target.userData.loadError;target.add(m);m.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});sun.shadow.needsUpdate=true;$('lemanImport').textContent='Leman K9 · загружен';}catch(e){target.userData.loadError=String(e);$('lemanImport').textContent='Загрузить Leman K9 (.glb)';console.warn(e);}}
  $('lemanImport').onclick=()=>$('lemanFile').click();
- $('lemanFile').onchange=async()=>{const f=$('lemanFile').files[0];if(!f||!lemanRoot)return;const data=await f.arrayBuffer();await loadLeman(lemanRoot,data);if(lemanRoot.children.length)await sofaCache(data).catch(console.warn);};
+ $('lemanFile').onchange=async()=>{const f=$('lemanFile').files[0];if(!f||!lemanRoot)return;const data=await f.arrayBuffer();await loadLeman(lemanRoot,data);if(lemanRoot.children.length&&!lemanRoot.userData.loadError)await sofaCache(data).catch(console.warn);};
 
 function mapDiningWood(mesh){
  const g=mesh.geometry,p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;if(!p||!n||!uv)return;
