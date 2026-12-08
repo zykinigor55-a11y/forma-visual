@@ -151,3 +151,10 @@ input:is([type=range],[type=checkbox]) { accent-color: var(--accent); }
 
 .panel details summary { cursor: pointer; color: var(--muted); margin: 8px 0; }
 .embedded-angles .wordmark small { display: none; }
+
+/* PHOTO STUDIO R4.2 — always accessible camera preview controls */
+.live-camera-bar{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--base);border-top:1px solid var(--line);flex:0 0 auto}
+.live-camera-bar button{flex:1;min-width:0;font-size:12px;min-height:36px;padding:5px 6px;overflow:hidden;text-overflow:ellipsis}
+.live-camera-bar button[aria-pressed=true]{background:#393225;border-color:#a58a61;color:#f0d7ae}
+.live-camera-bar #liveReplay{flex:0 1 124px;color:var(--accent)}
+@media(max-width:850px) and (orientation:portrait),(max-width:660px){.live-camera-bar{padding:4px 5px;gap:4px}.live-camera-bar button{min-height:38px;font-size:11px}}
