@@ -17,14 +17,31 @@ export const GLASS_FILLS = Object.freeze({
 export const GLASS_TINTS = Object.freeze({original:null,clear:[.98,.99,1],graphite:[.40,.45,.49],amber:[.85,.56,.25],olive:[.54,.65,.25],emerald:[.12,.60,.39],cobalt:[.16,.33,.79]});
 export const GARNISH = ['none','lemon','lime','orange','mint','rosemary','olive','straw'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// R03.1: WebGL transmission only samples the opaque scene. Nested transmissive
+// glass, drink and ice disappear through one another. Use a layered optical
+// approximation for glassware only; retain PBR highlights and true geometry.
+function glassLayer(THREE,m,opacity){
+ m.transmission=0;m.transparent=true;m.opacity=opacity;m.depthWrite=false;
+ m.side=THREE.FrontSide;m.metalness=0;m.needsUpdate=true;
+}
+const drinkAppearance={
+ water:[0xc8e4ed,.16],waterIce:[0xc8e4ed,.16],
+ white:[0xe6c66e,.52],red:[0x701426,.90],rose:[0xc65b70,.62],
+ champagne:[0xe6c36b,.45],whisky:[0xb66a19,.73],whiskyIce:[0xb66a19,.68],cocktail:[0xcb742d,.70]
+};
 export async function loadGlass(THREE,loader,entry,baseURL='./',opts={}) {
  const [base,extras]=await Promise.all([loader.loadAsync(baseURL+(opts.lod?entry.lodModel:entry.model)),loader.loadAsync(baseURL+entry.extras)]);
  const root=new THREE.Group();root.name='FORMA_GLASS_'+entry.id;root.add(base.scene,extras.scene);
  const liquid=root.getObjectByName('Liquid'),sourceIce=root.getObjectByName('Ice'),sourceBubbles=root.getObjectByName('Bubbles');
  if(!liquid||!sourceIce||!sourceBubbles)throw Error('Missing fill meshes: '+entry.id);
- liquid.material=liquid.material.clone();liquid.material.side=THREE.FrontSide;
+ liquid.material=liquid.material.clone();glassLayer(THREE,liquid.material,.7);liquid.renderOrder=20;liquid.castShadow=false;liquid.receiveShadow=false;
  sourceIce.visible=false;sourceBubbles.visible=false;root.traverse(o=>{if(o.name==='IceInclusions')o.visible=false;});
- const glass=[];root.traverse(o=>{if(o.isMesh&&/^Glass/.test(o.name)){o.material=o.material.clone();glass.push([o.material,o.material.attenuationColor.clone(),o.material.attenuationDistance]);}});
+ const glass=[];root.traverse(o=>{if(o.isMesh&&/^Glass/.test(o.name)){
+ o.material=o.material.clone();const m=o.material;
+ glass.push([m,m.attenuationColor.clone(),m.attenuationDistance,m.color.clone()]);
+ glassLayer(THREE,m,.18);m.roughness=Math.max(.035,m.roughness);m.envMapIntensity=1.25;
+ o.renderOrder=30;o.castShadow=false;o.receiveShadow=false;
+ }});
  const state={fill:entry.defaultFill,level:entry.liquidLevel,ice:0,tint:'original',garnish:'none',iceSize:'standard'};
  const decoration=new THREE.Group(),iceGroup=new THREE.Group(),bubbleGroup=new THREE.Group();root.add(decoration,iceGroup,bubbleGroup);
  const profile=entry.interiorProfile, floor=entry.floorM, rim=entry.rimM;
@@ -33,16 +50,18 @@ export async function loadGlass(THREE,loader,entry,baseURL='./',opts={}) {
  function surface(){return floor+(rim-floor)*clamp(state.level,.025,.97);}
  function disposeGroup(group){for(const c of [...group.children]){group.remove(c);c.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}}
  function updateLiquid(){const cfg=GLASS_FILLS[state.fill],top=surface(),bot=floor+.00035;liquid.visible=cfg.liquid!==false&&state.level>0;
- if(!liquid.visible)return;const m=liquid.material;m.color.setRGB(1,1,1);m.transmission=1;m.ior=cfg.ior;m.attenuationColor.setRGB(...cfg.tint);m.attenuationDistance=cfg.distance;m.thickness=Math.max(.012,entry.widthM*.55);m.roughness=.012;
+ if(!liquid.visible)return;const m=liquid.material,[color,opacity]=drinkAppearance[state.fill]||drinkAppearance.water;
+ m.color.setHex(color);glassLayer(THREE,m,opacity);m.ior=cfg.ior;m.roughness=.075;
+ m.envMapIntensity=.8;m.emissive.setHex(color);m.emissiveIntensity=.08;
  const pts=[new THREE.Vector2(0,bot)];const n=Math.max(6,Math.ceil((top-bot)/.0025));for(let i=0;i<=n;i++){const y=bot+(Math.max(bot+.00015,top)-bot)*i/n;pts.push(new THREE.Vector2(Math.max(.0005,radius(y)-.00012),y));}const r=Math.max(.0005,radius(top)-.00012);pts.push(new THREE.Vector2(r*.994,top+.00022),new THREE.Vector2(r*.98,top+.00010),new THREE.Vector2(r*.94,top-.00008),new THREE.Vector2(0,top-.00008));const next=new THREE.LatheGeometry(pts,opts.lod?32:64);liquid.geometry.dispose();liquid.geometry=next;}
  // Non-overlapping irregular cubes. Fit conservative bounding sphere to inside profile.
  function updateIce(){disposeGroup(iceGroup);const n=state.ice;if(!n)return;const top=state.fill==='empty'||state.level===0?floor+(rim-floor)*.20:surface();const h=rim-floor;const mid=clamp(top,floor+h*.22,rim-h*.22);const r=Math.min(radius(mid),radius(Math.max(floor,mid-h*.20)),radius(Math.min(rim,mid+h*.20)));const maxSize={small:.012,standard:.025,large:.034}[state.iceSize]||.025;const packing=n===1?0.98:1/(.92+.92/Math.sin(Math.PI/n));const size=Math.min(maxSize,r*packing,h*.24);if(size<.001)return;
- const iceMat=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.045,transmission:1,ior:1.309,thickness:size,attenuationColor:new THREE.Color(.94,.97,.99),attenuationDistance:.15});
- for(let i=0;i<n;i++){const geo=new THREE.BoxGeometry(size,size*.91,size*.95,4,4,4);const pos=geo.attributes.position;const half=[size*.5,size*.455,size*.475],rad=size*.13;for(let j=0;j<pos.count;j++){let v=new THREE.Vector3().fromBufferAttribute(pos,j);let c=new THREE.Vector3(clamp(v.x,-half[0]+rad,half[0]-rad),clamp(v.y,-half[1]+rad,half[1]-rad),clamp(v.z,-half[2]+rad,half[2]-rad));const delta=v.clone().sub(c).normalize();v=c.addScaledVector(delta,rad);const w=Math.sin(v.x/size*21+v.y/size*13+v.z/size*17+i*3);v.multiplyScalar(1+w*.045);pos.setXYZ(j,v.x,v.y,v.z);}geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,iceMat.clone());const a=i*Math.PI*2/n+.43;const offset=n===1?0:size*.92/Math.sin(Math.PI/n);mesh.position.set(Math.cos(a)*offset,clamp(mid+size*.06*(i%2),floor+size*.8,rim-size*.83),Math.sin(a)*offset);mesh.rotation.set(.13*Math.sin(i+1),.6*i,.14*Math.cos(i+1));iceGroup.add(mesh);
+ const iceMat=new THREE.MeshPhysicalMaterial({color:0xd9edf5,roughness:.17,transmission:0,transparent:true,opacity:.66,depthWrite:false,ior:1.309,envMapIntensity:1.3});
+ for(let i=0;i<n;i++){const geo=new THREE.BoxGeometry(size,size*.91,size*.95,4,4,4);const pos=geo.attributes.position;const half=[size*.5,size*.455,size*.475],rad=size*.13;for(let j=0;j<pos.count;j++){let v=new THREE.Vector3().fromBufferAttribute(pos,j);let c=new THREE.Vector3(clamp(v.x,-half[0]+rad,half[0]-rad),clamp(v.y,-half[1]+rad,half[1]-rad),clamp(v.z,-half[2]+rad,half[2]-rad));const delta=v.clone().sub(c).normalize();v=c.addScaledVector(delta,rad);const w=Math.sin(v.x/size*21+v.y/size*13+v.z/size*17+i*3);v.multiplyScalar(1+w*.045);pos.setXYZ(j,v.x,v.y,v.z);}geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,iceMat.clone());mesh.renderOrder=10;const a=i*Math.PI*2/n+.43;const offset=n===1?0:size*.92/Math.sin(Math.PI/n);mesh.position.set(Math.cos(a)*offset,clamp(mid+size*.06*(i%2),floor+size*.8,rim-size*.83),Math.sin(a)*offset);mesh.rotation.set(.13*Math.sin(i+1),.6*i,.14*Math.cos(i+1));iceGroup.add(mesh);
  // Air inclusions inside ice, separate geometry.
- const num=opts.lod?1:6;const incl=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.08,transmission:.95,ior:1.001,thickness:.0002}),num);const obj=new THREE.Object3D();for(let j=0;j<num;j++){obj.position.set(size*.13*Math.sin(j*3+i),size*.20*Math.cos(j*2+i),size*.16*Math.sin(j*4+i));obj.scale.set(size*(.014+(j%4)*.006),size*(.020+(j%4)*.008),size*(.014+(j%4)*.006));obj.updateMatrix();incl.setMatrixAt(j,obj.matrix);}mesh.add(incl);}
+ const num=opts.lod?1:6;const incl=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshPhysicalMaterial({color:0xe9f7ff,roughness:.22,transparent:true,opacity:.7,depthWrite:false,ior:1.001}),num);const obj=new THREE.Object3D();for(let j=0;j<num;j++){obj.position.set(size*.13*Math.sin(j*3+i),size*.20*Math.cos(j*2+i),size*.16*Math.sin(j*4+i));obj.scale.set(size*(.014+(j%4)*.006),size*(.020+(j%4)*.008),size*(.014+(j%4)*.006));obj.updateMatrix();incl.setMatrixAt(j,obj.matrix);}incl.renderOrder=11;mesh.add(incl);}
  iceMat.dispose();}
- function updateBubbles(){disposeGroup(bubbleGroup);if(state.fill!=='champagne'||state.level<=0)return;const top=surface();if(top-floor<.003)return;const n=opts.lod?12:30;const m=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.9,ior:1.001,roughness:.06,thickness:.0002}),n);const dummy=new THREE.Object3D();for(let i=0;i<n;i++){const u=(i+.5)/n,y=floor+.001+(top-floor-.002)*u,r=radius(y)*.50*Math.sqrt((i%5+1)/6),a=i*2.399;dummy.position.set(r*Math.cos(a),y,r*Math.sin(a));dummy.scale.setScalar(.00020+(i%4)*.00007);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}bubbleGroup.add(m);}
+ function updateBubbles(){disposeGroup(bubbleGroup);if(state.fill!=='champagne'||state.level<=0)return;const top=surface();if(top-floor<.003)return;const n=opts.lod?12:30;const m=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshPhysicalMaterial({color:0xfff4db,transparent:true,opacity:.7,depthWrite:false,ior:1.001,roughness:.15}),n);const dummy=new THREE.Object3D();for(let i=0;i<n;i++){const u=(i+.5)/n,y=floor+.001+(top-floor-.002)*u,r=radius(y)*.50*Math.sqrt((i%5+1)/6),a=i*2.399;dummy.position.set(r*Math.cos(a),y,r*Math.sin(a));dummy.scale.setScalar(.00020+(i%4)*.00007);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}m.renderOrder=21;bubbleGroup.add(m);}
  function updateGarnish(){disposeGroup(decoration);const kind=state.garnish;if(kind==='none')return;const r=radius(rim),size=Math.min(.024,r*.68);const solid=(geo,color)=>new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.68}));const g=new THREE.Group();decoration.add(g);
  if(['lemon','lime','orange'].includes(kind)){const colors={lemon:[0xe2bc31,0xf5df85],lime:[0x638d32,0xc0d17a],orange:[0xd57829,0xf0af60]}[kind];const a=solid(new THREE.CylinderGeometry(size,size,size*.16,40),colors[0]);const b=solid(new THREE.CylinderGeometry(size*.84,size*.84,size*.17,40),colors[1]);g.add(a,b);for(let i=0;i<9;i++){const line=solid(new THREE.BoxGeometry(size*.78,size*.025,size*.025),0xf3e7ad);line.position.set(Math.cos(i*2*Math.PI/9)*size*.38,size*.091,Math.sin(i*2*Math.PI/9)*size*.38);line.rotation.y=-i*2*Math.PI/9;g.add(line);}g.rotation.x=Math.PI/2-.15;g.position.set(r*.95,rim+size*.27,0);}
  else if(kind==='mint'||kind==='rosemary'){const len=Math.min(.085,(rim-floor)*.75+.015);const stem=solid(new THREE.CylinderGeometry(.00045,.0007,len,6),0x6a7042);g.add(stem);for(let i=0;i<(kind==='mint'?8:18);i++){const leaf=solid(new THREE.SphereGeometry(1,8,5),kind==='mint'?0x3e7137:0x496847);leaf.scale.set(kind==='mint'?.005:.0015,.00065,kind==='mint'?.009:.008);leaf.rotation.z=(i%2?1:-1)*.55;leaf.position.set((i%2?1:-1)*(kind==='mint'?.005:.003),-len*.4+i*len/(kind==='mint'?9:20),0);g.add(leaf);}g.position.set(r*.33,rim-len*.21,0);g.rotation.z=-.20;}
@@ -54,9 +73,9 @@ export async function loadGlass(THREE,loader,entry,baseURL='./',opts={}) {
  function setVolumeMl(v){const goal=clamp(Number(v)||0,0,volumeAt(.97));let l=0,h=.97;for(let i=0;i<22;i++){let m=(l+h)*.5;if(volumeAt(m)<goal)l=m;else h=m;}return setLevel(goal===0?0:(l+h)*.5);}
  function setIce(v){state.ice=clamp(Math.round(Number(v)||0),0,5);updateIce();root.userData.glassSettings={...state};return root;}
  function setIceSize(key){if(!['small','standard','large'].includes(key))throw Error('Unknown ice size');state.iceSize=key;updateIce();root.userData.glassSettings={...state};return root;}
- function setTint(key){if(!(key in GLASS_TINTS))throw Error('Unknown tint');state.tint=key;for(const [m,c,d] of glass){const tint=GLASS_TINTS[key];if(tint){m.attenuationColor.setRGB(...tint);m.attenuationDistance=key==='clear'?1.5:.025;}else{m.attenuationColor.copy(c);m.attenuationDistance=d;}}root.userData.glassSettings={...state};return root;}
+ function setTint(key){if(!(key in GLASS_TINTS))throw Error('Unknown tint');state.tint=key;for(const [m,c,d,original] of glass){const tint=GLASS_TINTS[key];if(tint){m.color.setRGB(...tint);m.opacity=key==='clear'?.15:.31;}else{m.color.copy(original);m.opacity=c.r<.85||c.g<.85||c.b<.85?.30:.18;}m.needsUpdate=true;}root.userData.glassSettings={...state};return root;}
  function setGarnish(key){if(!GARNISH.includes(key))throw Error('Unknown garnish');state.garnish=key;updateGarnish();root.userData.glassSettings={...state};return root;}
  function restore(s){setFill(s.fill??entry.defaultFill);setLevel(s.level??entry.liquidLevel);setIce(s.ice??state.ice);setIceSize(s.iceSize??'standard');setTint(s.tint??'original');setGarnish(s.garnish??'none');return root;}
- root.userData.catalogId=entry.id;root.userData.capacityMl=entry.capacityMl;root.userData.anchor='bottom-center';setFill(entry.defaultFill);
+ root.userData.catalogId=entry.id;root.userData.capacityMl=entry.capacityMl;root.userData.anchor='bottom-center';setFill(entry.defaultFill);setTint('original');
  return {root,setFill,setLevel,setVolumeMl,setIce,setIceSize,setTint,setGarnish,restore,getVolumeMl:()=>state.fill==='empty'?0:Math.round(volumeAt(state.level)),getFill:()=>state.fill,getSettings:()=>({...state}),options:GLASS_FILLS};
 }
