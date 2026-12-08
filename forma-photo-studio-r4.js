@@ -173,7 +173,7 @@ function free3D() {
   cadScene = depthScene = null;
 }
 async function load3D(mode) {
-  if (mode === 'crop' || !source) return;
+  if (mode === 'crop' || mode === 'points' || !source) return;
   const blob = mode === 'cad' ? project.cad : project.depth;
   if (!blob) return;
   const modules = await import('./forma-photo-studio-r4-3d.js').catch(() => {
@@ -235,104 +235,52 @@ async function attach3D(key, file) {
 }
 async function newAngle() {
   if (!sourceReady() || busy || project.pending) return;
-  const mode = project.cad ? 'cad' : 'depth';
-  busy = true;
+  checkpoint();
+  const old = state().camera;
+  if (old.mode !== 'points') state().camera = {...cameraDefaults(), mode: 'points', format: old.format};
+  state().locks.camera = false;
+  arm = 'cameraPosition';
+  overview = true;
+  switchView('edit');
   renderPanel();
-  update();
-  const previousDepth = project.depth;
-  try {
-    if (mode === 'depth' && !project.depth) {
-      say('Загружаем модель глубины…');
-      const {estimatePhotoDepth} = await import('./forma-photo-auto-depth.js');
-      project.depth = await estimatePhotoDepth(source, info => {
-        say(info.analyzing ? 'Определяем глубину кадра…' : 'Загрузка модели глубины · ' + info.progress + '%');
-      });
-    }
-    if (mode === 'cad' ? !cadScene : !depthScene) await load3D(mode);
-    checkpoint();
-    const old = state().camera;
-    state().camera = old.mode === mode ? old : {...cameraDefaults(), mode, format: old.format, yaw: mode === 'depth' ? 6 : 0};
-    state().locks.camera = false;
-    arm = '';
-    switchView('edit');
-    invalidate();
-    saveSoon(true);
-    say(mode === 'depth' ? 'Глубина готова. Потяните изображение, чтобы немного изменить ракурс.' : 'Камера модели готова. Потяните изображение, чтобы изменить ракурс.');
-  } catch (error) {
-    project.depth = previousDepth;
-    say(error.message);
-  } finally {
-    busy = false;
-    renderPanel();
-    update();
-  }
+  saveSoon(true);
+  say('1 · Укажите место камеры на земле, затем точку, куда она смотрит.');
 }
 async function quickAngle(direction) {
   if (!sourceReady() || busy || project.pending) return;
-  if (state().camera.mode === 'crop' || !cameraAvailable(state().camera)) await newAngle();
-  const c = state().camera;
-  if (c.mode === 'crop' || !cameraAvailable(c) || lockFor('camera')) return;
-  const wide = c.mode === 'cad';
+  const presets = {left:[.20,.83,0,1.6],right:[.80,.83,0,1.6],high:[.5,.80,-12,2.8],low:[.5,.87,8,.75],front:[.5,.87,0,1.6]};
+  const [x,y,pitch,height] = presets[direction];
   mutate(s => {
-    Object.assign(s.camera, {yaw: direction === 'left' ? -(wide ? 30 : 12) : direction === 'right' ? (wide ? 30 : 12) : 0,
-      pitch: direction === 'high' ? -(wide ? 15 : 8) : direction === 'low' ? (wide ? 10 : 6) : 0,
-      height: direction === 'high' ? 2.5 : direction === 'low' ? .75 : 1.6});
-    arm = ''; guideOnce = 'aim'; view = 'edit';
-  }, {refresh: true});
-  say(wide ? 'Камера 3D-модели изменена.' : 'Приблизительный ракурс по глубине фото. Проверьте края и перекрытия.');
+    if (s.camera.mode !== 'points') s.camera = {...cameraDefaults(),mode:'points',format:s.camera.format};
+    Object.assign(s.camera,{positionX:x,positionY:y,pitch,height,yaw:0});
+    s.locks.camera = false;
+    arm = ''; view = 'edit';
+  },{refresh:true});
+  say('Ориентир камеры установлен. Перетащите золотую камеру или точку взгляда.');
 }
 function cameraPanel() {
-  const c = state().camera, flat = c.mode === 'crop', depth = c.mode === 'depth';
-  const fixed = busy || (!flat && lockFor('camera')) || (!flat && !(depth ? depthScene : cadScene));
-  const tune = (...args) => range(...args, {disabled: fixed, change: () => { view = 'edit'; guideOnce = args[0]; }});
-  const primary = action('Новый ракурс', newAngle, {id: 'autoAngle', disabled: !sourceReady() || busy || !!project.pending});
+  const c = state().camera, flat = c.mode === 'crop', points = c.mode === 'points';
+  const fixed = busy || !sourceReady() || !!project.pending || (!flat && lockFor('camera'));
+  const tune = (...args) => range(...args,{disabled:fixed,change:()=>{view='edit';guideOnce=args[0];}});
+  const primary = action('Новый ракурс', newAngle,{id:'autoAngle',disabled:!sourceReady()||busy||!!project.pending});
   primary.className = 'primary';
-  const advanced = element('details');
-  advanced.open = !flat && !cameraAvailable(c);
-  advanced.append(element('summary', 'Расширенные режимы'), chips(...Object.entries({crop: 'Photo Crop', depth: 'Photo Depth', cad: 'CAD Camera'}).map(([key, label]) =>
-    action(label, () => void changeCamera(key), {pressed: c.mode === key, disabled: busy}))));
-  const nodes = [chips(primary, action('Кадрировать фото', () => void changeCamera('crop'), {pressed: flat, disabled: busy})),
+  const choose = (mode,label) => action(label,()=>{arm=arm===mode?'':mode;switchView('edit',false);renderPanel();say(mode==='cameraPosition'?'Укажите место камеры на земле.':'Укажите, куда смотрит камера.');},{pressed:arm===mode,disabled:fixed});
+  const nodes = [chips(primary,action('Кадрировать фото',()=>void changeCamera('crop'),{pressed:flat,disabled:busy})),
     heading('Быстрые ракурсы'),
-    chips(...[['left','← Слева'],['right','Справа →'],['high','↑ Выше'],['low','↓ Ниже'],['front','Прямо']].map(([key,label]) =>
-      action(label, () => safely(() => quickAngle(key)), {disabled: busy || !sourceReady() || !!project.pending}))),
-    note('Нажмите на ракурс или выберите точку взгляда. Для фото глубина вычисляется автоматически; скрытые стороны остаются приблизительными.'),
-    advanced];
-  if (!flat && cameraAvailable(c)) nodes.push(note(c.mode === 'depth'
-    ? 'Перетащите кадр для небольшого обхода. Шахматные участки показывают, где за объектом отсутствуют данные.'
-    : 'Перетащите кадр для обхода по 3D-модели.'));
-  if (!flat && !(depth ? depthScene : cadScene || technical)) nodes.push(
-    note(depth ? 'Обход станет доступен после загрузки карты глубины.' : 'Режиму CAD нужен GLB или готовый технический кадр.'),
-    chips(action('Кадрировать это фото', () => void changeCamera('crop'), {disabled: busy})));
-  if (flat) nodes.push(chips(
-    action('Рамка на исходнике', () => { overview = true; invalidate(); renderPanel(); }, {pressed: overview}),
-    action('Готовый кроп', () => { overview = false; invalidate(); renderPanel(); }, {pressed: !overview})));
-  if (depth) advanced.append(chips(fileInput(project.depth ? 'Заменить карту глубины' : 'Загрузить карту глубины', 'image/png,image/jpeg,image/webp', f => attach3D('depth', f))),
-    note('Карта должна совпадать с фото. Белое ближе, чёрное дальше. Клетки показывают неизвестные участки за краями и перекрытиями.'));
-  if (c.mode === 'cad') advanced.append(chips(
-    fileInput(project.cad ? 'Заменить GLB сцены' : 'Загрузить GLB сцены', '.glb', f => attach3D('cad', f)),
-    fileInput(project.technical ? 'Заменить техкадр' : 'Загрузить готовый техкадр', 'image/png,image/jpeg,image/webp', f => attach3D('technical', f))),
-    note(cadScene ? 'Ракурс меняется на модели. При генерации добавятся глубина и контуры.' : 'Для управления камерой загрузите GLB. Готовый технический кадр задаёт фиксированный ракурс.'));
-  nodes.push(group(
-    selectField('format', 'Формат', formats, c.format, value => mutate(s => { s.camera.format = value; view = 'edit'; }), busy || (!flat && lockFor('camera'))),
-    tune('lens', 'Объектив', c, 'lens', 16, 135, 1, ' мм'),
-    tune('zoom', flat ? 'Кадрирование' : 'Приближение', c, 'zoom', 1, 5, .1, '×'),
-    tune('vertical', 'Коррекция вертикалей', c, 'vertical', -25, 25, 1, ''),
-    ...(flat ? [] : [
-      tune('height', 'Высота камеры', c, 'height', depth ? .5 : .3, depth ? 3 : 30, .1, ' м'),
-      tune('yaw', 'Обход', c, 'yaw', depth ? -20 : -90, depth ? 20 : 90, 1, '°'),
-      tune('pitch', 'Наклон', c, 'pitch', depth ? -12 : -45, depth ? 12 : 45, 1, '°'),
-      tune('positionX', 'Позиция по оси X', c, 'positionX', 0, 1, .01, ''),
-      tune('positionY', 'Позиция по оси Y', c, 'positionY', 0, 1, .01, '')
-    ]),
-    tune('aimX', 'Точка взгляда X', c, 'aimX', 0, 1, .01, ''),
-    tune('aimY', 'Точка взгляда Y', c, 'aimY', 0, 1, .01, '')
-  ));
-  nodes.push(chips(
-    action(arm === 'aim' ? 'Коснитесь кадра' : 'Точка взгляда на кадре', () => { arm = arm === 'aim' ? '' : 'aim'; switchView('edit'); renderPanel(); }, {pressed: arm === 'aim', disabled: !sourceReady() || fixed}),
-    action('Сбросить камеру', () => mutate(s => { s.camera = {...cameraDefaults(), mode: c.mode}; guideOnce = ''; }, {refresh: true}), {disabled: busy}),
-    ...(flat ? [action('Применить кроп', () => safely(applyCrop), {disabled: !sourceReady() || busy || !!project.pending})] : [])
-  ));
-  if (flat) nodes.push(note('Рамка показывает область экспорта. Угол перспективы исходной фотографии сохраняется.'));
+    chips(...[['left','← Слева'],['right','Справа →'],['high','↑ Выше'],['low','↓ Ниже'],['front','Прямо']].map(([key,label])=>action(label,()=>safely(()=>quickAngle(key)),{disabled:busy||!sourceReady()||!!project.pending})))];
+  if(points) nodes.push(heading('Камера на фотографии'),chips(choose('cameraPosition','1 · Место камеры'),choose('aim','2 · Точка взгляда')),
+    note('Перетаскивайте золотую камеру и бирюзовую мишень. Конус показывает направление условно. Исходник не деформируется; новый вид создаёт Banana.'));
+  if(flat) nodes.push(chips(action('Рамка на исходнике',()=>{overview=true;invalidate();renderPanel();},{pressed:overview}),action('Готовый кроп',()=>{overview=false;invalidate();renderPanel();},{pressed:!overview})));
+  const advanced = element('details');
+  advanced.append(element('summary','Камера по настоящей 3D-модели'),chips(action('CAD Camera',()=>void changeCamera('cad'),{pressed:c.mode==='cad',disabled:busy})),
+    fileInput(project.cad?'Заменить GLB':'Загрузить GLB','.glb',f=>attach3D('cad',f)),fileInput(project.technical?'Заменить техкадр':'Загрузить техкадр','image/png,image/jpeg,image/webp',f=>attach3D('technical',f)));
+  nodes.push(group(selectField('format','Формат',formats,c.format,value=>mutate(s=>{s.camera.format=value;view='edit';}),fixed),
+    tune('lens','Объектив',c,'lens',16,135,1,' мм'),tune('zoom',flat?'Кадрирование':'Приближение',c,'zoom',1,5,.1,'×'),
+    ...(flat?[tune('vertical','Коррекция вертикалей',c,'vertical',-25,25,1,'')]:[
+      tune('height','Высота камеры',c,'height',.3,points?12:30,.1,' м'),
+      tune('yaw','Поворот камеры',c,'yaw',-90,90,1,'°'),tune('pitch','Наклон',c,'pitch',-45,45,1,'°')])));
+  if(!points) nodes.push(chips(choose('aim','Точка взгляда'),...(flat?[action('Применить кроп',()=>safely(applyCrop),{disabled:fixed})]:[])));
+  nodes.push(chips(action('Сбросить камеру',()=>mutate(s=>{s.camera={...cameraDefaults(),mode:c.mode};guideOnce='';arm='';},{refresh:true}),{disabled:busy})),advanced);
   return nodes;
 }
 function presetCards(dict, key) {
@@ -398,7 +346,7 @@ function objectsPanel() {
   const catalog = Object.fromEntries(Object.entries(ASSETS).map(([key, item]) => [key, item[1] + ' · ' + item[0]]));
   const actions = {add: 'Добавить', replace: 'Заменить', remove: 'Убрать'};
   const nodes = [
-    note('Сначала утвердите ракурс и свет. Затем разместите объекты по одному. Перетаскивайте силуэт целиком; верхняя ручка ↕ меняет размер. Каждый AI-кадр — один запрос.'),
+    note('Расставьте все объекты, включая нескольких детей и животных. Перетащите силуэт или измените размер верхней ручкой ↕. Финал применяет все непринятые метки одним запросом.'),
     group(selectField('kind', 'Объект', catalog, draftKind, value => { draftKind = value; }, busy),
       selectField('objectAction', 'Действие', actions, draftAction, value => { draftAction = value; }, busy)),
     chips(action(arm === 'object' ? 'Коснитесь места на фото' : 'Указать опору на фото', () => {
@@ -531,7 +479,7 @@ function update() {
   const locked = busy || navigation || !!project.pending;
   const object = selectedObject();
   const c = state().camera;
-  const canProcess = tab === 'objects' ? object && !object.applied : tab === 'surfaces' ? surfaceReady(state().surface) : tab !== 'camera' || lockFor('camera') || cameraAvailable(c);
+  const canProcess = tab === 'objects' ? state().objects.some(o => !o.applied) : tab === 'surfaces' ? surfaceReady(state().surface) : tab !== 'camera' || lockFor('camera') || cameraAvailable(c);
   $('preview').disabled = !sourceReady() || locked || !canProcess;
   $('final').disabled = $('preview').disabled;
   $('resolution').disabled = locked;
@@ -561,7 +509,7 @@ function update() {
 
 function readyPreview() {
   const c = state().camera;
-  if (tab === 'objects' || tab === 'surfaces' || (c.mode !== 'crop' && lockFor('camera'))) return source;
+  if (tab === 'objects' || tab === 'surfaces' || c.mode === 'points' || (c.mode !== 'crop' && lockFor('camera'))) return source;
   if (c.mode === 'cad') return cadScene?.render(c, source) || technical || source;
   if (c.mode === 'depth') return depthScene?.render(c, source) || source;
   if (tab === 'camera' && overview) return source;
@@ -589,6 +537,22 @@ function dot(x, y, label, color) {
   ctx.textBaseline = 'middle';
   ctx.fillText(label, x, y);
   ctx.restore();
+}
+function pointCamera(g,c,box) {
+  const x=box.x+c.positionX*box.w, y=box.y+c.positionY*box.h;
+  const ax=box.x+c.aimX*box.w, ay=box.y+c.aimY*box.h;
+  const a=Math.atan2(ay-y,ax-x)+c.yaw*Math.PI/180, d=Math.max(30,Math.hypot(ax-x,ay-y));
+  const fov=Math.atan(36/(2*c.lens*c.zoom));
+  g.save();g.lineWidth=1.5;g.strokeStyle='#f1cf99';g.fillStyle='#e7bc7422';
+  g.beginPath();g.moveTo(x,y);g.arc(x,y,d,a-fov,a+fov);g.closePath();g.fill();g.stroke();
+  g.setLineDash([6,5]);g.beginPath();g.moveTo(x,y);g.lineTo(ax,ay);g.stroke();g.setLineDash([]);
+  g.fillStyle='#19201e';g.strokeStyle='#b9e3d7';g.beginPath();g.arc(ax,ay,10,0,Math.PI*2);g.fill();g.stroke();
+  g.beginPath();g.moveTo(ax-15,ay);g.lineTo(ax+15,ay);g.moveTo(ax,ay-15);g.lineTo(ax,ay+15);g.stroke();
+  g.translate(x,y);g.fillStyle='#f1cf99';g.strokeStyle='#242421';g.beginPath();g.arc(0,0,15,0,Math.PI*2);g.fill();
+  g.lineWidth=1.8;g.strokeRect(-9,-5,13,10);g.beginPath();g.moveTo(4,-3);g.lineTo(10,-7);g.lineTo(10,7);g.lineTo(4,3);g.closePath();g.stroke();g.restore();
+  g.save();g.font='600 12px system-ui';g.textBaseline='middle';g.fillStyle='#191b19e8';const label='КАМЕРА · '+c.lens+' мм · '+c.height.toFixed(1)+' м';
+  const tw=g.measureText(label).width+16;const lx=clamp(x-tw/2,box.x,Math.max(box.x,box.x+box.w-tw));const ly=clamp(y+20,box.y+2,box.y+box.h-25);
+  g.beginPath();g.roundRect(lx,ly,tw,24,5);g.fill();g.fillStyle='#f1cf99';g.fillText(label,lx+8,ly+12);g.restore();
 }
 function cameraDiagram(c) {
   const w = 99, h = 60, ox = dimensions.w - w - 8, oy = 8;
@@ -686,7 +650,7 @@ function lightGuide() {
   ctx.restore();
 }
 function cameraAvailable(c) {
-  return c.mode === 'crop' || (c.mode === 'depth' ? !!depthScene : !!(cadScene || technical));
+  return c.mode === 'crop' || c.mode === 'points' || (c.mode === 'depth' ? !!depthScene : !!(cadScene || technical));
 }
 function draw() {
   if (!source) {
@@ -741,7 +705,8 @@ function draw() {
   }
   const c = state().camera;
   if (view === 'edit' && tab === 'camera' && !full && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) {
-    if (c.mode === 'crop' && overview) cropGuides(c, box);
+    if (c.mode === 'points') pointCamera(ctx,c,box);
+    else if (c.mode === 'crop' && overview) cropGuides(c, box);
     else if (arm === 'aim' || (guideOnce && c.mode !== 'crop')) dot(box.x + c.aimX * box.w, box.y + c.aimY * box.h, '⊕', '#bce0d5');
   }
   if (view === 'edit' && tab === 'surfaces' && !full) {
@@ -750,14 +715,14 @@ function draw() {
     else if (surface && drag?.type === 'protect') surfacePreview(ctx, {...surface, protection: [...surface.protection, {points: drag.trace, width: surface.brush}]}, box, arm);
     else surfacePreview(ctx, surface, box, arm);
   }
-  if (view === 'edit' && tab === 'objects' && !full) {
+  if (view === 'edit' && (tab === 'objects' || (tab === 'camera' && c.mode === 'points')) && !full) {
     state().objects.forEach((o, i) => {
       if (!o.applied || selected === o.id) objectProxy(ctx, o, box, selected === o.id, i + 1);
       if (!o.applied && selected === o.id) dot(box.x + o.x * box.w, box.y + (o.y - o.screenHeight) * box.h, '↕', '#ffdb9e');
     });
   }
   ctx.restore();
-  if (view === 'edit' && tab === 'camera' && !full && dimensions.h > 80 && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) cameraDiagram(c);
+  if (view === 'edit' && tab === 'camera' && c.mode !== 'points' && !full && dimensions.h > 80 && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) cameraDiagram(c);
   if (toned && !full) lightGuide();
   const info = view === 'edit' && tab === 'camera' && !cameraAvailable(c) ?
     (c.mode === 'depth' ? 'Photo Depth · нужна карта глубины' : 'CAD Camera · нужен GLB или техкадр') :
@@ -809,7 +774,7 @@ function setAim(point, snapshot = true) {
 }
 function addAt(p) {
   const item = {id: crypto.randomUUID(), kind: draftKind, action: draftAction, quantity: ASSETS[draftKind][3],
-    x: p.x, y: p.y, screenHeight: draftKind === 'golden' ? .13 : .21,
+    x: p.x, y: p.y, screenHeight: ASSETS[draftKind][1] === 'Животные' ? .12 : draftKind === 'child' ? .14 : .21,
     height: ASSETS[draftKind][5], widthScale: 1, margin: .035, rotation: 0, gaze: 0, note: '', reference: null, applied: false};
   selected = item.id;
   arm = '';
@@ -848,7 +813,12 @@ stage.addEventListener('pointerdown', event => {
         scheduleDraw();
       }
     }
-    if (tab === 'camera' && state().camera.mode !== 'crop' && !arm && !lockFor('camera') &&
+    if (tab === 'camera' && state().camera.mode === 'points' && !arm && !lockFor('camera') && !project.pending) {
+      const c=state().camera;
+      if(Math.hypot(at.x-shape.x-c.positionX*shape.w,at.y-shape.y-c.positionY*shape.h)<28) type='cameraPosition';
+      else if(Math.hypot(at.x-shape.x-c.aimX*shape.w,at.y-shape.y-c.aimY*shape.h)<28) type='aim';
+    }
+    if (tab === 'camera' && state().camera.mode === 'cad' && !arm && !lockFor('camera') &&
       viewTransform.scale <= 1.01 && (state().camera.mode === 'depth' ? depthScene : cadScene)) type = 'orbit';
     if (tab === 'camera' && state().camera.mode === 'crop' && overview && !arm && viewTransform.scale <= 1.01) {
       const c = state().camera;
@@ -890,7 +860,7 @@ stage.addEventListener('pointermove', event => {
     const c = state().camera, cap = c.mode === 'depth' ? [20, 12] : [90, 45];
     c.yaw = clamp(Math.round(drag.yaw - (at.x - drag.start.x) * cap[0] * 2 / shape.w), -cap[0], cap[0]);
     c.pitch = clamp(Math.round(drag.pitch + (at.y - drag.start.y) * cap[1] * 2 / shape.h), -cap[1], cap[1]);
-  } else if (drag.type === 'object' || drag.type === 'objectSize' || drag.type === 'aim') {
+  } else if (drag.type === 'object' || drag.type === 'objectSize' || drag.type === 'aim' || drag.type === 'cameraPosition') {
     if (!drag.committed) { checkpoint(); drag.committed = true; }
     const p = normalized(event);
     if (drag.type === 'object') {
@@ -898,6 +868,8 @@ stage.addEventListener('pointermove', event => {
       drag.object.y = clamp(p.y + drag.offset.y, 0, 1);
     } else if (drag.type === 'objectSize') {
       drag.object.screenHeight = clamp(drag.object.y - p.y, .02, .75);
+    } else if (drag.type === 'cameraPosition') {
+      state().camera.positionX=p.x;state().camera.positionY=p.y;
     } else setAim(p, false);
   } else {
     viewTransform.x += at.x - drag.at.x;
@@ -928,14 +900,17 @@ function finishPointer(event) {
   if (!inside(at)) return;
   if (!busy && view === 'edit' && !full && arm) {
     const p = normalized(event);
-    if (arm === 'object') addAt(p);
+    if (arm === 'cameraPosition') {
+      mutate(s=>{s.camera.positionX=p.x;s.camera.positionY=p.y;arm='aim';},{refresh:true});
+      say('2 · Теперь укажите, куда направлена камера.');
+    } else if (arm === 'object') addAt(p);
     else if (arm === 'sun') {
       arm = '';
       if (tab === 'light' && !lockFor('lighting')) {
         mutate(s => { s.light.manualSun = true; s.light.azimuth = Math.round((p.x - .5) * 180); s.light.elevation = Math.round((1 - p.y) * 85); }, {refresh: true});
         say('Солнце задано. Направление приблизительное; тени пересчитает AI.');
       }
-    } else if (arm === 'aim') { arm = ''; setAim(p); renderPanel(); }
+    } else if (arm === 'aim') { arm = ''; setAim(p); renderPanel(); if(state().camera.mode==='points')say('Камера задана. Создайте пробный кадр или финал.'); }
     return;
   }
   const now = performance.now();
@@ -1027,8 +1002,9 @@ async function showProject(next) {
     await makeLocalThumb();
     const item = activeResult();
     if (item) await showResult(item);
+    if (state().camera.mode === 'depth') {state().camera.mode='points';state().locks.camera=false;saveSoon(true);}
     const mode = state().camera.mode;
-    if (mode !== 'crop') await load3D(mode).catch(error => say(error.message));
+    if (mode === 'cad') await load3D(mode).catch(error => say(error.message));
     await setActiveProject(next.id);
     projectOptions();
     showHistory();
@@ -1107,16 +1083,19 @@ async function adopt() {
   const item = activeResult();
   if (!item?.adoptable || project.appliedResult === item.id || project.pending) return;
   const object = item.object && state().objects.find(o => o.id === item.object);
-  if ((item.object || item.surface) && item.base !== project.source && !(await sameBlob(item.base, project.source))) {
+  const batchIds=item.objects||[];
+  if ((item.object || item.surface || batchIds.length || item.pointCamera) && item.base !== project.source && !(await sameBlob(item.base, project.source))) {
     throw Error('Этот результат сделан из другой версии исходника. Откройте актуальный кадр.');
   }
+  if (batchIds.length && !confirm('Все '+batchIds.length+' указанных правок действительно присутствуют в кадре? При пропуске нажмите «Отмена» и исправьте метки.')) return;
   if (item.object && !confirm('Проверьте вид, количество, опору и тень. Принять этот объект и сделать результат исходником?')) return;
-  if (!item.object && !item.surface && state().objects.length && !confirm('Сделать новый кадр исходником и сбросить старые направляющие?')) return;
+  if (!item.object && !item.surface && !batchIds.length && state().objects.length && !confirm('Сделать новый кадр исходником и сбросить старые направляющие?')) return;
   busy = true;
   update();
   try {
     if (object) object.applied = true;
-    await replaceSource(item.blob, {preserveObjects: !!item.object || !!item.surface});
+    if(!item.pointCamera)state().objects.forEach(o=>{if(batchIds.includes(o.id))o.applied=true;});
+    await replaceSource(item.blob, {preserveObjects: !item.pointCamera&&(!!item.object || !!item.surface || !!batchIds.length)});
     project.appliedResult = item.id;
     await flush();
     say(item.object ? 'Объект принят. Можно править следующий.' : 'Результат стал новым исходником.');
@@ -1148,7 +1127,27 @@ async function uploadable(blob, image = null, limit = 4096) {
 function overlaps(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
-async function prepare(res, object, surface) {
+function objectSpec(object) {
+  const {reference,applied,...spec}=object;
+  return {...spec,physicalWidth:object.height*ASSETS[object.kind][4]*(object.widthScale??1),region:objectRegion(object,source.width/source.height)};
+}
+async function placementGuide(objects,c=null) {
+  const scale=Math.min(1,1600/Math.max(source.width,source.height));
+  const node=canvas(source.width*scale,source.height*scale),g=node.getContext('2d');
+  const box={x:0,y:0,w:node.width,h:node.height};
+  g.drawImage(source,0,0,node.width,node.height);
+  if(c) pointCamera(g,c,box);
+  objects.forEach((o,i)=>objectProxy(g,o,box,true,i+1));
+  return encode(node,'image/jpeg',.94);
+}
+async function batchMask(regions) {
+  const scale=Math.min(1,1600/Math.max(source.width,source.height));
+  const node=canvas(source.width*scale,source.height*scale),g=node.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,node.width,node.height);
+  for(const r of regions)g.clearRect(Math.floor(r.left*node.width),Math.floor(r.top*node.height),Math.ceil((r.right-r.left)*node.width),Math.ceil((r.bottom-r.top)*node.height));
+  return encode(node);
+}
+async function prepare(res, object, surface, batch = []) {
   const from = state(), c = from.camera;
   const light = {...from.light, azimuth: from.light.manualSun ? from.light.azimuth : null, elevation: from.light.manualSun ? from.light.elevation : null};
   const locks = {...from.locks};
@@ -1161,6 +1160,17 @@ async function prepare(res, object, surface) {
       locks: {...locks, camera: true, lighting: true, color: true}, season: 'keep', weather: 'keep'});
     payload.image = await uploadable(base, source);
     payload.mask = await dataUrl(await surfaceMask(source, surface));
+  } else if (batch.length > 1) {
+    if(batch.some(o=>o.reference))throw Error('Для объектов с индивидуальными референсами используйте один объект за раз: временно уберите остальные непринятые метки.');
+    if(batch.some(o=>['dog','decor'].includes(o.kind)&&o.action!=='remove'&&!o.note.trim()))throw Error('Укажите внешность для пользовательского объекта.');
+    const specs=batch.map(objectSpec);
+    const regions=specs.map(o=>o.region);
+    if(from.objects.some(o=>o.applied&&regions.some(r=>overlaps(r,objectRegion(o,source.width/source.height)))))throw Error('Новая маска пересекает принятую правку.');
+    Object.assign(q,{operation:'objects',objects:specs,locks:{...locks,camera:true,lighting:true,color:true},season:'keep',weather:'keep'});
+    payload.image=await uploadable(base,source);
+    payload.material=await uploadable(await placementGuide(batch));
+    payload.mask=await dataUrl(await batchMask(regions));
+    region=regions;
   } else if (object) {
     region = objectRegion(object, source.width / source.height);
     const r = from.objects.filter(o => o.applied).find(o => overlaps(region, objectRegion(o, source.width / source.height)));
@@ -1171,6 +1181,14 @@ async function prepare(res, object, surface) {
     payload.image = await uploadable(base, source);
     payload.mask = await dataUrl(await makeMask(source, region));
     if (objectReference) payload.material = await uploadable(objectReference);
+  } else if (c.mode === 'points' && !locks.camera) {
+    const objects=from.objects.filter(o=>!o.applied);
+    if(objects.some(o=>o.reference))throw Error('Сначала примените объекты с индивидуальными референсами в разделе «Объекты».');
+    if(objects.some(o=>['dog','decor'].includes(o.kind)&&o.action!=='remove'&&!o.note.trim()))throw Error('Укажите внешность для пользовательского объекта.');
+    q.camera='points';q.view={...c};q.objects=objects.map(objectSpec);
+    payload.image=await uploadable(base,source);
+    payload.material=await uploadable(await placementGuide(objects,c));
+    payload.outputAspect=c.format==='auto'?aspectHint(source):c.format;
   } else if (c.mode === 'cad' && !locks.camera && cameraAvailable(c)) {
     q.camera = 'cad';
     const guides = cadScene ? await cadScene.capture(c, source) : {technical: project.technical};
@@ -1234,20 +1252,24 @@ async function poll(pending) {
     if (pending.region || pending.surface) {
       baseImage = await bitmap(pending.base);
       try {
-        blob = pending.surface ? await compositeSurface(baseImage, ai, pending.surface) : await composite(baseImage, ai, pending.region);
+        if(Array.isArray(pending.region)){
+          let current=baseImage;
+          try {for(const r of pending.region){blob=await composite(current,ai,r);if(current!==baseImage)current.close();current=await bitmap(blob);}}
+          finally{if(current!==baseImage)current.close();}
+        } else blob = pending.surface ? await compositeSurface(baseImage, ai, pending.surface) : await composite(baseImage, ai, pending.region);
         image = await bitmap(blob);
       } catch (error) {
         blob = raw;
         warning = error.message;
       }
     }
-    const item = {id, blob, base: pending.base, label: pending.label, object: pending.object, surface: !!pending.surface, adoptable: !warning, thumb: await thumbnail(image)};
+    const item = {id, blob, base: pending.base, label: pending.label, object: pending.object, objects:pending.objects||[], pointCamera:!!pending.pointCamera, surface: !!pending.surface, adoptable: !warning, thumb: await thumbnail(image)};
     await showResult(item);
     addHistory(item);
     showHistory();
     project.pending = null;
     await flush();
-    say(warning || (pending.object ? 'Проверьте объект и тень в сравнении. Затем нажмите «В исходник».' : `Кадр готов · ${image.width} × ${image.height}.`));
+    say(warning || (pending.objects?.length ? 'Проверьте каждую метку: '+pending.objects.length+' правок. Если все присутствуют, нажмите «В исходник».' : pending.object ? 'Проверьте объект и тень в сравнении. Затем нажмите «В исходник».' : `Кадр готов · ${image.width} × ${image.height}.`));
   } finally {
     ai.close();
     if (image !== ai) image.close();
@@ -1256,22 +1278,23 @@ async function poll(pending) {
 }
 async function generate(res) {
   if (busy || navigation || !source || project.pending) return;
-  const object = tab === 'objects' ? selectedObject() : null;
-  if (tab === 'objects' && (!object || object.applied)) return;
+  const batch=tab==='objects'?state().objects.filter(o=>!o.applied):[];
+  const object=batch.length===1?batch[0]:null;
+  if(tab==='objects'&&!batch.length)return;
   const surface = tab === 'surfaces' ? state().surface : null;
   if (tab === 'surfaces' && !surfaceReady(surface)) return;
   busy = true;
   update();
   renderPanel();
   try {
-    const {payload, base, region} = await prepare(res, object, surface);
+    const {payload, base, region} = await prepare(res, object, surface, batch);
     const status = await request('/api/status');
     if (!status.ready) throw Error('AI на Render не подключён.');
     if (status.dailyRemaining === 0) throw Error('Дневной лимит сервера исчерпан.');
-    const title = surface ? SURFACES[surface.kind].label : object ? ASSETS[object.kind][0] : LIGHT[state().light.preset][0];
+    const title = surface ? SURFACES[surface.kind].label : batch.length>1 ? batch.length+' объектов' : object ? ASSETS[object.kind][0] : payload.cameraOrbit.studio.camera==='points'?'Новый ракурс · '+(payload.cameraOrbit.studio.objects?.length||0)+' объектов':LIGHT[state().light.preset][0];
     if (!confirm(`${res} · ${title}. Отправить один платный запрос Banana? Стоимость зависит от тарифа API Market.`)) return;
     const key = 'studio-r4-' + crypto.randomUUID();
-    const pending = {key, job: null, label: res + ' · ' + title, base, region, object: object?.id || null, surface};
+    const pending = {key, job:null,label:res+' · '+title,base,region,object:object?.id||null,objects:(payload.cameraOrbit.studio.objects||[]).map(o=>o.id),pointCamera:payload.cameraOrbit.studio.camera==='points',surface};
     project.pending = pending;
     try { await flush(); } catch (error) { project.pending = null; throw error; }
     say('Отправляем один запрос…');
@@ -1319,7 +1342,7 @@ async function exportImage() {
     return;
   }
   const c = state().camera;
-  if (view === 'source' || tab === 'objects' || tab === 'surfaces') {
+  if (view === 'source' || tab === 'objects' || tab === 'surfaces' || c.mode === 'points') {
     download(project.source, 'forma-source.' + (project.source.type === 'image/jpeg' ? 'jpg' : project.source.type === 'image/webp' ? 'webp' : 'png'));
   } else if (c.mode === 'cad' && cadScene) {
     const frame = await cadScene.capture(c, source);
