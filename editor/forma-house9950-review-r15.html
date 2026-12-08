@@ -76,7 +76,8 @@ function litStep(edge,top,dir,z,index,withLight){
  if(withLight){const l=new T.PointLight(0xffc38b,stairLightsOn?2.5:0,.50,2);l.position.set(ledX-dir*.035,ledY-.055,zz);l.name='LED ступеней 2700 K';finishGroup.add(l);stairLights.push({light:l});}
 }
 box(stairGroup,E+landing/2,landingY-(landingThickness+oakThickness)/2,stairZ+stairD/2,landing,landingThickness-oakThickness,stairD,concrete);
-woodBoard(E+landing/2,landingY,stairZ+stairD/2,landing,stairD,'Дубовая отделка площадки');
+woodBoard(E+(landing+nosing)/2,landingY,stairZ+flightWidth/2,landing+nosing,flightWidth,'Дубовая площадка — свес над нижним маршем');
+woodBoard(E+landing/2,landingY,stairZ+flightWidth*1.5,landing,flightWidth,'Дубовая площадка — примыкание верхнего марша');
 function flight(x,dir,base,n,z,includeLast){
  let q=[[x,base]],xx=x;const stepRise=base===0?rise:rise2;
  for(let i=0;i<n;i++){let y=base+(i+1)*stepRise;q.push([xx,y-oakThickness]);if(i===n-1&&!includeLast)break;xx+=dir*tread;q.push([xx,y-oakThickness])}
