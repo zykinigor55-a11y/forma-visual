@@ -101,6 +101,18 @@ const doorGrid=$('r51DoorGrid'),doorPreview=$('r52DoorPreview');
 if(doorGrid)new MutationObserver(scanCasedDoors).observe(doorGrid,{childList:true});
 if(doorPreview)new MutationObserver(scanCasedDoors).observe(doorPreview,{attributes:true,attributeFilter:['data-pd-preview'],childList:true});
 scanCasedDoors();
+function scanDoorHardware(){
+ const root=$('r51DoorDialog');if(!root)return;
+ for(const el of root.querySelectorAll('[data-handle-preview]')){
+  let id=el.dataset.handlePreview,finish=el.dataset.handleFinish||'satin',key=id+':'+finish;
+  if(el.querySelector('[data-handle-key="'+key+'"]'))continue;
+  const t=thumb(id,'doorhardware:'+key,async(T)=>({model:(await r51HandleModule()).buildHandle(T,id,{finish}),label:'3D · фурнитура',ownedTextures:true}));
+  t.dataset.handleKey=key;t.style.width='100%';t.style.height='100%';el.replaceChildren(t);
+ }
+}
+const doorDialog=$('r51DoorDialog');
+if(doorDialog)new MutationObserver(scanDoorHardware).observe(doorDialog,{childList:true,subtree:true,attributes:true,attributeFilter:['data-handle-preview','data-handle-finish']});
+scanDoorHardware();
 const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
  for(const [i,c] of [...grid.children].entries()){
   if(seen.has(c)||!c.classList.contains('sanCard'))continue;
