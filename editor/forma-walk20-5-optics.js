@@ -28,7 +28,7 @@
   if(material.userData.walk16Sun||!material.isMeshStandardMaterial)return;
   material.userData.walk16Sun=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|walk2094-voile-sun-'+lens.count;
+  material.customProgramCacheKey=()=>key+'|walk2096-voile-sun-'+lens.count;
   material.onBeforeCompile=(shader,renderer)=>{
    compile.call(material,shader,renderer);
    Object.assign(shader.uniforms,lens.uniforms);
@@ -83,12 +83,13 @@
       float scatter=clamp(walk2090WindowScatter[i],0.,1.);
       vec4 room=walk2091RoomBounds[i];
       if(scatter>.001&&(any(lessThan(walk16SunWorld.xz,room.xy))||any(greaterThan(walk16SunWorld.xz,room.zw))))continue;
-      float spread=clamp(.095+t*.125,.12,.58);
+      float spread=clamp(.075+t*.105,.10,.48);
       float beam=smoothstep(-feather,feather,eX)*smoothstep(-feather,feather,eY);
-      float broad=smoothstep(-spread,spread,eX)*smoothstep(-spread,spread,eY);
-      float weight=smoothstep(0.,.85,scatter)*.985;
+      float shoulder=.10*scatter; // broaden the transmitted solar footprint, not the room fill
+      float broad=smoothstep(-spread,spread,eX+shoulder)*smoothstep(-spread,spread,eY+shoulder);
+      float weight=smoothstep(0.,.85,scatter)*.88;
       float trans=size.w>=0.?clamp(size.w,0.,1.):mix(.96,.68,scatter);
-      float power=mix(beam,broad,weight)*trans;
+      float power=mix(beam,broad,weight)*min(1.,trans*(1.+.24*scatter));
       if(power>profile.x)profile=vec3(power,weight,spread);
      }
      return profile;
