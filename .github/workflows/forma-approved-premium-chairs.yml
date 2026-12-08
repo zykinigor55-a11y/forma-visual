@@ -1,0 +1,83 @@
+name: Preserve approved PREMIUM SOFT R7
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-approved-premium-chairs.yml'
+permissions:
+  contents: write
+concurrency:
+  group: forma-approved-premium-chairs
+  cancel-in-progress: false
+jobs:
+  verify-and-save:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 shapely==2.1.2 networkx==3.6.1
+      - name: Rebuild approved R7
+        run: |
+          cd scripts/approved-premium-chairs
+          python build.py
+      - name: Verify against the approved originals
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,hashlib,shutil
+          import numpy as np
+          import trimesh
+          src=Path('scripts/approved-premium-chairs')
+          dst=Path('editor/assets/interior-chairs/premium-approved-r7')
+          dst.mkdir(parents=True,exist_ok=True)
+          manifest=json.loads((src/'approval.json').read_text())
+          geometry={
+            '16_sophie.glb':'849ca6108598f9e5ee332be7f599987a154167a68cd00edc0f31435032fa89fc',
+            '17_beetle.glb':'5ef00b4d6c5eda39d97c91229804533e0a90ba613032f90d23b153bf559b5911',
+            '18_feel_good.glb':'b5cc1200512071383845ca95bccebd95de31bf699bd72121fd9cbcb9ea79405c',
+            '19_holly.glb':'d3e2f5344404620f6b943edd18616726778b0455bbd60eeff06c66d5e7bca422',
+            '20_hera.glb':'ee652b92fff6fe29b7f67e73583ab7171b9b7df8fc735029018268e843d57d66'}
+          for a in manifest['models']:
+            p=src/a['file'];s=trimesh.load(p,force='scene')
+            assert sum(len(m.faces) for m in s.geometry.values())==a['triangles'],p
+            assert len(s.geometry)==a['parts'],p
+            assert all(m.is_watertight for m in s.geometry.values()),p
+            assert np.allclose(s.extents*1000,a['dimensions_mm'],atol=.11),p
+            assert abs(s.bounds[0,1])<.00001,p
+            ds=[]
+            for m in s.geometry.values():
+              q=np.round(m.vertices*100000).astype('<i4');f=m.faces.astype('<i4')
+              ds.append(hashlib.sha256(q.tobytes()+f.tobytes()).hexdigest())
+            digest=hashlib.sha256(''.join(sorted(ds)).encode()).hexdigest()
+            assert digest==geometry[a['file']],(p,digest)
+            a['geometry_sha256']=digest
+            a['rebuilt_sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+            a['byte_identical']=a['rebuilt_sha256']==a['sha256']
+            shutil.copyfile(p,dst/p.name)
+            print(p,'verified geometry; byte identical:',a['byte_identical'])
+          manifest['status']='Rebuilt and verified against approved geometry at 10 micrometer precision'
+          (dst/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-premium-r7
+          path: |
+            scripts/approved-premium-chairs/*.glb
+            scripts/approved-premium-chairs/manifest.json
+            editor/assets/interior-chairs/premium-approved-r7/
+      - name: Save approved assets
+        run: |
+          git config user.name "FORMA asset pipeline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/interior-chairs/premium-approved-r7/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Save five verified approved PREMIUM SOFT R7 chair GLBs"
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages
