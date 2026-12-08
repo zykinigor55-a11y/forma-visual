@@ -1,0 +1,71 @@
+{
+  "collection": "FORMA MODERN LOFT",
+  "version": "R6",
+  "approved": true,
+  "approved_date": "2026-12-08",
+  "units": "m",
+  "axis": "Y-up",
+  "original_source_git_sha": "b55c931cff536f938103ab603219f01155df1931",
+  "models": [
+    {
+      "file": "06_overdyed.glb",
+      "dimensions_mm": [
+        500,
+        860,
+        560
+      ],
+      "parts": 40,
+      "triangles": 44296,
+      "sha256": "edc193b29ead4516822806e2d0bfb85368ce1b16ce9a44608bd64725a5c889d2",
+      "geometry_sha256": "42b9524090c90cd095a8e13559277e04e00d7ad55ac7e8e7547868063722fb89"
+    },
+    {
+      "file": "07_akron.glb",
+      "dimensions_mm": [
+        600,
+        720,
+        600
+      ],
+      "parts": 52,
+      "triangles": 77008,
+      "sha256": "04d966f6e1a4bdae1c5832d2aa29fa64d21a315b5623dbe461f6f1599b955d1a",
+      "geometry_sha256": "ed2c9f9ef586c3541414d1c65f95faf432f47151387716693576105f51b2cc6e"
+    },
+    {
+      "file": "08_dayton.glb",
+      "dimensions_mm": [
+        520,
+        770,
+        530
+      ],
+      "parts": 51,
+      "triangles": 65176,
+      "sha256": "031dd7fcca8c62a6382007f80ff83f99721e3fa4dd88088626543d501df77348",
+      "geometry_sha256": "dbd73ebc78eee3023001674284c8825bd3a1b1074ce0c63709fc18983f7ff5b8"
+    },
+    {
+      "file": "09_kink.glb",
+      "dimensions_mm": [
+        508.9,
+        784.3,
+        503.5
+      ],
+      "parts": 46,
+      "triangles": 53004,
+      "sha256": "b00f7460eb37b3bf30c27efb5a1390e5089890e3609c7591ac0e05645f35fa07",
+      "geometry_sha256": "1acfd6b577c19eff60da53c1d365c8f2959e5cacd02ef321bd05a02d75802dac"
+    },
+    {
+      "file": "10_dragonfly.glb",
+      "dimensions_mm": [
+        620,
+        800,
+        580
+      ],
+      "parts": 45,
+      "triangles": 62904,
+      "sha256": "38811df1c0e5a7dc9beb7b24dd3791d4ed6dee35f9f41a85418a8322d88f8a84",
+      "geometry_sha256": "7920f0cbb905410a4bbe6ceda4a9e3f5ee337c1c9cc57690b13764094cc3cc24"
+    }
+  ]
+}
