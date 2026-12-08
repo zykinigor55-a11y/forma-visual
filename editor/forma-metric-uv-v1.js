@@ -55,5 +55,19 @@ function fitMesh(T,mesh,{grain,offset=[0,0,0],solid=false}={}){
  m.userData.formaMetricUV=true;m.userData.formaTileMetres=[L,W];if(f.category==='Дерево')m.userData.formaWoodFace=solid?'longitudinal':'veneer';
  if(solid&&f.category==='Дерево')mesh.material=[m,endMaterial(T,m)];return true;
 }
-G.FormaMetricUV=Object.freeze({tile,axes,uvAt,geometry,woodMesh,resetMaps,endMaterial,fitMesh});
+// Geometry, not shader tricks: micro-bevel only on generated rigid objects.
+function edgeRadius(w,h,d,requested=.0008){
+ const dims=[w,h,d];if(dims.some(v=>!Number.isFinite(v)||v<=0))return 0;
+ return Math.max(0,Math.min(requested,Math.min(...dims)*.12));
+}
+function bevelCylinder(T,source,requested=.0008){
+ const p=source?.parameters;if(source?.type!=='CylinderGeometry'||!p||p.openEnded||p.radiusTop<=0||Math.abs(p.radiusTop-p.radiusBottom)>1e-8||Math.abs((p.thetaLength??2*Math.PI)-2*Math.PI)>1e-6)return source;
+ const R=p.radiusTop,H=p.height/2,b=edgeRadius(R*2,p.height,R*2,requested);if(b<.00005)return source;
+ const v=[[0,-H],[R-b,-H]];for(let i=1;i<=3;i++){const a=i*Math.PI/6;v.push([R-b+b*Math.sin(a),-H+b-b*Math.cos(a)]);}
+ v.push([R,H-b]);for(let i=1;i<=3;i++){const a=i*Math.PI/6;v.push([R-b+b*Math.cos(a),H-b+b*Math.sin(a)]);}v.push([0,H]);
+ const g=new T.LatheGeometry(v.map(([x,y])=>new T.Vector2(x,y)),Math.max(48,p.radialSegments||48),p.thetaStart||0,2*Math.PI);
+ // Keep the original bounds and support metadata used by Surface Snap.
+ g.type='CylinderGeometry';g.parameters={...p};g.userData={...source.userData,formaMicroBevelMetres:b};return g;
+}
+G.FormaMetricUV=Object.freeze({tile,axes,uvAt,geometry,woodMesh,resetMaps,endMaterial,fitMesh,edgeRadius,bevelCylinder});
 })(typeof window==='undefined'?globalThis:window);
