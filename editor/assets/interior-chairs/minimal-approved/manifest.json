@@ -1,0 +1,89 @@
+{
+  "collection": "FORMA MINIMAL",
+  "approval": "user-approved 2026-12-08",
+  "units": "m",
+  "axis": "Y-up",
+  "status": "Regenerated from approved geometry recipes; geometry verified against local originals at 10 micrometer precision",
+  "models": [
+    {
+      "id": 26,
+      "version": "R5",
+      "file": "26_aac_shell_R5.glb",
+      "triangles": 55184,
+      "parts": 21,
+      "dimensions": [
+        0.589,
+        0.789,
+        0.515
+      ],
+      "sha256": "4b01d92ca72dc3215ba1d60af5282916924e13cb5649fd802841f52b53744784",
+      "geometry_sha256": "94e07f8359dc60e046d9da62d826bc565864de2dd4b5016a5f512a57f1f351f2",
+      "rebuilt_sha256": "4b01d92ca72dc3215ba1d60af5282916924e13cb5649fd802841f52b53744784",
+      "byte_identical": true
+    },
+    {
+      "id": 27,
+      "version": "R4",
+      "file": "27_fiber.glb",
+      "triangles": 24568,
+      "parts": 35,
+      "dimensions": [
+        0.482,
+        0.807,
+        0.503
+      ],
+      "sha256": "e92d26de590ebe5773f9be09af0b9cad19ac9f5823c0c2da9259f91f2dcdb0cb",
+      "geometry_sha256": "adc0d1804202412e9489b7a6af34b62a7647a0abaf81657a5b641563b31f7f78",
+      "rebuilt_sha256": "e92d26de590ebe5773f9be09af0b9cad19ac9f5823c0c2da9259f91f2dcdb0cb",
+      "byte_identical": true
+    },
+    {
+      "id": 28,
+      "version": "R4",
+      "file": "28_form.glb",
+      "triangles": 23328,
+      "parts": 21,
+      "dimensions": [
+        0.447,
+        0.811,
+        0.497
+      ],
+      "sha256": "123222b1a7a90f3df5863d63cd9048706a82d6dc0d8f1eced5d47eb7087c4d78",
+      "geometry_sha256": "45a6883737cacf27daaaae77b62782be7d5389603c91ab39f23549a8b02589a7",
+      "rebuilt_sha256": "123222b1a7a90f3df5863d63cd9048706a82d6dc0d8f1eced5d47eb7087c4d78",
+      "byte_identical": true
+    },
+    {
+      "id": 29,
+      "version": "R4",
+      "file": "29_series_seven.glb",
+      "triangles": 33296,
+      "parts": 33,
+      "dimensions": [
+        0.495,
+        0.807,
+        0.508
+      ],
+      "sha256": "0a2ee653e7dd97ce296957c605bf122654623ec8ed34c9757554258a54b4521b",
+      "geometry_sha256": "029d879a27c9ff719329f62267b7a98a6a1b99d3bf44680059de4e49300c65b9",
+      "rebuilt_sha256": "0a2ee653e7dd97ce296957c605bf122654623ec8ed34c9757554258a54b4521b",
+      "byte_identical": true
+    },
+    {
+      "id": 30,
+      "version": "R4",
+      "file": "30_catifa_sled.glb",
+      "triangles": 36336,
+      "parts": 25,
+      "dimensions": [
+        0.491,
+        0.8,
+        0.5
+      ],
+      "sha256": "8c50084f7810033506f7eb2ae65d86785c687df68f43e6669d0ae4bba703cdab",
+      "geometry_sha256": "6a9ecadcc2408d4fa52a9d3d6d247147e24548d3cdf3c3724bd834569ecda00c",
+      "rebuilt_sha256": "8c50084f7810033506f7eb2ae65d86785c687df68f43e6669d0ae4bba703cdab",
+      "byte_identical": true
+    }
+  ]
+}
