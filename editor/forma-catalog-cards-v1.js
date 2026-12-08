@@ -82,12 +82,12 @@ function thumb(name,key,build,reverse=false){
  const el=document.createElement('div');el.className='fc-thumb';el.dataset.name=name;el.textContent='Загрузка 3D-превью…';
  pending.set(el,{el,key,build,reverse});observer.observe(el);return el;
 }
-function visibleSan(){let f=$('sanFilter').value;return SAN.filter(a=>f==='all'?!['dining','mbb','mbb-built','mbb-preset'].includes(a.type):f==='mbb'?a.type==='mbb-preset':a.type===f||f==='mixer'&&a.type==='wallmixer')}
+function visibleSan(){let f=$('sanFilter').value;return SAN.filter(a=>f==='all'?!['dining','mbb','mbb-built','mbb-preset','electronics'].includes(a.type):f==='mbb'?a.type==='mbb-preset':a.type===f||f==='mixer'&&a.type==='wallmixer')}
 function scanSan(){
  const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
  for(const [i,c] of [...grid.children].entries()){
   if(seen.has(c)||!c.classList.contains('sanCard'))continue;
-  const a=assets[i];if(!a||c.querySelector('h4')?.textContent!==a.name)continue;seen.add(c);
+  const a=assets[i];if(!a||c.querySelector('h4')?.textContent!==a.name)continue;seen.add(c);if(a.type==='electronics')continue;
   const build=async(T,loader)=>{
    if(a.type==='vanity')return {model:await vanityThree(T,a),label:'Параметрическая 3D'};
    if(a.type==='mbb-preset')return {model:await mbbPresetScene(T,loader,a),label:'3D · комплектация',ownedTextures:true};

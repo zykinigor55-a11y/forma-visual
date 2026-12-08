@@ -1,0 +1,424 @@
+{
+  "collection": "FORMA VISUAL / PREMIUM TECH",
+  "version": "4.0",
+  "geometry": "original procedural approximations, not manufacturer CAD",
+  "coordinate_system": "glTF Y-up, metres; pivot axes local to asset root",
+  "items": [
+    {
+      "id": "01-macbook-pro-16",
+      "name": "Apple MacBook Pro 16",
+      "category": "laptops",
+      "file": "models/01-macbook-pro-16.glb",
+      "triangles": 44760,
+      "bytes": 2532496,
+      "dimensions_m": [
+        0.35657,
+        0.248,
+        0.30985
+      ],
+      "pivot_nodes": [
+        "base",
+        "lid_pivot"
+      ],
+      "screen_materials": [
+        "screen_mac"
+      ],
+      "default_lid_open_deg": 106,
+      "hinge_axis_local": "X",
+      "lid_range_deg": [
+        0,
+        135
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "fine grain anodized aluminum; glass display; separate touchpad"
+    },
+    {
+      "id": "02-macbook-air-15",
+      "name": "Apple MacBook Air 15",
+      "category": "laptops",
+      "file": "models/02-macbook-air-15.glb",
+      "triangles": 22552,
+      "bytes": 2034512,
+      "dimensions_m": [
+        0.34127,
+        0.23284,
+        0.29599
+      ],
+      "pivot_nodes": [
+        "base",
+        "lid_pivot"
+      ],
+      "screen_materials": [
+        "screen_air"
+      ],
+      "default_lid_open_deg": 106,
+      "hinge_axis_local": "X",
+      "lid_range_deg": [
+        0,
+        135
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "fine grain anodized aluminum; glass display; separate touchpad"
+    },
+    {
+      "id": "03-dell-xps-16",
+      "name": "Dell XPS 16",
+      "category": "laptops",
+      "file": "models/03-dell-xps-16.glb",
+      "triangles": 32936,
+      "bytes": 2290644,
+      "dimensions_m": [
+        0.35087,
+        0.2382,
+        0.29834
+      ],
+      "pivot_nodes": [
+        "base",
+        "lid_pivot"
+      ],
+      "screen_materials": [
+        "screen_dell"
+      ],
+      "default_lid_open_deg": 106,
+      "hinge_axis_local": "X",
+      "lid_range_deg": [
+        0,
+        135
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "fine grain anodized aluminum; glass display; separate touchpad"
+    },
+    {
+      "id": "04-asus-proart-p16",
+      "name": "ASUS ProArt P16",
+      "category": "laptops",
+      "file": "models/04-asus-proart-p16.glb",
+      "triangles": 40320,
+      "bytes": 2388832,
+      "dimensions_m": [
+        0.35587,
+        0.24598,
+        0.30846
+      ],
+      "pivot_nodes": [
+        "base",
+        "lid_pivot"
+      ],
+      "screen_materials": [
+        "screen_asus"
+      ],
+      "default_lid_open_deg": 106,
+      "hinge_axis_local": "X",
+      "lid_range_deg": [
+        0,
+        135
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "fine grain anodized aluminum; glass display; separate touchpad"
+    },
+    {
+      "id": "05-magic-keyboard",
+      "name": "Apple Magic Keyboard",
+      "category": "keyboards",
+      "file": "models/05-magic-keyboard.glb",
+      "triangles": 18384,
+      "bytes": 1046668,
+      "dimensions_m": [
+        0.4187,
+        0.00785,
+        0.11515
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": []
+    },
+    {
+      "id": "06-mx-keys-s",
+      "name": "Logitech MX Keys S",
+      "category": "keyboards",
+      "file": "models/06-mx-keys-s.glb",
+      "triangles": 18384,
+      "bytes": 1046628,
+      "dimensions_m": [
+        0.43,
+        0.00785,
+        0.13185
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": []
+    },
+    {
+      "id": "07-keychron-q1-he",
+      "name": "Keychron Q1 HE Copper",
+      "category": "keyboards",
+      "file": "models/07-keychron-q1-he.glb",
+      "triangles": 26104,
+      "bytes": 1551772,
+      "dimensions_m": [
+        0.327,
+        0.0152,
+        0.14525
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": []
+    },
+    {
+      "id": "08-nuphy-air75",
+      "name": "NuPhy Air75 V3",
+      "category": "keyboards",
+      "file": "models/08-nuphy-air75.glb",
+      "triangles": 25848,
+      "bytes": 1389832,
+      "dimensions_m": [
+        0.316,
+        0.0152,
+        0.13325
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": []
+    },
+    {
+      "id": "09-magic-mouse",
+      "name": "Apple Magic Mouse",
+      "category": "mice",
+      "file": "models/09-magic-mouse.glb",
+      "triangles": 18028,
+      "bytes": 443056,
+      "dimensions_m": [
+        0.0571,
+        0.02135,
+        0.1135
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": [],
+      "finish": "continuous glossy polymer shell; satin aluminum underside; longitudinal glide feet",
+      "color_variants": [
+        "white",
+        "black"
+      ],
+      "dimensions_nominal_mm": [
+        57.1,
+        113.5,
+        21.6
+      ]
+    },
+    {
+      "id": "12-iphone-18-pro-max",
+      "name": "Apple iPhone 18 Pro Max",
+      "category": "phones",
+      "file": "models/12-iphone-18-pro-max.glb",
+      "triangles": 25100,
+      "bytes": 1490508,
+      "dimensions_m": [
+        0.0792,
+        0.013,
+        0.16377
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": [
+        "screen_phone"
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "satin back glass, metallic frame and curved optical cover"
+    },
+    {
+      "id": "13-iphone-air",
+      "name": "Apple iPhone Air",
+      "category": "phones",
+      "file": "models/13-iphone-air.glb",
+      "triangles": 13452,
+      "bytes": 1196816,
+      "dimensions_m": [
+        0.0757,
+        0.0098,
+        0.15657
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": [
+        "screen_airphone"
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "satin back glass, metallic frame and curved optical cover"
+    },
+    {
+      "id": "14-galaxy-s26-ultra",
+      "name": "Samsung Galaxy S26 Ultra",
+      "category": "phones",
+      "file": "models/14-galaxy-s26-ultra.glb",
+      "triangles": 34856,
+      "bytes": 1687504,
+      "dimensions_m": [
+        0.079,
+        0.01139,
+        0.16397
+      ],
+      "pivot_nodes": [
+        "base"
+      ],
+      "screen_materials": [
+        "screen_samsung"
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "satin back glass, metallic frame and curved optical cover",
+      "camera_layout": "three large lenses on ambient island, fourth lens, laser AF and flash",
+      "camera_reference": "Samsung official S26 Ultra design"
+    },
+    {
+      "id": "15-galaxy-z-fold8-ultra",
+      "name": "Samsung Galaxy Z Fold8 Ultra",
+      "category": "phones",
+      "file": "models/15-galaxy-z-fold8-ultra.glb",
+      "triangles": 24628,
+      "bytes": 1270256,
+      "dimensions_m": [
+        0.13674,
+        0.03218,
+        0.158
+      ],
+      "pivot_nodes": [
+        "base",
+        "left_fold_pivot",
+        "right_fold_pivot"
+      ],
+      "screen_materials": [
+        "screen_samsung"
+      ],
+      "fold_axis_local": "Y",
+      "default_fold_open_deg": 160,
+      "fold_range_deg": [
+        0,
+        180
+      ],
+      "screen_off_pbr": {
+        "baseColorFactor": [
+          0.035,
+          0.045,
+          0.06,
+          1
+        ],
+        "roughnessFactor": 0.09,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "finish": "metal frame, curved optical cover and independent folding panels",
+      "camera_layout": "triple camera island, machined rings, separate flash",
+      "camera_reference": "Galaxy Z Fold8 Ultra"
+    }
+  ],
+  "revision": "Magic Mouse rebuilt; both Samsung camera assemblies rebuilt; other ten GLBs unchanged."
+}
