@@ -1,0 +1,74 @@
+{
+  "collection": "FORMA MINIMAL",
+  "approval": "user-approved 2026-12-08",
+  "units": "m",
+  "axis": "Y-up",
+  "status": "approved geometry; original GLB checksums below",
+  "models": [
+    {
+      "id": 26,
+      "version": "R5",
+      "file": "26_aac_shell_R5.glb",
+      "triangles": 55184,
+      "parts": 21,
+      "dimensions": [
+        0.589,
+        0.789,
+        0.515
+      ],
+      "sha256": "4b01d92ca72dc3215ba1d60af5282916924e13cb5649fd802841f52b53744784"
+    },
+    {
+      "id": 27,
+      "version": "R4",
+      "file": "27_fiber.glb",
+      "triangles": 24568,
+      "parts": 35,
+      "dimensions": [
+        0.482,
+        0.807,
+        0.503
+      ],
+      "sha256": "e92d26de590ebe5773f9be09af0b9cad19ac9f5823c0c2da9259f91f2dcdb0cb"
+    },
+    {
+      "id": 28,
+      "version": "R4",
+      "file": "28_form.glb",
+      "triangles": 23328,
+      "parts": 21,
+      "dimensions": [
+        0.447,
+        0.811,
+        0.497
+      ],
+      "sha256": "123222b1a7a90f3df5863d63cd9048706a82d6dc0d8f1eced5d47eb7087c4d78"
+    },
+    {
+      "id": 29,
+      "version": "R4",
+      "file": "29_series_seven.glb",
+      "triangles": 33296,
+      "parts": 33,
+      "dimensions": [
+        0.495,
+        0.807,
+        0.508
+      ],
+      "sha256": "0a2ee653e7dd97ce296957c605bf122654623ec8ed34c9757554258a54b4521b"
+    },
+    {
+      "id": 30,
+      "version": "R4",
+      "file": "30_catifa_sled.glb",
+      "triangles": 36336,
+      "parts": 25,
+      "dimensions": [
+        0.491,
+        0.8,
+        0.5
+      ],
+      "sha256": "8c50084f7810033506f7eb2ae65d86785c687df68f43e6669d0ae4bba703cdab"
+    }
+  ]
+}
