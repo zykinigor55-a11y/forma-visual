@@ -1,0 +1,81 @@
+{
+  "collection": "FORMA PREMIUM SOFT",
+  "version": "R7",
+  "approved": true,
+  "approved_date": "2026-12-08",
+  "units": "m",
+  "axis": "Y-up",
+  "status": "Rebuilt and verified against approved geometry at 10 micrometer precision",
+  "models": [
+    {
+      "file": "16_sophie.glb",
+      "dimensions_mm": [
+        599.9,
+        815.8,
+        542.4
+      ],
+      "parts": 81,
+      "triangles": 66548,
+      "sha256": "a7f241208bd6b1128ab7970a8d496b79ca1603d4e707db561d3b14a5047407ba",
+      "geometry_sha256": "849ca6108598f9e5ee332be7f599987a154167a68cd00edc0f31435032fa89fc",
+      "rebuilt_sha256": "a7f241208bd6b1128ab7970a8d496b79ca1603d4e707db561d3b14a5047407ba",
+      "byte_identical": true
+    },
+    {
+      "file": "17_beetle.glb",
+      "dimensions_mm": [
+        559.8,
+        866.1,
+        580.7
+      ],
+      "parts": 39,
+      "triangles": 59312,
+      "sha256": "2932b68bd0016ed188bf1de12dbbf9bf507b758311fd815cb26ac3086091fef5",
+      "geometry_sha256": "5ef00b4d6c5eda39d97c91229804533e0a90ba613032f90d23b153bf559b5911",
+      "rebuilt_sha256": "2932b68bd0016ed188bf1de12dbbf9bf507b758311fd815cb26ac3086091fef5",
+      "byte_identical": true
+    },
+    {
+      "file": "18_feel_good.glb",
+      "dimensions_mm": [
+        546.7,
+        791.8,
+        519.3
+      ],
+      "parts": 66,
+      "triangles": 53616,
+      "sha256": "b80828dbcca14354fa9bcffcb83cfe8c9809890a59b92a2ac8b4565e52c41a87",
+      "geometry_sha256": "b5cc1200512071383845ca95bccebd95de31bf699bd72121fd9cbcb9ea79405c",
+      "rebuilt_sha256": "b80828dbcca14354fa9bcffcb83cfe8c9809890a59b92a2ac8b4565e52c41a87",
+      "byte_identical": true
+    },
+    {
+      "file": "19_holly.glb",
+      "dimensions_mm": [
+        539.7,
+        843.9,
+        519.5
+      ],
+      "parts": 83,
+      "triangles": 54228,
+      "sha256": "7af67653d1ec636c71860252882329a9edcc4b59c09d5eb914c54ad101b50163",
+      "geometry_sha256": "d3e2f5344404620f6b943edd18616726778b0455bbd60eeff06c66d5e7bca422",
+      "rebuilt_sha256": "7af67653d1ec636c71860252882329a9edcc4b59c09d5eb914c54ad101b50163",
+      "byte_identical": true
+    },
+    {
+      "file": "20_hera.glb",
+      "dimensions_mm": [
+        577,
+        743,
+        493.3
+      ],
+      "parts": 73,
+      "triangles": 72244,
+      "sha256": "e2797d4b706f5d2f2ed70b074f570974724120680539af0ba9a20f00e379be79",
+      "geometry_sha256": "ee652b92fff6fe29b7f67e73583ab7171b9b7df8fc735029018268e843d57d66",
+      "rebuilt_sha256": "e2797d4b706f5d2f2ed70b074f570974724120680539af0ba9a20f00e379be79",
+      "byte_identical": true
+    }
+  ]
+}
