@@ -23,13 +23,13 @@ const p=doorParams(id,options),d=DOORS.find(v=>v.id===p.id),root=new T.Group();r
 const W=p.width,H=p.height,t=p.leaf,F=p.frameWidth,g=.004,bottom=.01,A=W/2+g,Y=H+bottom+g,D=p.wall,fd=Math.min(D,p.frameDepth),z0=p.swing>0?D/2-fd:-D/2,zc=z0+fd/2;
 const rough={matte:.64,satin:.37,gloss:.18}[p.finish],paint=new T.MeshPhysicalMaterial({color:p.color,roughness:rough,metalness:0,clearcoat:p.finish==='gloss'?.35:.10,clearcoatRoughness:rough}),trim=new T.MeshPhysicalMaterial({color:p.trimColor,roughness:rough,clearcoat:.10,clearcoatRoughness:rough}),rubber=new T.MeshStandardMaterial({color:0x57534f,roughness:.9});
 const metals={satin:[0xb4b5b4,.31],chrome:[0xd8dbe0,.15],black:[0x25272a,.37],brass:[0xb29a64,.29]};
-const [mc,mr]=metals[p.metal]||metals.satin,metal=new T.MeshStandardMaterial({color:mc,metalness:.85,roughness:mr});
+const [mc,mr]=metals[p.metal]||metals.satin,metal=new T.MeshStandardMaterial({color:mc,metalness:.94,roughness:mr});
 const glazing=new T.MeshPhysicalMaterial({color:p.glass==='smoke'?0x777d80:0xe0e7e4,roughness:p.glass==='clear'?.055:p.glass==='smoke'?.15:p.glass==='fluted'?.12:.49,transmission:p.glass==='clear'?.97:p.glass==='smoke'?.7:p.glass==='fluted'?.91:.65,thickness:.006,ior:1.5,metalness:0});
 let woodV,woodH;
 if(p.wood&&typeof document!=='undefined'){
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=1024;const ctx=canvas.getContext('2d');ctx.fillStyle=p.color;ctx.fillRect(0,0,256,1024);let seed=123456;const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
  for(let i=0;i<450;i++){let x=rnd()*256,a=rnd()*.12;ctx.strokeStyle='rgba('+(rnd()>.42?'41,29,18,':'240,222,193,')+a+')';ctx.lineWidth=.25+rnd()*1.7;ctx.beginPath();ctx.moveTo(x,0);for(let y=0;y<=1024;y+=24)ctx.lineTo(x+Math.sin(y*.009+i)*(.8+rnd()*3),y);ctx.stroke()}
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;woodV=paint.clone();woodV.color.set(0xffffff);woodV.map=tex;woodH=woodV.clone();woodH.map=tex.clone();woodH.map.center.set(.5,.5);woodH.map.rotation=Math.PI/2;woodH.map.needsUpdate=true;
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;woodV=paint.clone();woodV.color.set(0xffffff);woodV.map=tex;woodV.bumpMap=tex;woodV.bumpScale=.00010;woodH=woodV.clone();woodH.map=tex.clone();woodH.map.center.set(.5,.5);woodH.map.rotation=Math.PI/2;woodH.map.needsUpdate=true;woodH.bumpMap=woodH.map;
 }
 const vm=woodV||paint,hm=woodH||paint,tm=p.wood&&p.trimColor===p.color?woodV:trim,th=p.wood&&p.trimColor===p.color?woodH:trim;
 function add(parent,geo,mat,name,x=0,y=0,z=0){const m=new T.Mesh(geo,mat);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
@@ -58,7 +58,7 @@ function casingProfile(a,h,b,side){
  function make(member){const verts=[],idx=[],N=profile.length;
  for(let [u,z] of profile){if(member==='head')verts.push(...point(member,u,z,-1),...point(member,u,z,1));else verts.push(...point(member,u,z,0),...point(member,u,z,1))}
  for(let i=0;i<N;i++){let j=(i+1)%N;idx.push(2*i,2*j,2*j+1,2*i,2*j+1,2*i+1);}
- const contour=profile.map(([u,z])=>new T.Vector2(u,z));for(let tri of T.ShapeUtils.triangulateShape(contour,[])){idx.push(tri[0]*2,tri[2]*2,tri[1]*2,tri[0]*2+1,tri[1]*2+1,tri[2]*2+1);}
+ const contour=profile.map(([u,z])=>new T.Vector2(u,z)),orientation=Math.sign(T.ShapeUtils.area(contour));for(let tri of T.ShapeUtils.triangulateShape(contour,[])){let [a,b,c]=tri;const cross=(profile[b][0]-profile[a][0])*(profile[c][1]-profile[a][1])-(profile[b][1]-profile[a][1])*(profile[c][0]-profile[a][0]);if(Math.sign(cross)!==orientation)[b,c]=[c,b];idx.push(a*2,c*2,b*2,a*2+1,b*2+1,c*2+1);}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(idx);let uv=[];for(let i=0;i<verts.length;i+=3)uv.push(verts[i]/.7+.5,verts[i+1]/2+.5);geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  const pos=geo.attributes.position;let volume=0;for(let i=0;i<idx.length;i+=3){let a=idx[i],b=idx[i+1],c=idx[i+2];volume+=pos.getX(a)*(pos.getY(b)*pos.getZ(c)-pos.getZ(b)*pos.getY(c))+pos.getY(a)*(pos.getZ(b)*pos.getX(c)-pos.getX(b)*pos.getZ(c))+pos.getZ(a)*(pos.getX(b)*pos.getY(c)-pos.getY(b)*pos.getX(c));}if(volume<0){for(let i=0;i<idx.length;i+=3)[idx[i+1],idx[i+2]]=[idx[i+2],idx[i+1]];geo.setIndex(idx);}
  const flat=geo.toNonIndexed();flat.computeVertexNormals();geo.dispose();add(root,flat,member==='head'?th:tm,'casing_'+side+'_'+member);
