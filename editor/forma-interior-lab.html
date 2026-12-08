@@ -555,7 +555,7 @@ SAN.push(...FORMA_GLASS_R03);
 const formaGlassFiles=new Map(FORMA_GLASS_R03.map(e=>[e.file,e]));
 let formaGlassRuntime;
 async function formaGlassLoad(T,loader,def,a){
- const api=await(formaGlassRuntime||=import(FORMA_GLASS_R03_BASE+'glass-fill.js?v=031'));
+ const api=await(formaGlassRuntime||=import(FORMA_GLASS_R03_BASE+'glass-fill.js?v=032'));
  const g=await api.loadGlass(T,loader,def.glassEntry,FORMA_GLASS_R03_BASE,{lod:matchMedia('(pointer:coarse)').matches});
  if(a.glassSettings){g.restore(a.glassSettings);if(a.glassSettings.volumeMl!=null)g.setVolumeMl(a.glassSettings.volumeMl);}
  return g.root;
