@@ -1,0 +1,66 @@
+{
+  "collection": "FORMA PREMIUM SOFT",
+  "version": "R7",
+  "approved": true,
+  "approved_date": "2026-12-08",
+  "units": "m",
+  "axis": "Y-up",
+  "status": "User approved geometry. Original GLB bytes not yet uploaded.",
+  "models": [
+    {
+      "file": "16_sophie.glb",
+      "dimensions_mm": [
+        599.9,
+        815.8,
+        542.4
+      ],
+      "parts": 81,
+      "triangles": 66548,
+      "sha256": "a7f241208bd6b1128ab7970a8d496b79ca1603d4e707db561d3b14a5047407ba"
+    },
+    {
+      "file": "17_beetle.glb",
+      "dimensions_mm": [
+        559.8,
+        866.1,
+        580.7
+      ],
+      "parts": 39,
+      "triangles": 59312,
+      "sha256": "2932b68bd0016ed188bf1de12dbbf9bf507b758311fd815cb26ac3086091fef5"
+    },
+    {
+      "file": "18_feel_good.glb",
+      "dimensions_mm": [
+        546.7,
+        791.8,
+        519.3
+      ],
+      "parts": 66,
+      "triangles": 53616,
+      "sha256": "b80828dbcca14354fa9bcffcb83cfe8c9809890a59b92a2ac8b4565e52c41a87"
+    },
+    {
+      "file": "19_holly.glb",
+      "dimensions_mm": [
+        539.7,
+        843.9,
+        519.5
+      ],
+      "parts": 83,
+      "triangles": 54228,
+      "sha256": "7af67653d1ec636c71860252882329a9edcc4b59c09d5eb914c54ad101b50163"
+    },
+    {
+      "file": "20_hera.glb",
+      "dimensions_mm": [
+        577,
+        743,
+        493.3
+      ],
+      "parts": 73,
+      "triangles": 72244,
+      "sha256": "e2797d4b706f5d2f2ed70b074f570974724120680539af0ba9a20f00e379be79"
+    }
+  ]
+}
