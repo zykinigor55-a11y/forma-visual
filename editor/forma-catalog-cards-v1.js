@@ -83,14 +83,13 @@ function thumb(name,key,build,reverse=false){
  pending.set(el,{el,key,build,reverse});observer.observe(el);return el;
 }
 function visibleSan(){let f=$('sanFilter').value;return SAN.filter(a=>f==='all'?!['dining','mbb','mbb-built','mbb-preset','electronics','floorlamp'].includes(a.type):f==='mbb'?a.type==='mbb-preset':a.type===f||f==='mixer'&&a.type==='wallmixer')}
-function scanSan(){
- // PD cards are rendered from the exact same procedural geometry used in the room.
+// PD cards are rendered from the exact same procedural geometry used in the room.
 function scanCasedDoors(){
  const grid=$('r51DoorGrid'),preview=$('r52DoorPreview');if(!grid)return;
  for(const el of grid.querySelectorAll('[data-r51^="pd-"]')){
   const id=el.dataset.r51;if(el.dataset.pdCard===id)continue;el.dataset.pdCard=id;
   const d=r51Cased(id);if(!d)continue;
-  const build=async(T)=>({model:(await r51PDModule()).buildDoor(T,id),label:'Параметрическая 3D',ownedTextures:true});
+  const build=async(T)=>({model:(await r51PDModule()).buildDoor(T,id),ownedTextures:true});
   const t=thumb(d.name,'pd:'+id+':v2',build);t.style.width='100%';t.style.height='100%';el.replaceChildren(t);
  }
  if(preview?.dataset.pdPreview){const id=preview.dataset.pdPreview,d=r51Cased(id);if(d&&!preview.querySelector('[data-pd-detail="'+id+'"]')){
@@ -101,18 +100,30 @@ const doorGrid=$('r51DoorGrid'),doorPreview=$('r52DoorPreview');
 if(doorGrid)new MutationObserver(scanCasedDoors).observe(doorGrid,{childList:true});
 if(doorPreview)new MutationObserver(scanCasedDoors).observe(doorPreview,{attributes:true,attributeFilter:['data-pd-preview'],childList:true});
 scanCasedDoors();
+function scanBronzeDoor(){
+ const grid=$('r51DoorGrid'),preview=$('r52DoorPreview');
+ const build=async(T,loader)=>({model:(await loader.loadAsync(R51_ASSETS+'11.glb')).scene,ownedTextures:true});
+ for(const el of [grid?.querySelector('[data-r51="11"]'),preview?.dataset.legacyPreview==='11'?preview:null]){
+  if(!el||el.querySelector('[data-bronze-card]'))continue;
+  const t=thumb('Glass Bronze','door:11:glb',build);t.dataset.bronzeCard='1';t.style.width='100%';t.style.height='100%';el.replaceChildren(t);
+ }
+}
+if(doorGrid)new MutationObserver(scanBronzeDoor).observe(doorGrid,{childList:true});
+if(doorPreview)new MutationObserver(scanBronzeDoor).observe(doorPreview,{attributes:true,attributeFilter:['data-legacy-preview'],childList:true});
+scanBronzeDoor();
 function scanDoorHardware(){
  const root=$('r51DoorDialog');if(!root)return;
  for(const el of root.querySelectorAll('[data-handle-preview]')){
   let id=el.dataset.handlePreview,finish=el.dataset.handleFinish||'satin',key=id+':'+finish;
   if(el.querySelector('[data-handle-key="'+key+'"]'))continue;
-  const t=thumb(id,'doorhardware:'+key,async(T)=>({model:(await r51HandleModule()).buildHandle(T,id,{finish}),label:'3D · фурнитура',ownedTextures:true}));
+  const t=thumb(id,'doorhardware:'+key,async(T)=>({model:(await r51HandleModule()).buildHandle(T,id,{finish}),ownedTextures:true}));
   t.dataset.handleKey=key;t.style.width='100%';t.style.height='100%';el.replaceChildren(t);
  }
 }
 const doorDialog=$('r51DoorDialog');
 if(doorDialog)new MutationObserver(scanDoorHardware).observe(doorDialog,{childList:true,subtree:true,attributes:true,attributeFilter:['data-handle-preview','data-handle-finish']});
 scanDoorHardware();
+function scanSan(){
 const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
  for(const [i,c] of [...grid.children].entries()){
   if(seen.has(c)||!c.classList.contains('sanCard'))continue;
