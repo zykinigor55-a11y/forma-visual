@@ -5,7 +5,7 @@ import * as T from 'three';
 import {buildCeiling,normalize} from './forma-ceiling-engine-v1.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import './forma-vanity-textures-v3.js';
-import './forma-kitchen-engine-v18.js?v=facade2';
+import './forma-kitchen-engine-v18.js?v=facade3';
 import {buildHouseFloor} from './forma-house9950-floor-r3.js?v=marble6';
 import {buildPainting} from './forma-zykina-art-v1.js';import {linearStep,toggleLinear,timberGuard,timberRail,timberArtWall,sharedStairScreen,upperOakGuard,batchStairDetails,setStairBake,createArtBake,STAIR_JAPANDI} from './forma-stair-japandi-r13.js';import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {buildDoor} from './forma-cased-doors-v1.js?v=2.4';import {FINISHES,handleMaterial} from './forma-handles-v1.js?v=2';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {buildWindow} from './forma-windows-v5.js';import {buildHeating} from './forma-heating-models-r1.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';FINISHES.copper={name:'Медь сатин',color:0xb87351,metalness:.96,roughness:.34};
 const $=id=>document.getElementById(id),V=$('view'),scene=new T.Scene();scene.background=new T.Color(0x282b30);const camera=new T.PerspectiveCamera(42,1,.05,100),renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.10*1.23;renderer.outputColorSpace=T.SRGBColorSpace;RectAreaLightUniformsLib.init();renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;const pmrem=new T.PMREMGenerator(renderer);const envRoom=new RoomEnvironment();scene.environment=pmrem.fromScene(envRoom,.045).texture;scene.environmentIntensity=.8*.32;envRoom.dispose();pmrem.dispose();V.prepend(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;/* WALK 20.9.3 daylight preset, adapted to the full-house inspection view.
@@ -96,11 +96,11 @@ function buildKitchenAndFloor(parent){
  const KG=window.FORMAKitchen,S=KG.modernGold(),marker='houseSmokedOak';
  KG.MAT[marker]=['Копчёный дуб FORMA','#b17f52','matte'];
  KG.MAT.houseSoftOlive=['Мягкая олива · матовая эмаль','#777b60','matte'];
- S.finish=marker;S.plinthMaterial='same';S.top='forma_marble_01';S.backsplash='same';S.openings=[{id:'OK22',x:2138,z:0,r:0,w:875,y:963,h:1629,depth:900,kind:'window'}];S.openingsFromRoom=true;
+ S.finish=marker;S.plinthMaterial='same';S.top='forma_marble_01';S.backsplash='same';S.topOverhang=15;S.lighting.glass={on:true,power:65,kelvin:3000};S.openings=[{id:'OK22',x:2138,z:0,r:0,w:875,y:963,h:1629,depth:900,kind:'window'}];S.openingsFromRoom=true;
  // Retain original cabinet arrangement; colour zones rather than individual arbitrary parts.
  for(const m of S.modules){if(['base','corner','sink','hob','dishwasher','stack','tall','island','vitrine'].includes(m.type))m.finish=marker;
- if(m.type==='upper')m.finish=m.y>=2100?'ivory':'houseSoftOlive';
- if(['base','sink','hob','dishwasher','island'].includes(m.type))m.handle='integrated';
+ if(m.type==='upper'){const overFridge=m.r===-90&&Math.abs(m.z-2685)<10;m.finish=overFridge?marker:'houseSoftOlive';m.facadeTech=overFridge?'original':'enamel';m.facadeSheen='satin';}if(m.type==='vitrine'){m.frameFinish='sinkCopper';m.glassFinish='vitrineClear';m.lightMode='on';m.handle='push';}if(['base','corner','sink','hob','dishwasher','island','roundisland','cornercab'].includes(m.type))m.top='forma_marble_01';m.grain='vertical';
+ if(['base','sink','hob','dishwasher','island'].includes(m.type)){m.handle='integrated';m.integratedStyle='jpull';}if(m.type==='stack'||m.type==='tall')m.finish=marker;
  if(m.type==='fridge')m.finish='steel';
  if(m.type==='sink'){m.tapFinish='sinkBronze';m.sinkFinish='sinkBronze';m.sinkWidth=700;m.sinkDepth=410;m.sinkBowlDepth=205;m.sinkRadius=12;}
  if(m.type==='island')m.z+=200;
@@ -117,12 +117,12 @@ function buildKitchenAndFloor(parent){
   g.computeBoundingBox();const b=g.boundingBox,dx=b.max.x-b.min.x,dy=b.max.y-b.min.y,dz=b.max.z-b.min.z;
   for(let i=0;i<uv.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));let u,v;
    if(ny>=nx&&ny>=nz){u=dx>=dz?x:z;v=dx>=dz?z:x;}
-   else if(nx>=nz){u=dy>=dz?y:z;v=dy>=dz?z:y;}
-   else {u=dy>=dx?y:x;v=dy>=dx?x:y;}
+   else if(nx>=nz){u=y;v=z;}
+   else {u=y;v=x;}
    uv.setXY(i,u/2.4+.5,v/.30+.5);
   }uv.needsUpdate=true;
- }else if(o.isSpotLight){o.castShadow=false;spots++;if(spots>8)o.intensity=0;}});
- root.userData={preset:'Modern Gold',window:'OK22',sinkFinish:'sinkBronze',tapFinish:'sinkBronze',islandIndependent:true,fitProvisional:true,modules:S.modules};
+ }else if(o.isSpotLight){o.castShadow=false;if(o.userData.kitchenLightZone==='glass'){o.intensity*=1.25;}else{spots++;if(spots>8)o.intensity=0;}}});
+ root.userData={revision:'facade3',preset:'Modern Gold',window:'OK22',sinkFinish:'sinkBronze',tapFinish:'sinkBronze',islandIndependent:true,fitProvisional:true,modules:S.modules};
 }
 
 
