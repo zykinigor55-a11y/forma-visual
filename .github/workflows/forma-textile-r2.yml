@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: forma-textile-r2
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -32,7 +32,7 @@ jobs:
           import path from 'node:path';
           import {NodeIO} from '@gltf-transform/core';
           import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-          import {prune,getBounds,simplify} from '@gltf-transform/functions';
+          import {prune,getBounds,simplify,dequantize} from '@gltf-transform/functions';
           import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
           import sharp from 'sharp';
           await Promise.all([MeshoptDecoder.ready,MeshoptEncoder.ready,MeshoptSimplifier.ready]);
@@ -48,15 +48,18 @@ jobs:
               for(const scene of root.listScenes())for(const n of scene.listChildren())if(n!==selected)scene.removeChild(n);
               await doc.transform(prune());
             }
+            if(root.listExtensionsUsed().some(e=>e.extensionName==='KHR_mesh_quantization'))await doc.transform(dequantize());
             if(num==='03')await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:.30,error:.0005,lockBorder:true}));
             // Decode meshopt into standard GLB buffers for the existing viewer.
-            for(const ext of root.listExtensionsUsed())if(ext.extensionName==='EXT_meshopt_compression'||ext.extensionName==='KHR_mesh_quantization')ext.dispose();
+            for(const ext of root.listExtensionsUsed())if(ext.extensionName==='EXT_meshopt_compression')ext.dispose();
             for(const tex of root.listTextures()){
               const data=tex.getImage();if(!data)continue;
               const im=sharp(data),meta=await im.metadata();
               if(Math.max(meta.width||0,meta.height||0)>1024){
-                const resized=await im.resize({width:1024,height:1024,fit:'inside',withoutEnlargement:true}).png().toBuffer();
-                tex.setImage(new Uint8Array(resized)).setMimeType('image/png');
+                const resize=im.resize({width:1024,height:1024,fit:'inside',withoutEnlargement:true});
+                const webp=tex.getMimeType()==='image/webp';
+                const resized=await (webp?resize.webp({lossless:true}):resize.png()).toBuffer();
+                tex.setImage(new Uint8Array(resized)).setMimeType(webp?'image/webp':'image/png');
               }
             }
             const scene=root.getDefaultScene()||root.listScenes()[0],b=getBounds(scene),dims=b.max.map((v,i)=>v-b.min[i]);
