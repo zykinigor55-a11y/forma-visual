@@ -25,3 +25,8 @@ R03 adds rounded lips, revised diamond grooves, optical color corrections, inter
 
 ## QA
 All 60 GLBs checked for valid header, finite geometry, loading through trimesh; all original solid meshes checked for watertightness, positive volume and consistent winding. Ice vertex positions checked against the vessel interior profile. JavaScript module and viewer script syntax checked with Node. The offline previews use a simplified dielectric ray renderer, not a fully unbiased path tracer. Screen-space transmission approximates thickness and nested transparent media; it cannot guarantee physically exact refraction or caustics. The browser viewer has not been run end-to-end on the target tablet/editor. This archive is not deployed to FORMA VISUAL.
+
+
+### FORMA VISUAL integration
+
+The collection is installed in the interior editor (`editor/forma-interior-lab.html`) under Декор → Бокалы и стаканы. In walk mode use the Декор menu to place glassware on supporting surfaces and select the placed object to edit its drink settings. The standalone preview is `viewer.html`. Browser/device QA is separate from the successful asset build.
