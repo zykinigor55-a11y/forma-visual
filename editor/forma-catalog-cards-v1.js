@@ -84,7 +84,24 @@ function thumb(name,key,build,reverse=false){
 }
 function visibleSan(){let f=$('sanFilter').value;return SAN.filter(a=>f==='all'?!['dining','mbb','mbb-built','mbb-preset','electronics','floorlamp'].includes(a.type):f==='mbb'?a.type==='mbb-preset':a.type===f||f==='mixer'&&a.type==='wallmixer')}
 function scanSan(){
- const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
+ // PD cards are rendered from the exact same procedural geometry used in the room.
+function scanCasedDoors(){
+ const grid=$('r51DoorGrid'),preview=$('r52DoorPreview');if(!grid)return;
+ for(const el of grid.querySelectorAll('[data-r51^="pd-"]')){
+  const id=el.dataset.r51;if(el.dataset.pdCard===id)continue;el.dataset.pdCard=id;
+  const d=r51Cased(id);if(!d)continue;
+  const build=async(T)=>({model:(await r51PDModule()).buildDoor(T,id),label:'Параметрическая 3D',ownedTextures:true});
+  const t=thumb(d.name,'pd:'+id+':v2',build);t.style.width='100%';t.style.height='100%';el.replaceChildren(t);
+ }
+ if(preview?.dataset.pdPreview){const id=preview.dataset.pdPreview,d=r51Cased(id);if(d&&!preview.querySelector('[data-pd-detail="'+id+'"]')){
+  const t=thumb(d.name,'pd:'+id+':v2',async(T)=>({model:(await r51PDModule()).buildDoor(T,id),label:'Параметрическая 3D',ownedTextures:true}));t.dataset.pdDetail=id;preview.replaceChildren(t);
+ }}
+}
+const doorGrid=$('r51DoorGrid'),doorPreview=$('r52DoorPreview');
+if(doorGrid)new MutationObserver(scanCasedDoors).observe(doorGrid,{childList:true});
+if(doorPreview)new MutationObserver(scanCasedDoors).observe(doorPreview,{attributes:true,attributeFilter:['data-pd-preview'],childList:true});
+scanCasedDoors();
+const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
  for(const [i,c] of [...grid.children].entries()){
   if(seen.has(c)||!c.classList.contains('sanCard'))continue;
   const a=assets[i];if(!a||c.querySelector('h4')?.textContent!==a.name)continue;seen.add(c);if(a.type==='electronics'||a.type==='floorlamp'||a.type==='radiator')continue;
