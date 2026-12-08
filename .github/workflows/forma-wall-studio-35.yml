@@ -1,0 +1,41 @@
+name: Publish verified wall studio 35
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-wall-studio-35.yml'
+      - 'scripts/wall-studio-35/**'
+permissions:
+  contents: write
+concurrency:
+  group: forma-wall-studio-35
+  cancel-in-progress: false
+jobs:
+  build-and-save:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 shapely==2.1.2 networkx==3.6.1 opencv-python-headless==4.13.0.92
+      - name: Rebuild original R2 / R3 / R5 / R6 recipes
+        run: python scripts/wall-studio-35/rebuild.py
+      - name: Validate geometry, UV, PBR maps and LED light definitions against approved originals
+        run: python scripts/wall-studio-35/verify.py editor/assets/wall-studio/models
+      - name: Save only verified wall assets
+        run: |
+          git config user.name 'FORMA asset pipeline'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add editor/assets/wall-studio/models/*.glb editor/assets/wall-studio/verification.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Save all 35 verified FORMA wall studio GLBs'
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages

@@ -1,0 +1,905 @@
+[
+  {
+    "id": 1,
+    "name": "Cotton",
+    "group": "Гипс",
+    "kind": "soft_wave",
+    "file": "01_soft_wave.glb",
+    "triangles": 51072,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.056999999999999995
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Мягкие волны",
+    "revision": "R3",
+    "preview": "renders/01_soft_wave.jpg",
+    "model": "models/01_soft_wave.glb",
+    "sha256": "66e06d914e8a7b45ad13cda727ade3554ece6d6da665dd7adba2d2d70f9ac294"
+  },
+  {
+    "id": 2,
+    "name": "Flame",
+    "group": "Гипс",
+    "kind": "flame",
+    "file": "02_flame.glb",
+    "triangles": 51072,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.056999999999999995
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Скульптурный рельеф",
+    "revision": "R3",
+    "preview": "renders/02_flame.jpg",
+    "model": "models/02_flame.glb",
+    "sha256": "17aaad931efec9e912eecf57e02662fb326a483b237da56dd1d08282642a7f4e"
+  },
+  {
+    "id": 3,
+    "name": "Line",
+    "group": "Гипс",
+    "kind": "flute",
+    "file": "03_flute.glb",
+    "triangles": 44160,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.056999999999999995
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Вертикальные канавки",
+    "revision": "R3",
+    "preview": "renders/03_flute.jpg",
+    "model": "models/03_flute.glb",
+    "sha256": "e7c9b8531aa4c5459fbcee0015744e34542dac20919f0a22cbd42251ff7c3a8d"
+  },
+  {
+    "id": 4,
+    "name": "Arch",
+    "group": "Гипс",
+    "kind": "arch",
+    "file": "04_arch.glb",
+    "triangles": 103680,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.056999999999999995
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Арки",
+    "revision": "R3",
+    "preview": "renders/04_arch.jpg",
+    "model": "models/04_arch.glb",
+    "sha256": "dd71c552285895597757324856f625f0a0305f31779c46d0dbbcd1eeccc83de6"
+  },
+  {
+    "id": 5,
+    "name": "Optic",
+    "group": "Гипс",
+    "kind": "optic",
+    "file": "05_optic.glb",
+    "triangles": 84096,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.056999999999999995
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Геометрический рельеф",
+    "revision": "R3",
+    "preview": "renders/05_optic.jpg",
+    "model": "models/05_optic.glb",
+    "sha256": "b6a05dcd24d2413045bf86685d9584cea3bbbc5981a681ae0d4167110b604ce5"
+  },
+  {
+    "id": 6,
+    "name": "Dune",
+    "group": "Гипс",
+    "kind": "dune",
+    "file": "06_dune.glb",
+    "triangles": 51072,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.0552
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Дюны",
+    "revision": "R3",
+    "preview": "renders/06_dune.jpg",
+    "model": "models/06_dune.glb",
+    "sha256": "02106d543a7e8a8f60ee383b1c94866a6b3524d1ce0215835135af342a1c710d"
+  },
+  {
+    "id": 7,
+    "name": "Stone",
+    "group": "Скала",
+    "kind": "rock",
+    "file": "07_rock.glb",
+    "triangles": 188352,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.22100000000000003
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Природная скала",
+    "revision": "R3",
+    "preview": "renders/07_rock.jpg",
+    "model": "models/07_rock.glb",
+    "sha256": "419d290f7d7d3f2fcf7377a0705b5306be77708b3fdb3990e7664f6f98268a3c"
+  },
+  {
+    "id": 8,
+    "name": "Travertine",
+    "group": "Скала",
+    "kind": "travertine",
+    "file": "08_travertine.glb",
+    "triangles": 188352,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.20483741617353732
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Травертин",
+    "revision": "R3",
+    "preview": "renders/08_travertine.jpg",
+    "model": "models/08_travertine.glb",
+    "sha256": "bfb941d631ceabdbe85fbdd12512603307c5d02702b00e8434d187880603cc8d"
+  },
+  {
+    "id": 9,
+    "name": "Etretat",
+    "group": "Скала",
+    "kind": "chalk",
+    "file": "09_chalk.glb",
+    "triangles": 188352,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.22100000000000003
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Известняк",
+    "revision": "R3",
+    "preview": "renders/09_chalk.jpg",
+    "model": "models/09_chalk.glb",
+    "sha256": "d6e791bae7e6d02841cb404b09bd8d75d03891295cf1403f4ddf71b188aa4826"
+  },
+  {
+    "id": 10,
+    "name": "Sinai",
+    "group": "Скала",
+    "kind": "rift",
+    "file": "10_rift.glb",
+    "triangles": 188352,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.22100000000000003
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Глубокие разломы",
+    "revision": "R3",
+    "preview": "renders/10_rift.jpg",
+    "model": "models/10_rift.glb",
+    "sha256": "f8c0e79b3c8cdf71e20f41d86db4e43c6e68e9d93ceacedaefdeeacfb82a9d6c"
+  },
+  {
+    "id": 11,
+    "name": "Basalt",
+    "group": "Скала",
+    "kind": "basalt",
+    "file": "11_basalt.glb",
+    "triangles": 188352,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.22100000000000003
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Базальт",
+    "revision": "R3",
+    "preview": "renders/11_basalt.jpg",
+    "model": "models/11_basalt.glb",
+    "sha256": "93df9f3bd830f14a3db41371d4d79509b34a2c1d506ee3762e3f8b649c287da9"
+  },
+  {
+    "id": 12,
+    "name": "Oak sheets",
+    "group": "Дерево",
+    "kind": "sheets",
+    "file": "12_sheets.glb",
+    "triangles": 364,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Крупный шпон",
+    "revision": "R3",
+    "preview": "renders/12_sheets.jpg",
+    "model": "models/12_sheets.glb",
+    "sha256": "c79d7fdcbe4b273a256cd602b5a3235df24952f8b0a12454f6afd179e902c60e"
+  },
+  {
+    "id": 13,
+    "name": "Round milling",
+    "group": "Дерево",
+    "kind": "round_mill",
+    "file": "13_round_mill.glb",
+    "triangles": 57080,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.056999999999999995
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Полукруглая фрезеровка",
+    "revision": "R3",
+    "preview": "renders/13_round_mill.jpg",
+    "model": "models/13_round_mill.glb",
+    "sha256": "aff07b526a48ee9f14904f0c1ea33f0847f3d04c16db8b1d9b64420e7b6c4a10"
+  },
+  {
+    "id": 14,
+    "name": "Geometric milling",
+    "group": "Дерево",
+    "kind": "geo_mill",
+    "file": "14_geo_mill.glb",
+    "triangles": 91200,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.05699055196185182
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Геометрическая фрезеровка",
+    "revision": "R3",
+    "preview": "renders/14_geo_mill.jpg",
+    "model": "models/14_geo_mill.glb",
+    "sha256": "d98eb993f49d45a21e8174ee68431a11e7ed34d9f4bc74b0db50e9e63c813c69"
+  },
+  {
+    "id": 15,
+    "name": "Wood mosaic",
+    "group": "Дерево",
+    "kind": "mosaic",
+    "file": "15_mosaic.glb",
+    "triangles": 8812,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.0792534401638354
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Деревянная мозаика",
+    "revision": "R3",
+    "preview": "renders/15_mosaic.jpg",
+    "model": "models/15_mosaic.glb",
+    "sha256": "de34015d0fac02e3b35eeee5576d67feb2f2c2ddffac7f7186e2e5a0c6a2bf21"
+  },
+  {
+    "id": 16,
+    "name": "Bookmatch",
+    "group": "Дерево",
+    "kind": "bookmatch",
+    "file": "16_bookmatch.glb",
+    "triangles": 364,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Зеркальный шпон",
+    "revision": "R3",
+    "preview": "renders/16_bookmatch.jpg",
+    "model": "models/16_bookmatch.glb",
+    "sha256": "4339e440c57042d886ad288cb82ff1e0cff900065919d38b7f5e4e9600adf243"
+  },
+  {
+    "id": 17,
+    "name": "Boiserie",
+    "group": "Дерево",
+    "kind": "boiserie",
+    "file": "17_boiserie.glb",
+    "triangles": 572,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.061
+      ]
+    ],
+    "draw_calls": 1,
+    "title": "Буазери",
+    "revision": "R3",
+    "preview": "renders/17_boiserie.jpg",
+    "model": "models/17_boiserie.glb",
+    "sha256": "9761a37d6cf9184572a63a72a32369fb93ee4845990a267db4168b004944c0cc"
+  },
+  {
+    "id": 18,
+    "name": "Topo plywood",
+    "group": "Фанера",
+    "kind": "topo",
+    "file": "18_topo.glb",
+    "triangles": 131040,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.077
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Топографическая фанера",
+    "revision": "R3",
+    "preview": "renders/18_topo.jpg",
+    "model": "models/18_topo.glb",
+    "sha256": "8bc2619a8fb9acb9a59406705cac01bd9c351619a1280963e13ddeb664324fc3"
+  },
+  {
+    "id": 19,
+    "name": "Wave plywood",
+    "group": "Фанера",
+    "kind": "plywave",
+    "file": "19_plywave.glb",
+    "triangles": 138688,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.27549989007313574
+      ]
+    ],
+    "draw_calls": 3,
+    "title": "Волна из фанеры",
+    "revision": "R3",
+    "preview": "renders/19_plywave.jpg",
+    "model": "models/19_plywave.glb",
+    "sha256": "31bc7e43fe9f52ba8babbab1b15293b7eb748e24a6af4f27c3bb58c003d96571"
+  },
+  {
+    "id": 20,
+    "name": "Birch sheets",
+    "group": "Фанера",
+    "kind": "plysheet",
+    "file": "20_plysheet.glb",
+    "triangles": 2476,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.075
+      ]
+    ],
+    "draw_calls": 3,
+    "title": "Берёзовая фанера",
+    "revision": "R3",
+    "preview": "renders/20_plysheet.jpg",
+    "model": "models/20_plysheet.glb",
+    "sha256": "d66504a3a000ba9f6c51be1c16fceceb992210a90ad80eea8c94b1cc2c25fc4c"
+  },
+  {
+    "id": 21,
+    "name": "Perforated birch",
+    "group": "Фанера",
+    "kind": "perforated",
+    "file": "21_perforated.glb",
+    "triangles": 229744,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.051000000000000004
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Перфорация",
+    "revision": "R3",
+    "preview": "renders/21_perforated.jpg",
+    "model": "models/21_perforated.glb",
+    "sha256": "c6a106371021c5ac4f0980d69bb1b0c7799dbd6e69aac67074fddf3449765ed5"
+  },
+  {
+    "id": 22,
+    "name": "Rectangular slats",
+    "group": "Рейки",
+    "kind": "slats",
+    "file": "22_slats.glb",
+    "triangles": 2256,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Прямоугольные рейки",
+    "revision": "R3",
+    "preview": "renders/22_slats.jpg",
+    "model": "models/22_slats.glb",
+    "sha256": "02d2494f148f47abafdec8bd231d1316ff8738200be4fe0c33f652157c7f63bd"
+  },
+  {
+    "id": 23,
+    "name": "Rounded slats",
+    "group": "Рейки",
+    "kind": "round_slats",
+    "file": "23_round_slats.glb",
+    "triangles": 60396,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.06699999999999999
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Скруглённые рейки",
+    "revision": "R3",
+    "preview": "renders/23_round_slats.jpg",
+    "model": "models/23_round_slats.glb",
+    "sha256": "a779a2357546a9f84a63dec425d81a3e97f26b1c1afb0cade6a5459ad0b74310"
+  },
+  {
+    "id": 24,
+    "name": "Parametric slats",
+    "group": "Рейки",
+    "kind": "param_slats",
+    "file": "24_param_slats.glb",
+    "triangles": 191160,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.11019999325137331
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Параметрические рейки",
+    "revision": "R3",
+    "preview": "renders/24_param_slats.jpg",
+    "model": "models/24_param_slats.glb",
+    "sha256": "0ff8836529f8df05a81576e8c123db2d1e26b74d8ea35afc07c9bbe7ed444061"
+  },
+  {
+    "id": 25,
+    "name": "Mixed width slats",
+    "group": "Рейки",
+    "kind": "mixed_slats",
+    "file": "25_mixed_slats.glb",
+    "triangles": 1948,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Рейки разной ширины",
+    "revision": "R3",
+    "preview": "renders/25_mixed_slats.jpg",
+    "model": "models/25_mixed_slats.glb",
+    "sha256": "4dff7be580d95798e9d833dbae4ad06d83170e3faf2cdf80bc13c2d49b0184de"
+  },
+  {
+    "id": 26,
+    "name": "LED slats",
+    "group": "Рейки",
+    "kind": "led_slats",
+    "file": "26_led_slats.glb",
+    "triangles": 3264,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 4,
+    "title": "Рейки с LED",
+    "revision": "R3",
+    "preview": "renders/26_led_slats.jpg",
+    "model": "models/26_led_slats.glb",
+    "sha256": "9951084e6391768da3ccc8d3b2633ecbe335f95366c804bfd00e899a5bc31ee5"
+  },
+  {
+    "id": 27,
+    "name": "Textile",
+    "group": "Другие",
+    "kind": "textile",
+    "file": "27_textile.glb",
+    "triangles": 35212,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.065
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Текстиль",
+    "revision": "R3",
+    "preview": "renders/27_textile.jpg",
+    "model": "models/27_textile.glb",
+    "sha256": "2bd2a3fc46b47d614c681262bd6c8d6f03144dbc0fa1b69e12c49343b986f14d"
+  },
+  {
+    "id": 28,
+    "name": "Leather",
+    "group": "Другие",
+    "kind": "leather",
+    "file": "28_leather.glb",
+    "triangles": 35212,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.065
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Кожа",
+    "revision": "R3",
+    "preview": "renders/28_leather.jpg",
+    "model": "models/28_leather.glb",
+    "sha256": "a58075c763161cc023cad7e203d757586accc07e4612f8c71c7bc22ca45bf72c"
+  },
+  {
+    "id": 29,
+    "name": "Architectural concrete",
+    "group": "Другие",
+    "kind": "concrete",
+    "file": "29_concrete.glb",
+    "triangles": 716,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Архитектурный бетон",
+    "revision": "R3",
+    "preview": "renders/29_concrete.jpg",
+    "model": "models/29_concrete.glb",
+    "sha256": "6f7396bb244b6d30a57038dd4364da3e6f1c92e7f317dde03e840bf252188304"
+  },
+  {
+    "id": 30,
+    "name": "Brushed bronze",
+    "group": "Другие",
+    "kind": "bronze",
+    "file": "30_bronze.glb",
+    "triangles": 364,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.055
+      ]
+    ],
+    "draw_calls": 2,
+    "title": "Бронза",
+    "revision": "R3",
+    "preview": "renders/30_bronze.jpg",
+    "model": "models/30_bronze.glb",
+    "sha256": "f77ae2ceabc0df206358d0b69f862dded0b852330089e7ee2e92356add879cc4"
+  },
+  {
+    "id": 31,
+    "name": "Volume LED",
+    "group": "Дерево",
+    "kind": "blocks_led",
+    "file": "31_blocks_led.glb",
+    "title": "Объёмные блоки с LED",
+    "revision": "R5",
+    "preview": "renders/31_blocks_led.jpg",
+    "model": "models/31_blocks_led.glb",
+    "sha256": "a8760e1171357be1c56882e0d0099d0953f7ef14677d10b573538693bd0b1631"
+  },
+  {
+    "id": 32,
+    "name": "CNC Geometry",
+    "group": "Дерево",
+    "kind": "cnc_milled",
+    "file": "32_cnc_milled.glb",
+    "title": "CNC-фрезеровка",
+    "revision": "R5",
+    "preview": "renders/32_cnc_milled.jpg",
+    "model": "models/32_cnc_milled.glb",
+    "sha256": "8dee84e06a2973f0deede6e4687bd043f84bf084a05967658fee81749107cf31"
+  },
+  {
+    "id": 33,
+    "kind": "gypsum_rect",
+    "title": "Гипсовые прямоугольные рейки",
+    "name": "Rectangular gypsum",
+    "group": "Гипс",
+    "revision": "R6",
+    "file": "33_gypsum_rect.glb",
+    "model": "models/33_gypsum_rect.glb",
+    "preview": "renders/33_gypsum_rect.jpg",
+    "triangles": 864,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.04
+      ]
+    ],
+    "draw_calls": 1,
+    "params": {
+      "width": 2.4,
+      "height": 2.4,
+      "rib": 0.042,
+      "gap": 0.016,
+      "depth": 0.028
+    },
+    "sha256": "5d94b439a844e812faab2ebeee2e9b877ae18824e4c5c546e6112dce53ed75d3"
+  },
+  {
+    "id": 34,
+    "kind": "gypsum_round",
+    "title": "Гипсовые полукруглые рейки",
+    "name": "Rounded gypsum",
+    "group": "Гипс",
+    "revision": "R6",
+    "file": "34_gypsum_round.glb",
+    "model": "models/34_gypsum_round.glb",
+    "preview": "renders/34_gypsum_round.jpg",
+    "triangles": 5164,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.036000000000000004
+      ]
+    ],
+    "draw_calls": 1,
+    "params": {
+      "width": 2.4,
+      "height": 2.4,
+      "rib": 0.048,
+      "gap": 0.012,
+      "depth": 0.024
+    },
+    "sha256": "9cd7e062e9f6192d3ad8369884659e13a07fe533e7c2f35728cc30eb6bb851a0"
+  },
+  {
+    "id": 35,
+    "kind": "gypsum_trap",
+    "title": "Гипсовые трапециевидные рейки",
+    "name": "Faceted gypsum",
+    "group": "Гипс",
+    "revision": "R6",
+    "file": "35_gypsum_trap.glb",
+    "model": "models/35_gypsum_trap.glb",
+    "preview": "renders/35_gypsum_trap.jpg",
+    "triangles": 624,
+    "bounds": [
+      [
+        -1.2,
+        -1.2,
+        0.0
+      ],
+      [
+        1.2,
+        1.2,
+        0.044
+      ]
+    ],
+    "draw_calls": 1,
+    "params": {
+      "width": 2.4,
+      "height": 2.4,
+      "rib": 0.065,
+      "gap": 0.017,
+      "depth": 0.032
+    },
+    "sha256": "79184f4d81badf5d243eca84a2592c40f99f529504973ef1ed5dade6ea97c023"
+  }
+]

@@ -1,0 +1,1888 @@
+{
+  "01_soft_wave.glb": {
+    "sha256": "66e06d914e8a7b45ad13cda727ade3554ece6d6da665dd7adba2d2d70f9ac294",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 51072,
+        "geometry_uv": "ac69adfb20d34047e9e0c4d31218be75f71286a5e5b265cf23a3683c01fc9b1e",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "02_flame.glb": {
+    "sha256": "17aaad931efec9e912eecf57e02662fb326a483b237da56dd1d08282642a7f4e",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 51072,
+        "geometry_uv": "e1fa0f2103cc91255c4eb1421cf2a87b7ed0ec3888f183d1b69f292915a62319",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "03_flute.glb": {
+    "sha256": "e7c9b8531aa4c5459fbcee0015744e34542dac20919f0a22cbd42251ff7c3a8d",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 44160,
+        "geometry_uv": "d02410c7bdcc1dcb36977b86cf399ac42026df499c1ea3ca31f1e42199782811",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "04_arch.glb": {
+    "sha256": "dd71c552285895597757324856f625f0a0305f31779c46d0dbbcd1eeccc83de6",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 103680,
+        "geometry_uv": "e0aa24713c4ef5235f16ba67a4715d4a900787a95ed9c6cbddd9dfa79996e324",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "05_optic.glb": {
+    "sha256": "b6a05dcd24d2413045bf86685d9584cea3bbbc5981a681ae0d4167110b604ce5",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 84096,
+        "geometry_uv": "8c2f3528959bef4753c2f531d5441bfba5650f2bc0d2839d10841625be7e69e0",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "06_dune.glb": {
+    "sha256": "02106d543a7e8a8f60ee383b1c94866a6b3524d1ce0215835135af342a1c710d",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 51072,
+        "geometry_uv": "5cbacfa188000485a8219ec501885cdd80e4c17fec52078f1be4bc65b0eb0a5c",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "07_rock.glb": {
+    "sha256": "419d290f7d7d3f2fcf7377a0705b5306be77708b3fdb3990e7664f6f98268a3c",
+    "parts": [
+      {
+        "name": "stone",
+        "triangles": 188352,
+        "geometry_uv": "556bd5063ca8c58641e160c24599bae6a0603ca6447336b25e312882638eae9c",
+        "textures": {
+          "baseColorTexture": "aa3c4ff713bbfe1e310ce5ca2901fe7c64b959b5f1459572df0b6f44b691bc80",
+          "normalTexture": "54780003e9c87f3b800bcb0c4db2ad0776212a8b9cd8ccb38eb58a59da522310",
+          "metallicRoughnessTexture": "47a9d6f4b09ade22010f51cfaa51e9c4eece86001681c2e2cbca99a5fa336dc0",
+          "occlusionTexture": "e3cc4e357fa88a3d44f0fa0f640611c3136b822181da467ffa63a0c91e074fa9"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "08_travertine.glb": {
+    "sha256": "bfb941d631ceabdbe85fbdd12512603307c5d02702b00e8434d187880603cc8d",
+    "parts": [
+      {
+        "name": "travertine",
+        "triangles": 188352,
+        "geometry_uv": "829ab262c4b00952a4f007c32f1a398e499c41f50c75b6d9b7344a085137920d",
+        "textures": {
+          "baseColorTexture": "4011ee43c09804b3fbfd9c10904447436d74cf004c6eb6342dc743d06d320086",
+          "normalTexture": "6ac5860dc67475b3fd4facb9a2d55fa4110dfb15d4b3a2a8f7b6a95123dea527",
+          "metallicRoughnessTexture": "4390c9c642fc70294801c55606db6184a5c0df766c66fe0b6c4a407fbac7d6bf",
+          "occlusionTexture": "78eb2cfaf4b30c92ecdf5800605156980ad702371e0e1bc4a1ad73d4ccc5513b"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "09_chalk.glb": {
+    "sha256": "d6e791bae7e6d02841cb404b09bd8d75d03891295cf1403f4ddf71b188aa4826",
+    "parts": [
+      {
+        "name": "chalk",
+        "triangles": 188352,
+        "geometry_uv": "e09e21d751bc9cdf01c651d556fcda078e7c41be9609ab692b40e21590f96347",
+        "textures": {
+          "baseColorTexture": "26fbf99f4f2f7a45d2d927fb647922c83ecdf52971d9cdc2e438d76caba7591f",
+          "normalTexture": "472a0b02cf54428ee315c594e8e230a529f3a96f2515e38b1671c45381c6bc75",
+          "metallicRoughnessTexture": "42abf42cc6606f95df825bacb2eb186476898cc685699712dd434a7ed0229c92",
+          "occlusionTexture": "7fe855f30cfc38ddd814b5dfbb0186fb00899a53e5852e61c1c3d42a6802c5fe"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "10_rift.glb": {
+    "sha256": "f8c0e79b3c8cdf71e20f41d86db4e43c6e68e9d93ceacedaefdeeacfb82a9d6c",
+    "parts": [
+      {
+        "name": "rift",
+        "triangles": 188352,
+        "geometry_uv": "8c19b5ff4f672075e76b69d7c8fd39541d232590f103072cae9973473a0e41a0",
+        "textures": {
+          "baseColorTexture": "0723c7c32cfcd27687de4a7d766b15128d71ef4a4f574c4863a4caa83db29a45",
+          "normalTexture": "fc318e5f5ba58ef57d76c008b218564fa210f3d5b6504d106775cfd5cf179e4c",
+          "metallicRoughnessTexture": "3c10beb9dd1c5f05069c2fe7e575f0fea2e70b4b5d4ba4c1ce5bfa488674b6ee",
+          "occlusionTexture": "d679cc3f21290ab64afcc383799d9897f70c1aee58ee5acdb091638276f94b8c"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "11_basalt.glb": {
+    "sha256": "93df9f3bd830f14a3db41371d4d79509b34a2c1d506ee3762e3f8b649c287da9",
+    "parts": [
+      {
+        "name": "basalt",
+        "triangles": 188352,
+        "geometry_uv": "3d92d650e5e0824328843a00648bd919876c9acc2e13747b1c7043a79f9904a3",
+        "textures": {
+          "baseColorTexture": "f8fd46887dd62f5c71099a0e42545f454c0a51c4b312bfbfc7fb06809676e867",
+          "normalTexture": "f2dfd96bdc6239fe4053563ce97df16aff98aa7837d0e9c77a4ca0a6329c30b5",
+          "metallicRoughnessTexture": "ef6c83c1577f15eff9e09f42061ca47b9622dec097168b3d678eeeba09d9b02a",
+          "occlusionTexture": "cd54bd54a10b29bbd94070f04be24834eaadafdee97d3340606fe6f3041f76af"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "12_sheets.glb": {
+    "sha256": "c79d7fdcbe4b273a256cd602b5a3235df24952f8b0a12454f6afd179e902c60e",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak",
+        "triangles": 352,
+        "geometry_uv": "d1a5367b52151539b8d432dedbd1e1a2edf736d7b6fe77b64fb5a9a0f37aabb8",
+        "textures": {
+          "baseColorTexture": "d8782b9b3ab141bfe6eee9f5c05efa8c0a98a387fa9683236efeb652177d3123",
+          "normalTexture": "5ca2bbb9a6bcf63668d36e497efcc8605e654973399b8e4c55979a9fd518ba2b",
+          "metallicRoughnessTexture": "d899942ec7ad866f28413f28c26f31cc37d824f1093a01279ecfa3bca7530550",
+          "occlusionTexture": "83ca1ce5b0c57e9f9e0b657077e7b9721c71b841dd763951afba6547bca7c2c4"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "13_round_mill.glb": {
+    "sha256": "aff07b526a48ee9f14904f0c1ea33f0847f3d04c16db8b1d9b64420e7b6c4a10",
+    "parts": [
+      {
+        "name": "oak",
+        "triangles": 57080,
+        "geometry_uv": "b2d0a06becc71f6de88dfa43ea5c712534cbed71d105ed808c5673eeb90f0e2c",
+        "textures": {
+          "baseColorTexture": "d8782b9b3ab141bfe6eee9f5c05efa8c0a98a387fa9683236efeb652177d3123",
+          "normalTexture": "5ca2bbb9a6bcf63668d36e497efcc8605e654973399b8e4c55979a9fd518ba2b",
+          "metallicRoughnessTexture": "d899942ec7ad866f28413f28c26f31cc37d824f1093a01279ecfa3bca7530550",
+          "occlusionTexture": "83ca1ce5b0c57e9f9e0b657077e7b9721c71b841dd763951afba6547bca7c2c4"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "14_geo_mill.glb": {
+    "sha256": "d98eb993f49d45a21e8174ee68431a11e7ed34d9f4bc74b0db50e9e63c813c69",
+    "parts": [
+      {
+        "name": "walnut",
+        "triangles": 91200,
+        "geometry_uv": "650d8f7a133d4821e602da5749d42f204c27c6ae3eaf61643dc710f276084256",
+        "textures": {
+          "baseColorTexture": "8f0f5a0caa21256f1ab8e64ffb51633a45ebeaa5224f6d19bc24f87783c9be14",
+          "normalTexture": "30a46ecc3114fe74e5635de983dcc6e3a1643579cb5d8bb11ca31ffd2f24dd40",
+          "metallicRoughnessTexture": "01bdd8f2abc734ea661d89bd6269c2ab80cf6e339a11c6d49886ae056e77b67d",
+          "occlusionTexture": "6bc5b29f2e856ec01c40586eb93d0812f06540e366ffd875877a1e91047a1622"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "15_mosaic.glb": {
+    "sha256": "de34015d0fac02e3b35eeee5576d67feb2f2c2ddffac7f7186e2e5a0c6a2bf21",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "99f6a77c2032e8db44e657b9405aaeff186c9b98ef17b26f4e2c1be6d1734614",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak",
+        "triangles": 8800,
+        "geometry_uv": "b7a3135853580f27d9724aeed303d6c3092b944089ec6bee7b0e236dc26a9907",
+        "textures": {
+          "baseColorTexture": "d8782b9b3ab141bfe6eee9f5c05efa8c0a98a387fa9683236efeb652177d3123",
+          "normalTexture": "5ca2bbb9a6bcf63668d36e497efcc8605e654973399b8e4c55979a9fd518ba2b",
+          "metallicRoughnessTexture": "d899942ec7ad866f28413f28c26f31cc37d824f1093a01279ecfa3bca7530550",
+          "occlusionTexture": "83ca1ce5b0c57e9f9e0b657077e7b9721c71b841dd763951afba6547bca7c2c4"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "16_bookmatch.glb": {
+    "sha256": "4339e440c57042d886ad288cb82ff1e0cff900065919d38b7f5e4e9600adf243",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "walnut",
+        "triangles": 352,
+        "geometry_uv": "5bdad652011ebd8b37215492e18137419709f5ab43ff4477c85cd8a3e3c8d8a7",
+        "textures": {
+          "baseColorTexture": "8f0f5a0caa21256f1ab8e64ffb51633a45ebeaa5224f6d19bc24f87783c9be14",
+          "normalTexture": "30a46ecc3114fe74e5635de983dcc6e3a1643579cb5d8bb11ca31ffd2f24dd40",
+          "metallicRoughnessTexture": "01bdd8f2abc734ea661d89bd6269c2ab80cf6e339a11c6d49886ae056e77b67d",
+          "occlusionTexture": "6bc5b29f2e856ec01c40586eb93d0812f06540e366ffd875877a1e91047a1622"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "17_boiserie.glb": {
+    "sha256": "9761a37d6cf9184572a63a72a32369fb93ee4845990a267db4168b004944c0cc",
+    "parts": [
+      {
+        "name": "oak",
+        "triangles": 572,
+        "geometry_uv": "0cca9d73fe90ff197c86c350e3fc37a5e1eb190c705df0eaf8aa6f6d8ecaf50d",
+        "textures": {
+          "baseColorTexture": "d8782b9b3ab141bfe6eee9f5c05efa8c0a98a387fa9683236efeb652177d3123",
+          "normalTexture": "5ca2bbb9a6bcf63668d36e497efcc8605e654973399b8e4c55979a9fd518ba2b",
+          "metallicRoughnessTexture": "d899942ec7ad866f28413f28c26f31cc37d824f1093a01279ecfa3bca7530550",
+          "occlusionTexture": "83ca1ce5b0c57e9f9e0b657077e7b9721c71b841dd763951afba6547bca7c2c4"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "18_topo.glb": {
+    "sha256": "8bc2619a8fb9acb9a59406705cac01bd9c351619a1280963e13ddeb664324fc3",
+    "parts": [
+      {
+        "name": "birch",
+        "triangles": 129600,
+        "geometry_uv": "8f5c70bd1eaa6a2c477a579245cc198cc934f12fb5bc7a0ce2088ef79c9faa94",
+        "textures": {
+          "baseColorTexture": "30ae2762e0f4973ea0eee268280f269009dea8303218f55f70b2ce3f940f4a64",
+          "normalTexture": "82d6ad05fd17d7d1ca1551fdca8824245572288bcda0cfe78ee7b646e1c9ef48",
+          "metallicRoughnessTexture": "7e4477821ef7113297840853e2c8f9ff94a4308dcc07c5c9de629521db84d5f0",
+          "occlusionTexture": "cc8b0a3e8ee2c0eda0cebbf9635a2ef2af781967158dc823a1b5fa338b2e9824"
+        }
+      },
+      {
+        "name": "plyedge",
+        "triangles": 1440,
+        "geometry_uv": "48235c4584ad1a3694d29a3b716e70ad18de6be64475851556b7df286bf6843d",
+        "textures": {
+          "baseColorTexture": "9da49ee961477fd4b744d0c6ac52356687f8f03f9b930f96cdb17e36a06c033f",
+          "normalTexture": "67f938ef30e622074af29ce76ced654b1aacd1c45a906ced33269d64dd49f1a1",
+          "metallicRoughnessTexture": "02fb8611aa166c78c00db87d62a81fe5bfea8b2733423029226fa9880e2d2255",
+          "occlusionTexture": "4324e74019451afeaf816ff9ecd61614e8e8394fc66da73bf921379a6adcf2aa"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "19_plywave.glb": {
+    "sha256": "31bc7e43fe9f52ba8babbab1b15293b7eb748e24a6af4f27c3bb58c003d96571",
+    "parts": [
+      {
+        "name": "birch_slat",
+        "triangles": 118104,
+        "geometry_uv": "6adc86e47a14e881a03e0452eb5e42f5b768df787d2c09cdd84237e97cdb281c",
+        "textures": {
+          "baseColorTexture": "8f0cdc4f1d24a6789dae98a8087b5f9329ba5ca503690346acb4128721cbc49b",
+          "normalTexture": "6b402ad0a16ee6343123e9a51b377fdb402ca02fd5d762ed4cd7cb34c66ac39b",
+          "metallicRoughnessTexture": "cc4c2f9c2566d62bf68a58b92f1757124e801e6f7b1b05a228ddb4dce4e7696a",
+          "occlusionTexture": "dc4f08e17e53629c9c1e51c57d61c618bd6f36e11e15776d881cb5f96dd2b88f"
+        }
+      },
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "plyedge",
+        "triangles": 20572,
+        "geometry_uv": "853e1f3ee7e2b188edf7129270e1d017160f440ead390bc61e6ed57a1d14b936",
+        "textures": {
+          "baseColorTexture": "88bd1b6dd477e6715cb0071d2da3587402e93fc1cb7f6993c10bfb6edbadd26f",
+          "normalTexture": "1040a7b4d2bac099b23911cbbb5b092677d8752cd80341c7046de0222e80ac19",
+          "metallicRoughnessTexture": "a0b8316bb92a9d853827953f3f908c3b3e30af97338e371c2df92fd576c02fff",
+          "occlusionTexture": "e6e66b8af639605b65b97b891e1582c6dc88c9319301bd9161024f3b44e01457"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "20_plysheet.glb": {
+    "sha256": "d66504a3a000ba9f6c51be1c16fceceb992210a90ad80eea8c94b1cc2c25fc4c",
+    "parts": [
+      {
+        "name": "birch",
+        "triangles": 1568,
+        "geometry_uv": "7d651e8f6e456cb96ed34cbd7eb8aa840fda8630941936c084a06f6eb57adb31",
+        "textures": {
+          "baseColorTexture": "30ae2762e0f4973ea0eee268280f269009dea8303218f55f70b2ce3f940f4a64",
+          "normalTexture": "82d6ad05fd17d7d1ca1551fdca8824245572288bcda0cfe78ee7b646e1c9ef48",
+          "metallicRoughnessTexture": "7e4477821ef7113297840853e2c8f9ff94a4308dcc07c5c9de629521db84d5f0",
+          "occlusionTexture": "cc8b0a3e8ee2c0eda0cebbf9635a2ef2af781967158dc823a1b5fa338b2e9824"
+        }
+      },
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "plyedge",
+        "triangles": 896,
+        "geometry_uv": "36064d42f4d2d9ce4fe00c9dd893033cee053abb377e51d1e26e6108f3b54741",
+        "textures": {
+          "baseColorTexture": "9da49ee961477fd4b744d0c6ac52356687f8f03f9b930f96cdb17e36a06c033f",
+          "normalTexture": "67f938ef30e622074af29ce76ced654b1aacd1c45a906ced33269d64dd49f1a1",
+          "metallicRoughnessTexture": "02fb8611aa166c78c00db87d62a81fe5bfea8b2733423029226fa9880e2d2255",
+          "occlusionTexture": "4324e74019451afeaf816ff9ecd61614e8e8394fc66da73bf921379a6adcf2aa"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "21_perforated.glb": {
+    "sha256": "c6a106371021c5ac4f0980d69bb1b0c7799dbd6e69aac67074fddf3449765ed5",
+    "parts": [
+      {
+        "name": "birch",
+        "triangles": 206576,
+        "geometry_uv": "bff7373bb92af8a1fe1c1c015e50d75c502cae9118a90a90d6500ebb7ec6b62e",
+        "textures": {
+          "baseColorTexture": "30ae2762e0f4973ea0eee268280f269009dea8303218f55f70b2ce3f940f4a64",
+          "normalTexture": "82d6ad05fd17d7d1ca1551fdca8824245572288bcda0cfe78ee7b646e1c9ef48",
+          "metallicRoughnessTexture": "7e4477821ef7113297840853e2c8f9ff94a4308dcc07c5c9de629521db84d5f0",
+          "occlusionTexture": "cc8b0a3e8ee2c0eda0cebbf9635a2ef2af781967158dc823a1b5fa338b2e9824"
+        }
+      },
+      {
+        "name": "plyedge",
+        "triangles": 23168,
+        "geometry_uv": "e4c24e3a2ea55683c2e56c8ba1ac9a57d75e1c94ff01809981dc76e39e7310f6",
+        "textures": {
+          "baseColorTexture": "9da49ee961477fd4b744d0c6ac52356687f8f03f9b930f96cdb17e36a06c033f",
+          "normalTexture": "67f938ef30e622074af29ce76ced654b1aacd1c45a906ced33269d64dd49f1a1",
+          "metallicRoughnessTexture": "02fb8611aa166c78c00db87d62a81fe5bfea8b2733423029226fa9880e2d2255",
+          "occlusionTexture": "4324e74019451afeaf816ff9ecd61614e8e8394fc66da73bf921379a6adcf2aa"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "22_slats.glb": {
+    "sha256": "02d2494f148f47abafdec8bd231d1316ff8738200be4fe0c33f652157c7f63bd",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak_slat",
+        "triangles": 2244,
+        "geometry_uv": "5c01877e96bb14cb2be50b9742acaf2d90384ba21ecb5edb4cd54c8c8c3e309f",
+        "textures": {
+          "baseColorTexture": "9731f6174112ca20eef90f5490353a4b27bcecd12376b74f18de02a27167f5ff",
+          "normalTexture": "6788e4a55c44b60d99e2cdb17975a7702646599e935bb7c253ccf2120a569afa",
+          "metallicRoughnessTexture": "1c40fd34900416435e31d75b63df55c9cac284aa3b80df0b143500750fc677c3",
+          "occlusionTexture": "24d52d3f8921fcda7321f5ca3955f085592e6a7a0f8be8cb4540bf89ecd8197b"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "23_round_slats.glb": {
+    "sha256": "a779a2357546a9f84a63dec425d81a3e97f26b1c1afb0cade6a5459ad0b74310",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak_slat",
+        "triangles": 60384,
+        "geometry_uv": "39dc1047b6bc8839bc4bdeaa59a794d41931ea2209c0083cd5747baa469d1713",
+        "textures": {
+          "baseColorTexture": "9731f6174112ca20eef90f5490353a4b27bcecd12376b74f18de02a27167f5ff",
+          "normalTexture": "6788e4a55c44b60d99e2cdb17975a7702646599e935bb7c253ccf2120a569afa",
+          "metallicRoughnessTexture": "1c40fd34900416435e31d75b63df55c9cac284aa3b80df0b143500750fc677c3",
+          "occlusionTexture": "24d52d3f8921fcda7321f5ca3955f085592e6a7a0f8be8cb4540bf89ecd8197b"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "24_param_slats.glb": {
+    "sha256": "0ff8836529f8df05a81576e8c123db2d1e26b74d8ea35afc07c9bbe7ed444061",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak_slat",
+        "triangles": 191148,
+        "geometry_uv": "9213529ab256884c9b8a791b654fdef659966085571c557972ba1d38277b681b",
+        "textures": {
+          "baseColorTexture": "9731f6174112ca20eef90f5490353a4b27bcecd12376b74f18de02a27167f5ff",
+          "normalTexture": "6788e4a55c44b60d99e2cdb17975a7702646599e935bb7c253ccf2120a569afa",
+          "metallicRoughnessTexture": "1c40fd34900416435e31d75b63df55c9cac284aa3b80df0b143500750fc677c3",
+          "occlusionTexture": "24d52d3f8921fcda7321f5ca3955f085592e6a7a0f8be8cb4540bf89ecd8197b"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "25_mixed_slats.glb": {
+    "sha256": "4dff7be580d95798e9d833dbae4ad06d83170e3faf2cdf80bc13c2d49b0184de",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak_slat",
+        "triangles": 1936,
+        "geometry_uv": "fc58ede9850e54496ba349f5219cec58cca02fb1c8fc8348993f7f222326438c",
+        "textures": {
+          "baseColorTexture": "9731f6174112ca20eef90f5490353a4b27bcecd12376b74f18de02a27167f5ff",
+          "normalTexture": "6788e4a55c44b60d99e2cdb17975a7702646599e935bb7c253ccf2120a569afa",
+          "metallicRoughnessTexture": "1c40fd34900416435e31d75b63df55c9cac284aa3b80df0b143500750fc677c3",
+          "occlusionTexture": "24d52d3f8921fcda7321f5ca3955f085592e6a7a0f8be8cb4540bf89ecd8197b"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "26_led_slats.glb": {
+    "sha256": "9951084e6391768da3ccc8d3b2633ecbe335f95366c804bfd00e899a5bc31ee5",
+    "parts": [
+      {
+        "name": "aluminum",
+        "triangles": 924,
+        "geometry_uv": "c5ae646e6a955b01bccd12e7e5b90e06d171dbb300d4f7a92516c39f6868ea30",
+        "textures": {
+          "baseColorTexture": "71214efb2fa51f16ec5646fd84c11deaef9b282527dba462a686d3f2302caf8e",
+          "normalTexture": "4910cc2bbd1fb54da14ea605bff1b8af33baaffd04cf6dae6ff23442ce4bba9b",
+          "metallicRoughnessTexture": "ca46165451345fad244595ee29f78ec8ea2f9fee752b8713263693c365d839eb",
+          "occlusionTexture": "59bb3781727ba57ccc32585823f6a7ea52a56443d02fafad969ba4e16a4e9704"
+        }
+      },
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "led",
+        "triangles": 84,
+        "geometry_uv": "ea0acb0643698e384f3d47ad80e08f6ee866aeaa87746b641a34f2df8fafa0d6",
+        "textures": {
+          "baseColorTexture": "7c06ab7301680739be4b6a73f386deaceafd3452ac68d1ea52ddaa8c176d9339",
+          "normalTexture": "ca012b9faf9c34c9a0f24af0d05bd9ba20db787658d13761ebaf5ead0859c88c",
+          "metallicRoughnessTexture": "e63349a05ef109f47e62106c8f05e7d685e216e681a12b720fab91afe1dec7b0",
+          "occlusionTexture": "902ab44f9b6b07c34a29958b325726ba7f6d506403335cf95a2af25e0ca1ad00"
+        }
+      },
+      {
+        "name": "walnut_slat",
+        "triangles": 2244,
+        "geometry_uv": "eabc10f06ed2ba28b70beb082a47a6e46a7ca91da87b8517a7184ab55d1cf47b",
+        "textures": {
+          "baseColorTexture": "817035662171150d6311005ce338a8f6245ced67463eb881c46a80f5169effe1",
+          "normalTexture": "3aecc986bb9ac5181b537d9f46777c3cb24136767a6e7f52f4f3c5eba9e95ae5",
+          "metallicRoughnessTexture": "1d12baaaba528bbe1a857bcb475a241cfa98d44a269b2bb7ab4f249981f810b6",
+          "occlusionTexture": "039a3a61494aff28ebd5868beb1c04946960e2dff454793014e9d08ff51b2845"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "27_textile.glb": {
+    "sha256": "2bd2a3fc46b47d614c681262bd6c8d6f03144dbc0fa1b69e12c49343b986f14d",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "textile",
+        "triangles": 35200,
+        "geometry_uv": "fdacaf119aa4057fa1b6d6bb5a29e99b3e090455f99a91a2c3c7015205b4c9b0",
+        "textures": {
+          "baseColorTexture": "9f45a745cc62b34e4feb0de972c09bdcc5939df4e332435b2aa5459ffc49c3aa",
+          "normalTexture": "7c8987050c822080f39f47498c84bdf214516f0f7142d3f9feecfa8882efe6de",
+          "metallicRoughnessTexture": "d41694f389245630af17aaf6cedc9d6c7aaf253dbca2d110e877f08abd364034",
+          "occlusionTexture": "e1d75ef608c94695a6586a325559d32aa79b90f06c084b28ebb44c629c5866d8"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "28_leather.glb": {
+    "sha256": "a58075c763161cc023cad7e203d757586accc07e4612f8c71c7bc22ca45bf72c",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "leather",
+        "triangles": 35200,
+        "geometry_uv": "9338e8ec9336b388d22ec2791fcad300e1c2dc02492526237ecc1b91f5e68903",
+        "textures": {
+          "baseColorTexture": "2fd6813df1b315a6fc471cee6d8af916d86a8ebfe3fb5d11304c5621d9451310",
+          "normalTexture": "4ce3af4f2d17729d2fe10d37f9ae65a3c1971a72963f9f263cda38d8f70d2153",
+          "metallicRoughnessTexture": "e1e7edb08c9579ffc96f0f9847df1b6cfdbea2089abdfdfdceebf2c55c979033",
+          "occlusionTexture": "90944f8f4b24153cf2546c18718a3ce1bb7cc0168992705650afa93a8713420f"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "29_concrete.glb": {
+    "sha256": "6f7396bb244b6d30a57038dd4364da3e6f1c92e7f317dde03e840bf252188304",
+    "parts": [
+      {
+        "name": "concrete",
+        "triangles": 704,
+        "geometry_uv": "8da6dcf038e07eee33c38685048a3d07f5fbf2ce137d6068e951451cd7a99c4e",
+        "textures": {
+          "baseColorTexture": "a29c1a3c84dee2cf4ca9d5a1aa71319436c60c2bcf17aaa94f822ad0bfc23c32",
+          "normalTexture": "ca5d0be2d9784acdca92949f0641c5bcde3c2a9f0d27830932e42953c2649e36",
+          "metallicRoughnessTexture": "bb4ff62fa737e1657d7be1fbbbb1ec0291d4b570bf0cd2c2447b1725870c9d65",
+          "occlusionTexture": "a3129c5b780f361446f27d5ea182816112a1d609d8253698a9bc9304ab58ff57"
+        }
+      },
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "30_bronze.glb": {
+    "sha256": "f77ae2ceabc0df206358d0b69f862dded0b852330089e7ee2e92356add879cc4",
+    "parts": [
+      {
+        "name": "bronze",
+        "triangles": 352,
+        "geometry_uv": "da5c506afa10597f6291b61c123064e350404f9c7c498b17d450509c20dae6ae",
+        "textures": {
+          "baseColorTexture": "8150d33bb3f76d75c6d2628855c9b634cf19299c1976ce59350fdbd68f7d9a19",
+          "normalTexture": "1f8c9f5a39e7e703c370aefab5608358038f32e9219c84e1fa83e77fa621bdcd",
+          "metallicRoughnessTexture": "88f923fbcc601c8600e5410e2534e9bdfea8c5adbe17a1620548a07175a0cdfc",
+          "occlusionTexture": "5c66c496b838d2af4b7c519887473c33926e6613594280d88038ca959769932e"
+        }
+      },
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "bdb0cba914749fa6c622441b8b5aa0126d078b541f04c57aa2ffda5bb88daebe",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "31_blocks_led.glb": {
+    "sha256": "a8760e1171357be1c56882e0d0099d0953f7ef14677d10b573538693bd0b1631",
+    "parts": [
+      {
+        "name": "aluminum",
+        "triangles": 660,
+        "geometry_uv": "423203f6f57e43f360fbeab1623edf863c3f260a3c5140c16a78ad3abd6dfe23",
+        "textures": {
+          "baseColorTexture": "71214efb2fa51f16ec5646fd84c11deaef9b282527dba462a686d3f2302caf8e",
+          "normalTexture": "4910cc2bbd1fb54da14ea605bff1b8af33baaffd04cf6dae6ff23442ce4bba9b",
+          "metallicRoughnessTexture": "ca46165451345fad244595ee29f78ec8ea2f9fee752b8713263693c365d839eb",
+          "occlusionTexture": "59bb3781727ba57ccc32585823f6a7ea52a56443d02fafad969ba4e16a4e9704"
+        }
+      },
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "c767c9cb4bae09555dc9fbb714606bc9de8aee4ea20bfa1a6f80ad1c797e2e69",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "led",
+        "triangles": 180,
+        "geometry_uv": "6d81e204af70a8516ae04e3d46f71a9ee52a0a3ba8d907cb215fd8729f5e8949",
+        "textures": {
+          "baseColorTexture": "7c06ab7301680739be4b6a73f386deaceafd3452ac68d1ea52ddaa8c176d9339",
+          "normalTexture": "ca012b9faf9c34c9a0f24af0d05bd9ba20db787658d13761ebaf5ead0859c88c",
+          "metallicRoughnessTexture": "e63349a05ef109f47e62106c8f05e7d685e216e681a12b720fab91afe1dec7b0",
+          "occlusionTexture": "902ab44f9b6b07c34a29958b325726ba7f6d506403335cf95a2af25e0ca1ad00"
+        }
+      },
+      {
+        "name": "oak_slat",
+        "triangles": 880,
+        "geometry_uv": "d07d7f506300b3f81e900c9ff504285ead73660a2d8d70886cc5df6a0f7529a9",
+        "textures": {
+          "baseColorTexture": "4261e01b077a8eef12c41d0569c21713bde24c9577ec099a391f828a7fb06456",
+          "normalTexture": "c208218bbf70e44c71905a88e5ff03e477bc292339682464ad0871eea059fb78",
+          "metallicRoughnessTexture": "ea6e5fc7e36950afeefa5f259ec0e249b37ed8b9b54669837e29bc7311cc4ae7",
+          "occlusionTexture": "8e99d79f42075ac6e2a0f9d82e9c2293d6c3898914b13d2711a231738adff64c"
+        }
+      }
+    ],
+    "lights": [
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_00"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_01"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_02"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_03"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_04"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_05"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_06"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_07"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_08"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_09"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_10"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_11"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_12"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_13"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_14"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_15"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_16"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_17"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_18"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_19"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_20"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_21"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_22"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_23"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_24"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 16.98,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_25"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_26"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_27"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_28"
+      },
+      {
+        "type": "spot",
+        "color": [
+          1.0,
+          0.6569767441860465,
+          0.4058139534883721
+        ],
+        "intensity": 15.18,
+        "range": 0.65,
+        "spot": {
+          "innerConeAngle": 0.55,
+          "outerConeAngle": 1.25
+        },
+        "name": "LED_29"
+      }
+    ],
+    "light_nodes": [
+      {
+        "translation": [
+          -1.199,
+          -1.2065000000000001,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          -0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 0
+          }
+        }
+      },
+      {
+        "translation": [
+          -1.199,
+          -0.9535,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          -0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 1
+          }
+        }
+      },
+      {
+        "translation": [
+          0.5989999999999999,
+          -0.6665000000000001,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 2
+          }
+        }
+      },
+      {
+        "translation": [
+          0.5989999999999999,
+          -0.41350000000000003,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 3
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.4415,
+          -0.811,
+          0.10500000000000001
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 4
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.15850000000000006,
+          -0.811,
+          0.10500000000000001
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 5
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.6010000000000001,
+          -0.6665000000000001,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 6
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.6010000000000001,
+          -0.41350000000000003,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 7
+          }
+        }
+      },
+      {
+        "translation": [
+          0.15850000000000006,
+          -0.811,
+          0.06
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 8
+          }
+        }
+      },
+      {
+        "translation": [
+          0.4415,
+          -0.811,
+          0.06
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 9
+          }
+        }
+      },
+      {
+        "translation": [
+          1.3584999999999998,
+          -0.811,
+          0.10500000000000001
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 10
+          }
+        }
+      },
+      {
+        "translation": [
+          1.6414999999999997,
+          -0.811,
+          0.10500000000000001
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 11
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.6010000000000001,
+          -0.1265,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 12
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.6010000000000001,
+          0.1265,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 13
+          }
+        }
+      },
+      {
+        "translation": [
+          0.7584999999999997,
+          -0.271,
+          0.147
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 14
+          }
+        }
+      },
+      {
+        "translation": [
+          1.0414999999999996,
+          -0.271,
+          0.147
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 15
+          }
+        }
+      },
+      {
+        "translation": [
+          0.7584999999999997,
+          0.271,
+          0.147
+        ],
+        "rotation": [
+          0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 16
+          }
+        }
+      },
+      {
+        "translation": [
+          1.0414999999999996,
+          0.271,
+          0.147
+        ],
+        "rotation": [
+          0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 17
+          }
+        }
+      },
+      {
+        "translation": [
+          0.5989999999999999,
+          -0.1265,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 18
+          }
+        }
+      },
+      {
+        "translation": [
+          0.5989999999999999,
+          0.1265,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 19
+          }
+        }
+      },
+      {
+        "translation": [
+          1.1989999999999998,
+          0.41350000000000003,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 20
+          }
+        }
+      },
+      {
+        "translation": [
+          1.1989999999999998,
+          0.6665000000000001,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 21
+          }
+        }
+      },
+      {
+        "translation": [
+          1.1989999999999998,
+          0.9535,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 22
+          }
+        }
+      },
+      {
+        "translation": [
+          1.1989999999999998,
+          1.2065000000000001,
+          0.10500000000000001
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 23
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.4415,
+          0.809,
+          0.147
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 24
+          }
+        }
+      },
+      {
+        "translation": [
+          -0.15850000000000006,
+          0.809,
+          0.147
+        ],
+        "rotation": [
+          -0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 25
+          }
+        }
+      },
+      {
+        "translation": [
+          -1.2010000000000003,
+          0.9535,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 26
+          }
+        }
+      },
+      {
+        "translation": [
+          -1.2010000000000003,
+          1.2065000000000001,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 27
+          }
+        }
+      },
+      {
+        "translation": [
+          0.000999999999999778,
+          0.9535,
+          0.147
+        ],
+        "rotation": [
+          0,
+          -0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 28
+          }
+        }
+      },
+      {
+        "translation": [
+          0.000999999999999778,
+          1.2065000000000001,
+          0.147
+        ],
+        "rotation": [
+          0,
+          -0.7071067811865476,
+          0,
+          0.7071067811865476
+        ],
+        "extensions": {
+          "KHR_lights_punctual": {
+            "light": 29
+          }
+        }
+      }
+    ]
+  },
+  "32_cnc_milled.glb": {
+    "sha256": "8dee84e06a2973f0deede6e4687bd043f84bf084a05967658fee81749107cf31",
+    "parts": [
+      {
+        "name": "felt",
+        "triangles": 12,
+        "geometry_uv": "c767c9cb4bae09555dc9fbb714606bc9de8aee4ea20bfa1a6f80ad1c797e2e69",
+        "textures": {
+          "baseColorTexture": "a8f8517748bff140887370c678762f9dca7db175b04e091b05803b4914f31ab5",
+          "normalTexture": "b10eaeed9ba552ff590f35a54e1052163391adc009834490ec7a0dba812173da",
+          "metallicRoughnessTexture": "7d60a25e37a42412a1d2c1e8348c69dd7e38302b0b8c9c14d3f289ab819b167c",
+          "occlusionTexture": "fadb5ac4027fe8df13a1aa2a8968b2d70d7a50aac82b3691b2be3aa02bdf06a2"
+        }
+      },
+      {
+        "name": "oak_slat",
+        "triangles": 12176,
+        "geometry_uv": "a5d50fe4113dab315903ea390f720778853722bd2507355f6e3230b591f27e24",
+        "textures": {
+          "baseColorTexture": "4261e01b077a8eef12c41d0569c21713bde24c9577ec099a391f828a7fb06456",
+          "normalTexture": "c208218bbf70e44c71905a88e5ff03e477bc292339682464ad0871eea059fb78",
+          "metallicRoughnessTexture": "ea6e5fc7e36950afeefa5f259ec0e249b37ed8b9b54669837e29bc7311cc4ae7",
+          "occlusionTexture": "8e99d79f42075ac6e2a0f9d82e9c2293d6c3898914b13d2711a231738adff64c"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "33_gypsum_rect.glb": {
+    "sha256": "5d94b439a844e812faab2ebeee2e9b877ae18824e4c5c546e6112dce53ed75d3",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 864,
+        "geometry_uv": "459b34f9e08a55d83a3c927d874ec0694689c8751af480a01f42d02f7b6bb663",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "34_gypsum_round.glb": {
+    "sha256": "9cd7e062e9f6192d3ad8369884659e13a07fe533e7c2f35728cc30eb6bb851a0",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 5164,
+        "geometry_uv": "7661631aba86db58156fc46cb2366703b151b9481109fbc819b0bcbccf037f1c",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  },
+  "35_gypsum_trap.glb": {
+    "sha256": "79184f4d81badf5d243eca84a2592c40f99f529504973ef1ed5dade6ea97c023",
+    "parts": [
+      {
+        "name": "gypsum",
+        "triangles": 624,
+        "geometry_uv": "fa789ebef59fc2d6f22e5304f3e804d65b8339219957a7d6db851709d0c006ca",
+        "textures": {
+          "baseColorTexture": "9957521fce674f4398ba768398f736d358f1771332eba5d46d21429dbd89cee8",
+          "normalTexture": "a097b2875d876b71c86a1abbd1d4c46b468d9facc4cd0f04056f6e08d5e81684",
+          "metallicRoughnessTexture": "29aaa458a1e4b3f4e607e0e8af939924e1fc077dfeb1b57fada5e88ec4e42054",
+          "occlusionTexture": "c2429690a73bb1c46f40cf155b854a96c63553802e264a700e913ae978700974"
+        }
+      }
+    ],
+    "lights": [],
+    "light_nodes": []
+  }
+}
