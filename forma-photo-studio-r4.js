@@ -23,6 +23,58 @@ let busy = false, navigation = false, closed = false, full = false, arm = '', ov
 let draftKind = 'golden', draftAction = 'add', localView = null, undo = [], urls = [], persistTimer, renderRequest, lastTap;
 let dimensions = {w: 1, h: 1}, cssRatio = 1, previewCache, drag, lostCapture = false;
 const pointers = new Map();
+// The point-camera preview is strictly a 2D composition estimate. Never deform source pixels.
+let liveMode='map', motionRect=null, motionSource=null, motionTime=0, motionReplay=null, liveInset=null;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function compositionRect(img,c,original=false){
+  const ratio=aspect(c.format,img);
+  const maxW=Math.min(img.width,img.height*ratio), maxH=maxW/ratio;
+  const factor=original?1:clamp(c.lens/35*c.zoom,1,7);
+  const w=maxW/factor,h=maxH/factor;
+  const shiftX=original?0:(c.positionX-.5)*.24+c.yaw/90*.18;
+  const shiftY=original?0:(c.positionY-.65)*.12+(c.height-1.6)*.024-c.pitch/45*.16;
+  const x=original?.5:clamp(c.aimX+shiftX,0,1);
+  const y=original?.5:clamp(c.aimY+shiftY,0,1);
+  // A wide crop at the original aspect can still gently track position and height.
+  const panCue=original?0:Math.min(.10,Math.abs(shiftX)*.28+Math.abs(shiftY)*.24);
+  const rw=w*(1-panCue),rh=h*(1-panCue);
+  return {x:clamp(x*img.width-rw/2,0,img.width-rw),y:clamp(y*img.height-rh/2,0,img.height-rh),w:rw,h:rh};
+}
+function liveActive(){return !!source&&view==='edit'&&tab==='camera'&&state().camera.mode==='points';}
+function resetMotion(){motionRect=null;motionSource=null;motionTime=0;motionReplay=null;liveInset=null;}
+function setLiveMode(mode){
+  liveMode=mode;arm='';motionReplay=null;
+  switchView('edit',false);renderPanel();update();scheduleDraw();
+}
+function replayComposition(){
+  if(!liveActive())return;
+  liveMode='live';arm='';fit();
+  motionSource=source;motionRect=compositionRect(source,state().camera,true);
+  motionReplay={start:performance.now(),from:{...motionRect}};
+  renderPanel();update();scheduleDraw();
+  say('Плавный переход композиции · новый боковой вид создаст Banana.');
+}
+function animatedComposition(c){
+  const target=compositionRect(source,c),now=performance.now();
+  if(motionSource!==source||!motionRect){motionSource=source;motionRect=compositionRect(source,c,true);motionTime=now;motionReplay=null;}
+  const elapsed=Math.max(1,Math.min(64,now-motionTime));motionTime=now;
+  let moving=false;
+  if(reducedMotion.matches){motionRect={...target};motionReplay=null;}
+  else if(motionReplay){
+    const t=clamp((now-motionReplay.start)/1100,0,1),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    for(const k of ['x','y','w','h'])motionRect[k]=motionReplay.from[k]+(target[k]-motionReplay.from[k])*e;
+    moving=t<1;if(!moving)motionReplay=null;
+  }else{
+    const alpha=1-Math.exp(-elapsed/75);
+    for(const k of ['x','y','w','h']){
+      const delta=target[k]-motionRect[k];motionRect[k]+=delta*alpha;
+      if(Math.abs(delta)>Math.max(.15,Math.max(source.width,source.height)*.0004))moving=true;
+    }
+    if(!moving)motionRect={...target};
+  }
+  if(moving)scheduleDraw();
+  return motionRect;
+}
 
 const say = message => { $('status').textContent = message; };
 const state = () => project.state;
@@ -240,6 +292,7 @@ async function newAngle() {
   if (old.mode !== 'points') state().camera = {...cameraDefaults(), mode: 'points', format: old.format};
   state().locks.camera = false;
   arm = 'cameraPosition';
+  liveMode='map';resetMotion();
   overview = true;
   switchView('edit');
   renderPanel();
@@ -258,18 +311,32 @@ async function quickAngle(direction) {
   },{refresh:true});
   say('Ориентир камеры установлен. Перетащите золотую камеру или точку взгляда.');
 }
+function shotPreset(kind){
+  if(!sourceReady()||busy||project.pending)return;
+  const presets={wide:[24,1.6,1,.5,.5],architect:[35,1.6,1.12,.5,.48],detail:[65,1.6,1.2,null,null],cinema:[28,.65,1.25,.5,.54]};
+  const [lens,height,zoom,x,y]=presets[kind];
+  mutate(s=>{
+    if(s.camera.mode!=='points')s.camera={...cameraDefaults(),mode:'points',format:s.camera.format};
+    Object.assign(s.camera,{lens,height,zoom,aimX:x??s.camera.aimX,aimY:y??s.camera.aimY});
+    s.locks.camera=false;arm='';view='edit';
+  },{refresh:true});
+  if(kind==='detail'){liveMode='map';arm='aim';renderPanel();say('Коснитесь нужной детали фасада.');}
+  else say('Композиция обновлена. Живой вид показывает приблизительное кадрирование.');
+  update();scheduleDraw();
+}
 function cameraPanel() {
   const c = state().camera, flat = c.mode === 'crop', points = c.mode === 'points';
   const fixed = busy || !sourceReady() || !!project.pending || (!flat && lockFor('camera'));
   const tune = (...args) => range(...args,{disabled:fixed,change:()=>{view='edit';guideOnce=args[0];}});
   const primary = action('Новый ракурс', newAngle,{id:'autoAngle',disabled:!sourceReady()||busy||!!project.pending});
   primary.className = 'primary';
-  const choose = (mode,label) => action(label,()=>{arm=arm===mode?'':mode;switchView('edit',false);renderPanel();say(mode==='cameraPosition'?'Укажите место камеры на земле.':'Укажите, куда смотрит камера.');},{pressed:arm===mode,disabled:fixed});
+  const choose = (mode,label) => action(label,()=>{liveMode='map';motionReplay=null;arm=arm===mode?'':mode;switchView('edit',false);renderPanel();say(mode==='cameraPosition'?'Укажите место камеры на земле.':'Укажите, куда смотрит камера.');},{pressed:arm===mode,disabled:fixed});
   const nodes = [chips(primary,action('Кадрировать фото',()=>void changeCamera('crop'),{pressed:flat,disabled:busy})),
     heading('Быстрые ракурсы'),
     chips(...[['left','← Слева'],['right','Справа →'],['high','↑ Выше'],['low','↓ Ниже'],['front','Прямо']].map(([key,label])=>action(label,()=>safely(()=>quickAngle(key)),{disabled:busy||!sourceReady()||!!project.pending})))];
   if(points) nodes.push(heading('Камера на фотографии'),chips(choose('cameraPosition','1 · Место камеры'),choose('aim','2 · Точка взгляда')),
-    note('Перетаскивайте золотую камеру и бирюзовую мишень. Конус показывает направление условно. Исходник не деформируется; новый вид создаёт Banana.'));
+    note('Перетащите камеру или мишень. Золотая рамка — будущая композиция, маленькое окно показывает движение фото. Для крупного просмотра нажмите «Живой кадр».'),
+    heading('Тип кадра'),chips(...[['wide','Общий'],['architect','Архитектурный'],['detail','Деталь'],['cinema','Кино']].map(([key,label])=>action(label,()=>shotPreset(key),{disabled:fixed}))));
   if(flat) nodes.push(chips(action('Рамка на исходнике',()=>{overview=true;invalidate();renderPanel();},{pressed:overview}),action('Готовый кроп',()=>{overview=false;invalidate();renderPanel();},{pressed:!overview})));
   const advanced = element('details');
   advanced.append(element('summary','Камера по настоящей 3D-модели'),chips(action('CAD Camera',()=>void changeCamera('cad'),{pressed:c.mode==='cad',disabled:busy})),
@@ -479,6 +546,13 @@ function update() {
   const locked = busy || navigation || !!project.pending;
   const object = selectedObject();
   const c = state().camera;
+  const liveBar=$('liveCameraBar');
+  if(liveBar){
+    liveBar.hidden=!liveActive();
+    $('liveMap').setAttribute('aria-pressed',String(liveMode==='map'));
+    $('liveView').setAttribute('aria-pressed',String(liveMode==='live'));
+    $('liveReplay').disabled=!liveActive()||busy;
+  }
   const canProcess = tab === 'objects' ? state().objects.some(o => !o.applied) : tab === 'surfaces' ? surfaceReady(state().surface) : tab !== 'camera' || lockFor('camera') || cameraAvailable(c);
   $('preview').disabled = !sourceReady() || locked || !canProcess;
   $('final').disabled = $('preview').disabled;
@@ -652,6 +726,54 @@ function lightGuide() {
 function cameraAvailable(c) {
   return c.mode === 'crop' || c.mode === 'points' || (c.mode === 'depth' ? !!depthScene : !!(cadScene || technical));
 }
+function fitRect(w,h,ratio,x=0,y=0){
+  const rw=Math.min(w,h*ratio),rh=rw/ratio;
+  return {x:x+(w-rw)/2,y:y+(h-rh)/2,w:rw,h:rh};
+}
+function compositionFrame(c,box){
+  const r=compositionRect(source,c),prev=compositionRect(source,c,true);
+  const map=r=>({x:box.x+r.x/source.width*box.w,y:box.y+r.y/source.height*box.h,w:r.w/source.width*box.w,h:r.h/source.height*box.h});
+  const old=map(prev),next=map(r);
+  ctx.save();ctx.strokeStyle='#ffffffb0';ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.strokeRect(old.x+1,old.y+1,Math.max(1,old.w-2),Math.max(1,old.h-2));ctx.setLineDash([]);
+  ctx.fillStyle='#080a0960';ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.rect(next.x,next.y,next.w,next.h);ctx.fill('evenodd');
+  ctx.strokeStyle='#edcc94';ctx.lineWidth=2;ctx.strokeRect(next.x+1,next.y+1,Math.max(1,next.w-2),Math.max(1,next.h-2));
+  ctx.strokeStyle='#ffffff45';ctx.lineWidth=.65;ctx.beginPath();
+  for(const n of [1/3,2/3]){ctx.moveTo(next.x+next.w*n,next.y);ctx.lineTo(next.x+next.w*n,next.y+next.h);ctx.moveTo(next.x,next.y+next.h*n);ctx.lineTo(next.x+next.w,next.y+next.h*n);}ctx.stroke();
+  ctx.restore();
+}
+function paintComposition(r,box,includeObjects=true){
+  ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();
+  ctx.drawImage(source,r.x,r.y,r.w,r.h,box.x,box.y,box.w,box.h);
+  if(includeObjects){
+    const scale=box.w/r.w,fullBox={x:box.x-r.x*scale,y:box.y-r.y*scale,w:source.width*scale,h:source.height*scale};
+    state().objects.forEach((o,i)=>{if(!o.applied)objectProxy(ctx,o,fullBox,false,i+1);});
+  }
+  ctx.restore();
+}
+function paintLiveInset(r){
+  const c=state().camera,ratio=r.w/r.h;
+  const maxW=Math.min(dimensions.w*.47,310),maxH=Math.min(dimensions.h*.46,205);
+  const box=fitRect(maxW,maxH,ratio,dimensions.w-maxW-9,8);
+  if(box.w<76||box.h<43){liveInset=null;return;}
+  liveInset={x:box.x-3,y:box.y-3,w:box.w+6,h:box.h+6};
+  ctx.save();ctx.fillStyle='#111412';ctx.strokeStyle='#d5b986';ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.roundRect(box.x-3,box.y-3,box.w+6,box.h+6,6);ctx.fill();ctx.stroke();ctx.restore();
+  paintComposition(r,box,false);
+  ctx.save();ctx.fillStyle='#111412dd';ctx.fillRect(box.x,box.y+box.h-18,box.w,18);
+  ctx.font='600 10px system-ui';ctx.fillStyle='#f0d7ae';ctx.textBaseline='middle';ctx.fillText('ЖИВОЙ КАДР ↗',box.x+5,box.y+box.h-9);ctx.restore();
+}
+function paintLiveMain(r){
+  const box=fitRect(dimensions.w-8,dimensions.h-8,r.w/r.h,4,4);
+  // Keep the viewport registered to the source even while the crop animates.
+  const k=box.w/r.w;
+  Object.assign(shape,{x:box.x-r.x*k,y:box.y-r.y*k,w:source.width*k,h:source.height*k});
+  paintComposition(r,box,true);
+  ctx.save();ctx.strokeStyle='#d5b986';ctx.lineWidth=1;ctx.strokeRect(box.x+.5,box.y+.5,box.w-1,box.h-1);
+  ctx.fillStyle='#151815de';ctx.fillRect(box.x,box.y,Math.min(box.w,240),21);
+  ctx.fillStyle='#f0d7ae';ctx.font='600 10px system-ui';ctx.textBaseline='middle';ctx.fillText('КОМПОЗИЦИЯ · НЕ НОВЫЙ 3D-ВИД',box.x+7,box.y+11);
+  ctx.restore();
+  $('frameInfo').textContent=state().camera.lens+' мм · '+state().camera.height.toFixed(1)+' м · перетащите фото для кадрирования';
+}
 function draw() {
   if (!source) {
     ctx.clearRect(0, 0, frame.width, frame.height);
@@ -666,6 +788,14 @@ function draw() {
   if (frame.width !== w || frame.height !== h) { frame.width = w; frame.height = h; }
   ctx.setTransform(cssRatio, 0, 0, cssRatio, 0, 0);
   ctx.clearRect(0, 0, dimensions.w, dimensions.h);
+  liveInset=null;
+  const isLive=liveActive();
+  const animated=isLive?animatedComposition(state().camera):null;
+  if(isLive&&liveMode==='live'){
+    paintLiveMain(animated);
+    $('fit').hidden=true;
+    return;
+  }
   let image;
   try { image = view === 'edit' ? readyPreview() : view === 'source' ? source : output || source; }
   catch { image = source; say('WebGL-кадр недоступен. Проверьте технический источник.'); }
@@ -705,7 +835,7 @@ function draw() {
   }
   const c = state().camera;
   if (view === 'edit' && tab === 'camera' && !full && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) {
-    if (c.mode === 'points') pointCamera(ctx,c,box);
+    if (c.mode === 'points') {compositionFrame(c,box);pointCamera(ctx,c,box);}
     else if (c.mode === 'crop' && overview) cropGuides(c, box);
     else if (arm === 'aim' || (guideOnce && c.mode !== 'crop')) dot(box.x + c.aimX * box.w, box.y + c.aimY * box.h, '⊕', '#bce0d5');
   }
@@ -723,6 +853,7 @@ function draw() {
   }
   ctx.restore();
   if (view === 'edit' && tab === 'camera' && c.mode !== 'points' && !full && dimensions.h > 80 && (c.mode !== 'cad' || !!cadScene) && cameraAvailable(c)) cameraDiagram(c);
+  if(isLive&&!full)paintLiveInset(animated);
   if (toned && !full) lightGuide();
   const info = view === 'edit' && tab === 'camera' && !cameraAvailable(c) ?
     (c.mode === 'depth' ? 'Photo Depth · нужна карта глубины' : 'CAD Camera · нужен GLB или техкадр') :
@@ -732,7 +863,7 @@ function draw() {
       `${c.lens} мм · ${c.height.toFixed(1)} м · обход ${c.yaw}° · наклон ${c.pitch}° · ${c.zoom.toFixed(1)}×`) :
     `${image.width} × ${image.height}${toned ? ' · оценка тона' : view === 'compare' ? ' · до ← → после' : ''}`;
   const pixelImage = view === 'edit' && image === previewCache ? cropRect(source, c).w : image.width;
-  $('frameInfo').textContent = info + ' · ' + Math.round(box.w / pixelImage * 100) + '%';
+  $('frameInfo').textContent = isLive ? c.lens+' мм · '+c.height.toFixed(1)+' м · золотая рамка — композиция' : info + ' · ' + Math.round(box.w / pixelImage * 100) + '%';
   $('fit').hidden = viewTransform.scale === 1 && !viewTransform.x && !viewTransform.y;
 }
 function scheduleDraw() {
@@ -783,17 +914,19 @@ function addAt(p) {
 }
 stage.addEventListener('pointerdown', event => {
   if (!source || (event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('label')) return;
-  stage.setPointerCapture(event.pointerId);
   const at = local(event);
+  if(liveActive()&&liveMode==='map'&&!arm&&liveInset&&at.x>=liveInset.x&&at.x<=liveInset.x+liveInset.w&&at.y>=liveInset.y&&at.y<=liveInset.y+liveInset.h){setLiveMode('live');return;}
+  stage.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, at);
   if (pointers.size === 2) {
+    if (liveActive()&&liveMode==='live'){drag={type:'livePinch',distance:Math.max(1,Math.hypot(...(()=>{const [a,b]=[...pointers.values()];return [a.x-b.x,a.y-b.y];})())),zoom:state().camera.zoom,moved:true,committed:false};return;}
     if (drag?.committed) { saveSoon(); renderPanel(); }
     const [a, b] = [...pointers.values()];
     drag = {type: 'pinch', distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), scale: viewTransform.scale, middle: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, moved: true};
     return;
   }
   if (pointers.size !== 1) return;
-  let type = 'pan', object = null;
+  let type = liveActive()&&liveMode==='live'&&!busy&&!project.pending&&!lockFor('camera')?'livePan':'pan', object = null;
   if (view === 'compare' && Math.abs(at.x - (shape.x + shape.w * split)) <= 30) type = 'split';
   if (!busy && view === 'edit' && inside(at) && !full) {
     if (tab === 'surfaces' && state().surface && ['surface', 'protect'].includes(arm) && !project.pending) type = arm;
@@ -813,7 +946,7 @@ stage.addEventListener('pointerdown', event => {
         scheduleDraw();
       }
     }
-    if (tab === 'camera' && state().camera.mode === 'points' && !arm && !lockFor('camera') && !project.pending) {
+    if (tab === 'camera' && state().camera.mode === 'points' && liveMode==='map' && !arm && !lockFor('camera') && !project.pending) {
       const c=state().camera;
       if(Math.hypot(at.x-shape.x-c.positionX*shape.w,at.y-shape.y-c.positionY*shape.h)<28) type='cameraPosition';
       else if(Math.hypot(at.x-shape.x-c.aimX*shape.w,at.y-shape.y-c.aimY*shape.h)<28) type='aim';
@@ -826,6 +959,7 @@ stage.addEventListener('pointerdown', event => {
     }
   }
   drag = {type, at, start: at, object, moved: false, committed: false};
+  if(type==='livePan'){const c=state().camera;drag.aimX=c.aimX;drag.aimY=c.aimY;drag.w=shape.w;drag.h=shape.h;motionReplay=null;}
   if (type === 'object' && object) { const p = normalized(event); drag.offset = {x: object.x - p.x, y: object.y - p.y}; }
   if (type === 'orbit') { drag.yaw = state().camera.yaw; drag.pitch = state().camera.pitch; }
   if (type === 'surface' || type === 'protect') {
@@ -837,6 +971,11 @@ stage.addEventListener('pointermove', event => {
   if (!pointers.has(event.pointerId) || !drag) return;
   const at = local(event);
   pointers.set(event.pointerId, at);
+  if(drag.type==='livePinch'){
+    if(pointers.size!==2||busy||project.pending||lockFor('camera'))return;
+    if(!drag.committed){checkpoint();drag.committed=true;}
+    const [a,b]=[...pointers.values()];state().camera.zoom=clamp(drag.zoom*Math.hypot(a.x-b.x,a.y-b.y)/drag.distance,1,5);motionReplay=null;scheduleDraw();return;
+  }
   if (drag.type === 'pinch') {
     if (pointers.size !== 2) return;
     const [a, b] = [...pointers.values()];
@@ -855,6 +994,9 @@ stage.addEventListener('pointermove', event => {
   } else if (drag.type === 'split') {
     split = normalized(event).x;
     $('compare').value = Math.round(split * 100);
+  } else if(drag.type==='livePan'){
+    if(!drag.committed){checkpoint();drag.committed=true;}
+    const c=state().camera;c.aimX=clamp(drag.aimX-(at.x-drag.start.x)/Math.max(1,drag.w),0,1);c.aimY=clamp(drag.aimY-(at.y-drag.start.y)/Math.max(1,drag.h),0,1);
   } else if (drag.type === 'orbit') {
     if (!drag.committed) { checkpoint(); drag.committed = true; }
     const c = state().camera, cap = c.mode === 'depth' ? [20, 12] : [90, 45];
@@ -881,7 +1023,7 @@ stage.addEventListener('pointermove', event => {
 function finishPointer(event) {
   if (!pointers.has(event.pointerId)) return;
   pointers.delete(event.pointerId);
-  if (drag?.type === 'pinch' && pointers.size) return;
+  if (['pinch','livePinch'].includes(drag?.type) && pointers.size) return;
   const old = drag;
   drag = null;
   if (!old) return;
@@ -895,7 +1037,7 @@ function finishPointer(event) {
     return;
   }
   if (old.committed) { saveSoon(); renderPanel(); update(); }
-  if (old.moved || event.type !== 'pointerup' || lostCapture) return;
+  if (old.moved || event.type !== 'pointerup' || lostCapture || (liveActive()&&liveMode==='live')) return;
   const at = local(event);
   if (!inside(at)) return;
   if (!busy && view === 'edit' && !full && arm) {
@@ -930,6 +1072,7 @@ stage.addEventListener('lostpointercapture', event => {
 stage.addEventListener('wheel', event => {
   if (!source) return;
   event.preventDefault();
+  if(liveActive()&&liveMode==='live'){if(!busy&&!project.pending&&!lockFor('camera'))mutate(s=>{s.camera.zoom=clamp(s.camera.zoom*Math.exp(-event.deltaY*.002),1,5);},{refresh:true});return;}
   setZoom(viewTransform.scale * Math.exp(-event.deltaY * .002), local(event));
 }, {passive: false});
 
@@ -988,6 +1131,7 @@ async function showProject(next) {
     technical?.close();
     source = output = before = technical = null;
     project = next;
+    liveMode='map';resetMotion();
     selected = null;
     undo = [];
     arm = '';
@@ -1522,6 +1666,12 @@ window.addEventListener('pagehide', () => {
   if (project) writeProject(project).catch(() => {});
 });
 
+// A compact viewer toolbar remains visible even when the inspector is collapsed.
+const liveBar=element('div',null,{id:'liveCameraBar',className:'live-camera-bar',hidden:true});
+liveBar.append(action('Расстановка',()=>setLiveMode('map'),{id:'liveMap',pressed:true}),
+  action('Живой кадр',()=>setLiveMode('live'),{id:'liveView',pressed:false}),
+  action('▶ Переход',replayComposition,{id:'liveReplay'}));
+stage.insertAdjacentElement('afterend',liveBar);
 try {
   projects = await listProjects();
   if (!projects.length) {
