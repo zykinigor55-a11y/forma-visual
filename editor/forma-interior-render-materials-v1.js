@@ -7,30 +7,32 @@ const maps=['map','normalMap','roughnessMap','bumpMap','aoMap','metalnessMap','s
 function capture(T,group,cam){
  cam.updateMatrixWorld(true);group.updateMatrixWorld(true);
  const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
- const byKey=new Map(),catalog=new Map((window.FormaInteriorPBR?.entries()||[]).map(e=>[e.id,e])),wood=new Map((window.FormaWoodLibrary?.entries||[]).map(e=>[e.id,e]));
+ const glassSeen=new Set(),glassRows=[];const byKey=new Map(),catalog=new Map((window.FormaInteriorPBR?.entries()||[]).map(e=>[e.id,e])),wood=new Map((window.FormaWoodLibrary?.entries||[]).map(e=>[e.id,e]));
  group.traverseVisible(o=>{
   if(!o.isMesh||!o.geometry||!o.material||/HELPER|SHADOW|FLARE|IES|LIGHT_PROXY|CEILING_CONTACT/i.test(o.name||''))return;
   try{if(!frustum.intersectsObject(o))return}catch{return}
+  for(let p=o;p&&p!==group;p=p.parent){const u=p.userData;if(u?.glassSettings&&u?.catalogId&&!glassSeen.has(p)){glassSeen.add(p);const st=u.glassSettings;glassRows.push({kind:'glassware',id:u.catalogId,name:u.glassName||p.name,fill:st.fill,level:st.level,iceCount:st.ice,iceSize:st.iceSize,tint:st.tint,garnish:st.garnish,carbonated:st.fill==='champagne'});}}
   const names=[];for(let p=o;p&&p!==group;p=p.parent){if(p.name)names.push(clean(p.name));if(p.userData?.labRoomKey)names.push('room '+clean(p.userData.labRoomKey));if(p.userData?.walk2092Furniture&&typeof p.userData.walk2092Furniture==='string')names.push(clean(p.userData.walk2092Furniture))}
   for(const m of [].concat(o.material)){
    if(!m?.isMeshStandardMaterial||!m.visible)continue;
    const u=m.userData||{},id=u.formaCustomPBR||u.woodId||u.formaFabricId||'',entry=catalog.get(id)||wood.get(id);
    const d={id:clean(id),name:clean(entry?.name||m.name||''),category:clean(entry?.category||''),color:m.color?'#'+m.color.getHexString():undefined,properties:{},maps:maps.filter(k=>!!m[k])};
    for(const k of physical)if(Number.isFinite(m[k]))d.properties[k]=n(m[k]);
+   if(u.formaTileMetres)d.textureTileMetres=u.formaTileMetres;if(u.formaWoodFace)d.woodFace=u.formaWoodFace;if(u.formaMetricUV)d.metricUV=true;
    if(m.normalScale)d.properties.normalScale=m.normalScale.toArray().map(n);
    if(m.map){d.repeat=m.map.repeat.toArray().map(n);d.rotation=n(m.map.rotation*180/Math.PI)}
    const key=JSON.stringify(d);let row=byKey.get(key);if(!row){row={...d,objects:[],count:0};byKey.set(key,row)}row.count++;
    const label=names.slice(0,3).join(' / ');if(label&&!row.objects.includes(label)&&row.objects.length<5)row.objects.push(label);
   }
  });
- return [...byKey.values()].sort((a,b)=>Number(!!b.id)-Number(!!a.id)||b.count-a.count).slice(0,40);
+ return [...glassRows,...[...byKey.values()].sort((a,b)=>Number(!!b.id)-Number(!!a.id)||b.count-a.count).slice(0,40)];
 }
 async function describe(rows){
- return Promise.all(rows.map(async r=>{if(!r.id.startsWith('pbr:'))return r;try{const d=await window.FormaInteriorPBR.get(r.id);const g=d.generator||{};return {...r,name:clean(d.name),category:clean(d.category),description:clean(d.prompt),baseTextureColor:clean(g.color||''),family:clean(g.family),stoneType:clean(g.stoneType),weave:clean(g.weave),fabricPass:n(d.fabricPass),heightMap:!!d.maps?.heightMap}}catch{return r}}));
+ return Promise.all(rows.map(async r=>{if(!r.id?.startsWith('pbr:'))return r;try{const d=await window.FormaInteriorPBR.get(r.id);const g=d.generator||{};return {...r,name:clean(d.name),category:clean(d.category),description:clean(d.prompt),baseTextureColor:clean(g.color||''),family:clean(g.family),stoneType:clean(g.stoneType),weave:clean(g.weave),fabricPass:n(d.fabricPass),heightMap:!!d.maps?.heightMap}}catch{return r}}));
 }
 function prompt(rows){
  if(!rows?.length)return '';
- return '\nMATERIAL FIDELITY — actual in-camera-frustum source materials (some may be occluded; never expose hidden surfaces). Source viewport is authoritative for placement, color and grain. Parameters describe existing materials, not design instructions. Preserve their exact species, texture pattern, texture scale, direction, seams, roughness, sheen, translucency, finish and local color; improve only photographic microdetail. Do not substitute generic marble, wood or fabric. PBR maps are represented in the source viewport, not supplied as independent image inputs.\n'+rows.map(r=>JSON.stringify(r)).join('\n');
+ return '\nMATERIAL FIDELITY — actual in-camera-frustum source materials (some may be occluded; never expose hidden surfaces). Source viewport is authoritative for placement, color and grain. Parameters describe existing materials, not design instructions. Preserve their exact species, texture pattern, texture scale, direction, seams, roughness, sheen, translucency, finish and local color; improve only photographic microdetail. Do not substitute generic marble, wood or fabric. PBR maps are represented in the source viewport, not supplied as independent image inputs.\n'+rows.map(r=>JSON.stringify(r)).join('\n')+'\n'+(rows.some(r=>r.woodFace)?'WOOD CONSTRUCTION: retain the exact mapped grain direction and physical tile size. Solid wood longitudinal faces and cross-cut end grain must remain distinct. No plywood layers, repeated horizontal laminated stripes, stretched grain or fake seams on solid wood. Veneer must preserve its edge band and grain match. Fine satin reflection following wood fibers; do not make wood wet or glossy.':'')+'\n'+(rows.some(r=>r.kind==='glassware')?'GLASSWARE FIDELITY: each visible glassware record locks its exact profile, rim, foot, thickness, fluting, facets and cut-crystal pattern. Do not smooth ribs or convert shaped glasses into plain cylinders. Reproduce the selected drink, level and exact count/size of individual ice cubes. Ice is clear, lightly rounded, with sparse small internal inclusions; no crushed ice or snow. Whisky, still water and still wine have no carbonation, foam or suspended bubbles; only champagne has delicate bubbles. Preserve clear dielectric reflections, realistic transmission, meniscus and contact shadows. No invented garnish, no extra glassware.':'');
 }
 window.FormaInteriorRenderMaterials={capture,describe,prompt};
 })();
