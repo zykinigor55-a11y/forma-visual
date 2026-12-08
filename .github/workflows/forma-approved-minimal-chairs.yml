@@ -1,0 +1,83 @@
+name: Preserve approved MINIMAL chair models
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-approved-minimal-chairs.yml'
+permissions:
+  contents: write
+concurrency:
+  group: forma-approved-minimal-chairs
+  cancel-in-progress: false
+jobs:
+  verify-and-save:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 shapely==2.1.2
+      - name: Rebuild approved geometry, not earlier drafts
+        run: |
+          cd scripts/approved-minimal-chairs
+          python build_r4.py
+          python build_r5.py
+      - name: Compare original geometry and record binary hashes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, hashlib, shutil
+          import numpy as np
+          import trimesh
+          src=Path('scripts/approved-minimal-chairs')
+          dst=Path('editor/assets/interior-chairs/minimal-approved')
+          dst.mkdir(parents=True,exist_ok=True)
+          manifest=json.loads((src/'approval.json').read_text())
+          geometry={
+            26:'94e07f8359dc60e046d9da62d826bc565864de2dd4b5016a5f512a57f1f351f2',
+            27:'adc0d1804202412e9489b7a6af34b62a7647a0abaf81657a5b641563b31f7f78',
+            28:'45a6883737cacf27daaaae77b62782be7d5389603c91ab39f23549a8b02589a7',
+            29:'029d879a27c9ff719329f62267b7a98a6a1b99d3bf44680059de4e49300c65b9',
+            30:'6a9ecadcc2408d4fa52a9d3d6d247147e24548d3cdf3c3724bd834569ecda00c'}
+          for a in manifest['models']:
+            p=src/a['file']; s=trimesh.load(p,force='scene')
+            assert sum(len(m.faces) for m in s.geometry.values())==a['triangles'],p
+            assert len(s.geometry)==a['parts'],p
+            assert np.allclose(s.extents,a['dimensions'],atol=.001),p
+            assert abs(s.bounds[0,1])<.00001,p
+            ds=[]
+            for m in s.geometry.values():
+              q=np.round(m.vertices*100000).astype('<i4');f=m.faces.astype('<i4')
+              ds.append(hashlib.sha256(q.tobytes()+f.tobytes()).hexdigest())
+            digest=hashlib.sha256(''.join(sorted(ds)).encode()).hexdigest()
+            assert digest==geometry[a['id']],(p,digest)
+            a['geometry_sha256']=digest
+            a['rebuilt_sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+            a['byte_identical']=a['rebuilt_sha256']==a['sha256']
+            shutil.copyfile(p,dst/p.name)
+            print(p, 'geometry verified', 'byte identical:',a['byte_identical'])
+          manifest['status']='Regenerated from approved geometry recipes; geometry verified against local originals at 10 micrometer precision'
+          (dst/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-minimal-chairs
+          path: |
+            scripts/approved-minimal-chairs/*.glb
+            scripts/approved-minimal-chairs/manifest_r*.json
+            editor/assets/interior-chairs/minimal-approved/
+      - name: Save approved assets only
+        run: |
+          git config user.name "FORMA asset pipeline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/interior-chairs/minimal-approved/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Save five verified approved MINIMAL chair GLBs"
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages
