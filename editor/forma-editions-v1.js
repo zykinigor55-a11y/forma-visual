@@ -29,22 +29,22 @@ function items(c){
  return arr;
 }
 function dimensions(c){
- if(c.mode==='open')return {width:c.widthMm/500,length:c.lengthMm/1000,height:c.thicknessMm/1000+.012};
+ if(c.mode==='open')return {width:c.widthMm/500+.002,length:c.lengthMm/1000+.001,height:c.thicknessMm/1000+.012};
  const a=items(c),minX=Math.min(...a.map(v=>v.x-v.hx)),maxX=Math.max(...a.map(v=>v.x+v.hx)),minZ=Math.min(...a.map(v=>v.z-v.hz)),maxZ=Math.max(...a.map(v=>v.z+v.hz));
  return {width:maxX-minX,length:maxZ-minZ,height:Math.max(...a.map(v=>v.y+v.hy)),centerX:(minX+maxX)/2,centerZ:(minZ+maxZ)/2};
 }
 function texture(T,c,i,kind,color,title){
- const cv=document.createElement('canvas'),spine=kind==='spine';cv.width=spine?128:512;cv.height=spine?512:640;const g=cv.getContext('2d'),w=cv.width,h=cv.height;
+ const cv=document.createElement('canvas'),spine=kind==='spine';cv.width=spine?640:512;cv.height=spine?128:640;const g=cv.getContext('2d'),w=cv.width,h=cv.height;
  g.fillStyle=color;g.fillRect(0,0,w,h);
  // Subtle paper/linen grain; seeded, no random network assets.
  let seed=(c.seed*97+i*7919+kind.length*137)>>>0;for(let j=0;j<8000;j++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let x=seed%w;seed=(Math.imul(seed,1664525)+1013904223)>>>0;let y=seed%h;g.fillStyle=j%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.055)';g.fillRect(x,y,1,1);}
  const ink=/^#(e|d|c|b)/i.test(color)?'#363632':'#ede7d9';g.fillStyle=ink;
  if(kind==='front'){
   g.font='bold 34px Georgia';g.fillText('FORMA',38,67);g.font='23px Arial';g.fillText('EDITION / '+String(i+1).padStart(2,'0'),39,104);
-  g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(39,155,w-78,260);
-  g.save();g.beginPath();g.rect(40,156,w-80,258);g.clip();for(let j=0;j<14;j++){g.strokeStyle=ink;g.globalAlpha=.35;g.beginPath();g.ellipse(w*.5+j*8,285,65+j*13,145-j*4,.5+i*.2,0,Math.PI*2);g.stroke();}g.restore();
+  g.strokeStyle=ink;g.lineWidth=2;const layout=(i+c.seed)%4;if(layout===1){g.fillStyle=ink;g.globalAlpha=.13;g.fillRect(39,155,w-78,260);g.globalAlpha=1;g.fillStyle=ink;}else if(layout===2){g.strokeRect(39,155,w-78,260);}else if(layout===3){g.beginPath();g.moveTo(40,285);g.lineTo(w-40,285);g.stroke();}
+  g.save();g.beginPath();g.rect(40,156,w-80,258);g.clip();for(let j=0;j<(layout===0?8:14);j++){g.strokeStyle=ink;g.globalAlpha=layout===0?.12:.35;g.beginPath();if(layout===1)g.rect(55+j*9,175+j*6,Math.max(20,w-110-j*16),180-j*9);else if(layout===3){g.moveTo(40,170+j*12);g.lineTo(w-40,390-j*9);}else g.ellipse(w*.5+j*8,285,65+j*13,145-j*4,.5+i*.2,0,Math.PI*2);g.stroke();}g.restore();
   g.globalAlpha=1;g.font='bold 28px Georgia';g.fillText(title,38,472,w-76);g.font='18px Arial';g.fillText('DESIGN / INTERIORS / CULTURE',39,515,w-78);
- }else if(spine){g.save();g.translate(w*.57,h*.88);g.rotate(-Math.PI/2);g.font='bold 30px Georgia';g.fillText(title+'   /   FORMA',0,0,h*.76);g.restore();g.fillRect(12,30,w-24,2);}
+ }else if(spine){g.font='bold 40px Georgia';g.textBaseline='middle';g.fillText(title+'   /   FORMA',24,h*.51,w-48);g.fillRect(12,12,2,h-24);g.fillRect(w-14,12,2,h-24);}
  else if(kind==='back'){g.font='16px Georgia';for(let j=0;j<8;j++)g.fillText('Studies in proportion, space and material.',35,120+j*24,w-70);g.fillRect(35,h-100,90,42);}
  else if(kind==='page'){g.fillStyle='#41413e';g.font='bold 24px Georgia';g.fillText(title,35,60,w-70);g.fillStyle='#88887e';g.fillRect(35,90,w-70,190);for(let col=0;col<2;col++)for(let row=0;row<20;row++){g.fillStyle='#64645b';g.globalAlpha=.45;g.fillRect(35+col*228,315+row*11,160-(row%7)*7,2);}g.globalAlpha=1;}
  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
