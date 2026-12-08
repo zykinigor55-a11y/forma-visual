@@ -8,12 +8,12 @@
       "category": "Стол обеденный",
       "name": "Пурр К 120 орех раскладной",
       "selection": "выбран пользователем",
-      "maker": "ChiedoCover / ZiP-mebel",
-      "sku": "CH-084-538 / IMR-2210636",
+      "maker": "ZiP-mebel / ChiedoCover",
+      "sku": "F011237W00 / IMR-2210636",
       "url": "https://www.inmyroom.ru/products/2210636-razdvizhnoj-obedennyj-stol-purr-k-120-cveta-orekh",
       "manufacturerUrl": "https://chiedocover.ru/product/stol-purr-k-120-orekh-raskladnoy",
       "lastListedPriceRub": 62590,
-      "availability": "INMYROOM: отсутствует на проверенной странице; уточнить у производителя",
+      "availability": "INMYROOM: предзаказ на проверенной странице; фактическое наличие уточнить",
       "closedDimensionsMm": [
         1200,
         1200,
@@ -22,7 +22,14 @@
       "extensionMm": null,
       "previewAssumptionExtensionMm": 400,
       "finish": "Орех в карточке; целевой оттенок табачный дуб, согласовать образец и возможность",
-      "qty": 1
+      "qty": 1,
+      "factoryUrl": "https://zip-mebel.ru/product/stol-purr-k-120-oreh-raskladnoj/",
+      "factoryListedPriceRub": 62590,
+      "weightKg": 35,
+      "sourcePhotos": [
+        "https://www.inmyroom.ru/products/2210636-razdvizhnoj-obedennyj-stol-purr-k-120-cveta-orekh"
+      ],
+      "constructionNote": "Две полукруглые части столешницы и две центральные вставки по фотографиям. Внутренние направляющие, размеры опоры и длина вставки оценочные. Заводской чертёж механизма не найден."
     },
     {
       "id": "oleandro-dining-r6",
