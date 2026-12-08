@@ -87,7 +87,7 @@ function scanSan(){
  const grid=$('sanGrid');if(!grid)return;let assets=visibleSan();
  for(const [i,c] of [...grid.children].entries()){
   if(seen.has(c)||!c.classList.contains('sanCard'))continue;
-  const a=assets[i];if(!a||c.querySelector('h4')?.textContent!==a.name)continue;seen.add(c);if(a.type==='electronics'||a.type==='floorlamp')continue;
+  const a=assets[i];if(!a||c.querySelector('h4')?.textContent!==a.name)continue;seen.add(c);if(a.type==='electronics'||a.type==='floorlamp'||a.type==='radiator')continue;
   const build=async(T,loader)=>{
    if(a.type==='vanity')return {model:await vanityThree(T,a),label:'Параметрическая 3D'};
    if(a.type==='mbb-preset')return {model:await mbbPresetScene(T,loader,a),label:'3D · комплектация',ownedTextures:true};
