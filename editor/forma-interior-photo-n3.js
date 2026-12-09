@@ -1,3 +1,74 @@
+// LIGHT SKETCH: direct lighting, cached standard materials, no live reflection passes.
+export function createInteriorLightSketch(T,renderer,scene){
+ const cache=new WeakMap(),owned=new Set(),mirror=new T.MeshStandardMaterial({color:0xb4b8bc,metalness:.93,roughness:.22});
+ owned.add(mirror);let shadowKey='',shadowInvalid=true;
+ function material(m,env){
+  if(!m||!m.color||m.isShaderMaterial||m.isRawShaderMaterial||m.displacementMap||m.isMeshBasicMaterial)return m;
+  let c=cache.get(m);if(!c){c=new T.MeshStandardMaterial();cache.set(m,c);owned.add(c);}
+  const metal=Number(m.metalness)||0,glass=Number(m.transmission)>0,reflection=metal>.25||m.transparent?env:null;
+  const props={map:m.map||null,alphaMap:m.alphaMap||null,normalMap:m.normalMap||null,bumpMap:m.bumpMap||null,roughnessMap:m.roughnessMap||null,metalnessMap:m.metalnessMap||null,envMap:reflection,vertexColors:!!m.vertexColors,side:m.side,transparent:glass||m.transparent,alphaTest:m.alphaTest||0,depthWrite:glass?false:m.depthWrite,depthTest:m.depthTest,colorWrite:m.colorWrite,visible:m.visible,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits};
+  let dirty=false;for(const [k,v] of Object.entries(props)){if(c[k]!==v){c[k]=v;dirty=true;}}if(dirty)c.needsUpdate=true;
+  c.name=m.name;c.color.copy(m.color);c.metalness=metal;c.roughness=Math.max(.16,Math.min(1,m.roughness??.8));c.envMapIntensity=reflection?(metal>.25?.75:.22):0;c.opacity=glass?Math.min(m.opacity,.26):m.opacity;
+  if(m.emissive)c.emissive.copy(m.emissive);else c.emissive.setHex(0);c.emissiveIntensity=m.emissiveIntensity??0;
+  if(m.normalScale)c.normalScale.copy(m.normalScale);c.bumpScale=m.bumpScale??1;return c;
+ }
+ function render(camera,{sun=null,skipLights=[],originals=null}={}){
+  const env=scene.environment,shadowAuto=renderer.shadowMap.autoUpdate,shadowEnabled=renderer.shadowMap.enabled,shadowNeeds=renderer.shadowMap.needsUpdate;
+  const swaps=[],lightStates=[],skip=new Set(skipLights);let h=2166136261,casters=0,rendered=false;
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  const mix=n=>{h=Math.imul(h^(Math.round(n*1000)|0),16777619)>>>0};
+  try{
+   scene.traverseVisible(o=>{
+    if(o.isLight){lightStates.push([o,o.visible,o.castShadow,o.shadow?.autoUpdate]);if(skip.has(o))o.visible=false;if(o!==sun)o.castShadow=false;else if(o.shadow)o.shadow.autoUpdate=false;return;}
+    if(!o.isMesh||!o.material)return;
+    const original=o.material,source=originals?.get(o)||original;
+    if(o.castShadow){casters++;mix(o.id);mix(o.geometry?.id||0);for(const n of o.matrixWorld.elements)mix(n);}
+    if(o.isReflector||o.type==='Reflector'){swaps.push([o,original,o.onBeforeRender]);o.onBeforeRender=()=>{};if(mirror.envMap!==env){mirror.envMap=env;mirror.needsUpdate=true;}mirror.envMapIntensity=.8;o.material=mirror;return;}
+    const next=Array.isArray(source)?source.map(m=>material(m,env)):material(source,env);
+    if(next!==original){swaps.push([o,original,null]);o.material=next;}
+   });
+   if(sun){for(const n of sun.position.toArray())mix(n);for(const n of sun.target?.position.toArray()||[])mix(n);mix(sun.shadow?.mapSize.x||0);mix(sun.castShadow?1:0);}
+   const key=casters+':'+h+':'+(sun?.shadow?.camera?.projectionMatrix?.elements.join(',')||'');
+   renderer.shadowMap.enabled=!!(sun?.visible&&sun.castShadow&&sun.intensity>0);
+   renderer.shadowMap.autoUpdate=false;
+   renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&(shadowInvalid||key!==shadowKey||shadowNeeds||sun.shadow.needsUpdate||!sun.shadow.map);
+   if(renderer.shadowMap.needsUpdate)sun.shadow.needsUpdate=true;
+   scene.environment=null;renderer.render(scene,camera);rendered=true;shadowKey=key;shadowInvalid=false;
+  }finally{
+   for(let i=swaps.length-1;i>=0;i--){const [o,m,callback]=swaps[i];o.material=m;if(callback)o.onBeforeRender=callback;}
+   for(const [o,visible,cast,auto] of lightStates){o.visible=visible;o.castShadow=cast;if(o.shadow)o.shadow.autoUpdate=auto;}
+   scene.environment=env;renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.enabled=shadowEnabled;renderer.shadowMap.needsUpdate=rendered?false:shadowNeeds;
+  }
+ }
+ return {render,invalidate(){shadowInvalid=true;},dispose(){for(const m of owned)m.dispose();owned.clear();}};
+}
+export function captureInteriorLightSketch(T,renderer,scene,camera,aspect='16:9',options={}){
+ const [aw,ah]=aspect.split(':').map(Number),ratio=aw/ah;if(!(ratio>0))throw Error('Неверный формат');
+ if(camera.isOrthographicCamera)return captureInteriorSketch(T,renderer,scene,camera,aspect);
+ const w=ratio>=1?1536:Math.round(1536*ratio),h=ratio>=1?Math.round(1536/ratio):1536,c=camera.clone();c.aspect=w/h;c.updateProjectionMatrix();c.updateMatrixWorld(true);
+ const size=renderer.getSize(new T.Vector2()),pr=renderer.getPixelRatio(),target=renderer.getRenderTarget(),viewport=renderer.getViewport(new T.Vector4()),scissor=renderer.getScissor(new T.Vector4()),scissorTest=renderer.getScissorTest(),auto=renderer.autoClear;
+ const own=!options.sketch,sketch=options.sketch||createInteriorLightSketch(T,renderer,scene);
+ try{renderer.setRenderTarget(null);renderer.setPixelRatio(1);renderer.setSize(w,h,false);renderer.setScissorTest(false);renderer.autoClear=true;sketch.render(c,options);
+ const out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d',{alpha:false}).drawImage(renderer.domElement,0,0,w,h);const image=out.toDataURL('image/png');if(!image.startsWith('data:image/png')||renderer.getContext().isContextLost())throw Error('Не удалось получить световой скетч');return {image,width:w,height:h};
+ }finally{renderer.autoClear=auto;renderer.setPixelRatio(pr);renderer.setSize(size.x,size.y,false);renderer.setRenderTarget(target);renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);if(own)sketch.dispose();}
+}
+export function describeInteriorMaterials(T,scene,camera){
+ scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),rows=new Set();
+ scene.traverseVisible(o=>{if(!o.isMesh||!o.material||rows.size>=70||!frustum.intersectsObject(o))return;
+  for(const m of [].concat(o.material)){if(!m?.color)continue;
+   const parts=[];for(let p=o;p&&p!==scene&&parts.length<3;p=p.parent)if(p.name&&!/^Object|^Mesh|^Group/i.test(p.name))parts.push(p.name);
+   const name=String(m.name||'').trim(),obj=parts[0]||'',context=parts.join(' / ');
+   const bronze=/бронз|bronze/i.test(name+' '+context)||(/подвес · столовая|линейный подвес · остров/i.test(context)&&m.metalness>.55);
+   let label=bronze?'сатиновая бронза':name;
+   if(!label&&m.metalness>.55)label='металл, оттенок #'+m.color.getHexString();
+   if(!label&&((m.transmission||0)>.2||(m.transparent&&m.opacity<.45)))label='прозрачное стекло';
+   if(!label&&obj&&/дуб|паркет|букле|мрамор|лён|лен|тюль|wood|oak|marble|fabric|linen/i.test(obj))label=obj;
+   if(label&&obj)rows.add((obj===label?label:obj+' — '+label).slice(0,125));else if(label)rows.add(label.slice(0,125));
+  }
+ });return [...rows].slice(0,45);
+}
+
 // FORMA INTERIOR PHOTO N3. A material-only snapshot; never writes the project.
 export function captureInteriorSketch(T,renderer,scene,camera,aspect='16:9'){
  const [aw,ah]=aspect.split(':').map(Number),ratio=aw/ah;if(!(ratio>0))throw Error('Неверный формат');
@@ -14,17 +85,17 @@ export function captureInteriorSketch(T,renderer,scene,camera,aspect='16:9'){
 export function interiorPhotoState(T,scene,camera,sun){
  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
  const dirs=[];scene.traverseVisible(o=>{if(o.isDirectionalLight&&o.intensity>0)dirs.push(o)});const light=sun||dirs.sort((a,b)=>b.intensity-a.intensity)[0];let solar=null;
- if(light&&light.target){const v=light.getWorldPosition(new T.Vector3()).sub(light.target.getWorldPosition(new T.Vector3())).normalize(),right=new T.Vector3(1,0,0).applyQuaternion(camera.getWorldQuaternion(new T.Quaternion())),forward=camera.getWorldDirection(new T.Vector3());solar={vector:v.toArray().map(n=>+n.toFixed(3)),azimuth:Math.round((Math.atan2(v.x,-v.z)*180/Math.PI+360)%360),elevation:Math.round(Math.asin(v.y)*180/Math.PI),direction:(Math.abs(v.dot(right))<.2?'по центру':v.dot(right)>0?'справа':'слева')+', '+(v.dot(forward)>.2?'перед камерой':v.dot(forward)<-.2?'за камерой':'сбоку'),intensity:light.intensity,castShadow:light.castShadow};}
+ if(light&&light.target){const v=light.getWorldPosition(new T.Vector3()).sub(light.target.getWorldPosition(new T.Vector3())).normalize(),right=new T.Vector3(1,0,0).applyQuaternion(camera.getWorldQuaternion(new T.Quaternion())),forward=camera.getWorldDirection(new T.Vector3());solar={vector:v.toArray().map(n=>+n.toFixed(3)),azimuth:Math.round((Math.atan2(v.x,-v.z)*180/Math.PI+360)%360),elevation:Math.round(Math.asin(v.y)*180/Math.PI),direction:(Math.abs(v.dot(right))<.2?'по центру':v.dot(right)>0?'справа':'слева')+', '+(v.dot(forward)>.2?'перед камерой':v.dot(forward)<-.2?'за камерой':'сбоку'),intensity:light.visible?light.intensity:0,castShadow:light.castShadow};}
  const lighting=[];scene.traverseVisible(o=>{if(o.isLight&&!o.isDirectionalLight&&!o.isAmbientLight&&!o.isHemisphereLight&&o.intensity>0)lighting.push({name:o.name||o.parent?.name||o.type,intensity:+o.intensity.toFixed(2),color:'#'+o.color.getHexString()})});
  const materials=new Map(),emissive=[];
  scene.traverseVisible(o=>{if(!o.isMesh||!o.material)return;for(const m of [].concat(o.material)){if(!m?.color)continue;const name=m.name||o.name||'';if(name&&!materials.has(name))materials.set(name,{name:name.slice(0,100),base:'#'+m.color.getHexString(),textured:!!m.map});if(m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0&&emissive.length<40)emissive.push({name:(o.name||m.name||o.parent?.name||'existing luminous surface').slice(0,100),color:'#'+m.emissive.getHexString(),intensity:m.emissiveIntensity});}});
- return {solar,lighting:lighting.slice(0,100),emissive,materials:[...materials.values()].slice(0,70),fov:camera.fov};
+ return {solar,lighting:lighting.slice(0,100),emissive,materials:[...materials.values()].slice(0,70),materialLocations:describeInteriorMaterials(T,scene,camera),fov:camera.fov};
 }
 export function buildInteriorLightingHint(info={}){
  const sky=String(info.weather||''),night=!!info.evening||/night|evening|blue.hour|синий час|сумерки|вечер|ночь/i.test(sky),cloud=/overcast|cloudy|rain|fog|пасмур|облач|дожд|туман/i.test(sky),s=info.solar;
  let ambient=night?'Вечер после заката, за окнами сумерки, прямого солнца нет.':cloud?'Пасмурный день, рассеянный свет, без прямого солнца.':'Дневное освещение.';
  if(!night&&!cloud&&s&&Number(s.intensity)>0&&Number.isFinite(s.elevation)&&s.elevation>0){
-  ambient+=' Прямое солнце относительно направления камеры: '+s.direction+', высота '+s.elevation+'°; свет попадает в комнату только через существующие проёмы.';
+  ambient+=' Прямое солнце относительно направления камеры: '+s.direction+', азимут в осях сцены '+s.azimuth+'°, высота '+s.elevation+'°; свет попадает в комнату только через существующие проёмы.';
  }else if(!night&&!cloud&&s&&Number(s.intensity)===0){ambient+=' Прямое солнце выключено, только рассеянный дневной свет.';}
  const labels={kitchenGlass:'витрина',kitchenWork:'столешница',stairs:'ступени',rail:'перила',curtain:'шторы',panel:'ТВ-панель',console:'ТВ-тумба',dining:'столовая',island:'остров',living:'гостиная',kitchen:'кухня',hall:'холл',hallSpots:'споты холла',stairMain:'лестница',mirror:'зеркало',floor:'торшер',outside:'наружный свет',entry:'вход',terrace:'терраса',tv:'ТВ-зона'};
  const groups=Object.entries(info.groups||{}).filter(([k,v])=>Number(v)>0&&labels[k]).map(([k])=>labels[k]);
@@ -36,7 +107,7 @@ export function buildInteriorLightingHint(info={}){
  return ambient;
 }
 export function buildInteriorPhotoPrompt(info={},settings={},materials=''){
- if(settings.model==='nano-banana-3')return 'Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. '+buildInteriorLightingHint(info)+' Светотень, отражения и фотографическую обработку выполни на своё усмотрение.';
+ if(settings.model==='nano-banana-3'){const locations=(info.materialLocations||[]).join('; ');return 'Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. '+buildInteriorLightingHint(info)+(materials?' Материалы проекта: '+String(materials).slice(0,1800):'')+(locations?' Материалы видимых объектов: '+locations.slice(0,2600)+'.':'')+' Светотень, отражения и фотографическую обработку выполни на своё усмотрение.';}
  const f=Number(info.fov),ratio=Number(settings.aspect?.split(':')[0])/Number(settings.aspect?.split(':')[1]),mm=f>0&&ratio>0?Math.round(18/(ratio*Math.tan(f*Math.PI/360))):35;
  const solar=info.solar,night=info.evening||/night|evening|blue.hour/i.test(String(info.weather)),sky=info.weather||'согласно виду за окнами';
  const light=night?'Вечерний свет за окнами, локальная подсветка согласно фактическим включённым группам, без прямого дневного солнца.':/overcast|cloudy|rain|fog/i.test(sky)?'Мягкий рассеянный свет из окон согласно выбранной погоде; без жёстких солнечных теней.':'Естественный свет через существующие окна, мягкий отражённый свет, естественные тени.';
