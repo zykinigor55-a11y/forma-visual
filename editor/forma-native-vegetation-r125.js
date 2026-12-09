@@ -1,6 +1,6 @@
 // FORMA R12.5: reuse approved source vegetation, never replace project objects.
 // Shared 3D prototypes for trees and shrubs, eight real source views for boxwood.
-import {volumeLOD} from './botanical-lab/understory-volume-r8.js?v=8';
+import {volumeLOD} from './botanical-lab/understory-volume-r8.js?v=125';
 import {litCard} from './botanical-lab/botanical-palette-r106.js?v=106';
 export function nativeTier(d,h,kind,last,aerial){
  const shrub=kind==='shrubs',near=shrub?4.5:Math.max(12,h*1.2),mid=shrub?23:Math.max(40,h*3.6);
@@ -14,7 +14,7 @@ export function createNativeBatches(T){
  const cache=new Map(),batches=new Map(),failed=new Set(),lastTier=new WeakMap();
  const world=new T.Vector3(),rot=new T.Quaternion(),scale=new T.Vector3(),matrix=new T.Matrix4(),yawQ=new T.Quaternion(),up=new T.Vector3(0,1,0);
  let lastStamp='',lastHidden=[],nextReady=0,stats={middle:0,far:0,near:0};
- function reset(){overlay.removeFromParent();for(const b of batches.values())b.mesh.dispose();overlay.clear();batches.clear();for(const p of cache.values()){for(const q of p.parts||[]){q.geometry.dispose();q.material.dispose();}for(const t of p.textures||[])t.dispose();if(p.cardGeometry)p.cardGeometry.dispose();for(const m of p.cardMats||[])m.dispose();}cache.clear();failed.clear();lastHidden=[];lastStamp='';nextReady=0;}
+ function reset(){overlay.removeFromParent();for(const b of batches.values())b.mesh.dispose();overlay.clear();batches.clear();for(const p of cache.values()){for(const q of [...(p.parts||[]),...(p.farParts||[])]){q.geometry.dispose();q.material.dispose();}for(const t of p.textures||[])t.dispose();if(p.cardGeometry)p.cardGeometry.dispose();for(const m of p.cardMats||[])m.dispose();}cache.clear();failed.clear();lastHidden=[];lastStamp='';nextReady=0;}
  function sourceOf(g){
   const copy=g.clone(true);copy.position.set(0,0,0);copy.quaternion.identity();copy.scale.set(1,1,1);copy.visible=true;
   const remove=[];copy.traverse(n=>{if(n!==copy&&(!n.visible||n.userData?.selectionProxy||n.userData?.selectionRing||n.userData?.editorOnly||n.name==='forma-tree-click-volume'))remove.push(n);});for(const n of remove)n.removeFromParent();copy.updateMatrixWorld(true);return copy;
@@ -39,7 +39,8 @@ export function createNativeBatches(T){
   const parts=volumeLOD(T,source,o.id);
   if(!parts.length)throw Error('No valid LOD geometry');
   let cards={};if(o.id==='boxwood')try{cards=captures(renderer,source)}catch(e){console.warn('Boxwood eight-view capture fallback to volume LOD',e);}
-  return {parts,...cards,h:o.height,d:o.diameter};
+  let farParts=[];if(o.id!=='boxwood')try{farParts=volumeLOD(T,source,o.id,.28)}catch(e){console.warn('Far LOD fallback',o.id,e)}
+  return {parts,farParts,...cards,h:o.height,d:o.diameter};
  }
  function batch(key,part,list,card=false){
   let b=batches.get(key);if(!b||b.mesh.instanceMatrix.count<list.length){if(b){overlay.remove(b.mesh);b.mesh.dispose();}const mesh=new T.InstancedMesh(part.geometry,part.material,Math.max(4,list.length));mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.userData.editorOnly=true;overlay.add(mesh);b={mesh};batches.set(key,b);}
@@ -61,11 +62,11 @@ export function createNativeBatches(T){
     const dx=camera.position.x-world.x,dz=camera.position.z-world.z,yaw=Math.atan2(dx,dz),useCard=o.id==='boxwood'&&p.cardMats?.length&&!aerial;
     const angle=Math.atan2(2*(g.quaternion.w*g.quaternion.y+g.quaternion.x*g.quaternion.z),1-2*(g.quaternion.y*g.quaternion.y+g.quaternion.z*g.quaternion.z));
     const view=((Math.round((yaw-angle)/(Math.PI/4))%8)+8)%8;
-    const k=key+'|'+(useCard?'card-'+view:'volume');
-    if(!grouped.has(k))grouped.set(k,{list:[],p,card:useCard,view});grouped.get(k).list.push({g,o,p,yaw});hidden.push(g);
+    const k=key+'|'+(useCard?'card-'+view:tier==='far'&&p.farParts.length?'far-volume':'volume');
+    if(!grouped.has(k))grouped.set(k,{list:[],p,card:useCard,view,far:tier==='far'&&p.farParts.length>0});grouped.get(k).list.push({g,o,p,yaw});hidden.push(g);
    }
    for(const b of batches.values()){b.mesh.visible=false;b.mesh.count=0;}
-   for(const [key,{list,p,card,view}] of grouped){if(card)batch(key,{geometry:p.cardGeometry,material:p.cardMats[view]},list,true);else p.parts.forEach((part,i)=>batch(key+':'+i,part,list));}
+   for(const [key,{list,p,card,view,far}] of grouped){if(card)batch(key,{geometry:p.cardGeometry,material:p.cardMats[view]},list,true);else (far?p.farParts:p.parts).forEach((part,i)=>batch(key+':'+i,part,list));}
    lastHidden=hidden;lastStamp=stamp;nextReady=pending?1:0;changed=true;
   }
   window.FORMA_NATIVE_LOD_R125={...stats,batched:lastHidden.length,pending:!!nextReady};

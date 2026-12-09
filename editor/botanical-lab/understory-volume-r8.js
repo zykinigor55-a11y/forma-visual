@@ -30,11 +30,11 @@ function clustered(T,g,tris,m,target,out){
  }
  emit(out,g,chosen,m);
 }
-export function volumeLOD(T,root,id){
+export function volumeLOD(T,root,id,quality=1){
  root.updateMatrixWorld(true);const jobs=[];
  root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes.position)return;const g=o.geometry,groups=Array.isArray(o.material)?g.groups:[{start:0,count:g.index?.count||g.attributes.position.count,materialIndex:0}];
  for(const q of groups){const material=Array.isArray(o.material)?o.material[q.materialIndex]:o.material;if(!material)continue;const tris=faces(g,q.start,q.count);if(tris.length)jobs.push({o,g,material,tris,total:tris.length*(o.isInstancedMesh?o.count:1)})}});
- const total=jobs.reduce((n,j)=>n+j.total,0),budget=id==='fern-original'?10000:id==='boxwood'?8500:id==='nana'?7000:8500,parts=new Map();
+ const total=jobs.reduce((n,j)=>n+j.total,0),budget=Math.max(800,Math.round((id==='fern-original'?10000:id==='boxwood'?8500:id==='nana'?7000:8500)*Math.max(.15,Math.min(1,Number(quality)||1)))),parts=new Map();
  const m=new T.Matrix4(),world=new T.Matrix4(),tint=new T.Color(),ctr=new T.Vector3();
  for(const j of jobs){const {o,g,material,tris}=j;let out=parts.get(material);if(!out){out=output(T);parts.set(material,out)}
   const goal=Math.max(24,Math.round(budget*j.total/Math.max(1,total)));
