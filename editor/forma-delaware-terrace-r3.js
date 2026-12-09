@@ -95,3 +95,39 @@ export async function migrateDelawareTerrace(pid,storage,terrain,queue,flush,ter
  storage.setItem(key,JSON.stringify(p));storage.setItem(extraKey,JSON.stringify(extra));
  queue(terrainKey,fixed);await flush(terrainKey);await storage.flush?.();localStorage.setItem(mark,'1');return fixed;
 }
+
+// R4.3: align the entry approach to the three closed risers; keep the rest
+// of the user's terrain and the R3 west terrace intact.
+export function entryGradeR43(values,p){
+ const n=TERRAIN_GRID,w=Number(p.site.width),h=Number(p.site.height),b=p.house;
+ const old=resampleTerrainGrid(values,n),out=old.slice();
+ const cx=Number(b.x)-w/2,cz=Number(b.y)-h/2;
+ const theta=-(Number(b.rotation)||0)*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta);
+ const k=Math.min(Number(b.width)/23.65004062,Number(b.height)/12.92999553);
+ if(!Number.isFinite(k)||k<=0)return out;
+ const base=heightAt(old,n,w,h,cx,cz);
+ const landing=base+(BASE-.465)*k;
+ for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+  const dx=i/n*w-w/2-cx,dz=j/n*h-h/2-cz;
+  const x=(c*dx-s*dz)/k+X0,z=(s*dx+c*dz)/k+Z0;
+  if(x<3.8||x>11.5||z<.4||z>7.5)continue;
+  const wx=1-smooth(Math.max(5.7-x,x-9.6,0)/1.9);
+  const wz=1-smooth(Math.max(0,z-2.45)/5.05);
+  const near=wx*wz;
+  const idx=j*(n+1)+i;
+  // Flat landing at the last riser, then a soft approach to the original lawn.
+  // Never raise grade above the lowest tread (0.15m clearance).
+  const desired=landing-.012*Math.max(0,z-1.9)*k;
+  out[idx]=Math.round((old[idx]*(1-near)+desired*near)*1000)/1000;
+ }
+ return out;
+}
+export async function migrateDelawareEntryR43(pid,storage,terrain,queue,flush,terrainKey){
+ if(pid!==PID)return terrain;
+ const key='forma-landscape-masterplan-v1-'+pid,mark=key+':entry-r43';
+ if(localStorage.getItem(mark)==='1')return terrain;
+ const p=JSON.parse(storage.getItem(key)||'null');
+ if(p?.house?.modelKey!==MODEL||!p.site)return terrain;
+ const fixed=entryGradeR43(terrain,p);
+ queue(terrainKey,fixed);await flush(terrainKey);localStorage.setItem(mark,'1');return fixed;
+}

@@ -100,8 +100,52 @@ export function finishDelawareR4(T,root,key){
  box('Terrace curtain track · return',-3.72,-.56,2.40,2.43,.16,.21,rail);
  drape('Terrace linen · corner gathered',-3.56,-3.04,2.40,.11,'x');
  drape('Terrace linen · wall gathered',-1.10,-.62,2.40,.11,'x');
+ // R4.3: replace only the 84 triangles of the three original 20 mm
+ // entrance slabs, verified against source-29 bounds. Other stairs remain.
+ const stair=find('source-29');
+ let removedEntryFaces=0;
+ if(stair?.geometry?.attributes?.position){
+  const sg=stair.geometry,sp=sg.attributes.position,si=sg.index,keep=[];
+  for(let i=0;i<(si?si.count:sp.count);i+=3){
+   const ids=[0,1,2].map(j=>si?si.getX(i+j):i+j);
+   const inside=ids.every(j=>sp.getX(j)>=5.849&&sp.getX(j)<=9.451&&sp.getY(j)>=-.321&&sp.getY(j)<=.001&&sp.getZ(j)>=-.201&&sp.getZ(j)<=1.901);
+   if(inside)removedEntryFaces++;else keep.push(...ids);
+  }
+  if(removedEntryFaces===84){
+   sg.setIndex(keep);sg.clearGroups();sg.computeBoundingBox();sg.computeBoundingSphere();
+   for(const name of ['entry-step-led-0','entry-step-led-1','entry-step-led-2'])find(name)?.removeFromParent();
+   const base=new T.MeshStandardMaterial({name:'Entry R4.3 · closed graphite riser',color:'#343435',roughness:.91});
+   const deck=new T.MeshStandardMaterial({name:'Entry R4.3 · matte thermowood decking',map:soffitMap(T),color:'#b8a797',roughness:.91});
+   const seam=new T.MeshStandardMaterial({name:'Entry R4.3 · deck seams',color:'#44382d',roughness:.98});
+   const led=new T.MeshStandardMaterial({name:'Entry R4.3 · recessed LED 2700 K',color:'#f9dbac',emissive:'#ffbc6a',emissiveIntensity:1.6,roughness:.6});
+   // The top tread includes the full recessed doorway landing. Three
+   // descending 150mm risers, original overall width and run preserved.
+   const levels=[[6.45,8.85,-.20,1.30,-.015],[6.15,9.15,.40,1.60,-.165],[5.85,9.45,.40,1.90,-.315]];
+   for(let i=levels.length-1;i>=0;i--){
+    const [x0,x1,z0,z1,top]=levels[i];
+    box('Entry R4.3 · solid stair '+(i+1),x0,x1,-.60,top-.028,z0,z1,base);
+    box('Entry R4.3 · tread bedding '+(i+1),x0,x1,top-.028,top-.010,z0,z1,seam);
+    const count=Math.ceil((z1-z0)/.145),pitch=(z1-z0)/count;
+    for(let k=0;k<count;k++){
+     const a=z0+k*pitch+.002,b=z0+(k+1)*pitch-.002;
+     box('Entry R4.3 · deck board '+i+'-'+k,x0+.003,x1-.003,top-.010,top,a,b,deck);
+    }
+    // Warm recessed light underneath the front nosing; no protruding strip.
+    box('Entry R4.3 · step light '+(i+1),x0+.10,x1-.10,top-.045,top-.032,z1-.002,z1+.002,led);
+   }
+  }else{console.warn('Delaware entry stair: original triangle count differs; original stairs retained',removedEntryFaces);}
+ }
+ // Close the remaining pale underside and front head of the original
+ // entry recess. Existing opening, glass transom and frame stay untouched.
+ const headWood=new T.MeshStandardMaterial({name:'Entry R4.3 · timber soffit',map:soffitMap(T),color:'#b8a797',roughness:.88});
+ const hx0=6.55,hx1=8.75,hz0=-.20,hz1=.40;
+ box('Entry R4.3 · timber head substrate',hx0,hx1,2.733,2.750,hz0,hz1,shadow);
+ for(let z=hz0+.002;z<hz1-.003;z+=.10)box('Entry R4.3 · soffit board',hx0+.003,hx1-.003,2.723,2.733,z,Math.min(z+.096,hz1-.002),headWood);
+ box('Entry R4.3 · head front backing',hx0,hx1,2.75,2.999,.400,.411,shadow);
+ const headN=Math.round((hx1-hx0)/.083);
+ for(let j=0;j<headN;j++){const a=hx0+j*(hx1-hx0)/headN+.006,b=hx0+(j+1)*(hx1-hx0)/headN-.006;box('Entry R4.3 · head vertical board',a,b,2.75,2.999,.411,.435,wood);}
  // Darken the existing horizontal fascia faces only, leaving the soffit timber.
- root.userData.delawareR4=true;root.userData.delawareFinishReport={version:'R4.2',roofCount,metalCount,panelCount:panelSpecs.length,boards:panels.children.filter(n=>n.name.includes(' board')).length,curtains:4};root.updateMatrixWorld(true);return true;
+ root.userData.delawareR4=true;root.userData.delawareFinishReport={version:'R4.3',removedEntryFaces,solidEntryStairs:removedEntryFaces===84?3:0,roofCount,metalCount,panelCount:panelSpecs.length,boards:panels.children.filter(n=>n.name.includes(' board')).length,curtains:4};root.updateMatrixWorld(true);return true;
 }
 export function snapDelawareFurniture(T,host,o,g,p){
  if(!host||!/^delaware-r3-furniture-/.test(o.id||''))return null;
@@ -128,8 +172,8 @@ export function offsetDelawareSconce(o){
 }
 export async function migrateDelawareR4(pid,storage){
  if(pid!==PID)return;const k='forma-landscape-masterplan-v1-'+pid,mark=k+':facade-r4';
- if(localStorage.getItem(mark+':42')==='1')return;
+ if(localStorage.getItem(mark+':43')==='1')return;
  const p=JSON.parse(storage.getItem(k)||'null');if(p?.house?.modelKey!==MODEL)return;
- if(/^Делавэр · Premium R(?:[1234](?:\.1)?)$/.test(p.title))p.title='Делавэр · Premium R4.2';
- storage.setItem(k,JSON.stringify(p));await storage.flush?.();localStorage.setItem(mark+':42','1');
+ if(/^Делавэр · Premium R(?:[1234](?:\.[12])?)$/.test(p.title))p.title='Делавэр · Premium R4.3';
+ storage.setItem(k,JSON.stringify(p));await storage.flush?.();localStorage.setItem(mark+':43','1');
 }
