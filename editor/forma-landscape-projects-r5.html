@@ -1230,7 +1230,7 @@ html body #shell #aiProgress[hidden]{display:none!important}
   <label for="sunSoftness">Мягкость теней <output id="sunSoftnessValue" for="sunSoftness">2.6</output></label>
   <input type="range" id="sunSoftness" min="1" max="5" step=".2" value="2.6" aria-label="Мягкость солнечных теней">
   <label for="sunRays">Лучи сквозь крону <output id="sunRaysValue">18%</output></label><input id="sunRays" type="range" min="0" max="40" step="1" value="18" aria-label="Сила солнечных лучей сквозь крону">
-  <button id="sunReset" type="button">↺ Солнце по времени суток</button><button id="labViewportToggleR124" type="button" aria-pressed="false">FORMA R12.4 · свет и деревья: ВЫКЛ</button><small id="labViewportStatusR124" style="display:block;line-height:1.35;opacity:.8">Новый WebGL-режим · ясный летний день. AI-рендер без изменений.</small>
+  <button id="sunReset" type="button">↺ Солнце по времени суток</button><button id="labViewportToggleR124" type="button" aria-pressed="false">FORMA R12.5 · LOD растительности: ВЫКЛ</button><small id="labViewportStatusR124" style="display:block;line-height:1.35;opacity:.8">Новый WebGL-режим · ясный летний день. AI-рендер без изменений.</small>
   <small>Изменения видны в 3D-сцене и передаются в AI-фоторендер. Точные тени доступны в режиме «Максимум · PBR и тени». Значения сохраняются для проекта.</small>
  </section>
  <hr><div id="modelHealth" class="model-health" role="status" aria-live="polite"><strong>3D-модели</strong><small>Проверяем загруженные объекты…</small></div><div id="buildInfo" class="build-info" role="status" aria-live="polite">Сборка: проверяем версию сервера…</div>
@@ -1333,8 +1333,9 @@ html[data-forma-theme=light] .plant-catalog .plant-detail-preview:not(.plant-gro
 <script type="module">
 import {installAdaptiveHeader} from "./forma-adaptive-header-v1.js?v=389";
 import * as THREE from 'three';
-import {createLabViewportR124,previewTier} from './forma-exterior-viewport-r124.js?v=124';
+import {createLabViewportR124,previewTier} from './forma-exterior-viewport-r124.js?v=125';
 import {LIBRARY as labTreeLibraryR124} from './botanical-lab/original-library-r4.js?v=4';
+import {nativeKey} from './forma-native-vegetation-r125.js?v=125';
 const labViewportR124=createLabViewportR124(THREE);
 let labViewportFailedR124=false;
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=warm-side-light-v2';
@@ -3461,7 +3462,7 @@ function drawObject(o,entry,key){
    canopyCopies:0,
    pineGrowth:o.catalogId==='pine'?normalizePineGrowth(o.pine):null,
    spruceGrowth:o.catalogId==='spruce'?normalizeSpruceGrowth(o.spruce):null
-  }):(waitingForReal&&!bundledModelFailures.has(o.catalogId))||!VEGETATION_SPECIES[o.catalogId]?new THREE.Group():
+  }):!VEGETATION_SPECIES[o.catalogId]?new THREE.Group():
    createVegetation(THREE,o,{season:doc.atmosphere.season,quality,
     mode:renderQuality==='high'?'premium':normalizeBotanicalQuality(renderQuality)});
   // Preserve the original GLB geometry, maps and alpha cutouts on mobile.
@@ -3502,7 +3503,7 @@ function drawObject(o,entry,key){
   attachTreeSnowPreview(THREE,g,o,doc.atmosphere);
  mark(g,key);root.add(g);
  if(group==='trees'&&['oak','birch'].includes(o.catalogId)&&!importedPlantModels.has(o.catalogId)&&!cedarFastPreview&&!(pid===IOWA_ID&&/^(iowa-editorial-oak-|iowa-frame-r8-)/.test(o.id))){const a=labTreeLibraryR124[o.catalogId].ages,years=Number(o[o.catalogId]?.age),height=Math.max(.5,Number(o.height)||a[1].h),diameter=Math.max(.4,Number(o.diameter)||a[1].w);let age=0;for(let i=1;i<a.length;i++)if(Math.abs((years||height)-(years?a[i].years:a[i].h))<Math.abs((years||height)-(years?a[age].years:a[age].h)))age=i;g.userData.formaLabR124={id:o.catalogId,age,height,diameter};}
- if(['trees','shrubs'].includes(group)){g.userData.formaPlantBoundsR142={height:Math.max(.5,Number(o.height)||3),diameter:Math.max(.5,Number(o.diameter)||3)};adaptivePlantGroupsR142.push(g);}
+ if(['trees','shrubs'].includes(group)){if(!importedPlantModels.has(o.catalogId)&&!cedarFastPreview)g.userData.formaNativeR125={id:o.catalogId,kind:group,key:nativeKey(o,group,doc.atmosphere.season),height:Math.max(.15,Number(o.height)||1),diameter:Math.max(.1,Number(o.diameter)||1)};g.userData.formaPlantBoundsR142={height:Math.max(.5,Number(o.height)||3),diameter:Math.max(.5,Number(o.diameter)||3)};adaptivePlantGroupsR142.push(g);}
  if(g.userData?.botanicalLod)botanicalGroups.push(g);
 }
 function polygon(points,y,color,water=false,materialId='universal',holes=[]){
@@ -8134,11 +8135,11 @@ installPondNodesR372();installShoreBrushR305();canvas.addEventListener('pointerd
    old?.dispose();r.dirty=false;temporalRevisionR238++;renderGate.invalidate();
   }
  }
-function labViewportEnabledR124(){try{const q=new URLSearchParams(location.search).get('botany124');return q==='1'||(q!=='0'&&localStorage.getItem(KEY+':viewport-r124')==='1');}catch{return false;}}
+function labViewportEnabledR124(){try{const q=new URLSearchParams(location.search).get('botany124');return q==='1'||(q!=='0'&&localStorage.getItem(KEY+':viewport-r124')!=='0');}catch{return true;}}
 let labViewportOnR124=labViewportEnabledR124();
-function setupLabViewportR124(){const b=$('#labViewportToggleR124');if(!b)return;const update=()=>{b.setAttribute('aria-pressed',String(labViewportOnR124));b.textContent='FORMA R12.4 · свет и деревья: '+(labViewportOnR124?'ВКЛ':'ВЫКЛ');};update();b.onclick=()=>{labViewportOnR124=!labViewportOnR124;labViewportFailedR124=false;try{localStorage.setItem(KEY+':viewport-r124',labViewportOnR124?'1':'0');}catch{}if(!labViewportOnR124)labViewportR124.reset();update();$('#labViewportStatusR124').textContent=labViewportOnR124?'Автоматический вид · ясный летний день':'Исходный режим редактора';renderer.shadowMap.needsUpdate=true;renderGate.invalidate();};}
-function useLabViewportR124(force){return labViewportOnR124&&!labViewportFailedR124&&!force&&!aiRenderActive&&!treeLineupMode&&!motionR156.active&&!state.painting&&!state.down&&state.tool!=='terrain'&&state.view!=='2d'&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'&&solarSettings.elevation>5&&renderer.shadowMap.enabled&&camera.isPerspectiveCamera;}
-function drawLabViewportR124(force,draw){if(!useLabViewportR124(force))return draw();let started=false;try{return labViewportR124.render({scene,renderer,camera,target:controls.target,root,groups:adaptivePlantGroupsR142,solar:solarSettings,atmo:sceneAtmosphere,selected:state.selected,groundHeight:terrainAt(camera.position.x,camera.position.z),revision:temporalRevisionR238,invalidate:()=>renderGate.invalidate(),onStatus:s=>{$('#labViewportStatusR124').textContent=s;}},()=>{started=true;return draw(true);});}catch(e){labViewportFailedR124=true;console.warn('FORMA R12.4 viewport fallback',e);$('#labViewportStatusR124').textContent='R12.4: возврат к исходному режиму';labViewportR124.reset();renderer.shadowMap.needsUpdate=true;return draw(false);}}
+function setupLabViewportR124(){const b=$('#labViewportToggleR124');if(!b)return;const update=()=>{b.setAttribute('aria-pressed',String(labViewportOnR124));b.textContent='FORMA R12.4 · свет и деревья: '+(labViewportOnR124?'ВКЛ':'ВЫКЛ');};update();b.onclick=()=>{labViewportOnR124=!labViewportOnR124;labViewportFailedR124=false;try{localStorage.setItem(KEY+':viewport-r124',labViewportOnR124?'1':'0');}catch{}if(!labViewportOnR124)labViewportR124.reset();update();$('#labViewportStatusR124').textContent=labViewportOnR124?'Автоматический LOD · все режимы света':'Исходный режим редактора';renderer.shadowMap.needsUpdate=true;renderGate.invalidate();};}
+function useLabViewportR124(force){return labViewportOnR124&&!labViewportFailedR124&&!force&&!aiRenderActive&&!treeLineupMode&&!motionR156.active&&!state.painting&&state.tool!=='terrain'&&state.view!=='2d'&&camera.isPerspectiveCamera;}
+function drawLabViewportR124(force,draw){if(!useLabViewportR124(force))return draw();let started=false;try{return labViewportR124.render({scene,renderer,camera,target:controls.target,root,groups:adaptivePlantGroupsR142,solar:solarSettings,atmo:sceneAtmosphere,season:doc.atmosphere.season,forestLight:doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'&&Math.abs(solarSettings.azimuth-320)<.1&&Math.abs(solarSettings.elevation-30)<.1,selected:state.selected,groundHeight:terrainAt(camera.position.x,camera.position.z),revision:temporalRevisionR238,invalidate:()=>renderGate.invalidate(),onStatus:s=>{const el=$('#labViewportStatusR124');if(el)el.textContent=s;}},()=>{started=true;return draw(true);});}catch(e){labViewportFailedR124=true;console.warn('FORMA R12.4 viewport fallback',e);$('#labViewportStatusR124').textContent='R12.4: возврат к исходному режиму';labViewportR124.reset();renderer.shadowMap.needsUpdate=true;return draw(false);}}
 
  function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;syncCinematicFoliageR192(force);tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d')try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}
  const liveDaylight=!force&&!aiRenderActive&&!motionR156.active&&state.view!=='2d'&&state.tool!=='terrain'&&!treeLineupMode&&doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer';

@@ -1,4 +1,5 @@
-// FORMA R12.4 viewport adapter. No project, prompt, capture or provider mutation.
+import {createNativeBatches} from './forma-native-vegetation-r125.js?v=125';
+// FORMA R12.5 viewport adapter. No project, prompt, capture or provider mutation.
 import {applyLabLight} from './botanical-lab/botanical-light-r104.js?v=104';
 import {LIBRARY,sharedOriginal} from './botanical-lab/original-library-r4.js?v=4';
 import {crownCaps,capMaterial} from './botanical-lab/aerial-lod-r108.js?v=108';
@@ -10,6 +11,7 @@ export function previewTier({distance,height,previous,aerial}){
  return !aerial&&distance<near?'near':distance<middle?'middle':'far';
 }
 export function createLabViewportR124(T){
+ const native=createNativeBatches(T);
  let aerial=false,rootRef=null,profileKey='',profile=null,lastStatus='',failed=new Set(),lastShadowAt=-Infinity,shadowKey='',shadowSource=null;
  const prototypes=new Map(),batches=new Map(),lastTier=new WeakMap(),overlay=new T.Group();overlay.name='forma-lab-r124-viewport-only';overlay.userData.editorOnly=true;
  const proxyMaterial=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),proxyBall=new T.SphereGeometry(1,10,7),proxyStem=new T.CylinderGeometry(.65,1,1,6);let proxyCrown=null,proxyTrunk=null;
@@ -18,13 +20,13 @@ export function createLabViewportR124(T){
  const fakeSun=new T.DirectionalLight(),fakeHemi=new T.HemisphereLight(),fakeAmbient=new T.AmbientLight(),fakeBounce=new T.HemisphereLight();
  const fakeSky={material:{uniforms:{horizon:{value:new T.Color()},zenith:{value:new T.Color()}}}},fakeScene={fog:{color:new T.Color()}},fakeRenderer={toneMappingExposure:1};
  function clearBatches(){overlay.removeFromParent();for(const mesh of [proxyCrown,proxyTrunk])if(mesh){overlay.remove(mesh);mesh.dispose();}proxyCrown=proxyTrunk=null;for(const arr of batches.values())for(const m of arr){overlay.remove(m);m.dispose();}batches.clear();}
- function reset(){clearBatches();for(const p of prototypes.values())for(const part of [...p.parts,...p.caps]){part.geometry.dispose();for(const m of [].concat(part.material))m?.dispose();}prototypes.clear();failed.clear();for(const k of ['ground','aerial']){shadows[k]?.map?.dispose();shadows[k]?.mapPass?.dispose();shadows[k]=null;}shadowSource=null;shadowKey='';lastShadowAt=-Infinity;aerial=false;rootRef=null;}
+ function reset(){native.reset();clearBatches();for(const p of prototypes.values())for(const part of [...p.parts,...p.caps]){part.geometry.dispose();for(const m of [].concat(part.material))m?.dispose();}prototypes.clear();failed.clear();for(const k of ['ground','aerial']){shadows[k]?.map?.dispose();shadows[k]?.mapPass?.dispose();shadows[k]=null;}shadowSource=null;shadowKey='';lastShadowAt=-Infinity;aerial=false;rootRef=null;}
  function makePrototype(id,age,detail){const a=LIBRARY[id].ages[age],parts=sharedOriginal(T,{id,age,height:a.h,diameter:a.w,seed:42+101*age+(id==='oak'?74:56),detail,season:'summer'}),caps=[];
   for(const p of parts){const m=p.material;if(foliagePart(m)){balanceGreen(T,m);m.emissiveIntensity=Math.max(m.emissiveIntensity||0,.065);}if(m?.map){m.map.anisotropy=Math.min(4,m.map.anisotropy||4);m.map.needsUpdate=true;}if(!m?.map?.name?.startsWith('FORMA original leaf cluster'))continue;const g=crownCaps(T,p.geometry);if(g){const mat=capMaterial(T,m);balanceGreen(T,mat);caps.push({geometry:g,material:mat});}}
   return {a,parts,caps};
  }
  function getProfile(solar,atmo){const key=JSON.stringify([solar.azimuth,solar.elevation,solar.strength,solar.softness,atmo.globalFill,atmo.clouds,atmo.cloudDensity,atmo.haze]);if(key===profileKey&&profile)return profile;
-  const p={time:'day',weather:'sunny',solar:{...solar},ambient:{globalFill:Math.max(0,Math.min(100,(Number(atmo.globalFill)||80)/2.5)),cloudDensity:Math.max(0,Math.min(100,Number(atmo.clouds)||0)),haze:Number(atmo.haze)||0}};
+  const p={time:'day',weather:'sunny',solar:{...solar},ambient:{globalFill:Math.max(0,Math.min(100,Number(atmo.globalFill)||32)),cloudDensity:Math.max(0,Math.min(100,Number(atmo.clouds)||0)),haze:Number(atmo.haze)||0}};
   applyLabLight(T,{p,scene:fakeScene,renderer:fakeRenderer,sun:fakeSun,hemi:fakeHemi,sky:fakeSky,fillLight:fakeAmbient,bounceLight:fakeBounce,contrast:.70,dayPro:true});
   profileKey=key;profile={sun:fakeSun.intensity,solarColor:fakeSun.color.clone(),hemi:fakeHemi.intensity,skyColor:fakeHemi.color.clone(),ground:fakeHemi.groundColor.clone(),ambient:fakeAmbient.intensity,ambientColor:fakeAmbient.color.clone(),bounce:fakeBounce.intensity,bounceColor:fakeBounce.color.clone(),bounceGround:fakeBounce.groundColor.clone(),exposure:fakeRenderer.toneMappingExposure};return profile;
  }
@@ -46,11 +48,14 @@ export function createLabViewportR124(T){
   for(const mesh of [proxyCrown,proxyTrunk]){mesh.count=cas.length;mesh.visible=cas.length>0;mesh.instanceMatrix.needsUpdate=true;}
   if(pending)invalidate();return {hidden,changed,pending};
  }
- function render(ctx,draw){const {scene,renderer,camera,target,root,groups,solar,atmo,selected,groundHeight,revision,invalidate,onStatus}=ctx;const sun=scene.getObjectByName('sun'),hemi=scene.getObjectByName('forma-sky-fill'),oldBounce=scene.getObjectByName('forma-bounced-fill');
+ function renderTrees(ctx,draw){const {scene,renderer,camera,target,root,groups,solar,atmo,selected,groundHeight,revision,invalidate,onStatus}=ctx;const sun=scene.getObjectByName('sun'),hemi=scene.getObjectByName('forma-sky-fill'),oldBounce=scene.getObjectByName('forma-bounced-fill');
   if(!sun||!hemi||!sun.shadow||!target||!camera.isPerspectiveCamera)return draw();
   if(rootRef!==root){reset();rootRef=root;}
   const was=aerial;aerial=nextAerial(aerial,camera.position.y-groundHeight,target.y-groundHeight);
-  const p=getProfile(solar,atmo),trees=prepareTrees(groups,camera,target,selected,invalidate);
+  const trees=ctx.season==='summer'?prepareTrees(groups,camera,target,selected,invalidate):{hidden:[],changed:false,pending:false};
+  // Geometry acceleration is independent of the authored lighting and weather.
+  if(!ctx.forestLight){if(trees.changed)renderer.shadowMap.needsUpdate=true;scene.add(overlay);for(const g of trees.hidden)g.visible=false;try{return draw();}finally{for(const g of trees.hidden)g.visible=true;overlay.removeFromParent();}}
+  const p=getProfile(solar,atmo);
   const original=sun.shadow,shadowMode=aerial?'aerial':'ground';if(shadowSource!==original){for(const k of ['ground','aerial']){shadows[k]?.map?.dispose();shadows[k]?.mapPass?.dispose();shadows[k]=null;}shadowSource=original;}
   let sh=shadows[shadowMode];if(!sh){sh=original.clone();shadows[shadowMode]=sh;shadowKey='';}
   const saved={sunIntensity:sun.intensity,sunColor:sun.color.clone(),pos:sun.position.clone(),target:sun.target.position.clone(),hemiIntensity:hemi.intensity,hemiColor:hemi.color.clone(),ground:hemi.groundColor.clone(),bounce:oldBounce?.intensity,exposure:renderer.toneMappingExposure,dirty:renderer.shadowMap.needsUpdate};
@@ -67,7 +72,7 @@ export function createLabViewportR124(T){
    if(aerial){sunDir.copy(saved.pos).sub(saved.target).normalize();center.set(target.x,0,target.z);sun.target.position.copy(center);sun.position.copy(center).addScaledVector(sunDir,115);}
    sun.target.updateMatrixWorld(true);sun.updateMatrixWorld(true);renderer.toneMappingExposure=p.exposure;scene.add(ambient,bounce,overlay);for(const g of trees.hidden)g.visible=false;
    renderer.shadowMap.needsUpdate=dirty;sh.needsUpdate=dirty;if(dirty){shadowKey=key;lastShadowAt=now;}
-   const status=(aerial?'Сверху · R11':'С земли · R10.6')+' · LOD дубов/берёз: '+trees.hidden.length+(trees.pending?' · подготовка':'');if(status!==lastStatus){lastStatus=status;onStatus(status);}
+   const status=(aerial?'Сверху · R12.5':'С земли · R12.5')+' · LOD дубов/берёз: '+trees.hidden.length+(trees.pending?' · подготовка':'');if(status!==lastStatus){lastStatus=status;onStatus(status);}
    return draw();
   }finally{
    for(const g of trees.hidden)g.visible=true;overlay.removeFromParent();ambient.removeFromParent();bounce.removeFromParent();
@@ -75,5 +80,6 @@ export function createLabViewportR124(T){
    hemi.intensity=saved.hemiIntensity;hemi.color.copy(saved.hemiColor);hemi.groundColor.copy(saved.ground);if(oldBounce)oldBounce.intensity=saved.bounce;renderer.toneMappingExposure=saved.exposure;renderer.shadowMap.needsUpdate=saved.dirty;
   }
  }
+ function render(ctx,draw){if(rootRef!==ctx.root){reset();rootRef=ctx.root;}return native.render(ctx,()=>renderTrees(ctx,draw));}
  return {render,reset};
 }
