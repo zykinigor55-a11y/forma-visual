@@ -142,5 +142,20 @@ async function apply(T,root,kind,shared=null){
   o.material=m;o.userData.formaDiningOak=ID;o.userData.formaDiningOakRevision=6;
  });return root
 }
-G.FormaDiningOak={ID,apply,material};
+
+ // Share the actual R6 loop-yarn maps with the Leman upholstery, not a second boucle approximation.
+ function sofaBoucle(T,root){
+  root.updateMatrixWorld(true);const base=boucleMaterial(T),converted=new Map(),sampled=new Map();let changed=0,skipped=0;
+  // Neutralize the ivory albedo's colour cast, keeping the very same loop relief.
+  const source=base.map.image,cv=document.createElement('canvas');cv.width=source.width;cv.height=source.height;const ctx=cv.getContext('2d');ctx.drawImage(source,0,0);const im=ctx.getImageData(0,0,cv.width,cv.height);let avg=0;for(let i=0;i<im.data.length;i+=4)avg+=.2126*im.data[i]+.7152*im.data[i+1]+.0722*im.data[i+2];avg/=im.data.length/4;for(let i=0;i<im.data.length;i+=4){let q=Math.max(0,Math.min(255,244+(.2126*im.data[i]+.7152*im.data[i+1]+.0722*im.data[i+2]-avg)));im.data[i]=im.data[i+1]=im.data[i+2]=q;}ctx.putImageData(im,0,0);const neutral=base.map.clone();neutral.image=cv;neutral.needsUpdate=true;
+  function colorInfo(m){if(sampled.has(m))return sampled.get(m);let color=m.color?.clone()||new T.Color(0xffffff),green=color.g>color.b*1.22&&color.r>color.b*1.12&&color.g>=color.r*.85;let ratio=0;
+   if(m.map?.image){try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m.map.image,0,0,32,32);let a=g.getImageData(0,0,32,32).data,count=0,all=0,r=0,gg=0,b=0;for(let i=0;i<a.length;i+=4){if(a[i+3]<128)continue;let v=new T.Color().setRGB(a[i]/255,a[i+1]/255,a[i+2]/255,T.SRGBColorSpace).multiply(color);if(v.g>v.b*1.22&&v.r>v.b*1.12&&v.g>=v.r*.85)count++;r+=v.r;gg+=v.g;b+=v.b;all++;}if(all){ratio=count/all;if(ratio>.45){color.setRGB(r/all,gg/all,b/all);green=true;}}}catch{}}
+   const out={green,ratio,color};sampled.set(m,out);return out;
+  }
+  function density(o){const g=o.geometry,p=g.attributes.position,u=g.attributes.uv,ix=g.index;if(!p||!u)return 0;const len=ix?.count||p.count,step=Math.max(1,Math.floor(len/3/3500))*3,ab=new T.Vector3(),ac=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),values=[];for(let i=0;i+2<len;i+=step){const j=ix?ix.getX(i):i,k=ix?ix.getX(i+1):i+1,l=ix?ix.getX(i+2):i+2;a.fromBufferAttribute(p,j).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(p,l).applyMatrix4(o.matrixWorld);let area=ab.subVectors(b,a).cross(ac.subVectors(c,a)).length(),uvArea=Math.abs((u.getX(k)-u.getX(j))*(u.getY(l)-u.getY(j))-(u.getY(k)-u.getY(j))*(u.getX(l)-u.getX(j)));if(area>1e-10&&uvArea>1e-12)values.push(Math.sqrt(uvArea/area));}values.sort((a,b)=>a-b);return values[Math.floor(values.length*.5)]||0;}
+  root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.geometry.attributes.uv)return;const m=o.material,n=(m.name+' '+o.name).toLowerCase();if(/metal|chrome|wood|frame|leg|zipper|пластик|металл|ножк/.test(n)||m.metalness>.35||m.transparent)return;const info=colorInfo(m);if(!info.green&&!/olive|олив|moss/.test(n)){skipped++;return;}if(/light.pillow|ivory|white.pillow|светл.*подуш/.test(n)){skipped++;return;}const f=density(o);if(!(f>0))return;let g=o.geometry.clone(),u=g.attributes.uv;const scale=1/(f*(1.25/22));for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*scale,u.getY(i)*scale);u.needsUpdate=true;g.deleteAttribute('tangent');if(!g.attributes.normal)g.computeVertexNormals();o.geometry=g;let bm=converted.get(m);if(!bm){bm=base.clone();bm.map=neutral;bm.color.set(0x5b6042);bm.sheenColor.set(0x74795b);bm.normalScale.set(.88,.88);bm.name='FORMA · Bouclé R6 · Leman Soft Olive';bm.userData={...base.userData,formaColor:'#5B6042'};bm.needsUpdate=true;converted.set(m,bm);}o.material=bm;changed++;});
+  return {changed,skipped};
+ }
+
+G.FormaDiningOak={ID,apply,material,sofaBoucle};
 })(globalThis);
