@@ -42,6 +42,6 @@ export function buildMirrorHall(T,parent,{Reflector,RoundedBoxGeometry,mobile=fa
  const setPower=on=>{emit.emissiveIntensity=on?2:0;light.intensity=on?42:0;light.visible=!!on};
  setHeight(2.965);setPower(false);pendants.push({setHeight,setPower});
  }
- const art=parent.children.find(o=>o.name==='Арт-композиция'&&Math.abs(o.position.z-5.63)<.05);if(art){art.position.set(3.758,1.58,8.015);}
+ const art=parent.children.find(o=>o.name==='Арт-композиция'&&Math.abs(o.position.z-5.63)<.05);if(art){art.position.set(3.758,1.58,7.99);}
  return {group:g,adoptSofa,setHeight:y=>pendants.forEach(p=>p.setHeight(y)),setPower:on=>pendants.forEach(p=>p.setPower(on)),dispose:()=>mirror.getRenderTarget().dispose()};
 }
