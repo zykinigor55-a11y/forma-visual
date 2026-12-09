@@ -123,7 +123,7 @@ sh.moveTo(a,b);sh.lineTo(-a,b);if(p.cut==='lpull'){sh.lineTo(-a,floor+.008);sh.l
 // End-facing display tower: overlay doors span the full carcass height.
 // Shared horizontal separator is recessed, never a double wooden front rail.
 function endVitrineParts(m,S){
- const p=[],w=m.w,d=m.d,h=m.h,finish=m.finish||S.finish,frame=m.frameFinish||S.metal,glass=m.glassFinish||'vitrineClear',t=18,gap=2.5,rail=9,depth=19,faceZ=d/2-depth/2,caseD=d-depth-2;
+ const p=[],w=m.w,d=m.d,h=m.h,finish=m.finish||S.finish,frame=m.frameFinish||S.metal,glass=m.glassFinish||'vitrineClear',t=18,gap=2.5,rail=9,depth=19,faceZ=d/2-depth/2,caseD=d-depth-5;
  const add=(name,x,y,z,W,H,D,mat)=>{if(Math.min(W,H,D)>0)p.push({name,x,y,z,w:W,h:H,d:D,mat})};
  const aligned=n=>n!==m&&n.type==='vitrine'&&n.endVitrine&&Math.abs(n.x-m.x)<2&&Math.abs(n.z-m.z)<2&&Math.abs(n.r-m.r)<.1&&Math.abs(n.w-w)<2&&Math.abs(n.d-d)<2;
  const below=S.modules.some(n=>aligned(n)&&Math.abs(n.y+n.h-m.y)<2),above=S.modules.some(n=>aligned(n)&&Math.abs(m.y+h-n.y)<2);
@@ -134,7 +134,7 @@ function endVitrineParts(m,S){
  else add('Общая тонкая перемычка · за рамками',0,h-4,-(d-caseD)/2,w-2*t,8,caseD-6,frame);
  const n=Math.max(0,Math.min(6,Math.round(m.shelves??2)));
  for(let i=1;i<=n;i++)add('Стеклянная полка',0,(h-18)*i/(n+1),-10,w-2*t-4,8,d-48,glass);
- const fw=w-gap,fh=h-gap,first=p.length;
+ const fw=w-.8,fh=h-gap,first=p.length; // Full-overlay front: only 0.4 mm reveal at each outside edge.
  for(let sign of [-1,1]){
   add('Рамка витрины · вертикальный профиль 9 мм',sign*(fw-rail)/2,h/2,faceZ,rail,fh,depth,frame);
   add('Рамка витрины · горизонтальный профиль 9 мм',0,h/2+sign*(fh-rail)/2,faceZ,fw-2*rail,rail,depth,frame);
