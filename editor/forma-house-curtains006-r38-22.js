@@ -1,5 +1,5 @@
 import {buildHouseCurtains} from './forma-house-curtains-r1.js?v=1';
-import {fabricMaps} from './forma-curtain006-fabrics.mjs?v=9';
+import {fabricMaps} from './forma-curtain006-fabrics.js?v=9-mime';
 let sourcePromise=null;
 export function buildHouseCurtains006(T,parent,niches,options={}){
  const root=new T.Group();root.name='CURTAIN 006 · авторская геометрия';parent.add(root);
