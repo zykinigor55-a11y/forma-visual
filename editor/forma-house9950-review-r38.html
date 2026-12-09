@@ -543,3 +543,4 @@ function applyStairQuality(now){const moving=now-lastMotion<260,dist=camera.posi
 if(new URLSearchParams(location.search).get('view')==='living')$('livingView').click();else if(new URLSearchParams(location.search).get('view')==='kitchen')$('kitchenView').click();else if(new URLSearchParams(location.search).get('view')==='dining')$('diningView').click();else selectPresentation(CAMERAS[0]);
 renderer.setAnimationLoop(now=>{r38Clock?.tick();if(coffeePair)coffeePair.sync();if(tvArtRoot){tvArtRoot.userData.tvArt.tick(Math.min(.05,(now-lastFrame)/1000),now/1000);tvArtRoot.userData.steamFire?.tick(now/1000);}tickDining(now);if(walking)tickWalk(now);else controls.update();applyStairQuality(now);if(portable&&now-lastFrame<40)return;lastFrame=now;renderer.render(scene,camera);});
 </script></body></html>
+<!-- R38.26: manual Pages redeploy -->
