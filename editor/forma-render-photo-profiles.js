@@ -27,16 +27,12 @@ export function isDelawarePhotoProject(info={}){
  return info.projectId==='project-delaware-premium-r1'||info.house?.modelKey==='import-delaware-premium-r1';
 }
 export function buildDelawarePhotoR45(info={},opts={},authored={}){
- const a=info.atmosphere||{},s=info.solarAngles||{},fov=Number(info.sourceCameraFovDegrees||info.cameraFovDegrees);
- const lens=Number.isFinite(fov)&&fov>0&&fov<150?Math.round(18/((16/9)*Math.tan(fov*Math.PI/360))):30;
- const daylight=['day','morning','evening'].includes(a.time)||!a.time;
- const light=!daylight?'Естественное вечернее или ночное освещение, только существующие включённые светильники.':a.weather==='sunny'||!a.weather?'Естественное направленное солнечное освещение, глубокие мягкие тени, отражённый свет, нейтральный баланс белого.':'Естественное освещение согласно исходному времени суток и погоде, мягкий отражённый свет и естественные тени, нейтральный баланс белого.';
- return [
-  'Профессиональное архитектурное фото на Nikon Z8, объектив '+lens+' мм. '+light,
-  'Фасад из натурального деревянного планкена и матовой штукатурки. Графитовая кровля, чёрные оконные рамы, металлические водостоки и торцы кровли. Натуральная фактура материалов, естественные отражения деревьев в остеклении.',
-  (a.season==='winter'?'Естественная зимняя растительность и лес на заднем плане, воздушная перспектива. Сохрани исходный снег.':'Живой газон, детализированные деревья и кустарники, многослойный лес на заднем плане, естественная воздушная перспектива.')+' Сдержанные природные цвета.',
-  'Строго сохрани геометрию дома, ракурс камеры, материалы, цвета, направление света и расположение всех объектов. Интерьер за окнами без изменений. Не добавляй гирлянды и новые объекты.'
- ].join('\n\n');
+ // Use the actual Iowa R24 generator; adapt only house/vehicle/fixture-specific references.
+ return buildIowaRestoredPhotoR24(info,opts,authored).split('\n\n').map(line=>{
+  if(line.startsWith('VEHICLE:')||line.startsWith('VEHICLE CONTINUITY ABSOLUTE LOCK:'))return '';
+  if(line.startsWith('ARCHITECTURE ABSOLUTE LOCK:'))return 'ARCHITECTURE ABSOLUTE LOCK: the original natural timber plancken cladding, matte plaster, dark graphite roof, dark roof fascia, gutters, downpipes, black window frames, original glazing, terrace decking, stairs, paving and every existing opening remain EXACTLY as authored. Preserve all original material boundaries, grain directions, colors and geometry. Never add, remove, repaint or redesign architectural elements. Keep the existing exterior wall lights, metal garden bollards and terrace furniture with their exact count, shape and location. No invented extra luminaires, roof garlands or hanging bulbs. Keep the interior visible through the glazing unchanged.';
+  return line.replaceAll('IOWA PHOTO R24','DELAWARE PHOTO R24').replaceAll('IOWA PHOTO R9','DELAWARE PHOTO R9').replaceAll('the Iowa property','the Delaware property').replaceAll('soffit, canopy, columns, openings','soffit, gutters, downpipes, openings').replaceAll('clean masonry','clean timber cladding').replaceAll('the existing facade planes, columns and roof structure','the existing facade planes, timber cladding and roof structure').replaceAll('shaded plaster, brick, canopy and glazing','shaded plaster, timber, eaves and glazing').replaceAll('under eaves, canopy and columns','under eaves and terrace recesses').replaceAll('eaves, beams, balcony rails, posts and nearby trees','eaves, existing architectural edges and nearby trees').replaceAll('below the canopy','below the eaves').replaceAll('the house or vehicle','the house').replaceAll('SAME L460 vehicle; ','').replaceAll('never obscure the house or vehicle','never obscure the house');
+ }).filter(Boolean).join('\n\n');
 }
 
 export function buildPremiumPrompt(info,opts={},authored={}){
