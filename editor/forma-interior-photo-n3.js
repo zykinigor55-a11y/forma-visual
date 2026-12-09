@@ -21,6 +21,7 @@ export function interiorPhotoState(T,scene,camera,sun){
  return {solar,lighting:lighting.slice(0,100),emissive,materials:[...materials.values()].slice(0,70),fov:camera.fov};
 }
 export function buildInteriorPhotoPrompt(info={},settings={},materials=''){
+ if(settings.model==='nano-banana-3')return "Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. Свет, тени, отражения и фотографическую обработку выполни на своё усмотрение.";
  const f=Number(info.fov),ratio=Number(settings.aspect?.split(':')[0])/Number(settings.aspect?.split(':')[1]),mm=f>0&&ratio>0?Math.round(18/(ratio*Math.tan(f*Math.PI/360))):35;
  const solar=info.solar,night=info.evening||/night|evening|blue.hour/i.test(String(info.weather)),sky=info.weather||'согласно виду за окнами';
  const light=night?'Вечерний свет за окнами, локальная подсветка согласно фактическим включённым группам, без прямого дневного солнца.':/overcast|cloudy|rain|fog/i.test(sky)?'Мягкий рассеянный свет из окон согласно выбранной погоде; без жёстких солнечных теней.':'Естественный свет через существующие окна, мягкий отражённый свет, естественные тени.';
