@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FORMA VISUAL · Delaware Premium R4.4</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FORMA VISUAL · Delaware Premium R4.6</title>
 <style>body{margin:0;background:#191c1b;color:#e8e5de;font:15px system-ui;min-height:100dvh;display:grid;place-items:center}main{box-sizing:border-box;width:min(100%,520px);padding:26px}small{color:#bda783;letter-spacing:.12em}h1{font-size:30px;font-weight:550;letter-spacing:-.04em;margin:12px 0}p{color:#b8bdb8;line-height:1.55}input,button{box-sizing:border-box;width:100%;margin:8px 0;padding:13px;border:1px solid #656963;border-radius:10px;background:#282c2a;color:#eee;font:inherit}button{background:#d7c3a0;color:#242422;font-weight:650;cursor:pointer}button:disabled{opacity:.5}#open{background:#333a35;color:#e8e5de}#status{min-height:2em}li{margin:6px 0;color:#bec2bd}a{color:#d7c3a0}</style></head>
-<body><main><small>FORMA VISUAL / EXTERIOR / R4.4</small><h1>Делавэр · Premium</h1><p>Исходный дом с графитовой кровлей и обновлённым планкеном, лесным дневным садом, новой террасой и шестью авторскими камерами. Сцена создаётся в основном редакторе и сохраняется на этом устройстве.</p><ol><li>Скачайте подготовленный файл Delaware_Premium_R1.glb из чата.</li><li>Выберите его один раз. Остальные модели и камеры подставятся автоматически.</li></ol><input id="file" type="file" accept=".glb"><button id="install">Собрать сцену в редакторе</button><button id="open" hidden>Открыть сохранённый проект</button><p id="status" role="status"></p><a href="./forma-house11-projects-r5.html?direct=1">К проектам FORMA</a></main>
+<body><main><small>FORMA VISUAL / EXTERIOR / R4.6</small><h1>Делавэр · Premium</h1><p>Исходный дом с графитовой кровлей и обновлённым планкеном, лесным дневным садом, новой террасой и шестью авторскими камерами. Сцена создаётся в основном редакторе и сохраняется на этом устройстве.</p><ol><li>Скачайте подготовленный файл Delaware_Premium_R1.glb из чата.</li><li>Выберите его один раз. Остальные модели и камеры подставятся автоматически.</li></ol><input id="file" type="file" accept=".glb"><button id="install">Собрать сцену в редакторе</button><button id="open" hidden>Открыть сохранённый проект</button><p id="status" role="status"></p><a href="./forma-house11-projects-r5.html?direct=1">К проектам FORMA</a></main>
 <script type="module">
 import {freshProject,normalizeProject} from './forma-landscape-project-core.js';
 import {applyDelawareForest,forestSolar,forestAmbient} from './forma-delaware-forest-r2.js?v=2';
@@ -10,7 +10,7 @@ import {readProjectRecord,replaceProjectPackageRecords,projectPackageRecordKeys,
 import {queueProjectTerrain,flushProjectTerrain} from './forma-project-library-r3613.js?v=projects-r6-20261207';
 const pid='project-delaware-premium-r1',model='import-delaware-premium-r1',key='forma-landscape-masterplan-v1-'+pid,ek='forma-landscape-3d-extra-v1-'+pid,tk='forma-landscape-3d-terrain-v1-'+pid,sk='forma-landscape-3d-sun-v1-'+pid,ak='forma-landscape-3d-atmosphere-v1-'+pid;
 const status=document.querySelector('#status'),btn=document.querySelector('#install'),openBtn=document.querySelector('#open');
-const open=()=>location.assign('./forma-landscape-projects-r5.html?direct=1&house11Lab=0&pid='+pid+'&v=delaware-premium-r44');
+const open=()=>location.assign('./forma-landscape-projects-r5.html?direct=1&house11Lab=0&pid='+pid+'&v=delaware-premium-r46');
 openBtn.onclick=open;
 const W=44,H=48,CX=5.12500143,CY=3.86500216,BASE=1.82000005;
 const world=(x,y)=>[x-CX,-y+CY],site=(x,z)=>[x+W/2,z+H/2];
