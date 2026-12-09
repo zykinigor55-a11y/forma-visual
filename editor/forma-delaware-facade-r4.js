@@ -18,19 +18,22 @@ function soffitMap(T){
 }
 export function finishDelawareR4(T,root,key){
  if(key!==MODEL||root.userData.delawareR4)return false;
- const find=n=>root.getObjectByName(n);
- if(!find('source-06')||!find('source-07')||!find('planken-5.22-00'))return false;
- const wood=materialCopy(find('planken-5.22-00').material,'Delaware · matched dark thermowood',timberTint);
+ const normalize=n=>String(n||'').replace(/\./g,'');
+ const nodes=[];root.traverse(n=>{if(n.isMesh)nodes.push(n)});
+ const find=name=>nodes.find(n=>normalize(n.name)===normalize(name)||normalize(n.userData?.name)===normalize(name));
+ const woodSource=find('planken-5.22-00')||nodes.find(n=>/^planken-(?!backing)/.test(n.name)&&n.material?.color)||find('source-08');
+ if(!find('source-06')||!find('source-07')||!woodSource?.material?.color){console.error('Delaware R4.1: original mesh contract missing',nodes.map(n=>n.name));return false;}
+ const wood=materialCopy(woodSource.material,'Delaware · matched dark thermowood',timberTint);
  wood.roughness=.86;wood.metalness=0;
  const shadow=new T.MeshStandardMaterial({name:'Delaware · dark timber joints',color:'#473329',roughness:.92});
  const metals=new Set(['source-04','source-11','source-12','source-13','source-15','source-16','source-23']);
  const roofs=new Set(['source-06','source-17','source-18','source-19','source-20','source-21']);
- const remove=[];
+ const remove=[];let roofCount=0,metalCount=0;
  root.traverse(n=>{
   if(!n.isMesh)return;
-  if(/^return-(6\.6|8\.65)-/.test(n.name)){remove.push(n);return;} // original return boards overlapped door reveals
-  if(roofs.has(n.name)){const m=materialCopy(n.material,'Delaware · matte graphite bitumen shingles',roof);m.roughness=.96;m.metalness=0;n.material=m;}
-  else if(metals.has(n.name)){const m=materialCopy(n.material,'Delaware · graphite frames and rainwater system',graphite);m.roughness=.58;m.metalness=.22;n.material=m;}
+  if(/^return-(66|865)-/.test(normalize(n.name))){remove.push(n);return;} // original return boards overlapped door reveals
+  if(roofs.has(n.name)){roofCount++;const m=materialCopy(n.material,'Delaware · matte graphite bitumen shingles',roof);m.roughness=.96;m.metalness=0;n.material=m;}
+  else if(metals.has(n.name)){metalCount++;const m=materialCopy(n.material,'Delaware · graphite frames and rainwater system',graphite);m.roughness=.58;m.metalness=.22;n.material=m;}
   else if(/^planken-/.test(n.name)||['source-03','source-08','source-25','source-26'].includes(n.name))n.material=n.name.startsWith('planken-backing')?shadow:wood;
  });
  for(const n of remove)n.removeFromParent();
@@ -48,7 +51,7 @@ export function finishDelawareR4(T,root,key){
   for(let x=s.a+.009;x<s.b-.015;x+=.083)box('R4 '+s.id+' board',x,Math.min(s.b-.009,x+.064),.02,2.74,Math.min(b,c),Math.max(b,c),wood);
  }
  // Darken the existing horizontal fascia faces only, leaving the soffit timber.
- root.userData.delawareR4=true;root.updateMatrixWorld(true);return true;
+ root.userData.delawareR4=true;root.userData.delawareFinishReport={version:'R4.1',roofCount,metalCount,panelCount:panelSpecs.length,boards:panels.children.length- panelSpecs.length};root.updateMatrixWorld(true);return true;
 }
 export function snapDelawareFurniture(T,host,o,g,p){
  if(!host||!/^delaware-r3-furniture-/.test(o.id||''))return null;

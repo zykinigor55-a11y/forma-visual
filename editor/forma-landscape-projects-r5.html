@@ -1338,7 +1338,7 @@ import {LIBRARY as labTreeLibraryR124} from './botanical-lab/original-library-r4
 import {nativeKey} from './forma-native-vegetation-r125.js?v=125';
 import {migrateDelawareForest} from './forma-delaware-forest-r2.js?v=2';
 import {repairDelawareTerrace,migrateDelawareTerrace} from './forma-delaware-terrace-r3.js?v=3';
-import {finishDelawareR4,snapDelawareFurniture,offsetDelawareSconce,migrateDelawareR4} from './forma-delaware-facade-r4.js?v=4';
+import {finishDelawareR4,snapDelawareFurniture,offsetDelawareSconce,migrateDelawareR4} from './forma-delaware-facade-r4.js?v=41';
 const labViewportR124=createLabViewportR124(THREE);
 let labViewportFailedR124=false;
 import {decorateGrowthCardsR346} from './forma-growth-cards-r346.js?v=warm-side-light-v2';
@@ -4074,7 +4074,7 @@ async function parseGlb(key,stored){
   rootModel.scale.multiplyScalar(record.unit||1);
  }else rootModel=(await new GLTFLoader().parseAsync(record.bytes,'')).scene;
  if(!rootModel)throw Error('Модель не содержит 3D-сцены.');
- if(key==='import-delaware-premium-r1'){repairDelawareTerrace(THREE,rootModel,key);finishDelawareR4(THREE,rootModel,key);}
+ if(key==='import-delaware-premium-r1'){repairDelawareTerrace(THREE,rootModel,key);const applied=finishDelawareR4(THREE,rootModel,key);window.FORMA_DELAWARE_FINISH_R41={applied,...rootModel.userData.delawareFinishReport};if(!applied)console.error('Delaware R4.1 finish not applied');}
  rootModel.updateMatrixWorld(true);
  let meshes=0;rootModel.traverse(n=>{if(n.isMesh){meshes++;if(!n.geometry?.attributes?.position)throw Error('Некорректная геометрия.');if(n.isSkinnedMesh)throw Error('Для дома экспортируйте статические meshes без скелетной анимации.');}});
  if(!meshes)throw Error('Нет пригодных 3D-объектов.');
@@ -4115,7 +4115,7 @@ async function restoreHouseGlbs(){
    if(bytes)await parseGlb(b.modelKey,bytes);
   }catch(error){console.warn('GLB unavailable',b.modelKey,error?.message)}
  }
- if(pid===IOWA_ID&&!importedHouseModels.has(doc.house.modelKey)){location.replace(iowaRestoreUrl());return;}if(list.length){rebuild();if(pid===IOWA_ID&&installIowaWallLightsR175())rebuild();renderHouseLibrary();if(pid===IOWA_ID&&importedHouseModels.has(doc.house.modelKey)){try{const parking=parkIowaUnderCanopyR172(THREE,doc,extra,pickables.find(g=>g.userData.key==='house:main'),terrainAt,KEY);if(parking.ok){rebuild();status('Iowa R17 · автомобиль под навесом');}else if(parking.reason!=='already applied')console.info('Iowa carport: '+parking.reason);}catch(error){console.warn('Iowa carport placement skipped',error);}}}
+ if(pid===IOWA_ID&&!importedHouseModels.has(doc.house.modelKey)){location.replace(iowaRestoreUrl());return;}if(list.length){rebuild();if(pid==='project-delaware-premium-r1'){const report=importedHouseModels.get(doc.house.modelKey)?.userData.delawareFinishReport;status(report?'Делавэр R4.1 · графит и '+report.panelCount+' вставки планкена применены':'Делавэр R4.1 · отделка не применена, требуется проверка модели');}if(pid===IOWA_ID&&installIowaWallLightsR175())rebuild();renderHouseLibrary();if(pid===IOWA_ID&&importedHouseModels.has(doc.house.modelKey)){try{const parking=parkIowaUnderCanopyR172(THREE,doc,extra,pickables.find(g=>g.userData.key==='house:main'),terrainAt,KEY);if(parking.ok){rebuild();status('Iowa R17 · автомобиль под навесом');}else if(parking.reason!=='already applied')console.info('Iowa carport: '+parking.reason);}catch(error){console.warn('Iowa carport placement skipped',error);}}}
 }
 async function parseImportedGlb(bytes){
  const ktx2=new KTX2Loader().setTranscoderPath('./assets/three-basis/').setWorkerLimit(2);
