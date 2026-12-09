@@ -35,13 +35,13 @@ export function buildCeiling(T,{parent,rooms,windows=[],soffit=3.105,config={}})
  for(const room of rooms){
  const r=room.rect,holes=(room.holes||[]).map(h=>[...h]),niches=[];
  if(c.niches)for(const w of windows.filter(w=>w.room===room.id)){
-  const axis=w.side==='left'||w.side==='right'?'z':'x',lo=axis==='x'?r[0]:r[2],hi=axis==='x'?r[1]:r[3],length=Math.min(w.width+.30,hi-lo-.04);
+  const axis=w.side==='left'||w.side==='right'?'z':'x',lo=axis==='x'?r[0]:r[2],hi=axis==='x'?r[1]:r[3],length=Math.min(w.width+(w.extension??.30),hi-lo-.04);
   if(length<.1)continue;
-  const fit=fitCurtainNiche({width:length-.06,nicheWidth:c.nicheWidth/1000,wallOffset:.06,sheerDepth:1,outerDepth:1,sideOffset:0},{sillProjection:w.sillProjection??.05,left:w.center-lo,right:hi-w.center});
+  const fit=fitCurtainNiche({width:length-.06,nicheWidth:Math.max(c.nicheWidth/1000,w.nicheWidth??0),wallOffset:w.wallOffset??.06,sheerDepth:1,outerDepth:1,sideOffset:0},{sillProjection:w.sillProjection??.05,left:w.center-lo,right:hi-w.center});
   const center=w.center+fit.offset,start=Math.max(lo,center-fit.half),end=Math.min(hi,center+fit.half),W=Math.min(fit.z1,(axis==='x'?r[3]-r[2]:r[1]-r[0])*.45);
   let h=w.side==='back'?[start,end,r[2],r[2]+W]:w.side==='front'?[start,end,r[3]-W,r[3]]:w.side==='left'?[r[0],r[0]+W,start,end]:[r[1]-W,r[1],start,end];
   if(holes.some(q=>Math.min(h[1],q[1])-Math.max(h[0],q[0])>.001&&Math.min(h[3],q[3])-Math.max(h[2],q[2])>.001)){warnings.push('Ниша '+w.id+' пересекает проём; пропущена.');continue;}
-  holes.push(h);niches.push({h,w,fit});nicheCount++;nicheInfo.push({window:w.id,widthMm:Math.round(W*1000),lengthMm:Math.round((end-start)*1000),depthMm:c.nicheDepth});
+  holes.push(h);niches.push({h,w,fit});nicheCount++;nicheInfo.push({window:w.id,widthMm:Math.round(W*1000),lengthMm:Math.round((end-start)*1000),depthMm:c.nicheDepth,side:w.side,rect:[...h],sheerTrack:fit.sheerStart+fit.sheerDepth/2,outerTrack:fit.outerStart+fit.outerDepth/2,top:y+depth-.016});
  }
  const R=[r[0]+gap,r[1]-gap,r[2]+gap,r[3]-gap],xs=[...new Set([R[0],R[1],...holes.flatMap(h=>[clamp(h[0],R[0],R[1]),clamp(h[1],R[0],R[1])])])].sort((a,b)=>a-b),zs=[...new Set([R[2],R[3],...holes.flatMap(h=>[clamp(h[2],R[2],R[3]),clamp(h[3],R[2],R[3])])])].sort((a,b)=>a-b);
  const valid=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<zs.length-1&&!holes.some(h=>inside(h,(xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2));
