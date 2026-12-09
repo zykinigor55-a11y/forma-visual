@@ -533,7 +533,7 @@ async function coreQueueHandleR318(req,res){
  coreQueueSweepR318();
  const pathname=new URL(req.url,'http://localhost').pathname;
  if(pathname==='/api/queue/status'&&req.method==='GET'){
-  try{const r=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/status',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)}),d=await r.json();return send(200,{ready:r.ok&&d.ready===true&&d.provider==='CoreInfra',provider:'CoreInfra',revision:'R319-render',storage:'volatile',busy:coreQueueBusyR318});}
+  try{const r=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/status',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)}),d=await r.json();return send(200,{ready:r.ok&&d.ready===true&&d.provider==='CoreInfra',provider:'CoreInfra',revision:'R319-render',storage:'volatile',models:d.models||['nano-banana-2.1'],busy:coreQueueBusyR318});}
   catch{return send(503,{ready:false,provider:'CoreInfra',revision:'R319-render'});}
  }
  const dryRun=pathname.startsWith('/api/queue/test/');
@@ -561,7 +561,8 @@ async function coreQueueHandleR318(req,res){
   for await(const chunk of req){size+=chunk.length;if(size>CORE_QUEUE_MAX_R318){return send(413,{error:'Запрос слишком большой. Генерация не запускалась.'});}chunks.push(chunk);}
   const body=Buffer.concat(chunks).toString('utf8');let p;
   try{p=JSON.parse(body)}catch{return send(400,{error:'Некорректный JSON'});}
-  if(p.landscapeModel!=='nano-banana-2.1'||p.quantity!==1||typeof p.prompt!=='string'||!p.prompt.trim()||p.prompt.length>180000||!p.image||p.precision&&(!p.material||!p.reference)||![p.image,p.material,p.reference].filter(Boolean).every(v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)))return send(400,{error:'Недопустимый запрос. Генерация не запускалась.'});
+  if(!['nano-banana-2.1','nano-banana-3'].includes(p.landscapeModel)||p.quantity!==1||typeof p.prompt!=='string'||!p.prompt.trim()||p.prompt.length>180000||!p.image||p.precision&&(!p.material||!p.reference)||![p.image,p.material,p.reference].filter(Boolean).every(v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)))return send(400,{error:'Недопустимый запрос. Генерация не запускалась.'});
+  if(p.landscapeModel==='nano-banana-3'){const cap=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/status',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});const d=await cap.json().catch(()=>({}));if(!cap.ok||!d.ready||!d.models?.includes('nano-banana-3'))return send(503,{error:'Nano Banana 3 ещё не активирована. Платный запрос не отправлен.',billing:'not_dispatched'});}
   stage='coreinfra_check';
   console.info('[CORE_QUEUE]',id,'validated',size,'bytes','dryRun',dryRun);
   const check=await fetch(CORE_QUEUE_UPSTREAM_R318+'/api/check',{headers:{Authorization:auth},redirect:'error',signal:AbortSignal.timeout(20000)});
