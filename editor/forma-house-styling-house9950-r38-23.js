@@ -33,6 +33,7 @@ export function styleHouse(T,parent,{oak,dining,tv,changed=()=>{},mobile=false}=
  // Floor lamp at the side of the media zone, leaving an open path.
  let lamp=group(T,root,9.08,0,4.49,0,'Торшер · бронза и молочный текстиль');lathe(T,lamp,bronze,0,0,0,[[0,0],[.145,0],[.15,.016],[.14,.026],[0,.026]]);mesh(T,lamp,new T.CylinderGeometry(.009,.009,1.42,16),bronze,0,.735,0);lathe(T,lamp,cream,0,1.39,0,[[.13,0],[.165,.23],[.16,.23],[.125,0]],'Абажур');mesh(T,lamp,new T.CylinderGeometry(.127,.127,.005,32),emit,0,1.39,0);if(!mobile)light(lamp,0,1.38,0,9,2.0);
  // Dining pendant, with a ceiling connection at the finished ceiling and warm diffuser.
+ bronze.name='Сатиновая бронза';
  let pend=group(T,root,5.10,0,2.15,0,'Подвес · столовая');mesh(T,pend,new T.CylinderGeometry(.06,.06,.025,24),bronze,0,2.94,0);mesh(T,pend,new T.CylinderGeometry(.003,.003,1.28,12),bronze,0,2.285,0);lathe(T,pend,bronze,0,1.57,0,[[.225,0],[.225,.075],[.207,.08],[.207,0]]);mesh(T,pend,new T.CylinderGeometry(.207,.207,.008,48),emit,0,1.574,0);light(pend,0,1.53,0,15,2.1);
  let island=group(T,root,2.725,0,1.8905,0,'Линейный подвес · остров');box(T,island,bronze,0,2.94,0,.82,.025,.065);for(let x of [-.40,.40])mesh(T,island,new T.CylinderGeometry(.0025,.0025,1.15,10),bronze,x,2.35,0);box(T,island,bronze,0,1.76,0,1.05,.052,.045);box(T,island,emit,0,1.731,0,1.02,.007,.029);if(!mobile)light(island,0,1.68,0,14,2);
  // Dining tabletop decoration remains attached to the dining group when the table moves.

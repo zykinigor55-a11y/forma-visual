@@ -52,21 +52,35 @@ export function captureInteriorLightSketch(T,renderer,scene,camera,aspect='16:9'
  const out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d',{alpha:false}).drawImage(renderer.domElement,0,0,w,h);const image=out.toDataURL('image/png');if(!image.startsWith('data:image/png')||renderer.getContext().isContextLost())throw Error('Не удалось получить световой скетч');return {image,width:w,height:h};
  }finally{renderer.autoClear=auto;renderer.setPixelRatio(pr);renderer.setSize(size.x,size.y,false);renderer.setRenderTarget(target);renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);if(own)sketch.dispose();}
 }
-export function describeInteriorMaterials(T,scene,camera){
+export function describeInteriorMaterials(T,scene,camera,originals=null){
  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
- const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),rows=new Set();
- scene.traverseVisible(o=>{if(!o.isMesh||!o.material||rows.size>=70||!frustum.intersectsObject(o))return;
-  for(const m of [].concat(o.material)){if(!m?.color)continue;
-   const parts=[];for(let p=o;p&&p!==scene&&parts.length<3;p=p.parent)if(p.name&&!/^Object|^Mesh|^Group/i.test(p.name))parts.push(p.name);
-   const name=String(m.name||'').trim(),obj=parts[0]||'',context=parts.join(' / ');
-   const bronze=/бронз|bronze/i.test(name+' '+context)||(/подвес · столовая|линейный подвес · остров/i.test(context)&&m.metalness>.55);
-   let label=bronze?'сатиновая бронза':name;
-   if(!label&&m.metalness>.55)label='металл, оттенок #'+m.color.getHexString();
-   if(!label&&((m.transmission||0)>.2||(m.transparent&&m.opacity<.45)))label='прозрачное стекло';
-   if(!label&&obj&&/дуб|паркет|букле|мрамор|лён|лен|тюль|wood|oak|marble|fabric|linen/i.test(obj))label=obj;
-   if(label&&obj)rows.add((obj===label?label:obj+' — '+label).slice(0,125));else if(label)rows.add(label.slice(0,125));
+ const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),rows=new Map();
+ const safe=(v)=>String(v??'').replace(/[\r\n\t]/g,' ').trim().slice(0,100);
+ let catalog=new Map();
+ try{for(const e of [...(globalThis.FormaInteriorPBR?.entries?.()||[]),...(globalThis.FormaWoodLibrary?.entries||[])])if(e?.id)catalog.set(e.id,e);}catch{}
+ scene.traverseVisible(o=>{if(!o.isMesh||!o.material||/HELPER|SHADOW|FLARE|IES|LIGHT_PROXY|CEILING_CONTACT/i.test(o.name||''))return;
+  try{if(!frustum.intersectsObject(o))return;}catch{return;}
+  const parts=[];for(let p=o;p&&p!==scene&&parts.length<3;p=p.parent){const n=safe(p.name||p.userData?.catalogName||p.userData?.walk2092Furniture);if(n&&!/^Object|^Mesh|^Group/i.test(n))parts.push(n);}
+  const object=parts.join(' / ');
+  for(const m of [].concat(originals?.get(o)||o.material)){
+   if(!m?.color||m.visible===false)continue;
+   const u=m.userData||{},id=u.formaCustomPBR||u.woodId||u.formaFabricId||u.materialId||'',entry=catalog.get(id);
+   const name=safe(entry?.name||m.name),metal=Number(m.metalness)||0,r=Number(m.roughness),col='#'+m.color.getHexString();
+   let label=name,priority=!!name||!!id?3:0;
+   if(/бронз|bronze/i.test(name)||(metal>.55&&/бронз|bronze/i.test(object))){label='сатиновая бронза';priority=5;}
+   else if(!label&&metal>.55){label='металл '+col;priority=4;}
+   else if(!label&&((m.transmission||0)>.2||(m.transparent&&m.opacity<.45&&!/ткан|штор|тюль|fabric|curtain|voile/i.test(object)))){label='прозрачный материал (сохрани прозрачность)';priority=4;}
+   else if(!label&&id){label=safe(id);priority=3;}
+   if(!label)label=(m.map?'исходная текстура':'исходная поверхность')+' '+col;
+   const finish=safe(u.formaFinish||entry?.finish||'')||(metal>.55&&Number.isFinite(r)?(r<.28?'полированный':r<.65?'сатиновый':'матовый'):Number.isFinite(r)&&r>.8?'матовый':'');
+   const key=label+'|'+finish+'|'+col;let row=rows.get(key);if(!row){row={label,finish,col,priority,objects:new Set()};rows.set(key,row);}
+   if(object&&row.objects.size<5)row.objects.add(object);
   }
- });return [...rows].slice(0,45);
+ });
+ return [...rows.values()].sort((a,b)=>b.priority-a.priority).map(r=>[r.objects.size?[...r.objects].join(', ')+' — ':'',r.label,r.finish&&!r.label.includes(r.finish)?', '+r.finish:'',r.label.includes(r.col)?'':', цвет '+r.col].join(''));
+}
+export function describeInteriorCatalogRows(rows=[]){
+ return rows.filter(r=>r&&r.kind!=='glassware'&&r.kind!=='book-composition'&&(r.name||r.id)).map(r=>{const name=r.name||r.id,objects=(r.objects||[]).slice(0,4).join(', ');return (objects?objects+' — ':'')+[name,r.finish,r.color].filter(Boolean).join(', ');});
 }
 
 // FORMA INTERIOR PHOTO N3. A material-only snapshot; never writes the project.
@@ -107,7 +121,7 @@ export function buildInteriorLightingHint(info={}){
  return ambient;
 }
 export function buildInteriorPhotoPrompt(info={},settings={},materials=''){
- if(settings.model==='nano-banana-3'){const locations=(info.materialLocations||[]).join('; ');return 'Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. '+buildInteriorLightingHint(info)+(materials?' Материалы проекта: '+String(materials).slice(0,1800):'')+(locations?' Материалы видимых объектов: '+locations.slice(0,2600)+'.':'')+' Светотень, отражения и фотографическую обработку выполни на своё усмотрение.';}
+ if(settings.model==='nano-banana-3'){const locations=[...new Set([...(info.catalogMaterials||[]),...(info.materialLocations||[])])].join('; ');return 'Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. '+buildInteriorLightingHint(info)+(locations?' Материалы объектов в кадре (скетч определяет расположение; не раскрывай скрытые поверхности): '+locations.slice(0,5200)+'.':'')+' Светотень, отражения и фотографическую обработку выполни на своё усмотрение.';}
  const f=Number(info.fov),ratio=Number(settings.aspect?.split(':')[0])/Number(settings.aspect?.split(':')[1]),mm=f>0&&ratio>0?Math.round(18/(ratio*Math.tan(f*Math.PI/360))):35;
  const solar=info.solar,night=info.evening||/night|evening|blue.hour/i.test(String(info.weather)),sky=info.weather||'согласно виду за окнами';
  const light=night?'Вечерний свет за окнами, локальная подсветка согласно фактическим включённым группам, без прямого дневного солнца.':/overcast|cloudy|rain|fog/i.test(sky)?'Мягкий рассеянный свет из окон согласно выбранной погоде; без жёстких солнечных теней.':'Естественный свет через существующие окна, мягкий отражённый свет, естественные тени.';
