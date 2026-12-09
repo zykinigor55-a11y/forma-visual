@@ -173,7 +173,7 @@ export function buildHouseLighting(T,parent,height,mobile=false){
  r54Three(T,root,null,{arch,height});
  const groups={};const matOwners=new WeakSet();let mobileCount=0;
  for(const a of arch){if(a.kind!=='light54')continue;const n=root.getObjectByName('FORMA_LIGHT_'+a.id);if(!n)continue;const z=groups[a.zone]||(groups[a.zone]={lights:[],materials:[]});n.userData.r38Zone=a.zone;
-  n.traverse(o=>{if(o.isLight){const keep=!mobile||mobileCount++<18;z.lights.push({o,intensity:o.intensity,keep});o.castShadow=false;}if(o.isMesh){o.castShadow=false;for(const m of [].concat(o.material||[])){if(m?.emissiveIntensity>0&&!matOwners.has(m)){matOwners.add(m);z.materials.push({m,intensity:m.emissiveIntensity});}}}});
+  n.traverse(o=>{if(o.isLight){const keep=!mobile||!['h2','t2','tv2','kc1','kd1','kc3','kd3'].includes(a.id);z.lights.push({o,intensity:o.intensity,keep});o.castShadow=false;}if(o.isMesh){o.castShadow=false;for(const m of [].concat(o.material||[])){if(m?.emissiveIntensity>0&&!matOwners.has(m)){matOwners.add(m);z.materials.push({m,intensity:m.emissiveIntensity});}}}});
  }
  function apply(values){for(const [id,z] of Object.entries(groups)){const n=clamp(Number(values[id])||0,0,100)/100;for(const {o,intensity,keep} of z.lights){o.intensity=intensity*n;o.visible=!!(n&&keep)}for(const {m,intensity} of z.materials)m.emissiveIntensity=intensity*n;}}
  function spec(){return arch.map(a=>a.kind==='track54'?{id:a.id,zone:a.zone,model:'MAG25 встроенный',lengthMm:Math.round(dist(a.a,a.b)*1000),fromMm:[Math.round(a.a.x*1000),Math.round(a.a.z*1000)],toMm:[Math.round(a.b.x*1000),Math.round(a.b.z*1000)]}:{id:a.id,zone:a.zone,model:r54F(a).name,positionMm:[Math.round(r54Pose(a).p.x*1000),Math.round(r54Pose(a).p.z*1000)],kelvin:a.kelvin,previewLumens:a.lumen});}
