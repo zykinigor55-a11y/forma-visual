@@ -16,6 +16,7 @@ backup=/srv/forma-visual/backups/interior-photo-n3-$(date -u +%Y%m%d-%H%M%S)
 changed=0
 cleanup(){ rc=$?; if [[ "$rc" != 0 && "$changed" = 1 ]]; then for f in "${files[@]}" "$helper"; do if [[ -f "$backup/$f" ]]; then cp -a "$backup/$f" "$root/editor/$f"; elif [[ "$f" = "$helper" ]]; then rm -f "$root/editor/$f"; fi; done; echo 'ROLLED BACK'; fi; rm -rf "$tmp"; exit "$rc"; }
 trap cleanup EXIT
+trap 'echo "Installation failed at line $LINENO" >&2' ERR
 mkdir -p "$tmp/old" "$tmp/new" "$tmp/stage"
 curl -fsS --max-time 30 http://127.0.0.1:3178/api/queue/status | python3 -c 'import json,sys;j=json.load(sys.stdin);assert j.get("ready") and j.get("paidEnabled") and set(j.get("models",[])) >= {"nano-banana-3","nano-banana-2.1"},"Queue not ready";print("MCHOST BANANA MODELS OK")'
 for f in "${files[@]}"; do
@@ -45,8 +46,8 @@ install -d -m 700 "$backup"
 for f in "${files[@]}" "$helper"; do [[ ! -f "$root/editor/$f" ]] || cp -a "$root/editor/$f" "$backup/$f"; done
 changed=1
 for f in "${files[@]}" "$helper"; do install -m 644 "$tmp/stage/$f" "$root/editor/$f.n3-new"; mv "$root/editor/$f.n3-new" "$root/editor/$f"; done
-for f in forma-house9950-review-r38.html forma-interior-walk20-2-invisible-corners.html; do curl -fsS --max-time 30 "https://abstract-soothing-wheat.mchost.tools/editor/$f?v=interior-photo-n3" -o "$tmp/live-$f"; done
-grep -q '3830-photo-n3' "$tmp/live-forma-house9950-review-r38.html"
-grep -q 'INTERIOR-PHOTO-N3-SKETCH' "$tmp/live-forma-interior-walk20-2-invisible-corners.html"
+for f in forma-house9950-review-r38.html forma-interior-walk20-2-invisible-corners.html; do curl -fsS --max-time 30 "https://abstract-soothing-wheat.mchost.tools/forma-visual/editor/$f?v=interior-photo-n3-r2-$(date +%s)" -o "$tmp/live-$f"; done
+grep -q '3830-photo-n3' "$tmp/live-forma-house9950-review-r38.html" || { echo "Live House 9950 version check failed"; exit 1; }
+grep -q 'INTERIOR-PHOTO-N3-SKETCH' "$tmp/live-forma-interior-walk20-2-invisible-corners.html" || { echo "Live WALK editor check failed"; exit 1; }
 changed=0
 echo "FORMA INTERIOR PHOTO N3 INSTALLED; backup: $backup"
