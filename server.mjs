@@ -495,7 +495,7 @@ async function serveCreatureGLB(req,res){
  * Never repeat a paid upstream request. One active job, bounded result retention. */
 const coreQueueR318=new Map(),coreQueueTestsR319=new Map();
 const CORE_QUEUE_ORIGIN_R318='https://zykinigor55-a11y.github.io';
-const CORE_QUEUE_ALLOWED_ORIGINS_R344=new Set([CORE_QUEUE_ORIGIN_R318,'https://forma-house11-daylight.onrender.com']);
+const CORE_QUEUE_ALLOWED_ORIGINS_R344=new Set([CORE_QUEUE_ORIGIN_R318,'https://forma-house11-daylight.onrender.com','https://abstract-soothing-wheat.mchost.tools']);
 const CORE_QUEUE_UPSTREAM_R318='https://forma-visual-api.zykinigor55.workers.dev';
 const CORE_QUEUE_MAX_R318=24*1024*1024,CORE_QUEUE_TTL_R318=60*60*1000;
 let coreQueueBusyR318=false;
