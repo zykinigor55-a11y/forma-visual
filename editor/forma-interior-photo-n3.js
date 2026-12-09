@@ -20,8 +20,23 @@ export function interiorPhotoState(T,scene,camera,sun){
  scene.traverseVisible(o=>{if(!o.isMesh||!o.material)return;for(const m of [].concat(o.material)){if(!m?.color)continue;const name=m.name||o.name||'';if(name&&!materials.has(name))materials.set(name,{name:name.slice(0,100),base:'#'+m.color.getHexString(),textured:!!m.map});if(m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0&&emissive.length<40)emissive.push({name:(o.name||m.name||o.parent?.name||'existing luminous surface').slice(0,100),color:'#'+m.emissive.getHexString(),intensity:m.emissiveIntensity});}});
  return {solar,lighting:lighting.slice(0,100),emissive,materials:[...materials.values()].slice(0,70),fov:camera.fov};
 }
+export function buildInteriorLightingHint(info={}){
+ const sky=String(info.weather||''),night=!!info.evening||/night|evening|blue.hour|синий час|сумерки|вечер|ночь/i.test(sky),cloud=/overcast|cloudy|rain|fog|пасмур|облач|дожд|туман/i.test(sky),s=info.solar;
+ let ambient=night?'Вечер после заката, за окнами сумерки, прямого солнца нет.':cloud?'Пасмурный день, рассеянный свет, без прямого солнца.':'Дневное освещение.';
+ if(!night&&!cloud&&s&&Number(s.intensity)>0&&Number.isFinite(s.elevation)&&s.elevation>0){
+  ambient+=' Прямое солнце относительно направления камеры: '+s.direction+', высота '+s.elevation+'°; свет попадает в комнату только через существующие проёмы.';
+ }else if(!night&&!cloud&&s&&Number(s.intensity)===0){ambient+=' Прямое солнце выключено, только рассеянный дневной свет.';}
+ const labels={kitchenGlass:'витрина',kitchenWork:'столешница',stairs:'ступени',rail:'перила',curtain:'шторы',panel:'ТВ-панель',console:'ТВ-тумба',dining:'столовая',island:'остров',living:'гостиная',kitchen:'кухня',hall:'холл',hallSpots:'споты холла',stairMain:'лестница',mirror:'зеркало',floor:'торшер',outside:'наружный свет',entry:'вход',terrace:'терраса',tv:'ТВ-зона'};
+ const groups=Object.entries(info.groups||{}).filter(([k,v])=>Number(v)>0&&labels[k]).map(([k])=>labels[k]);
+ const hasGroups=Object.keys(info.groups||{}).length>0;
+ if(groups.length)ambient+=' Включённые группы подсветки: '+groups.join(', ')+'. Остальные не включай.';
+ else if(hasGroups)ambient+=' Группы искусственного освещения выключены.';
+ else if((info.lighting||[]).length||(info.emissive||[]).length)ambient+=' Сохрани существующие включённые источники искусственного света.';
+ else ambient+=' Не добавляй искусственное освещение.';
+ return ambient;
+}
 export function buildInteriorPhotoPrompt(info={},settings={},materials=''){
- if(settings.model==='nano-banana-3')return (info.evening||/night|evening|blue.hour|синий час|сумерки|вечер|ночь/i.test(String(info.weather||'')))?"Сделай профессиональную архитектурную фотографию реального интерьера вечером, после заката. За окнами сумерки, внутри работает существующее искусственное освещение. Сохрани геометрию, ракурс, материалы и их цвета. Свет, тени и отражения выполни на своё усмотрение.":"Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. Свет, тени, отражения и фотографическую обработку выполни на своё усмотрение.";
+ if(settings.model==='nano-banana-3')return 'Сделай профессиональную архитектурную фотографию реального интерьера. Сохрани геометрию, ракурс, материалы и их цвета. '+buildInteriorLightingHint(info)+' Светотень, отражения и фотографическую обработку выполни на своё усмотрение.';
  const f=Number(info.fov),ratio=Number(settings.aspect?.split(':')[0])/Number(settings.aspect?.split(':')[1]),mm=f>0&&ratio>0?Math.round(18/(ratio*Math.tan(f*Math.PI/360))):35;
  const solar=info.solar,night=info.evening||/night|evening|blue.hour/i.test(String(info.weather)),sky=info.weather||'согласно виду за окнами';
  const light=night?'Вечерний свет за окнами, локальная подсветка согласно фактическим включённым группам, без прямого дневного солнца.':/overcast|cloudy|rain|fog/i.test(sky)?'Мягкий рассеянный свет из окон согласно выбранной погоде; без жёстких солнечных теней.':'Естественный свет через существующие окна, мягкий отражённый свет, естественные тени.';
