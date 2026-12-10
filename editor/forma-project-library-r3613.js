@@ -1,7 +1,7 @@
 import {databaseProjectIds,readProjectRecord,writeProjectRecord,readProjectTrash,setProjectTrash} from './forma-project-storage.js';
 const P='forma-landscape-masterplan-v1-',W='house11-white-light-r1',S='forma-alpha-storm-r3613',E='forma-alpha-evening-r3613',I='iowa-premium-garden-r1';
 export const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,75}$/i.test(id);
-const demos=[[W,'Белый дом','Основная сцена','⌂'],[I,'02 · АЙОВА · Architectural Photo R18','Кирпичный дом, лесной сад, 15 камер','▤'],[S,'АЛЬФА · Шторм','Море, скалы, дождь, молнии','ϟ'],[E,'АЛЬФА · Вечер','Туи, самшиты, гирлянды','✦']];
+const demos=[['project-silent-terrace-r8','SILENT TERRACE R8','Осенний лес, ручей, четыре камеры · импорт GLB','▤'],[W,'Белый дом','Основная сцена','⌂'],[I,'02 · АЙОВА · Architectural Photo R18','Кирпичный дом, лесной сад, 15 камер','▤'],[S,'АЛЬФА · Шторм','Море, скалы, дождь, молнии','ϟ'],[E,'АЛЬФА · Вечер','Туи, самшиты, гирлянды','✦']];
 export async function iowaModelAvailable(){
  try{const p=JSON.parse(localStorage.getItem(P+I)||'null');if(p?.house?.modelKey!=='import-iowa-graphite-r1')return false;
  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('FORMA_LANDSCAPE_MODELS_V1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('models'))r.result.createObjectStore('models')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Database blocked'));});
@@ -9,7 +9,7 @@ export async function iowaModelAvailable(){
  }catch{return false}
 }
 export function iowaRestoreUrl(){return new URL('forma-iowa-premium-import.html?v=1741',location.href).href}
-function href(id){const u=new URL(id===W?'forma-house11-projects-r5.html':'forma-landscape-projects-r5.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v','projects-r6-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
+function href(id){const u=new URL(id===W?'forma-house11-projects-r5.html':'forma-landscape-projects-r5.html',location.href);u.searchParams.set('direct','1');u.searchParams.set('v',id==='project-silent-terrace-r8'?'silent-r8-50mb-r2':'projects-r6-20261207');if(id!==W)u.searchParams.set('pid',id);if(id===I)u.searchParams.set('house11Lab','0');return u.href}
 export function seed(id,fresh,grid){
  if(id!==S&&id!==E)return null;
  const storm=id===S,d=fresh();d.title=storm?'АЛЬФА · Шторм':'АЛЬФА · Вечер';d.site={width:46,height:50,orientation:0,boundary:null};d.house={...d.house,x:25,y:24,width:8,height:10,archStyle:'alpha',modelKey:null,roof:'gable',roofRise:6.3,roofColor:'#353b3d',rotation:storm?90:0,garland:{enabled:!storm,type:'retro',temperature:'warm',brightness:85,placement:'perimeter'}};d.buildings=[];
