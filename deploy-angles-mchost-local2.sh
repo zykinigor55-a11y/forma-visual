@@ -199,13 +199,19 @@ mkdir -p "$WEB/$TAG"
 cp -a "$STAGE/$TAG/." "$WEB/$TAG/"
 find "$WEB/$TAG" -type d -exec chmod 0755 {} +
 find "$WEB/$TAG" -type f -exec chmod 0644 {} +
-# Publish the shell only after the standalone module is installed.
-if ! curl -fsS --max-time 15 "$PUBLIC/$TAG/forma-photo-studio-r4.html" | grep -q 'FORMA PHOTO STUDIO'; then
- echo "Standalone HTTP check failed; menu NOT changed."; exit 1
-fi
-for f in forma-photo-studio-r4.js forma-photo-magnetic-frame-r1.js vendor/three-0.179.1/build/three.module.js vendor/three-0.179.1/build/three.core.js vendor/three-0.179.1/examples/jsm/loaders/GLTFLoader.js; do
- curl -fsS --max-time 20 "$PUBLIC/$TAG/$f" -o "$STAGE/http-check"
- cmp "$STAGE/http-check" "$WEB/$TAG/$f" || { echo "HTTP mismatch: $f; menu unchanged"; exit 1; }
+# Download and verify the actual served files, not a grep -q pipeline.
+# A short-circuiting grep with pipefail can reject a successful HTTP response.
+CHECK_NONCE=$(date +%s)-$$
+for f in forma-photo-studio-r4.html forma-photo-studio-r4.css forma-photo-studio-r4.js forma-photo-magnetic-frame-r1.js forma-exterior-premium-r2.js forma-photo-studio-r4-contract.js forma-photo-studio-r4-imaging.js forma-photo-studio-r4-storage.js forma-photo-studio-r4-surfaces.js forma-photo-studio-r4-3d.js vendor/three-0.179.1/build/three.module.js vendor/three-0.179.1/build/three.core.js vendor/three-0.179.1/examples/jsm/loaders/GLTFLoader.js; do
+ url="$PUBLIC/$TAG/$f"
+ code=$(curl -sS --compressed --connect-timeout 10 --max-time 40 -H 'Cache-Control: no-cache' -o "$STAGE/http-check" -w '%{http_code}' "$url?verify=$CHECK_NONCE") || { echo "Network check failed: $url; menu unchanged"; exit 1; }
+ if [[ "$code" != 200 ]] || ! cmp -s "$STAGE/http-check" "$WEB/$TAG/$f"; then
+   echo "HTTP $code or content mismatch: $url"
+   echo "Expected bytes: $(wc -c < "$WEB/$TAG/$f"); received: $(wc -c < "$STAGE/http-check")"
+   echo "Menu unchanged. Check web server routing or cache."
+   exit 1
+ fi
+ echo "HTTP 200 verified: $f"
 done
 for f in forma-angles-launcher.js forma-studio-shell.js forma-preview.html forma-release.json; do
  install -m 0644 "$STAGE/$f" "$WEB/$f.angles-new"
