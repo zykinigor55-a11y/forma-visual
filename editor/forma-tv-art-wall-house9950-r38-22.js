@@ -7,7 +7,19 @@ export function normalize(o={}){let c={...DEFAULTS,...o};for(const k in DEFAULTS
 function clip(p,nx,ny,k){let q=[];for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length],u=a[0]*nx+a[1]*ny-k,v=b[0]*nx+b[1]*ny-k;if(u<=1e-10)q.push(a);if(u*v<0){let t=u/(u-v);q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return q.filter((a,i)=>!i||Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1])>1e-8)}
 export function slats(p,angle,pitch,sw){let a=angle*Math.PI/180,nx=Math.cos(a),ny=Math.sin(a),ks=p.map(v=>v[0]*nx+v[1]*ny),out=[];for(let j=Math.floor(Math.min(...ks)/pitch)-1;j<=Math.ceil(Math.max(...ks)/pitch)+1;j++){let lo=j*pitch-sw/2,q=clip(clip(p,nx,ny,lo+sw),-nx,-ny,-lo);if(q.length>=3&&Math.abs(q.reduce((s,v,i)=>s+v[0]*q[(i+1)%q.length][1]-v[1]*q[(i+1)%q.length][0],0))>2e-7)out.push(q)}return out}
 function uv(g,a=0){let p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);if(!u)return;for(let i=0;i<u.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(Math.abs(n.getZ(i))>.5)u.setXY(i,(-s*x+c*y)/2.4+.5,(c*x+s*y)/.30+.5);else if(Math.abs(n.getX(i))>.5)u.setXY(i,y/2.4+.5,z/.30+.5);else u.setXY(i,x/2.4+.5,z/.30+.5)}u.needsUpdate=true}
-function box(T,p,w,h,d,x,y,z,m,name){let g=new T.BoxGeometry(w,h,d);uv(g,name==='Дубовая плита'?90:0);let o=new T.Mesh(g,m);o.position.set(x,y,z);o.name=name;o.castShadow=o.receiveShadow=true;p.add(o);return o}
+// Physical UV scale: U follows the oak grain. Long horizontal plates share a continuous phase even across the fireplace cutout.
+function box(T,p,w,h,d,x,y,z,m,name){
+ const g=new T.BoxGeometry(w,h,d);
+ if(/^Дубовая плита|^Дубовый торец/.test(name)){
+  const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,vertical=name==='Дубовый торец';
+  for(let i=0;i<U.count;i++){
+   const X=P.getX(i)+x,Y=P.getY(i)+y,Z=P.getZ(i)+z,nx=Math.abs(N.getX(i)),ny=Math.abs(N.getY(i)),nz=Math.abs(N.getZ(i));
+   if(vertical)U.setXY(i,ny>.5?Z/2.4+.5:Y/2.4+.5,(nx>.5?Z:X)/.30+.5);
+   else U.setXY(i,nx>.5?Z/2.4+.5:X/2.4+.5,(ny>.5?Z:Y)/.30+.5);
+  }U.needsUpdate=true;
+ }else uv(g);
+ const o=new T.Mesh(g,m);o.position.set(x,y,z);o.name=name;o.castShadow=o.receiveShadow=true;p.add(o);return o;
+}
 function merge(T,gs){let a=[],b=[],c=[];for(let g of gs){let q=g.index?g.toNonIndexed():g;for(let v of q.attributes.position.array)a.push(v);for(let v of q.attributes.normal.array)b.push(v);for(let v of q.attributes.uv.array)c.push(v);if(q!==g)q.dispose();g.dispose()}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.setAttribute('normal',new T.Float32BufferAttribute(b,3));g.setAttribute('uv',new T.Float32BufferAttribute(c,2));g.computeBoundingBox();return g}
 export function buildTVArtWall(T,opt={},m={}){
  let c=normalize(opt),root=new T.Group(),panel=new T.Group(),cab=new T.Group(),tv=new T.Group();root.name='FORMA TV ART WALL';panel.name='Дубовое панно';cab.name='Тумба Push-to-open';tv.name='Телевизор';root.add(panel,cab,tv);const off=Number(opt.panelOffset)||0;panel.position.x=tv.position.x=off;
@@ -46,7 +58,7 @@ export function buildTVArtWall(T,opt={},m={}){
  let C=c.consoleWidth,D=c.consoleDepth,H=c.consoleHeight,B=c.consoleBottom,t=.020,y=B+H/2,step=(C-2*t)/c.drawers,drawers=[];
  box(T,cab,C,t,D,0,B+t/2,D/2,oak,'Дубовая плита');for(let k of [-1,1])box(T,cab,t,H-2*t,D,k*(C-t)/2,y,D/2,oak,'Дубовый торец');const slot=opt.steamSlot,Y=B+H-t/2;if(slot){const l=slot.x-slot.w/2,r=slot.x+slot.w/2,a=slot.z-slot.d/2,b=slot.z+slot.d/2;for(const [x0,x1,z0,z1] of [[-C/2,l,0,D],[r,C/2,0,D],[l,r,0,a],[l,r,b,D]])if(x1>x0&&z1>z0)box(T,cab,x1-x0,t,z1-z0,(x0+x1)/2,Y,(z0+z1)/2,oak,'Дубовая плита · вырез под камин');}else box(T,cab,C,t,D,0,Y,D/2,oak,'Дубовая плита');
  box(T,cab,C-2*t,H-2*t,.018,0,y,.009,inner,'Задняя стенка');
- for(let i=0;i<c.drawers;i++){let p=new T.Group();p.position.set(-C/2+t+(i+.5)*step,y,0);p.userData.drawerIndex=i;cab.add(p);drawers.push(p);let f=box(T,p,step-.004,H-2*t-.004,.019,0,0,D-.0125,olive,'Оливковый фасад');f.userData.drawerIndex=i;if(slot&&i===0){p.name='Съёмная сервисная панель парового камина';continue;}let bw=step-.047,bh=H-2*t-.055,bd=D-.075;box(T,p,bw,.016,bd,0,-bh/2+.008,.035+bd/2,inner,'Дно');for(let k of [-1,1]){box(T,p,.014,bh,bd,k*(bw-.014)/2,0,.035+bd/2,inner,'Боковина');box(T,p,.012,.026,bd-.02,k*(bw/2+.006),-bh/2+.022,.035+bd/2,metal,'Направляющая')}for(let z of [.042,.035+bd-.007])box(T,p,bw-.028,bh,.014,0,0,z,inner,'Стенка')}
+ for(let i=0;i<c.drawers;i++){let p=new T.Group();p.position.set(-C/2+t+(i+.5)*step,y,0);p.userData.drawerIndex=i;cab.add(p);drawers.push(p);let f=box(T,p,step-.006,H-2*t-.006,.019,0,0,D-.0095,olive,'Оливковый фасад');f.userData.drawerIndex=i;if(slot&&i===0){p.name='Съёмная сервисная панель парового камина';continue;}let bw=step-.047,bh=H-2*t-.055,bd=D-.075;box(T,p,bw,.016,bd,0,-bh/2+.008,.035+bd/2,inner,'Дно');for(let k of [-1,1]){box(T,p,.014,bh,bd,k*(bw-.014)/2,0,.035+bd/2,inner,'Боковина');box(T,p,.012,.026,bd-.02,k*(bw/2+.006),-bh/2+.022,.035+bd/2,metal,'Направляющая')}for(let z of [.042,.035+bd-.007])box(T,p,bw-.028,bh,.014,0,0,z,inner,'Стенка')}
  box(T,cg,C-.10,.009,.012,0,B-.004,D-.055,under,'Нижний LED');softWash(cg,C+.55,.85,C-.08,.10,.17,0,.008,D*.70,true);
  // Original shared TV generator, powered off, with real scene reflection supplied by caller's Reflector.
  const ty=c.panelBottom+c.height*.46,television=buildTelevision(T,opt.RoundedBoxGeometry||T.BoxGeometry,{t:'oled',d:c.screenInches,s:'off',h:ty*1000,a:0,l:false,sound:false,f:'oak'});
