@@ -2046,7 +2046,7 @@ function announceGenerated(image,id,owner=project){
 window.FORMA_ART_BRIDGE={
  snapshot(){if(!project)return null;return {projectId:project.id,projectName:project.name,sourceKey:project.sourceRevision||String(project.angle||1),renderId:project.activeRender||null,image:renderURL||sourceURL,hasSource:!!project.hasSource,demo:!!project.demo,atmosphere:current().atmosphere||null,landscape:current().landscapeDrafts?.[(project.sourceRevision||String(project.angle||1))+':'+(project.activeRender||'source')]||null,brief:settingsBrief(),busy:rendering};},
  draft(kind,value){if(!project)return;if(kind==='landscape'){const key=(project.sourceRevision||String(project.angle||1))+':'+(project.activeRender||'source');current().landscapeDrafts={...current().landscapeDrafts,[key]:value};}if(kind==='atmosphere')current().atmosphere=value;save();},
- acquire(){if(rendering||uploadBusy)return false;rendering=true;$('generateBtn').disabled=true;setRenderProgress('Обрабатываем кадр','Сохраняем архитектуру и исходное разрешение');return true;},
+ acquire(options={}){if(rendering||uploadBusy)return false;rendering=true;$('generateBtn').disabled=true;if(!options.silentProgress)setRenderProgress('Обрабатываем кадр','Сохраняем архитектуру и исходное разрешение');return true;},
  release(){rendering=false;stopRenderProgress();$('generateBtn').disabled=false;},
  async saveResult(image,label,expected){
   const same=()=>project&&project.id===expected.projectId&&(project.sourceRevision||String(project.angle||1))===expected.sourceKey&&(project.activeRender||null)===expected.renderId;
@@ -2054,9 +2054,10 @@ window.FORMA_ART_BRIDGE={
   const id='r'+uuid().slice(0,8),pid=project.id;
   await setMedia(mediaKey('render_'+id,pid),image);await setMedia(mediaKey('input_'+id,pid),expected.image);
   if(!same())throw Error('Проект изменился во время сохранения. Результат не применён.');
-  project.renders.push({id,number:project.renders.length+1,createdAt:Date.now(),batchLabel:label});announceGenerated(image,id);project.activeRender=id;renderURL=image;save();
+  project.renders.push({id,number:project.renders.length+1,createdAt:Date.now(),batchLabel:label,gallerySaved:false});if(!expected.suppressReview)announceGenerated(image,id);project.activeRender=id;renderURL=image;save();
   await loadProject(pid);setViewerMode('result');toast(label+' · кадр готов');return id;
  },
+ async saveExteriorGallery(id,expectedId){if(!project||project.id!==expectedId)throw Error('Проект изменился');const entry=project.renders.find(r=>r.id===id);if(!entry)throw Error('Кадр отсутствует в проекте');const before=entry.gallerySaved;entry.gallerySaved=true;try{save();const stored=JSON.parse(localStorage.getItem('domrender_mvp_projects_v1')||'{}');if(!stored.projects?.find(p=>p.id===expectedId)?.renders?.find(r=>r.id===id)?.gallerySaved)throw Error('Не удалось сохранить в галерею');}catch(e){entry.gallerySaved=before;throw e;}document.dispatchEvent(new Event('forma:gallery-updated'));return true;},
  async uploadFile(file){if(uploadBusy||rendering)throw Error('Дождитесь текущей обработки');await uploadSource(file,false,true);return this.snapshot();},
  async newProject(name='Новый проект'){await createProject(name);return this.snapshot();},
  async selectProject(id){await loadProject(id);return this.snapshot();},
