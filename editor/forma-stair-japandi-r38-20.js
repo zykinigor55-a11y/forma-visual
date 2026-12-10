@@ -131,7 +131,7 @@ export function timberArtWall(T,{parent,box,fromX,toX,wallZ,topY,bottomAt,wood,p
  for(const q of specs){
   const {lx,ly,length,dir}=q;
   const profile=box(group,lx,ly,wallZ+.012,.012,length,.014,ledHousing);profile.name='Съёмный алюминиевый LED-профиль 24В';profile.userData.stairBatch='profile';
-  const diffuser=box(group,lx,ly,wallZ+.020,.007,length-.006,.003,lightOn?onMat:offMat);diffuser.name='Матовый рассеиватель COB';diffuser.userData.stairLED=true;
+  const diffuser=box(group,lx,ly,wallZ+.020,.007,length-.006,.003,lightOn?onMat:offMat);diffuser.name='Матовый рассеиватель COB';diffuser.userData.stairLED=true;diffuser.userData.railFaceZ=-1;
   const light=new T.RectAreaLight(kelvinColor(T,kelvin),0,.007,length);light.position.set(lx,ly,wallZ+.025);light.lookAt(lx+dir*.09,ly,wallZ+.002);light.name='Скрытая вертикальная LED-линия';light.power=lightOn?length*wattsPerM:0;light.visible=lightOn;light.userData={nominalPower:length*wattsPerM,artWallLED:true,dir,diffuser,onMat,offMat};group.add(light);lights.push(light);
  }
  group.userData={pitchMm:Math.round(gap*1000),projectionMm:44,finish:'tobacco-satin',type:'half-round-wall-relief',blocks,lightLines:lights.length,voltage:24,concealedServiceCavityMm:20,provisional:true};return {group,lights};
@@ -245,7 +245,7 @@ export function sharedStairScreen(T,{parent,box,material,bronze,housing,innerZ,t
  // Additional low decorative joints, inset into the rod plane rather than protruding.
  // Keep the open tread clear, avoid repeated rows and do not claim these as structural bracing.
  const lowPattern=[.31,.76,.19,.53,.88,.42,.67,.24,.81,.37,.59,.15,.72];
- let lowBlockCount=0;
+ let lowBlockCount=0;const lowOcc=new Map();
  for(let i=1;i<n-3;i++){
   if(i%5===0||i%5===3)continue;
   const a=rods[i],b=rods[i+1],x=(a.x+b.x)/2,foot=Math.max(a.low,b.low),ceiling=Math.min(a.high,b.high,loPitch(x)+ry)-.14;
@@ -255,15 +255,28 @@ export function sharedStairScreen(T,{parent,box,material,bronze,housing,innerZ,t
   const y=min+(max-min)*lowPattern[i%lowPattern.length]+h/2;
   const w=gap-(a.r+b.r)*.72;
   if(w<=.012)continue;
-  const mesh=oakInsert(T,material,w,h,.018);mesh.position.set(x,y,z);mesh.name='Нижняя декоративная дубовая вставка';group.add(mesh);lowBlockCount++;
+  const mesh=oakInsert(T,material,w,h,.018);mesh.position.set(x,y,z);mesh.name='Нижняя декоративная дубовая вставка';group.add(mesh);lowOcc.set(i,[y-h/2,y+h/2]);lowBlockCount++;
  }
  const onMat=new T.MeshBasicMaterial({color:kelvinColor(T,2700).multiplyScalar(3.2),toneMapped:false}),offMat=new T.MeshStandardMaterial({color:0xbdb7a9,roughness:.7});
- const lightFractions=[.08,.17,.27,.39,.45,.56,.67,.74,.85,.93],lightLengths=[.24,.49,.35,.64,.27,.54,.38,.72,.30,.46],lightHeights=[.18,.77,.42,.64,.30,.83,.15,.57,.92,.35],usedSlots=new Set();
- for(const [k,f] of lightFractions.entries()){
-  const i=Math.min(n-1,Math.max(1,Math.round(n*f)));if(usedSlots.has(i))continue;usedSlots.add(i);const a=rods[i],b=rods[i+1],x=(a.x+b.x)/2,lower=Math.max(a.low,b.low,loPitch(x)+ry)+.10,upper=Math.min(a.high,b.high)-.09;
-  let intervals=occ.has(i)?[[lower,occ.get(i)[0]-.025],[occ.get(i)[1]+.025,upper]]:[[lower,upper]];
-  intervals=intervals.filter(q=>q[1]-q[0]>.19).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));if(!intervals.length)continue;
-  const q=intervals[0],length=Math.min(lightLengths[k],q[1]-q[0]-.026),y=q[0]+length/2+.013+Math.max(0,q[1]-q[0]-length-.026)*lightHeights[k];if(length<.16)continue;
+ // Place cassettes in both high and low zones, not only above the former lower handrail.
+ const candidates=[],lengths=[.28,.52,.34,.43,.22,.61,.31,.47,.25,.38,.55],heights=[.18,.79,.43,.65,.27,.87,.12,.58,.91,.35];
+ for(let i=1;i<n-2;i++){
+  const a=rods[i],b=rods[i+1],x=(a.x+b.x)/2;if(x>runEnd-.30)continue;
+  const bottom=Math.max(a.low,b.low)+.13,top=Math.min(a.high,b.high)-.13;
+  let intervals=[[bottom,top]];
+  for(const block of [occ.get(i),lowOcc.get(i)].filter(Boolean)){
+   intervals=intervals.flatMap(([l,h])=>block[1]+.035<=l||block[0]-.035>=h?[[l,h]]:[[l,Math.min(h,block[0]-.035)],[Math.max(l,block[1]+.035),h]].filter(q=>q[1]-q[0]>.23));
+  }
+  intervals=intervals.filter(q=>q[1]-q[0]>.23).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+  if(!intervals.length)continue;
+  const take=i%4!==2||i%7===0;if(!take)continue;
+  candidates.push({i,q:intervals[0]});
+  if(i%3===0&&intervals[1]&&intervals[1][1]-intervals[1][0]>.29)candidates.push({i,q:intervals[1]});
+ }
+ for(const [k,{i,q}] of candidates.entries()){
+  const a=rods[i],b=rods[i+1],x=(a.x+b.x)/2;
+  const length=Math.min(lengths[k%lengths.length],q[1]-q[0]-.026),y=q[0]+length/2+.013+Math.max(0,q[1]-q[0]-length-.026)*heights[(k*7)%heights.length];
+  if(length<.16)continue;
   // Wooden cassette contacts both adjacent cylinders; the light channel is cut into the cassette, never floating.
   const w=gap-(a.r+b.r)*.72,bodyH=length+.016,bodyD=.030,slot=.012;
   const back=oakInsert(T,material,w,bodyH,.012);back.position.set(x,y,z+.009);back.name='Дубовая основа световой вставки';group.add(back);
@@ -272,7 +285,7 @@ export function sharedStairScreen(T,{parent,box,material,bronze,housing,innerZ,t
   const diffuser=box(group,x,y,z-.014,.007,length-.006,.002,lightOn?onMat:offMat);diffuser.name='Матовый рассеиватель';diffuser.userData.stairLED=true;
   const light=new T.RectAreaLight(kelvinColor(T,2700),0,.007,length);light.position.set(x,y,z-.017);light.lookAt(x,y,z-.13);light.power=lightOn?length*9:0;light.visible=lightOn;light.userData={nominalPower:length*18,artWallLED:true,diffuser,onMat,offMat};group.add(light);lights.push(light);
   const rearPlate=box(group,x,y,z+.016,.011,length,.002,housing);rearPlate.name='Задний алюминиевый профиль световой кассеты';rearPlate.userData.stairBatch='profile';
-  const rear=box(group,x,y,z+.018,.007,length-.006,.002,lightOn?onMat:offMat);rear.userData.stairLED=true;rear.name='Рассеиватель со стороны верхнего марша';light.userData.diffusers=[diffuser,rear];
+  const rear=box(group,x,y,z+.018,.007,length-.006,.002,lightOn?onMat:offMat);rear.userData.stairLED=true;rear.userData.railFaceZ=1;rear.name='Рассеиватель со стороны верхнего марша';light.userData.diffusers=[diffuser,rear];
   // Precomputed local warm glow applied to the two neighbouring wood cylinders.
   for(const rod of [a,b]){const g=new T.CylinderGeometry(rod.r+.0007,rod.r+.0007,length,16,1,true,0,Math.PI*2);const mat=new T.MeshBasicMaterial({map:bakeTexture(T,'wall'),color:kelvinColor(T,2700),transparent:true,opacity:.19,depthWrite:false,blending:T.AdditiveBlending});const mesh=new T.Mesh(g,mat);mesh.position.set(rod.x,y,z);mesh.userData.stairLED=true;mesh.visible=lightOn;group.add(mesh);baked.push(mesh);}
  }
@@ -292,7 +305,7 @@ export function upperOakGuard(T,{parent,box,material,housing,x,z0,z1,floorY,ligh
   const shoe=oakInsert(T,material,Math.max(.038,r*2+.004),.042,.046);shoe.position.set(u,.021,0);shoe.name='Скрытый монтажный брусок';group.add(shoe);
  }
  rectangularRail(T,{parent:group,points:[[0,ry,0],[len,ry,0]],material,name:'Прямоугольный дубовый поручень 62×46 R4'});
- const litSlots=new Map();for(const [f,h,y] of [[.10,.23,.27],[.26,.40,.65],[.44,.29,.45],[.63,.47,.62],[.77,.22,.25],[.92,.34,.53]])litSlots.set(Math.min(n-1,Math.max(0,Math.round(n*f))),{h,y});
+ const litSlots=new Map();const hs=[.23,.40,.29,.47,.22,.34,.29,.39],ys=[.27,.65,.45,.62,.25,.53,.73,.34];for(let i=0;i<n;i++)if(i%4!==2){const h=hs[i%hs.length],y=Math.max(h/2+.045,Math.min(ry-h/2-.05,ys[(i*3)%ys.length]));litSlots.set(i,{h,y});}
  const pattern=[.18,.71,.36,.83,.49,.25,.67,.40,.78,.31,.57],onMat=new T.MeshBasicMaterial({color:kelvinColor(T,2700).multiplyScalar(3.2),toneMapped:false}),offMat=new T.MeshStandardMaterial({color:0xbdb7a9,roughness:.7});
  let blocks=0;
  for(let i=0;i<n;i++){
@@ -313,7 +326,7 @@ export function upperOakGuard(T,{parent,box,material,housing,x,z0,z1,floorY,ligh
   const core=oakInsert(T,material,slot,h,.010);core.position.set(u,y,0);core.name='Основа LED-кассеты';group.add(core);
   for(const sign of [-1,1]){
    const profile=box(group,u,y,sign*.010,.011,h,.010,housing);profile.name='Утопленный LED-профиль 24В';profile.userData.stairBatch='profile';
-   const diffuser=box(group,u,y,sign*.0155,.007,h-.006,.002,lightOn?onMat:offMat);diffuser.name='Матовый рассеиватель';diffuser.userData.stairLED=true;
+   const diffuser=box(group,u,y,sign*.0155,.007,h-.006,.002,lightOn?onMat:offMat);diffuser.name='Матовый рассеиватель';diffuser.userData.stairLED=true;diffuser.userData.railFaceZ=sign;
    const light=new T.RectAreaLight(kelvinColor(T,2700),0,.007,h);light.position.set(u,y,sign*.018);
    // Set rotation in LOCAL coordinates, before adding to the rotated group.
    light.rotation.y=sign>0?Math.PI:0;light.power=lightOn?h*4.5:0;light.visible=lightOn;light.userData={nominalPower:h*9,artWallLED:true,diffuser,onMat,offMat};group.add(light);lights.push(light);
