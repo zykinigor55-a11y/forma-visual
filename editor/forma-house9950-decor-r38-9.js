@@ -11,7 +11,11 @@ export function applyHouseDecor(T,parent,{oak,styling,coffee,tv,loader,mobile,Ro
  function surfaceY(p,x,z,fallback){if(!p)return fallback;p.updateWorldMatrix(true,true);const ray=new T.Raycaster(new T.Vector3(x,1.15,z),new T.Vector3(0,-1,0));const h=ray.intersectObject(p,true).find(h=>Math.abs(h.point.y-fallback)<.09);return h?h.point.y+.001:fallback}
  function botanical(p,x,y,z,vessel,fill,scale=1,seed=17){const g=createBotanical(T,{type:'vase',vessel,fill,density:.8,seed,lod:mobile?'low':'high',water:false,palette:'natural'});g.name='FORMA · '+vessel+' · '+fill;g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);return g}
  function candle(p,x,y,z,r,h,m){let g=group(p,x,y,z,'FORMA · свеча в рифлёном стакане');const a=[[0,0],[r-.003,0],[r,.003],[r,h-.002],[r-.002,h],[r-.004,h],[r-.004,.007],[0,.007]].map(q=>new T.Vector2(...q));const g0=new T.LatheGeometry(a,mobile?40:72),pos=g0.attributes.position;for(let i=0;i<pos.count;i++){const X=pos.getX(i),Y=pos.getY(i),Z=pos.getZ(i),rr=Math.hypot(X,Z);if(rr>r-.002&&Y>.002&&Y<h-.002){const f=1+.022*Math.cos(Math.atan2(Z,X)*32);pos.setXYZ(i,X*f,Y,Z*f)}}g0.computeVertexNormals();mesh(g,g0,m);mesh(g,new T.CylinderGeometry(r-.0042,r-.0042,.008,48),cream,0,h-.015,0,'Воск');mesh(g,new T.CylinderGeometry(.0007,.001,.008,8),wick,0,h-.007,0,'Фитиль');return g}
- function glb(p,name,id,x,y,z){const url='./assets/glass-r03/'+id+(mobile?'-lod':'')+'.glb';const holder=group(p,x,y,z,name);loader.loadAsync(url).then(({scene:g})=>{if(!parent.parent)return;g.updateWorldMatrix(true,true);const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3());g.position.sub(new T.Vector3(c.x,b.min.y,c.z));g.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;if(mobile){const fix=m=>{if(!m||!m.isMeshPhysicalMaterial||!(m.transmission>0))return m;return new T.MeshPhysicalMaterial({color:m.color,roughness:.10,metalness:0,transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide,clearcoat:1});};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);}});holder.add(g);changed();}).catch(e=>{holder.userData.loadError=String(e);console.warn(name,e);});return holder}
+ function glb(p,name,id,x,y,z){const url='./assets/glass-r03/'+id+(mobile?'-lod':'')+'.glb';const holder=group(p,x,y,z,name);loader.loadAsync(url).then(({scene:g})=>{if(!parent.parent||!holder.parent)return;g.updateWorldMatrix(true,true);const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3());g.position.sub(new T.Vector3(c.x,b.min.y,c.z));g.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;if(mobile){const fix=m=>{if(!m||!m.isMeshPhysicalMaterial||!(m.transmission>0))return m;return new T.MeshPhysicalMaterial({color:m.color,roughness:.10,metalness:0,transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide,clearcoat:1});};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);}});holder.add(g);changed();}).catch(e=>{holder.userData.loadError=String(e);console.warn(name,e);});return holder}
+ // Replace placeholder foliage with the shared botanical catalogue, using its original geometries.
+ const dining=parent.getObjectByName('Столовая · COSMO Roden и Oleandro'),serving=dining?.getObjectByName('Сервировка обеденного стола');
+ if(serving){for(const o of [...serving.children])if(/Зелень ·|^Бокал$/.test(o.name))o.removeFromParent();botanical(serving,0,0,.025,'white','eucalyptus',.62,38);for(const x of [-.40,.40])for(const z of [-.24,.24])glb(serving,'FORMA GLASS · Aeria 01','01',x,0,z);}
+ const kitchenDecor=styling?.getObjectByName('Кухонный декор');if(kitchenDecor){for(const o of [...kitchenDecor.children])if(o.name==='Зелень · керамическое кашпо')o.removeFromParent();botanical(kitchenDecor,.26,0,.02,'sand','olive',.53,64);}
  // Place on real island worktop; keep the bowl separate from glass and vase.
  const island=parent.getObjectByName('Modern Gold · независимый остров');
  const islandAt=(x,z)=>surfaceY(island,x,z,.90);
@@ -20,6 +24,8 @@ export function applyHouseDecor(T,parent,{oak,styling,coffee,tv,loader,mobile,Ro
  glb(root,'FORMA GLASS · Aeria 01','01',2.40,islandAt(2.40,1.68),1.68);
  glb(root,'FORMA GLASS · Diamant 19','19',2.22,islandAt(2.22,2.06),2.06);
  glb(root,'FORMA GLASS · Prism 15','15',2.42,islandAt(2.42,2.06),2.06);
+ glb(root,'FORMA GLASS · Metro 18','18',2.58,islandAt(2.58,1.66),1.66);
+ glb(root,'FORMA GLASS · Ligne 05','05',2.58,islandAt(2.58,2.06),2.06);
  // Keep the existing bowl, detail fruit skins, stems and bottom/top dimples.
  const fruit=styling?.getObjectByName('Чаша с грушами на острове');
  if(fruit){fruit.name='FORMA · керамическая миска с яблоками';fruit.position.set(2.80,islandAt(2.80,1.98),1.98);
@@ -32,9 +38,9 @@ export function applyHouseDecor(T,parent,{oak,styling,coffee,tv,loader,mobile,Ro
  if(pair[0]){candle(pair[0],.25,.371,-.16,.028,.08,sand);candle(pair[0],.32,.371,-.10,.022,.051,cream);}
  if(pair[1]){botanical(pair[1],.13,.301,.10,'stone','empty',.45,51);}
  // Reuse the catalog vase generator on the existing TV console and shelving.
- if(tv){botanical(tv,.58,.501,.20,'black','empty',.42,77);candle(tv,.75,.501,.18,.027,.063,sand);}
+ if(tv){const old=tv.getObjectByName('Декор · ТВ тумба');if(old)for(const o of [...old.children])if(/ваза|vase|зелень|растение/i.test(o.name))o.removeFromParent();botanical(tv,1.05,.501,.20,'ivory','olive',.80,77);botanical(tv,.58,.501,.20,'black','branches',.48,76);candle(tv,.75,.501,.18,.027,.063,sand);}
  const shelf=styling?.getObjectByName('Узкий стеллаж · 420 × 180');if(shelf){
-  shelf.name='Стеллаж · бронзовый каркас и дуб';for(const o of shelf.children){if(o.isMesh&&o.material?.metalness>.5){o.material=o.material.clone();o.material.color.setHex(0xa58560);o.material.roughness=.40;}}
+  shelf.name='Стеллаж · бронзовый каркас и дуб';for(const o of [...shelf.children])if(/Зелень ·|Керамическая ваза/.test(o.name))o.removeFromParent();botanical(shelf,-.07,.233,.09,'ivory','empty',.46,13);botanical(shelf,0,1.073,.08,'sand','dryMix',.45,58);botanical(shelf,0,1.913,.09,'white','empty',.30,61);for(const o of shelf.children){if(o.isMesh&&o.material?.metalness>.5){o.material=o.material.clone();o.material.color.setHex(0xa58560);o.material.roughness=.40;}}
   for(const y of [.22,.64,1.06,1.48,1.90])for(const x of [-.19,.19])box(shelf,bronze,x,y-.028,.09,.024,.012,.028,.002,'Узел крепления полки');
  }
  if(!parent.getObjectByName('Консоль · олива и дуб')){const g=group(root,4.267,0,5.63,'Консоль · олива и дуб');g.rotation.y=Math.PI/2;
@@ -44,5 +50,7 @@ export function applyHouseDecor(T,parent,{oak,styling,coffee,tv,loader,mobile,Ro
   box(g,oak,0,.707,0,.88,.025,.27,.004,'Дубовая столешница');
   botanical(g,-.24,.720,0,'ivory','empty',.62,13);botanical(g,.23,.720,0,'sand','dryMix',.47,47);candle(g,.02,.720,.035,.03,.067,sand);
  }
+ // Existing catalogue ribbed ceramic pot; compact olive tree is a provisional substitute until bonsai asset is located.
+ const pot=createBotanical(T,{type:'pot',vessel:'ribbed',fill:'oliveTree',plantScale:.55,density:.80,seed:83,lod:mobile?'low':'high',water:false,palette:'auto'});pot.name='FORMA · рифлёное кашпо · компактное оливковое дерево (временно вместо бонсая)';pot.position.set(9.03,0,.88);pot.scale.setScalar(.85);root.add(pot);
  changed();return root;
 }
