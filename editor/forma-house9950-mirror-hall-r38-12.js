@@ -11,25 +11,18 @@ export function buildMirrorHall(T,parent,{Reflector,RoundedBoxGeometry,mobile=fa
  function rounded(parent,name,w,h,d,r,mat,x,y,z){return mesh(parent,name,new RoundedBoxGeometry(w,h,d,4,r),mat,x,y,z)}
  rounded(g,'Зеркало · рама бронза 800 × 1900',.024,1.90,.80,.012,brass,.012,1.49,0);
  const mirror=new Reflector(new T.PlaneGeometry(.784,1.884),{color:0xdfe4e5,textureWidth:mobile?256:512,textureHeight:mobile?512:1024,clipBias:.003});mirror.name='Зеркало · реальное отражение';mirror.position.set(.026,1.49,0);mirror.rotation.y=Math.PI/2;g.add(mirror);
- const bench=new T.Group();bench.name='Пуф Leman K9 · 800 × 420 × 440';bench.position.set(.226,0,0);g.add(bench);
- // The original GLB contains the upholstered seat and its matching dark base as separate named meshes.
- // No unrelated cushions, backrest, labels, or generated box geometry.
- bench.userData.source='Leman_K9_002 + Leman_K9_010';
+ // Square independent pouf; never crop or stretch a sofa mesh with a backrest.
+ const bench=new T.Group();bench.name='Пуф Leman K9 · 440 × 440 × 440';bench.position.set(.248,0,0);g.add(bench);
+ fabric.color.set(0x5b6042);
+ const foot=rounded(bench,'Утопленное основание',.382,.026,.382,.012,dark,0,.013,0);
+ const body=rounded(bench,'Мягкий квадратный корпус',.440,.330,.440,.044,fabric,0,.188,0);
+ const seat=rounded(bench,'Мягкое квадратное сиденье',.440,.112,.440,.048,fabric,0,.384,0);
+ // Metric UVs match the sofa's shared loop-fabric repeat (one UV unit = 1.25/22 m).
+ for(const m of [body,seat]){const p=m.geometry.attributes.position,n=m.geometry.attributes.normal,u=m.geometry.attributes.uv;for(let i=0;i<u.count;i++){const x=p.getX(i),y=p.getY(i)+m.position.y,z=p.getZ(i),nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i)),f=22/1.25;u.setXY(i,(nx>ny&&nx>nz?z:x)*f,(ny>=nx&&ny>=nz?z:y)*f);}u.needsUpdate=true;}
+ bench.userData={source:'Independent square geometry / original Leman boucle material',dimensionsMm:[440,440,440]};
  function adoptSofa(sofa){
-  sofa.updateWorldMatrix(true,true);
-  const a=sofa.getObjectByName('Leman_K9_002'),b=sofa.getObjectByName('Leman_K9_010');
-  if(!a?.isMesh||!b?.isMesh){bench.userData.loadError='Original seat/base nodes not found';return false;}
-  const source=new T.Group();
-  for(const [obj,label] of [[a,'Оригинальное сиденье Leman K9'],[b,'Оригинальное основание Leman K9']]){
-   const geo=obj.geometry.clone();geo.applyMatrix4(obj.matrixWorld);geo.computeBoundingBox();
-   const copy=new T.Mesh(geo,obj.material);copy.name=label;copy.castShadow=copy.receiveShadow=true;source.add(copy);
-  }
-  source.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(source),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-  if(!Number.isFinite(size.x)||Math.min(size.x,size.y,size.z)<.001){bench.userData.loadError='Invalid original seat bounds';return false;}
-  // Keep the relative position of the original upholstered piece and its base.
-  for(const o of source.children){o.geometry.translate(-center.x,-bounds.min.y,-center.z);o.geometry.scale(.8/size.x,.44/size.y,.42/size.z);o.geometry.rotateY(Math.PI/2);o.geometry.computeBoundingBox();}
-  for(const o of [...bench.children]){o.traverse(n=>{if(n.isMesh)n.geometry.dispose()});o.removeFromParent();}
-  bench.add(source);delete bench.userData.loadError;return true;
+  let cloth=null;sofa.traverse(o=>{if(cloth||!o.isMesh)return;for(const m of [].concat(o.material||[]))if(m?.userData?.formaColor==='#5B6042'||m?.name?.includes('Leman Soft Olive')){cloth=m;break;}});
+  if(!cloth)return false;body.material=seat.material=cloth;return true;
  }
  const pendants=[];
  for(const side of [-1,1]){
