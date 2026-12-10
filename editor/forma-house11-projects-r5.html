@@ -1449,8 +1449,8 @@ import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-light
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
 import {installMedia} from './forma-landscape-media-r25.js?v=25';
-import {installLibrary} from './forma-project-library-r3613.js?v=projects-r6-20261207';
-import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain,migrateProjectTerrains} from './forma-project-library-r3613.js?v=projects-r6-20261207';
+import {installLibrary} from './forma-project-library-r3613.js?v=silent-r8-50mb-r2';
+import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain,migrateProjectTerrains} from './forma-project-library-r3613.js?v=silent-r8-50mb-r2';
 import {prepareProjectStorage} from './forma-project-storage.js';
 import {daylightWeight,beginViewportDaylight} from './forma-viewport-daylight.js?v=1';
 let loadedProjectTerrain=[];
@@ -4536,8 +4536,8 @@ async function importPlantGlb(file,species=state.placing){
  const input=$('#vegetationGlb');
  if(!file)return;
  if(!VEGETATION_SPECIES[species]){status('Сначала выберите вид дерева или кустарника из каталога.');input.value='';return}
- if(!file.name.toLowerCase().endsWith('.glb')||file.size>35*1024*1024){
-  status('Нужен файл GLB размером до 35 МБ.');input.value='';return;
+ if(!file.name.toLowerCase().endsWith('.glb')||file.size>50*1024*1024){
+  status('Нужен файл GLB размером до 50 МБ.');input.value='';return;
  }
  input.disabled=true;status('Проверяем реалистичную 3D-модель: '+species+'…');
  try{
