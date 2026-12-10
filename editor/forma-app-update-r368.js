@@ -27,9 +27,17 @@ async function check(manual=false){
   if(declared&&newer(declared,served)){remote=null;reloadOffered=false;refresh();tell('Новая сборка '+declared+' ещё публикуется. Установлена '+local);return}
   remote=served;reloadOffered=manual&&!available();refresh();
   if(manual){if(available())tell('Установлена '+local+' · доступна '+remote+'. Нажмите «Обновить».');else if(remote===local)tell('На сервере '+remote+'. Можно перезагрузить приложение без удаления проектов.');else tell('Сервер вернул более старую сборку '+remote+'; установлена '+local+'. Не обновляйте до старой версии.');}
-  else if(available())tell('Доступна новая версия '+remote+' · установлена '+local);
+  else if(available()){tell('Доступна новая версия '+remote+' · установлена '+local);autoOnHome();}
  }catch{if(manual){remote=null;reloadOffered=false;refresh();tell('Не удалось проверить сервер. Проверьте интернет и повторите. Установлена '+local);}}
  finally{clearTimeout(timer);checking=false;buttons().forEach(b=>b.disabled=false)}
+}
+// Auto-update only on the idle home screen, never inside an editor or during rendering.
+function autoOnHome(){
+ const h=document.getElementById('formaStudioHome'),q=new URLSearchParams(location.search);
+ if(!available()||applying||document.hidden||active()||!h||h.hidden||!h.getClientRects().length||h.closest('[hidden]')||document.querySelector('dialog[open]')||q.has('tool')||q.has('project')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+ const style=getComputedStyle(h);if(style.visibility==='hidden'||style.display==='none')return;
+ try{const key='forma:auto-update:'+remote;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch{return}
+ applying=true;const u=freshURL('./forma-preview.html');u.searchParams.set('v',remote);u.searchParams.set('pwaUpdate','1');location.replace(u.href);
 }
 function apply(){
  if(applying)return;if(active()){alert('Сначала сохраните проект, завершите рендер и вернитесь на главный экран.');return}if(dialog?.open)return;
