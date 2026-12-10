@@ -39,10 +39,11 @@ G.FormaWorkingSketch={create(T,renderer,scene,opts={}){
  }
  function render(camera,{night=false,power=1}={}){
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);count=0;
-  const lightStates=[],swaps=[],sources=[],pCam=camera.getWorldPosition(new T.Vector3()),view=camera.getWorldDirection(new T.Vector3());
+  const lightStates=[],swaps=[],sources=[],markers=[],stepStrips=[],pCam=camera.getWorldPosition(new T.Vector3()),view=camera.getWorldDirection(new T.Vector3());
   const env=scene.environment,shadow=renderer.shadowMap.enabled,auto=renderer.shadowMap.autoUpdate,needs=renderer.shadowMap.needsUpdate,tone=renderer.toneMapping,exposure=renderer.toneMappingExposure;
   try{
    scene.traverse(o=>{
+    if(o.userData?.formaSketchEmitter?.overflow||o.userData?.formaSketchStep){for(let p=o;p&&p!==scene;p=p.parent)if(!p.visible)return;if(o.userData.formaSketchStep)stepStrips.push(o);else markers.push(o);}
     if(!o.isLight)return;lightStates.push([o,o.visible,o.intensity,o.distance]);
     if(!(o.isSpotLight||o.isPointLight||o.isRectAreaLight))return;
     for(let p=o.parent;p&&p!==scene;p=p.parent)if(!p.visible)return;
@@ -52,8 +53,8 @@ G.FormaWorkingSketch={create(T,renderer,scene,opts={}){
     // Explicitly off fixtures and floor lamps remain off.
     const active=o.visible&&o.intensity>0,dayPreview=!night&&!active&&!f.floor&&!f.linear&&!!f.owner&&base>0;
     if(!active&&!dayPreview)return;
-    const declared=f.a?.dimmer??f.a?.lightDimmer??f.a?.powerPercent;
-    const relative=declared!=null?clamp(Number(declared)/100,0,1):f.floor?clamp(o.intensity/(base||1),0,1):active?clamp(o.intensity/(base||o.intensity||1),.01,1):.55;
+    const declared=f.a?.brightness??f.a?.dimmer??f.a?.lightDimmer??f.a?.powerPercent;
+    const relative=declared!=null?clamp(Number(declared)/100,0,1)*(night?1:.75):f.floor?clamp(o.intensity/(base||1),0,1):active?clamp(o.intensity/(base||o.intensity||1),.01,1):.55;
     const gain=clamp(relative*power,0,1);if(gain<=0)return;
     const p=o.getWorldPosition(new T.Vector3()),direction=o.isSpotLight?o.target.getWorldPosition(new T.Vector3()).sub(p).normalize():o.isRectAreaLight?new T.Vector3(0,0,-1).transformDirection(o.matrixWorld):down.clone();
     if(direction.lengthSq()<.5)return;
@@ -79,6 +80,8 @@ G.FormaWorkingSketch={create(T,renderer,scene,opts={}){
     else glyph(p.clone().addScaledVector(dir,len*.5+.012),u,toward,rad*2,len,(night?.90:.70)*Math.pow(gain,.75),f.floor?.36:f.linear?.80:o.isPointLight?.55:.10,0,tint);
     if(f.floor&&dir.y<-.4)glyph(new T.Vector3(p.x,.032,p.z),new T.Vector3(0,0,1),up,1.15,1.15,(night?.28:.15)*gain,.9,2,tint);
    }
+   for(const o of markers){const e=o.userData.formaSketchEmitter,a=opts.fixtureState?.(e.id);if(a?.enabled===false)continue;const gain=clamp((a?.brightness??e.gain*100)/100*power,0,1),p=o.getWorldPosition(new T.Vector3()),d=down.clone().transformDirection(o.matrixWorld),u=d.clone().negate(),toward=pCam.clone().sub(p).normalize();if(u.clone().cross(toward).lengthSq()<1e-6)toward.set(0,0,1).applyQuaternion(camera.quaternion);const len=.88,rad=Math.min(.66,Math.max(.22,Math.tan(Math.min(.67,e.angle))*len*1.35));tint.setHex(e.color).lerp(new T.Color(0xffe1b5),.30);glyph(p.addScaledVector(d,len*.5+.012),u,toward,Math.max(rad*2,e.length||0),len,(night?.9:.7)*Math.pow(gain,.75),e.length?.8:.1,0,tint);}
+   for(const o of stepStrips){const e=o.userData.formaSketchStep,p=o.getWorldPosition(new T.Vector3()),normal=new T.Vector3(-1,0,0).transformDirection(o.matrixWorld),gain=clamp(e.gain*power,0,1);tint.copy(o.material.emissive||new T.Color(0xffce90));glyph(p.addScaledVector(normal,.025).addScaledVector(up,-.07),up,normal,e.width,.14,(night?.93:.76)*Math.pow(gain,.65),.92,0,tint);}
    for(let i=count;i<pool.length;i++)pool[i].visible=false;
    // Only a few inexpensive real lights; all active fixture glyphs remain visible.
    sources.sort((a,b)=>a.p.distanceToSquared(pCam)-b.p.distanceToSquared(pCam));
