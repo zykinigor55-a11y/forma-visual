@@ -10,7 +10,25 @@ export function applyHouseDecor(T,parent,{oak,styling,coffee,tv,loader,mobile,Ro
  function box(p,m,x,y,z,w,h,d,r=.003,name=''){return mesh(p,geo(w,h,d,r),m,x,y,z,name)}
  function surfaceY(p,x,z,fallback){if(!p)return fallback;p.updateWorldMatrix(true,true);const ray=new T.Raycaster(new T.Vector3(x,1.15,z),new T.Vector3(0,-1,0));const h=ray.intersectObject(p,true).find(h=>Math.abs(h.point.y-fallback)<.09);return h?h.point.y+.001:fallback}
  function botanical(p,x,y,z,vessel,fill,scale=1,seed=17){const g=createBotanical(T,{type:'vase',vessel,fill,density:.8,seed,lod:mobile?'low':'high',water:false,palette:'natural'});g.name='FORMA · '+vessel+' · '+fill;g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);return g}
- function candle(p,x,y,z,r,h,m){let g=group(p,x,y,z,'FORMA · свеча в рифлёном стакане');const a=[[0,0],[r-.003,0],[r,.003],[r,h-.002],[r-.002,h],[r-.004,h],[r-.004,.007],[0,.007]].map(q=>new T.Vector2(...q));const g0=new T.LatheGeometry(a,mobile?40:72),pos=g0.attributes.position;for(let i=0;i<pos.count;i++){const X=pos.getX(i),Y=pos.getY(i),Z=pos.getZ(i),rr=Math.hypot(X,Z);if(rr>r-.002&&Y>.002&&Y<h-.002){const f=1+.022*Math.cos(Math.atan2(Z,X)*32);pos.setXYZ(i,X*f,Y,Z*f)}}g0.computeVertexNormals();mesh(g,g0,m);mesh(g,new T.CylinderGeometry(r-.0042,r-.0042,.008,48),cream,0,h-.015,0,'Воск');mesh(g,new T.CylinderGeometry(.0007,.001,.008,8),wick,0,h-.007,0,'Фитиль');return g}
+ // Real glass vessel, wax column, wick and small luminous flame; sprite halo avoids expensive extra light objects.
+ const glassCandle=new T.MeshPhysicalMaterial({color:0xe9d5bd,roughness:.13,transmission:mobile?0:.85,transparent:true,opacity:mobile?.30:1,depthWrite:false,side:T.DoubleSide,thickness:.003,ior:1.48});
+ const flameOuter=new T.MeshBasicMaterial({color:0xffac42,toneMapped:false}),flameInner=new T.MeshBasicMaterial({color:0xfff0bd,toneMapped:false});
+ const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=64;const hc=haloCanvas.getContext('2d'),hg=hc.createRadialGradient(32,32,1,32,32,32);hg.addColorStop(0,'rgba(255,195,102,.6)');hg.addColorStop(.24,'rgba(255,161,65,.27)');hg.addColorStop(1,'rgba(255,132,34,0)');hc.fillStyle=hg;hc.fillRect(0,0,64,64);const haloMap=new T.CanvasTexture(haloCanvas);haloMap.colorSpace=T.SRGBColorSpace;
+ function candle(p,x,y,z,r,h,m){
+  const g=group(p,x,y,z,'FORMA · горящая свеча в стеклянном стакане');
+  const a=[[0,0],[r-.003,0],[r,.003],[r,h-.002],[r-.002,h],[r-.004,h],[r-.004,.007],[0,.007]].map(q=>new T.Vector2(...q));
+  const g0=new T.LatheGeometry(a,mobile?40:72),pos=g0.attributes.position;for(let i=0;i<pos.count;i++){const X=pos.getX(i),Y=pos.getY(i),Z=pos.getZ(i),rr=Math.hypot(X,Z);if(rr>r-.002&&Y>.002&&Y<h-.002){const f=1+.022*Math.cos(Math.atan2(Z,X)*32);pos.setXYZ(i,X*f,Y,Z*f)}}g0.computeVertexNormals();
+  const vessel=mesh(g,g0,glassCandle,0,0,0,'Рифлёное стекло');vessel.castShadow=false;vessel.renderOrder=2;
+  const waxH=h-.018;mesh(g,new T.CylinderGeometry(r-.0042,r-.0042,waxH-.008,40),m,0,(waxH+.008)/2,0,'Восковая заливка');mesh(g,new T.CylinderGeometry(.0007,.001,.010,8),wick,0,waxH+.004,0,'Фитиль');
+  const f=mesh(g,new T.LatheGeometry([[0,0],[.004,.003],[.005,.009],[.0035,.016],[.001,.023],[0,.028]].map(q=>new T.Vector2(...q)),20),flameOuter,0,waxH+.009,0,'Пламя');f.castShadow=false;f.receiveShadow=false;
+  const inner=mesh(g,new T.LatheGeometry([[0,0],[.0024,.003],[.0028,.009],[.001,.014],[0,.017]].map(q=>new T.Vector2(...q)),16),flameInner,0,waxH+.010,.001,'Светлое ядро пламени');inner.castShadow=false;inner.receiveShadow=false;
+  const halo=new T.Sprite(new T.SpriteMaterial({map:haloMap,transparent:true,depthWrite:false,toneMapped:false,opacity:.75}));halo.position.set(0,waxH+.024,0);halo.scale.set(.12,.12,1);halo.renderOrder=4;g.add(halo);
+  g.userData.candleFlame=f;g.userData.candleHalo=halo;return g;
+ }
+ function oakPanel(p,x,y,z,w,h,d,vertical,name){
+  const o=box(p,oak,x,y,z,w,h,d,.0018,name),P=o.geometry.attributes.position,N=o.geometry.attributes.normal,U=o.geometry.attributes.uv;
+  for(let i=0;i<U.count;i++){const X=P.getX(i)+x,Y=P.getY(i)+y,Z=P.getZ(i)+z,nx=Math.abs(N.getX(i)),ny=Math.abs(N.getY(i));if(vertical)U.setXY(i,ny>.5?Z/2.4+.5:Y/2.4+.5,(nx>.5?Z:X)/.30+.5);else U.setXY(i,nx>.5?Z/2.4+.5:X/2.4+.5,(ny>.5?Z:Y)/.30+.5);}U.needsUpdate=true;return o;
+ }
  function glb(p,name,id,x,y,z){const url='./assets/glass-r03/'+id+(mobile?'-lod':'')+'.glb';const holder=group(p,x,y,z,name);loader.loadAsync(url).then(({scene:g})=>{if(!parent.parent||!holder.parent)return;g.updateWorldMatrix(true,true);const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3());g.position.sub(new T.Vector3(c.x,b.min.y,c.z));g.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;if(mobile){const fix=m=>{if(!m||!m.isMeshPhysicalMaterial||!(m.transmission>0))return m;return new T.MeshPhysicalMaterial({color:m.color,roughness:.10,metalness:0,transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide,clearcoat:1});};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);}});holder.add(g);changed();}).catch(e=>{holder.userData.loadError=String(e);console.warn(name,e);});return holder}
  // Replace placeholder foliage with the shared botanical catalogue, using its original geometries.
  const dining=parent.getObjectByName('Столовая · COSMO Roden и Oleandro'),serving=dining?.getObjectByName('Сервировка обеденного стола');
@@ -38,19 +56,27 @@ export function applyHouseDecor(T,parent,{oak,styling,coffee,tv,loader,mobile,Ro
  if(pair[0]){candle(pair[0],.25,.371,-.16,.028,.08,sand);candle(pair[0],.32,.371,-.10,.022,.051,cream);}
  if(pair[1]){botanical(pair[1],.13,.301,.10,'stone','empty',.45,51);}
  // Reuse the catalog vase generator on the existing TV console and shelving.
- if(tv){const old=tv.getObjectByName('Декор · ТВ тумба');if(old)for(const o of [...old.children])if(/ваза|vase|зелень|растение/i.test(o.name))o.removeFromParent();botanical(tv,1.05,.501,.20,'ivory','olive',.80,77);botanical(tv,.58,.501,.20,'black','branches',.48,76);candle(tv,.75,.501,.18,.027,.063,sand);}
+ if(tv){const old=tv.getObjectByName('Декор · ТВ тумба');if(old)for(const o of [...old.children])if(/ваза|vase|зелень|растение/i.test(o.name))o.removeFromParent();botanical(tv,1.22,.501,.21,'sand','olive',.90,77);botanical(tv,.94,.501,.20,'smoke','empty',.68,76);botanical(tv,.66,.501,.23,'stone','empty',.54,72);for(const [x,z,r,h] of [[-.66,.20,.039,.115],[-.55,.27,.030,.078],[-.44,.15,.035,.095],[.14,.20,.035,.10],[.26,.27,.028,.065]])candle(tv,x,.501,z,r,h,cream);}
  const shelf=styling?.getObjectByName('Узкий стеллаж · 420 × 180');if(shelf){
   shelf.name='Стеллаж · бронзовый каркас и дуб';for(const o of [...shelf.children])if(/Зелень ·|Керамическая ваза/.test(o.name))o.removeFromParent();botanical(shelf,-.07,.233,.09,'ivory','empty',.46,13);botanical(shelf,0,1.073,.08,'sand','dryMix',.45,58);botanical(shelf,0,1.913,.09,'white','empty',.30,61);for(const o of shelf.children){if(o.isMesh&&o.material?.metalness>.5){o.material=o.material.clone();o.material.color.setHex(0xa58560);o.material.roughness=.40;}}
   for(const y of [.22,.64,1.06,1.48,1.90])for(const x of [-.19,.19])box(shelf,bronze,x,y-.028,.09,.024,.012,.028,.002,'Узел крепления полки');
  }
  if(!parent.getObjectByName('Консоль · олива и дуб')){const g=group(root,4.267,0,5.63,'Консоль · олива и дуб');g.rotation.y=Math.PI/2;
-  for(const x of [-.385,.385])for(const z of [-.098,.098])box(g,bronze,x,.21,z,.018,.42,.018,.002,'Бронзовая опора');
-  box(g,oak,0,.56,0,.86,.27,.25,.005,'Дубовый корпус');
-  for(const x of [-.211,.211])box(g,olive,x,.56,.132,.413,.23,.015,.003,'Оливковый фасад');
-  box(g,oak,0,.707,0,.88,.025,.27,.004,'Дубовая столешница');
-  botanical(g,-.24,.720,0,'ivory','empty',.62,13);botanical(g,.23,.720,0,'sand','dryMix',.47,47);candle(g,.02,.720,.035,.03,.067,sand);
+  // Assembled carcass, two separate push-open fronts with 4 mm reveals, recessed back and braced bronze frame.
+  const W=.88,D=.27,B=.42,H=.30,t=.020;
+  for(const x of [-.40,.40])for(const z of [-.108,.108])box(g,bronze,x,.210,z,.018,.42,.018,.002,'Бронзовая опора');
+  for(const z of [-.108,.108])box(g,bronze,0,.410,z,.818,.018,.018,.002,'Верхняя поперечина каркаса');
+  for(const x of [-.40,.40])box(g,bronze,x,.410,0,.018,.018,.216,.002,'Боковая связь каркаса');
+  oakPanel(g,0,B+t/2,0,W,t,D,false,'Нижняя дубовая плита');
+  oakPanel(g,0,B+H-t/2,0,W,t,D,false,'Дубовая столешница');
+  for(const x of [-1,1])oakPanel(g,x*(W-t)/2,B+H/2,0,t,H-2*t,D,true,'Дубовая боковина');
+  oakPanel(g,0,B+H/2,-D/2+.011,W-2*t,H-2*t,.018,false,'Задняя стенка');
+  oakPanel(g,0,B+H/2,0,.018,H-2*t,D-.045,true,'Внутренняя перегородка');
+  const gap=.004,fw=(W-2*t-3*gap)/2;
+  for(const x of [-1,1]){const q=group(g,x*(fw+gap)/2,B+H/2,0,'Ящик Push-to-open');box(q,olive,0,0,D/2+.001,fw,H-2*t-2*gap,.019,.002,'Оливковый фасад · зазор 4 мм');oakPanel(q,0,-.099,0,fw-.02,.012,D-.058,false,'Дно ящика');for(const sign of [-1,1])oakPanel(q,sign*(fw-.032)/2,-.015,0,.012,.16,D-.058,true,'Боковина ящика');oakPanel(q,0,-.015,-.10,fw-.035,.16,.012,false,'Задняя стенка ящика');}
+  botanical(g,-.24,.721,0,'ivory','olive',.63,13);botanical(g,.25,.721,0,'sand','dryMix',.47,47);candle(g,-.025,.721,.045,.032,.082,cream);candle(g,.075,.721,.035,.027,.060,sand);
  }
- // Existing catalogue ribbed ceramic pot; compact olive tree is a provisional substitute until bonsai asset is located.
- const pot=createBotanical(T,{type:'pot',vessel:'ribbed',fill:'oliveTree',plantScale:.55,density:.80,seed:83,lod:mobile?'low':'high',water:false,palette:'auto'});pot.name='FORMA · рифлёное кашпо · компактное оливковое дерево (временно вместо бонсая)';pot.position.set(9.03,0,.88);pot.scale.setScalar(.85);root.add(pot);
+ // Existing catalogue ribbed ceramic pot with full leafy ficus, on the opposite end of the dining table.
+ const pot=createBotanical(T,{type:'pot',vessel:'ribbed',fill:'ficus',plantScale:.76,density:1.55,seed:83,lod:mobile?'low':'high',water:false,palette:'auto'});pot.name='FORMA · рифлёное кашпо · пышный фикус лирата';pot.position.set(6.10,0,.93);pot.scale.setScalar(.90);root.add(pot);
  changed();return root;
 }
