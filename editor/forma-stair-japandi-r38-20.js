@@ -258,11 +258,12 @@ export function sharedStairScreen(T,{parent,box,material,bronze,housing,innerZ,t
   const mesh=oakInsert(T,material,w,h,.018);mesh.position.set(x,y,z);mesh.name='Нижняя декоративная дубовая вставка';group.add(mesh);lowBlockCount++;
  }
  const onMat=new T.MeshBasicMaterial({color:kelvinColor(T,2700).multiplyScalar(3.2),toneMapped:false}),offMat=new T.MeshStandardMaterial({color:0xbdb7a9,roughness:.7});
- for(const [k,f] of [.34,.47,.59,.72,.84].entries()){
-  const i=Math.min(n-1,Math.max(1,Math.round(n*f))),a=rods[i],b=rods[i+1],x=(a.x+b.x)/2,lower=loPitch(x)+ry+.10,upper=Math.min(a.high,b.high)-.09;
+ const lightFractions=[.08,.17,.27,.39,.45,.56,.67,.74,.85,.93],lightLengths=[.24,.49,.35,.64,.27,.54,.38,.72,.30,.46],lightHeights=[.18,.77,.42,.64,.30,.83,.15,.57,.92,.35],usedSlots=new Set();
+ for(const [k,f] of lightFractions.entries()){
+  const i=Math.min(n-1,Math.max(1,Math.round(n*f)));if(usedSlots.has(i))continue;usedSlots.add(i);const a=rods[i],b=rods[i+1],x=(a.x+b.x)/2,lower=Math.max(a.low,b.low,loPitch(x)+ry)+.10,upper=Math.min(a.high,b.high)-.09;
   let intervals=occ.has(i)?[[lower,occ.get(i)[0]-.025],[occ.get(i)[1]+.025,upper]]:[[lower,upper]];
   intervals=intervals.filter(q=>q[1]-q[0]>.19).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));if(!intervals.length)continue;
-  const q=intervals[0],length=Math.min([.32,.56,.40,.73,.47][k],q[1]-q[0]-.018),y=(q[0]+q[1])/2;if(length<.16)continue;
+  const q=intervals[0],length=Math.min(lightLengths[k],q[1]-q[0]-.026),y=q[0]+length/2+.013+Math.max(0,q[1]-q[0]-length-.026)*lightHeights[k];if(length<.16)continue;
   // Wooden cassette contacts both adjacent cylinders; the light channel is cut into the cassette, never floating.
   const w=gap-(a.r+b.r)*.72,bodyH=length+.016,bodyD=.030,slot=.012;
   const back=oakInsert(T,material,w,bodyH,.012);back.position.set(x,y,z+.009);back.name='Дубовая основа световой вставки';group.add(back);
@@ -291,7 +292,7 @@ export function upperOakGuard(T,{parent,box,material,housing,x,z0,z1,floorY,ligh
   const shoe=oakInsert(T,material,Math.max(.038,r*2+.004),.042,.046);shoe.position.set(u,.021,0);shoe.name='Скрытый монтажный брусок';group.add(shoe);
  }
  rectangularRail(T,{parent:group,points:[[0,ry,0],[len,ry,0]],material,name:'Прямоугольный дубовый поручень 62×46 R4'});
- const litSlots=new Map([[Math.round(n*.20),{h:.28,y:.37}],[Math.round(n*.52),{h:.43,y:.63}],[Math.round(n*.79),{h:.34,y:.42}]]);
+ const litSlots=new Map();for(const [f,h,y] of [[.10,.23,.27],[.26,.40,.65],[.44,.29,.45],[.63,.47,.62],[.77,.22,.25],[.92,.34,.53]])litSlots.set(Math.min(n-1,Math.max(0,Math.round(n*f))),{h,y});
  const pattern=[.18,.71,.36,.83,.49,.25,.67,.40,.78,.31,.57],onMat=new T.MeshBasicMaterial({color:kelvinColor(T,2700).multiplyScalar(3.2),toneMapped:false}),offMat=new T.MeshStandardMaterial({color:0xbdb7a9,roughness:.7});
  let blocks=0;
  for(let i=0;i<n;i++){
