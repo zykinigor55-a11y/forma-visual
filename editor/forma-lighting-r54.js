@@ -525,6 +525,7 @@ function r54Three(T,group,onlyId=null,studio=null){
    emitter.set(0,-h-.003,0);
   }
   if(tiltable)moving.rotation.set(0,(a.aim||0)*Math.PI/180,(a.tilt||0)*Math.PI/180,'YZX');
+  if(lum>0){const marker=new T.Object3D();marker.name='FORMA_SKETCH_EMITTER';marker.position.copy(emitter);const e=moving.userData.r75Emitters;if(e?.length){marker.position.set(0,0,0);for(const q of e)marker.position.add(new T.Vector3(...q));marker.position.divideScalar(e.length);}marker.userData.formaSketchEmitter={id:a.id,kelvin:a.kelvin||3000,color:co.getHex(),gain:Math.max(0,Math.min(1,(a.brightness??100)/100)),angle:(a.beam||f.beam||60)*Math.PI/360,length:linear?f.w:0,overflow:count>=r54PreviewLimit()};moving.add(marker);}
   if(lum>0&&count<r54PreviewLimit()){
    const phot=r66Photometry(f,a.beam||f.beam,lum);
    let light;
