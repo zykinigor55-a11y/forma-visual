@@ -17,7 +17,7 @@ git fetch origin dom-render-nanobanana
 REV=$(git rev-parse FETCH_HEAD)
 mkdir -p "$STAGE/$TAG" "$BACKUP"
 # Vendor the pinned library on the VPS; no browser CDN or lifecycle scripts.
-npm pack --ignore-scripts --registry=https://registry.npmjs.org --pack-destination "$STAGE" --silent three@0.179.1
+curl -fsSL --retry 2 --connect-timeout 15 --max-time 180 https://registry.npmjs.org/three/-/three-0.179.1.tgz -o "$STAGE/three-0.179.1.tgz"
 mkdir -p "$STAGE/three-extract" "$STAGE/$TAG/vendor/three-0.179.1"
 tar -xzf "$STAGE/three-0.179.1.tgz" -C "$STAGE/three-extract"
 VENDOR="$STAGE/$TAG/vendor/three-0.179.1"
