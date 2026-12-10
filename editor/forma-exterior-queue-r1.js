@@ -33,10 +33,27 @@ async function open(){
  function history(){let existing=q('recovery').querySelector('[data-history]');if(existing)existing.remove();const jobs=queue.list().filter(j=>j.projectId===frame.projectId).slice(0,5);if(!jobs.length)return;const host=make('div');host.dataset.history='';host.style.cssText='display:grid;gap:5px;margin-top:8px';host.append(make('small','История · восстановление без платного повтора'));for(const j of jobs){const b=make('button',(j.model||'Рендер')+' · '+j.status+' · '+j.id.slice(0,8));b.type='button';b.onclick=async()=>{if(!token())return;lock(true);try{await finish(await queue.poll(j.id),'',false)}catch(e){info(e.message)}finally{lock(false);history()}};host.append(b)}q('recovery').append(host);}
  document.body.append(d);d.showModal();history();info('Платный запрос ещё не отправлен.');
 }
+// Keep the native render controls visible; intercept their clicks only in the exterior workspace.
+const supportedHost=()=>location.hostname==='abstract-soothing-wheat.mchost.tools';
+function mountExteriorButton(){
+ if(!supportedHost())return;
+ const workspace=document.querySelector('#formaStudioWorkspace[data-tool="render"]');
+ if(!workspace)return;
+ const footer=workspace.querySelector('.fa-studio-work-footer');
+ if(!footer||footer.querySelector('[data-exterior-render-launch]'))return;
+ button=make('button','✦ Создать рендер');button.type='button';button.dataset.exteriorRenderLaunch='1';
+ button.style.cssText='display:block!important;visibility:visible!important;min-height:48px;flex:1 1 100%;width:100%;background:#d4c4a4;color:#202526;font-weight:700;border:1px solid #bca17b;border-radius:9px;padding:12px;order:-1';
+ footer.style.flexWrap='wrap';footer.prepend(button);
+}
+document.addEventListener('click',e=>{
+ if(!supportedHost())return;
+ const target=e.target instanceof Element?e.target.closest('#generateBtn,#renderSetupGenerate,[data-exterior-render-launch]'):null;
+ if(!target||!target.closest('#formaStudioWorkspace[data-tool="render"]'))return;
+ e.preventDefault();e.stopImmediatePropagation();open().catch(err=>window.FORMA_ART_BRIDGE?.notify?.(err.message));
+},true);
 document.addEventListener('forma:workspace-open',e=>{
- if(e.detail?.id!=='render'||location.hostname!=='abstract-soothing-wheat.mchost.tools')return;
- cleanup();const controls=e.detail.controls;if(!controls)return;
- for(const el of controls.querySelectorAll('#generateBtn,#renderSetupGenerate')){hidden.push([el,el.hidden,el.style.display]);el.hidden=true;el.style.display='none';}
- button=make('button','✦ Создать визуализацию');button.type='button';button.className='btn btn-primary btn-block';button.style.cssText='min-height:48px;margin-top:10px';button.onclick=open;const footer=controls.querySelector('.inspector-footer');(footer||controls).prepend(button);
+ if(e.detail?.id!=='render'||!supportedHost())return;
+ cleanup();mountExteriorButton();
 });
 document.addEventListener('forma:workspace-close',e=>{if(e.detail?.id==='render')cleanup()});
+mountExteriorButton();
