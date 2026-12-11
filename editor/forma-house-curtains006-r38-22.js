@@ -1,10 +1,10 @@
-import {buildHouseCurtains} from './forma-house-curtains-r1.js?v=1';
+import {buildHouseCurtains} from './forma-house-curtains-r1.js?v=2-only-sheer';
 import {fabricMaps} from './forma-curtain006-fabrics.js?v=9-mime';
 let sourcePromise=null;
 export function buildHouseCurtains006(T,parent,niches,options={}){
  const root=new T.Group();root.name='CURTAIN 006 · авторская геометрия';parent.add(root);
  const fallback=buildHouseCurtains(T,root,niches,options);let mode=options.mode||'sheer',on=!!options.light,disposed=false,ready=false,panels=[],lights=[],materials=[],textures=[];
- const setMode=v=>{mode=v;if(!ready){fallback.userData.setMode(v);return;}for(const p of panels){p.sheer.visible=v!=='open';p.open.forEach(o=>o.visible=v!=='closed');p.closed.forEach(o=>o.visible=v==='closed');}};
+ const setMode=v=>{mode=v;if(!ready){fallback.userData.setMode(v);return;}for(const p of panels){p.sheer.visible=v!=='open';p.open.forEach(o=>o.visible=v!=='closed'&&v!=='onlySheer');p.closed.forEach(o=>o.visible=v==='closed');}};
  const setLight=v=>{on=!!v;if(!ready){fallback.userData.setLight(on);return;}lights.forEach(o=>o.visible=on);for(const m of materials)m.userData.nichePower.value=on?1:0;};
  const src=()=>{if(!sourcePromise)sourcePromise=options.loader.loadAsync('./assets/curtain006-light.glb?v=1').catch(e=>{sourcePromise=null;throw e});return sourcePromise;};
  src().then(gltf=>{if(disposed)return;gltf.scene.updateMatrixWorld(true);let original={};gltf.scene.traverse(o=>{if(o.isMesh&&['outer_left','outer_right','sheer'].includes(o.name))original[o.name]=o;});if(Object.keys(original).length!==3)throw Error('Curtain 006 geometry missing');
