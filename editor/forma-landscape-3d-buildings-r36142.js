@@ -9,7 +9,7 @@ import {measuredFacadePatchGeometry,applyArchitecturalPBR} from './forma-landsca
 import {addOpenEaveGutter} from './forma-landscape-3d-roof-drainage.js';
 import {addScandiRoofSnowGuards,addScandiTerrace} from './forma-landscape-3d-scandi-reference-extras.js';
 import {SCANDI_DETAIL,scandiTimberMaterial,addScandinavianVerticalCladding,addScandiGableCladding,addScandiRoofEdgeDetails,addScandiCornerDetails,addScandiEntrance} from './forma-landscape-3d-scandinavian-detail.js';
-import {addAlphaReferenceHouse} from './forma-landscape-3d-alpha-house.js?v=R273';
+import {addAlphaReferenceHouse} from './forma-landscape-3d-alpha-house.js?v=R274';
 import {normalizeNightInterior,interiorLightColor,interiorLightLevels} from './forma-landscape-3d-night-interior.js?v=R273';
 import {addRoofGarland} from './forma-landscape-roof-garlands-r36142.js?v=36142';
 export const HOUSE_PRESETS=Object.freeze([

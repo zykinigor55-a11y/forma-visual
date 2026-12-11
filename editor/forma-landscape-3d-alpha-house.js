@@ -6,7 +6,7 @@
  * Four real holes in the metal roof accommodate flush roof windows.
  */
 import {alphaGraphitePBR,alphaFacadePanel} from './forma-landscape-3d-alpha-cladding-pbr.js?v=alpha-wall-240-v1-20261122';
-import {addAlphaGlazedFacade,addAlphaVisibleInterior} from './forma-landscape-3d-alpha-windows.js?v=R273';
+import {addAlphaGlazedFacade,addAlphaVisibleInterior} from './forma-landscape-3d-alpha-windows.js?v=R274';
 import {addAlphaFrontWallVolume,addAlphaRearWallVolume,addAlphaRoofCassetteEnds} from './forma-landscape-3d-alpha-openings.js?v=alpha-wall-240-v1-20261122';
 import {normalizeNightInterior,interiorLightColor,interiorLightLevels} from './forma-landscape-3d-night-interior.js?v=R273';
 
@@ -90,11 +90,11 @@ function roofMesh(T,g,side,profile,holes,material,offset,part){
 }
 function addRoof(T,g,profile,{night=false,interior=null}={}){
  const {slope,depth,half,rise,eave}=profile;
- const roof=finish(T,'#1C282B',.41,.66);
+ const roof=finish(T,'#303639',.49,.56);
  roof.side=T.DoubleSide;
  const underside=finish(T,'#343B3D',.87,.09);
  underside.side=T.DoubleSide;
- const seam=finish(T,'#3E4B4C',.39,.64);
+ const seam=finish(T,'#373D40',.48,.58);
  const trim=finish(T,'#252F32',.46,.59);
  const gasket=finish(T,'#141B1D',.94,.02);
  const indoor=normalizeNightInterior(interior),levels=interiorLightLevels(indoor),
@@ -109,8 +109,8 @@ function addRoof(T,g,profile,{night=false,interior=null}={}){
   emissive:interiorLightColor(indoor.temperature),
   emissiveIntensity:lighted?levels.windowEmission*.55:0
  });
- const windowLength=clamp(slope*.23,1.35,1.85);
- const windowWidth=clamp(depth*.057,.38,.57);
+ const windowLength=Math.min(clamp(slope*.23,1.35,1.85),slope*.27);
+ const windowWidth=Math.min(clamp(depth*.057,.38,.57),depth*.10);
  const holeList=[];
  const roofPoint=(side,u,v,offset=0)=>[
   side*half*(1-u/slope),eave+rise*(u/slope)+offset,v-depth/2
@@ -127,7 +127,7 @@ function addRoof(T,g,profile,{night=false,interior=null}={}){
   roofMesh(T,g,side,profile,holes,roof,.04,'alpha-standing-seam-roof-with-openings');
   roofMesh(T,g,side,profile,holes,underside,-.18,'alpha-roof-underlay-with-openings');
   // Continuous seam ribs follow the full slope, and stop at rooflights.
-  for(let v=.26;v<depth-.20;v+=.58){
+  for(let v=.26;v<depth-.20;v+=.48){
    const blocked=holes.filter(h=>v>h.v-.03&&v<h.v+h.dv+.03)
     .map(h=>[h.u-.07,h.u+h.du+.07]).sort((a,b)=>a[0]-b[0]);
    let cursor=.05;
@@ -200,10 +200,14 @@ function addFacades(T,g,{w,d,eave,rise,half},night,interior=null){
  const front=d/2+.058,rear=-d/2-.061;
  // One seamless UV-mapped PBR facade per end, not hundreds of slat meshes.
  const cladding=alphaGraphitePBR(T,w);
- const doorW=Math.min(w*.67,Math.max(2.3,w-1.1));
  const doorBottom=.49;
- const doorTop=Math.min(glassBase-.11,2.61);
- const glassHalf=half*(1-(glassBase-eave)/rise)-.12;
+ const doorTop=Math.min(glassBase-.14,2.61);
+ // Use the actual wall contour, not just a width multiplier: at narrow
+ // footprints and steep roofs the rectangular opening must stay inside it.
+ const wallPeak=peak-.070,wallBase=.49;
+ const wallHalfAt=y=>half*(wallPeak-y)/(wallPeak-wallBase);
+ const doorW=Math.min(w*.67,Math.max(.45,2*(wallHalfAt(doorTop)-.14)));
+ const glassHalf=Math.max(.15,Math.min(wallHalfAt(glassBase)-.14,half*(1-(glassBase-eave)/rise)-.12));
  const top=peak-.34;
  // Professional fenestration is separate from the graphite PBR siding.
  // Ultra-light transparent insulated glass reveals a real recessed interior;
@@ -307,6 +311,13 @@ export function addAlphaReferenceHouse(T,g,b,{width=7.5,depth=9.5,night=false,in
  addAlphaVisibleInterior(T,group,{w,d,eave,rise,half,night,interior});
  addFacades(T,group,{w,d,eave,rise,half},night,interior);
  addRoof(T,group,profile,{night,interior});
+ // Close the ground-floor platform below the finished oak floor.
+ const baseMat=finish(T,'#2E3131',.84,.06);
+ box(T,group,w-.12,.20,d-.08,0,.39,0,baseMat,'alpha-insulated-floor-platform');
+ for(const x of [-w*.5+.20,0,w*.5-.20]){
+  const n=Math.max(2,Math.ceil(d/2.5));
+  for(let i=0;i<n;i++)box(T,group,.18,.27,.18,x,.135,-d*.5+.32+i*(d-.64)/(n-1),baseMat,'alpha-platform-support');
+ }
  addDeck(T,group,w,d);
  group.userData.alphaReference={
   basedOn:'user supplied A-frame screenshot 7.5 × 9.5m',

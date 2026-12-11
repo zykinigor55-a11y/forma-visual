@@ -40,12 +40,12 @@ function glassMaterial(T,{night=false,inner=false,interior=null}={}){
   clarity=cfg.visibility==='full'?1:cfg.visibility==='partial'?.55:0;
  // Source geometry, glazed area, two pane depths and 140mm installation
  // are untouched. Only authored translucency and indoor light change.
- const baseOpacity=inner?.20:night?.69:.76;
+ const baseOpacity=inner?.12:night?.59:.39;
  const opacity=visible?(inner?.10:Math.max(.15,.54-.22*clarity-levels.glassClarity)):
   night?(inner?.22:.81):baseOpacity;
  const temp=interiorLightColor(cfg.temperature);
  const m=new T.MeshPhysicalMaterial({
-  color:inner?'#344148':night?'#3B484C':'#29373D',
+  color:inner?'#A1A7A5':night?'#555C5E':'#8A9393',
   roughness:inner?.075:.055,metalness:0,
   transparent:true,opacity,depthWrite:false,side:T.DoubleSide,ior:1.52,
   clearcoat:.76,clearcoatRoughness:.055,envMapIntensity:inner?.40:1.38,
@@ -58,6 +58,51 @@ function glassMaterial(T,{night=false,inner=false,interior=null}={}){
  };
  return m;
 }
+// R274: aperture-local polygon clipping. Frame face width and depth are
+// independent, and every individual glass unit terminates inside its profile.
+function clipAlpha(poly,axis,limit,keepGreater){
+ const out=[];
+ if(!poly.length)return out;
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length];
+  const da=(a[axis]-limit)*(keepGreater?1:-1);
+  const db=(b[axis]-limit)*(keepGreater?1:-1);
+  if(da>=-1e-9)out.push(a);
+  if((da< -1e-9&&db>=-1e-9)||(da>=-1e-9&&db< -1e-9)){
+   const t=(limit-a[axis])/(b[axis]-a[axis]);
+   out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+  }
+ }
+ return out.filter((p,i)=>!i||Math.hypot(p[0]-out[i-1][0],p[1]-out[i-1][1])>1e-7);
+}
+function alphaCell(poly,x0,x1,y0,y1){
+ let p=poly;
+ for(const [a,v,k] of [[0,x0,true],[0,x1,false],[1,y0,true],[1,y1,false]]){
+  if(Number.isFinite(v))p=clipAlpha(p,a,v,k);
+ }
+ return p;
+}
+function alphaPolygonArea(p){
+ return Math.abs(p.reduce((a,v,i)=>{const q=p[(i+1)%p.length];return a+v[0]*q[1]-v[1]*q[0]},0))*.5;
+}
+function alphaShape(T,p,hole=null){
+ const s=new T.Shape();s.moveTo(...p[0]);for(const v of p.slice(1))s.lineTo(...v);s.closePath();
+ if(hole&&hole.length>=3){const h=new T.Path();const a=[...hole].reverse();h.moveTo(...a[0]);for(const v of a.slice(1))h.lineTo(...v);h.closePath();s.holes.push(h);}
+ return s;
+}
+function alphaPanel(T,g,p,z,depth,mat,part,hole=null){
+ if(p.length<3||alphaPolygonArea(p)<1e-6)return null;
+ const shape=alphaShape(T,p,hole);
+ const geo=depth>0?new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,steps:1,curveSegments:1}):new T.ShapeGeometry(shape,1);
+ const m=new T.Mesh(geo,mat);m.position.z=z;m.castShadow=!(/glass|pane|gasket/.test(part));m.receiveShadow=m.castShadow;
+ m.userData.architecturePart=part;g.add(m);return m;
+}
+function alphaInsetTriangle(G,base,top,m){
+ const H=top-base,diag=Math.hypot(G,H),yb=base+m,yt=top-m*diag/G;
+ const xb=G*(top-yb)/H-m*diag/H;
+ return xb>0&&yt>yb?[[-xb,yb],[xb,yb],[0,yt]]:[];
+}
+
 export function addAlphaGlazedFacade(T,g,{
  w,d,eave,rise,half,front,glassBase,top,glassHalf,doorTop,doorW,night=false,interior=null
 }){
@@ -77,43 +122,43 @@ export function addAlphaGlazedFacade(T,g,{
   innerGlass=glassMaterial(T,{night,inner:true,interior});
  const doorBottom=.49,doorHeight=doorTop-doorBottom,
   midY=(doorBottom+doorTop)*.5,leafW=doorW/4,doorHalf=doorW*.5;
- // The triangular IG glazing is installed 140mm behind the PBR cladding.
- // A 6-20-6 mm unit has two real thin glass shells 26mm apart.
- addTriangle(T,g,glassHalf,top,glassBase,zGlassInner,
-  innerGlass,'alpha-gable-glass-interior-leaf');
- addTriangle(T,g,glassHalf,top,glassBase,zGlassOuter,
-  outerGlass,'alpha-gable-glass-exterior-leaf');
+ // Independent insulated glass units, bounded by full-depth aluminium
+ // extrusions. All profiles stay inside the actual facade aperture.
+ const height=top-glassBase,face=Math.min(.069,glassHalf*.15,height*.10);
+ const mullion=face*.82,transom=face*.80,gasket=Math.min(.009,face*.16);
+ const outer=[[-glassHalf,glassBase],[glassHalf,glassBase],[0,top]];
+ const inner=alphaInsetTriangle(glassHalf,glassBase,top,face);
+ const paneBoundary=alphaInsetTriangle(glassHalf,glassBase,top,face+gasket);
+ const zBack=zFrameBack;
+ if(inner.length&&paneBoundary.length){
+  alphaPanel(T,g,outer,zBack,thickness,frame,'alpha-gable-mitred-perimeter',inner);
+  const sideX=Math.min(doorW*.25,glassHalf*.51);
+  const xs=[-Infinity,-sideX,0,sideX,Infinity];
+  const ys=[-Infinity,glassBase+height*.35,glassBase+height*.67,Infinity];
+  for(const x of xs.slice(1,-1)){
+   const p=alphaCell(inner,x-mullion/2,x+mullion/2,-Infinity,Infinity);
+   alphaPanel(T,g,p,zBack,thickness,frame,'alpha-gable-clipped-vertical-mullion');
+  }
+  for(const y of ys.slice(1,-1))for(let i=0;i<xs.length-1;i++){
+   const p=alphaCell(inner,xs[i]+mullion/2,xs[i+1]-mullion/2,y-transom/2,y+transom/2);
+   alphaPanel(T,g,p,zBack,thickness,frame,'alpha-gable-segmented-horizontal-transom');
+  }
+  let units=0;
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
+   const cell=alphaCell(inner,xs[i]+mullion/2,xs[i+1]-mullion/2,ys[j]+transom/2,ys[j+1]-transom/2);
+   const p=alphaCell(paneBoundary,xs[i]+mullion/2+gasket,xs[i+1]-mullion/2-gasket,ys[j]+transom/2+gasket,ys[j+1]-transom/2-gasket);
+   if(p.length<3||alphaPolygonArea(p)<.00025)continue;
+   alphaPanel(T,g,cell,zFrameFront-.014,.012,seal,'alpha-gable-unit-perimeter-gasket',p);
+   alphaPanel(T,g,p,zGlassInner,0,innerGlass,'alpha-gable-individual-glass-inner');
+   alphaPanel(T,g,p,zGlassOuter,0,outerGlass,'alpha-gable-individual-glass-outer');
+   units++;
+  }
+  g.userData.alphaGableUnits=units;
+ }
+ // Exposed structural rafters stay behind the inner wall.
  for(const side of [-1,1]){
-  addBeam(T,g,[side*glassHalf,glassBase,zFrameCenter],
-   [0,top,zFrameCenter],.075,frame,'alpha-triangle-exterior-frame');
-  addBeam(T,g,[side*(glassHalf-.02),glassBase+.028,zFrameFront-.011],
-   [0,top-.046,zFrameFront-.011],.012,seal,'alpha-triangle-glazing-gasket');
-  // All interior wood lies BEHIND the inner wall, never across glass.
-  addBeam(T,g,[side*glassHalf,glassBase,zInner-.08],
-   [0,top,zInner-.08],.106,wood,'alpha-interior-glazed-rafter');
+  addBeam(T,g,[side*glassHalf,glassBase,zInner-.08],[0,top,zInner-.08],.106,wood,'alpha-interior-glazed-rafter');
  }
- addBox(T,g,[glassHalf*2,.080,thickness],
-  [0,glassBase,zFrameCenter],frame,'alpha-triangle-base-profile');
- addBox(T,g,[glassHalf*2-.075,.011,.013],
-  [0,glassBase+.041,zFrameFront-.011],seal,'alpha-triangle-base-gasket');
- const height=top-glassBase;
- for(const fraction of [.35,.67]){
-  const y=glassBase+height*fraction,span=glassHalf*(1-fraction);
-  addBox(T,g,[span*2,.055,thickness],
-   [0,y,zFrameCenter],frame,'alpha-triangle-horizontal-transom');
-  addBox(T,g,[span*2-.065,.009,.012],
-   [0,y+.031,zFrameFront-.014],seal,'alpha-triangle-transom-gasket');
- }
- for(const x of [-glassHalf*.51,0,glassHalf*.51]){
-  const stop=top-height*Math.abs(x)/glassHalf;
-  addBox(T,g,[.056,stop-glassBase,thickness],
-   [x,(stop+glassBase)*.5,zFrameCenter],frame,'alpha-gable-full-height-mullion');
- }
- // Small warm timber apex, separate from the glazed triangular void.
- // The z offset is deliberately 5mm above facade to avoid Z-fighting.
- const apexW=half*(1-(top-eave)/rise)-.10;
- addTriangle(T,g,apexW,eave+rise-.10,top,zOuter+.005,
-  wood,'alpha-apex-sealed-timber-infill');
  // Sliding aperture's opening remains exactly the same; the actual window
  // frame lives INSIDE the 240mm-thick wall, not on the exterior.
  addBox(T,g,[doorW+.075,.081,thickness],
@@ -126,30 +171,25 @@ export function addAlphaGlazedFacade(T,g,{
   addBox(T,g,[.013,doorHeight-.10,.011],
    [x,midY,zFrameFront-.009],seal,'alpha-sliding-jamb-gasket');
  }
- // Four independent double glazing units at the same 140mm reveal depth.
+ // Four independently framed insulating units; the centre two have a
+ // separate recessed track. Frame faces meet at the meeting stiles.
  for(let i=0;i<4;i++){
-  const x=-doorHalf+(i+.5)*leafW;
-  const glassW=leafW-.099,glassH=doorHeight-.16;
-  const atY=midY;
-  addBox(T,g,[glassW,glassH,ALFA_OPENING_DETAIL.paneThickness],
-   [x,atY,zGlassOuter],outerGlass,'alpha-sliding-low-iron-exterior-pane');
-  addBox(T,g,[glassW,glassH,ALFA_OPENING_DETAIL.paneThickness],
-   [x,atY,zGlassInner],innerGlass,'alpha-sliding-low-iron-interior-pane');
+  const x=-doorHalf+(i+.5)*leafW,atY=midY;
+  const leafFace=Math.min(.045,leafW*.12);
+  const leafHeight=doorHeight-.14,leafWidth=leafW-.006;
+  const glassW=leafWidth-2*leafFace,glassH=leafHeight-2*leafFace;
+  const dz=(i===1||i===2)?-.020:0;
+  const zS=zFrameCenter+dz*.5,sd=.042;
   for(const side of [-1,1]){
-   addBox(T,g,[.008,glassH,.010],
-    [x+side*(glassW*.5-.015),atY,(zGlassOuter+zGlassInner)*.5],
-    spacer,'alpha-sliding-glass-spacer-vertical');
-   addBox(T,g,[glassW,.008,.010],
-    [x,atY+side*(glassH*.5-.015),(zGlassOuter+zGlassInner)*.5],
-    spacer,'alpha-sliding-glass-spacer-horizontal');
+   addBox(T,g,[leafFace,leafHeight,sd],[x+side*(leafWidth-leafFace)/2,atY,zS],sash,'alpha-sliding-leaf-stile');
+   addBox(T,g,[glassW,leafFace,sd],[x,atY+side*(leafHeight-leafFace)/2,zS],sash,'alpha-sliding-leaf-rail');
   }
- }
- for(let i=1;i<4;i++){
-  const x=-doorHalf+i*leafW;
-  addBox(T,g,[.056,doorHeight-.05,thickness],
-   [x,midY,zFrameCenter],sash,'alpha-sliding-slim-sash');
-  addBox(T,g,[.012,doorHeight-.13,.015],
-   [x,midY,zFrameFront-.011],seal,'alpha-sliding-mullion-rubber-gasket');
+  addBox(T,g,[glassW,glassH,ALFA_OPENING_DETAIL.paneThickness],[x,atY,zGlassOuter+dz],outerGlass,'alpha-sliding-low-iron-exterior-pane');
+  addBox(T,g,[glassW,glassH,ALFA_OPENING_DETAIL.paneThickness],[x,atY,zGlassInner+dz],innerGlass,'alpha-sliding-low-iron-interior-pane');
+  for(const side of [-1,1]){
+   addBox(T,g,[.008,glassH,.010],[x+side*(glassW*.5-.006),atY,(zGlassOuter+zGlassInner)*.5+dz],spacer,'alpha-sliding-glass-spacer-vertical');
+   addBox(T,g,[glassW,.008,.010],[x,atY+side*(glassH*.5-.006),(zGlassOuter+zGlassInner)*.5+dz],spacer,'alpha-sliding-glass-spacer-horizontal');
+  }
  }
  // Both rail grooves belong to the thermally drained sill, not the deck.
  for(const zz of [zFrameFront-.020,zFrameFront-.058]){
@@ -164,7 +204,8 @@ export function addAlphaGlazedFacade(T,g,{
    [x,1.42,zFrameFront-.019],seal,'alpha-sliding-handle-mount');
  }
  g.userData.alphaFenestration={
-  gable:'recessed 6-20-6 IG assembly and 240mm jamb wall',
+  gable:'individually clipped insulating units, mitred perimeter and full-depth profiles',
+  gableUnits:g.userData.alphaGableUnits||0,
   entry:'four recessed low-iron insulated sliding leaves',
   doubleGlazed:true,glazingTransparent:true,visualSpecificationOnly:true,
   outerFacadeZ:zOuter,innerWallZ:zInner,windowFrontZ:zFrameFront,
