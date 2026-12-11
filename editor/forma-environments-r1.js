@@ -1,9 +1,12 @@
 export function buildWildRiver(houseInput,options={},grid=192){
  const h=JSON.parse(JSON.stringify(houseInput)),rad=(h.rotation||0)*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad);
  const bx=Math.abs(cs)*h.width/2+Math.abs(sn)*h.height/2,by=Math.abs(sn)*h.width/2+Math.abs(cs)*h.height/2;
- const W=Math.max(100,Math.ceil(bx*2+72)),H=Math.max(110,Math.ceil(by*2+78));
- h.x=W*.50;h.y=Math.min(H*.48,H*.65-by-13.5);
- const riverPoints=[[-.05,.68],[.12,.70],[.25,.67],[.40,.64],[.55,.65],[.70,.69],[.85,.67],[1.05,.63]].map(([x,y])=>({x:x*W,y:y*H}));
+ const wide=Number(options.riverWidth)===50,waterWidth=wide?50:8,half=waterWidth/2,shift=half-4;
+ const W=Math.max(100,Math.ceil(bx*2+72)),baseH=Math.max(110,Math.ceil(by*2+78)),H=baseH+(wide?48:0);
+ h.x=W*.50;h.y=Math.min(baseH*.48,baseH*.65-by-13.5);
+ const riverPoints=[[-.05,.68],[.12,.70],[.25,.67],[.40,.64],[.55,.65],[.70,.69],[.85,.67],[1.05,.63]].map(([x,y])=>({x:x*W,y:y*baseH+shift}));
+ const riverY=x=>{let i=1;while(i<riverPoints.length-1&&riverPoints[i].x<x)i++;const a=riverPoints[i-1],b=riverPoints[i];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);};
+ const photoX=W*.48,photoY=wide?riverY(photoX)+half-2:baseH*.755;
  const distSeg=(x,y,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)};
  const distRiver=(x,y)=>Math.min(...riverPoints.slice(1).map((b,i)=>distSeg(x,y,riverPoints[i],b)));
  const local=(x,y)=>({u:(x-h.x)*cs+(y-h.y)*sn,v:-(x-h.x)*sn+(y-h.y)*cs});
@@ -17,7 +20,7 @@ export function buildWildRiver(houseInput,options={},grid=192){
  const routes=[],warnings=[];
  function route(id,a,b,width){
   const step=1.5,nx=Math.floor(W/step)+1,ny=Math.floor(H/step)+1;
-  const valid=(x,y)=>x>=width/2&&y>=width/2&&x<=W-width/2&&y<=H-width/2&&houseDist(x,y)>width/2+.18&&distRiver(x,y)>6.6+width/2;
+  const valid=(x,y)=>x>=width/2&&y>=width/2&&x<=W-width/2&&y<=H-width/2&&houseDist(x,y)>width/2+.18&&distRiver(x,y)>half+2.6+width/2;
   const segment=(a,b)=>{const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/.35));for(let i=0;i<=n;i++){const t=i/n;if(!valid(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;}return true};
   if(!valid(a.x,a.y)||!valid(b.x,b.y)){warnings.push(id+': точка недоступна');return false;}
   let points=[a,b];
@@ -39,9 +42,9 @@ export function buildWildRiver(houseInput,options={},grid=192){
  route('drive',gate,park,3.4);route('garage',park,garageEnd,3.4);
  const entryEnd=sidePoint(entry,1.05,along(entry,options.entryAlong)),terraceEnd=sidePoint(terrace,1.05,along(terrace,options.terraceAlong));
  route('entry',wicket,entryEnd,1.45);route('terrace',entryEnd,terraceEnd,1.45);
- const deckCandidates=[];for(let i=0;i<18;i++)for(const sign of [1,-1]){const x=h.x+sign*(4+i*2.7),y=H*.65-11.8;deckCandidates.push({x,y});}const pad=deckCandidates.find(p=>p.x>5&&p.x<W-5&&[[-2.6,-2],[2.6,-2],[2.6,2],[-2.6,2]].every(([dx,dy])=>houseDist(p.x+dx,p.y+dy)>2.0&&distRiver(p.x+dx,p.y+dy)>7.1));if(pad){route('waterfront',terraceEnd,{x:pad.x,y:pad.y-1.6},1.45);routes.push({id:'wr-route-waterfront-pad',catalogId:'gravel-natural',type:'fills',points:[[-2.6,-2],[2.6,-2],[2.6,2],[-2.6,2]].map(([x,y])=>({x:pad.x+x,y:pad.y+y}))});}
+ const deckCandidates=[];for(let i=0;i<18;i++)for(const sign of [1,-1]){const x=h.x+sign*(4+i*2.7),y=baseH*.65-11.8;deckCandidates.push({x,y});}const pad=deckCandidates.find(p=>p.x>5&&p.x<W-5&&[[-2.6,-2],[2.6,-2],[2.6,2],[-2.6,2]].every(([dx,dy])=>houseDist(p.x+dx,p.y+dy)>2.0&&distRiver(p.x+dx,p.y+dy)>half+3.1));if(pad){route('waterfront',terraceEnd,{x:pad.x,y:pad.y-1.6},1.45);routes.push({id:'wr-route-waterfront-pad',catalogId:'gravel-natural',type:'fills',points:[[-2.6,-2],[2.6,-2],[2.6,2],[-2.6,2]].map(([x,y])=>({x:pad.x+x,y:pad.y+y}))});}
  const parkingPts=[[-2.8,-3],[2.8,-3],[2.8,3],[-2.8,3]].map(([x,y])=>({x:park.x+x,y:park.y+y}));
- const parkingOk=parkingPts.every(p=>houseDist(p.x,p.y)>.2&&distRiver(p.x,p.y)>7&&p.x>0&&p.x<W&&p.y>0&&p.y<H);
+ const parkingOk=parkingPts.every(p=>houseDist(p.x,p.y)>.2&&distRiver(p.x,p.y)>half+3&&p.x>0&&p.x<W&&p.y>0&&p.y<H);
  if(parkingOk)routes.push({id:'wr-parking',catalogId:'gravel-natural',type:'fills',points:parkingPts});else warnings.push('Парковка: недостаточно места');
  const pathDist=(x,y)=>Math.min(Infinity,...routes.filter(o=>o.type==='pavers').flatMap(o=>o.points.slice(1).map((b,i)=>distSeg(x,y,o.points[i],b)-o.width/2)),parkingOk?Math.hypot(Math.max(0,Math.abs(x-park.x)-2.8),Math.max(0,Math.abs(y-park.y)-3)):Infinity,pad?Math.hypot(Math.max(0,Math.abs(x-pad.x)-2.6),Math.max(0,Math.abs(y-pad.y)-2)):Infinity);
  const grade=(x,y)=>{const hill=(cx,cy,a,d)=>a*Math.exp(-((x-cx)**2+(y-cy)**2)/d);const natural=hill(8,10,5,700)+hill(W-7,H-7,7,800)+hill(W-8,8,4,500)+hill(8,H-10,5,600)+.35*Math.sin(x*.15)*Math.cos(y*.14);const edge=Math.min(Math.max(0,houseDist(x,y)-2.5),Math.max(0,pathDist(x,y)));const t=Math.min(1,edge/7);return .8+(natural-.8)*t*t*(3-2*t)};
@@ -51,14 +54,15 @@ export function buildWildRiver(houseInput,options={},grid=192){
  const treeSpecies=[['pine',10,21,.36],['spruce',6,18,.40],['spruce',3,8,.50],['birch',9,17,.44],['rowan',4,8,.65],['oak',10,17,.59],['maple',7,13,.55]],shrubSpecies=[['wild-shrub',.55,1.65,1.6],['juniper',.25,.7,2.4],['fern',.35,.8,1.4],['fern-02',.35,.85,1.3],['fern-03',.35,.8,1.4],['periwinkle',.18,.4,3]];
  for(const [kind,n,species] of [['tree',treeCount,treeSpecies],['shrub',count-treeCount,shrubSpecies]]){
   let made=0;const cells=new Set();for(let attempt=0;attempt<n*100&&made<n;attempt++){const x=range(1,W-1),y=range(1,H-1),s=species[Math.floor(random()*species.length)],height=range(s[1],s[2]),diameter=height*s[3]*range(.82,1.18),r=diameter*.5,cell=Math.floor(x/(kind==='tree'?2.4:.65))+':'+Math.floor(y/(kind==='tree'?2.4:.65));
-   if(cells.has(cell)||(kind==='tree'&&distSeg(x,y,{x:W*.48,y:H*.755},{x:h.x,y:h.y})<r+2.1)||(kind==='tree'&&pad&&distSeg(x,y,pad,{x:pad.x,y:H*.65})<r+.7)||houseDist(x,y)<r+2.6||distRiver(x,y)<5.5+r||pathDist(x,y)<r+.45)continue;cells.add(cell);
+   if(cells.has(cell)||(kind==='tree'&&distSeg(x,y,{x:photoX,y:photoY},{x:h.x,y:h.y})<r+2.1)||(kind==='tree'&&pad&&distSeg(x,y,pad,{x:pad.x,y:riverY(pad.x)})<r+.7)||houseDist(x,y)<r+2.6||distRiver(x,y)<half+1.5+r||pathDist(x,y)<r+.45)continue;cells.add(cell);
    objects.push({id:'wr-'+kind+'-'+made,catalogId:s[0],type:kind==='tree'?'trees':'shrubs',x,y,height,diameter,rotation:range(0,360),variant:1+Math.floor(random()*3)});made++;
   }if(made!==n)warnings.push(kind+': размещено '+made+' из '+n);
  }
- for(let i=0,made=0;i<500&&made<65;i++){const x=range(2,W-2),y=range(H*.55,H*.81),d=distRiver(x,y),height=range(.25,1.1),diameter=height*range(1.4,2.4);if(d<4.2||d>10||houseDist(x,y)<diameter+2||pathDist(x,y)<diameter/2+.5)continue;objects.push({id:'wr-rock-'+made++,catalogId:'granite-boulder',type:'boulders',x,y,height,diameter,rotation:range(0,360),variant:1+Math.floor(random()*4)});}
- const river={id:'wr-water',type:'river',x:0,y:0,rotation:0,points:riverPoints,river:{width:8,depth:1.6,left:1.7,right:1.6,level:-1.1,influence:9,variation:26,flow:78,bank:'sand-gravel',shoreWidth:2.2,stoneDensity:65,stoneSize:.42,shoreGrass:48,grassHeight:.48,lilies:0,lilyFlowers:0,reeds:12,cattails:0,sedge:42,irises:0,driftwood:32,shallows:1.1,clarity:84,ripple:72,riverFoam:55}};
+ for(let i=0,made=0;i<500&&made<65;i++){const x=range(2,W-2),y=range(wide?baseH*.55:H*.55,wide?Math.min(H-2,baseH*.81+shift+half):H*.81),d=distRiver(x,y),height=range(.25,1.1),diameter=height*range(1.4,2.4);if(d<half+.2||d>half+6||houseDist(x,y)<diameter+2||pathDist(x,y)<diameter/2+.5)continue;objects.push({id:'wr-rock-'+made++,catalogId:'granite-boulder',type:'boulders',x,y,height,diameter,rotation:range(0,360),variant:1+Math.floor(random()*4)});}
+ const river={id:'wr-water',type:'river',x:0,y:0,rotation:0,points:riverPoints,river:{width:waterWidth,depth:1.6,left:1.7,right:1.6,level:-1.1,influence:9,variation:wide?0:26,flow:78,bank:'sand-gravel',shoreWidth:2.2,stoneDensity:65,stoneSize:.42,shoreGrass:48,grassHeight:.48,lilies:0,lilyFlowers:0,reeds:12,cattails:0,sedge:42,irises:0,driftwood:32,shallows:1.1,clarity:84,ripple:72,riverFoam:55}};
  const cam=(id,name,x,y,z,tx,ty,tz,lens)=>({id:'wr-cam-'+id,name,position:[x-W/2,z,y-H/2],target:[tx-W/2,tz,ty-H/2],lens,aspect:'16:9',zoom:1,fov:360/Math.PI*Math.atan(18/((16/9)*lens))});
- const cameras=[cam('01','Wild River · через реку',W*.48,H*.755,grade(W*.48,H*.755)+1.9,h.x,h.y,3.5,30),cam('02','Wild River · терраса',h.x+bx+7,h.y+by+4,3,h.x,h.y,3,28),cam('03','Wild River · вход',h.x-5,h.y-by-10,2.6,h.x,h.y,2.8,30),cam('04','Wild River · панорама',W*.78,H*.83,24,h.x,h.y,2,26),cam('05','Wild River · камни и вода',W*.27,H*.76,1.8,W*.40,H*.65,-.2,35),cam('06','Wild River · лесная глубина',W*.24,H*.27,grade(W*.24,H*.27)+1.7,h.x,h.y,2.5,35)];
+ const cameras=[cam('01',wide?'WILD RIVER 50 · с воды, 70 мм':'Wild River · через реку',photoX,photoY,wide?.5:grade(photoX,photoY)+1.9,h.x,h.y,3.5,wide?70:30),cam('02','Wild River · терраса',h.x+bx+7,h.y+by+4,3,h.x,h.y,3,28),cam('03','Wild River · вход',h.x-5,h.y-by-10,2.6,h.x,h.y,2.8,30),cam('04','Wild River · панорама',W*.78,H*.83,24,h.x,h.y,2,26),cam('05','Wild River · камни и вода',W*.27,H*.76,1.8,W*.40,H*.65,-.2,35),cam('06','Wild River · лесная глубина',W*.24,H*.27,grade(W*.24,H*.27)+1.7,h.x,h.y,2.5,35)];
+ if(wide){cameras.push(cam('08','WILD RIVER 50 · с воды, 50 мм',W*.58,riverY(W*.58)+half-3,.6,h.x,h.y,3,50));cameras.push(cam('09','WILD RIVER 50 · с воды, 35 мм',W*.40,riverY(W*.40)+half-3,.5,h.x,h.y,2.8,35));}
  const furniture=pad?[['life-chair',-.88,-.15,0,-22,.59],['life-chair',.88,-.15,0,22,.59],['life-side-table',0,.12,0,0,.56],['life-coffee',-.12,.1,.49,0,.17],['life-book',.12,.15,.49,14,.34],['life-lantern',2.0,.8,0,0,.22]].map(([type,x,y,elevation,rotation,width],i)=>({id:'wr-life-'+i,type,x:pad.x+x,y:pad.y+y,elevation,rotation,width})):[];if(pad)cameras.push(cam('07','Wild River · кофе у воды',pad.x-3,pad.y-3,grade(pad.x-3,pad.y-3)+1.7,pad.x,pad.y+1,.8,32));return {house:h,site:{width:W,height:H,orientation:0,boundary:null},objects,extra:[river,...furniture],terrain,cameras,warnings,options:{...options,count,entry,garage,terrace},solar:{azimuth:285,elevation:34,strength:1.15,softness:2.6},ambient:{globalFill:33,clouds:27,cloudDensity:28,haze:18},lawn:{profile:'forest',height:54,density:78,pressed:15,flowers:0}};
 }
 
