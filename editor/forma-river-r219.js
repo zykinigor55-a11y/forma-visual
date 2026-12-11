@@ -35,8 +35,8 @@ export function riverTerrain(base,x,y,rivers,buildings){
  let result=base,bestWeight=0;
  for(const p of rivers){const n=p.nearest(x,y);if(!n)continue;const r=p.r,dist=n.distance,half=n.half,bank=(n.left?r.left:r.right)*(r.mode==='high'?1.35:1);
  const shoulder=Math.max(.35,Math.min(r.influence*.65,bank*(1.9-r.slope/65)+.4)),outer=r.mode==='local'?Math.min(r.influence,shoulder+1.5):r.influence;
- let target,weight;if(dist<=half){const q=dist/Math.max(.25,half);const edge=half-dist,shelf=Math.min(half*.65,r.shallows);target=r.level-(edge<shelf?.035+(Math.min(.3,r.depth*.45)-.035)*smooth(edge/Math.max(.01,shelf)):Math.min(.3,r.depth*.45)+(r.depth-Math.min(.3,r.depth*.45))*smooth((edge-shelf)/Math.max(.01,half-shelf)));weight=1;}else{const d=dist-half;if(d>=outer)continue;target=r.level+bank*smooth(d/shoulder)+Math.sin(x*1.8+y*.63)*Math.sin(y*1.4-x*.39)*Math.sin(Math.PI*Math.min(1,d/outer))*r.erosion/100*.22;weight=1-smooth(d/outer);}
- if(weight>bestWeight){result=base+(target-base)*weight*protection;bestWeight=weight;}
+ let target,weight;if(dist<=half){const q=dist/Math.max(.25,half);const edge=half-dist,shelf=Math.min(half*.65,r.shallows);target=r.level-(edge<shelf?.035+(Math.min(.3,r.depth*.45)-.035)*smooth(edge/Math.max(.01,shelf)):Math.min(.3,r.depth*.45)+(r.depth-Math.min(.3,r.depth*.45))*smooth((edge-shelf)/Math.max(.01,half-shelf)));weight=1;}else{const d=dist-half;if(d>=outer)continue;target=r.level-.035+(bank+.035)*smooth(d/shoulder)+Math.sin(x*1.8+y*.63)*Math.sin(y*1.4-x*.39)*Math.sin(Math.PI*Math.min(1,d/outer))*r.erosion/100*.22;weight=1-smooth(d/outer);}
+ if(weight>bestWeight){const bedProtection=dist<=half&&protection>=.01?1:protection;result=base+(target-base)*weight*bedProtection;bestWeight=weight;}
  }return result;
 }
 export function riverRows(p,step=.5){
