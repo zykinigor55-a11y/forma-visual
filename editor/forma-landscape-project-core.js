@@ -177,7 +177,7 @@ export function normalizeProject(raw){
   effects:normalizeWeatherEffects(obj.atmosphere?.effects||obj.atmosphere?.weatherEffects),
   interior:normalizeNightInterior(obj.atmosphere?.interior)
  }};
- for(const item of (Array.isArray(obj.objects)?obj.objects:[]).slice(0,maxObjects)){
+ for(const item of (Array.isArray(obj.objects)?obj.objects:[]).slice(0,Array.isArray(obj.objects)&&obj.objects.some(o=>/^wr-(tree|shrub)-\d+$/.test(o?.id||''))?2500:maxObjects)){
   const legacyNinebark=item.catalogId==='ninebark';
   const entry=byId(legacyNinebark?'pennisetum':item.catalogId);if(!entry)continue;
   const id=/^[a-z0-9-]{1,48}$/i.test(item.id||'')?item.id:'o-'+Math.random().toString(36).slice(2,10);

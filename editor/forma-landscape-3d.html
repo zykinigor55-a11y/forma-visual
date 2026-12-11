@@ -1378,7 +1378,8 @@ import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=P56';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=wild-river-r1';
+import {ENVIRONMENTS,buildWildRiver,wildPlant,selectWildDetail,makeWildBatch} from './forma-environments-r1.js?v=1';
 import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior,createPart as createExtPartR392,createExteriorSample} from './forma-exterior-r375.js?v=R397';
 import {recognizeHouse,recognizedCategory,recognizeArchitecture,makeEdgeAnchor,resolveEdgeAnchor,makeRoofPointAnchor,resolveRoofPointAnchor} from './forma-house-recognition-r393.js?v=R396';
 import {recognizeOpenings,findOpening,openingOverlap} from './forma-openings-r395.js?v=R396';
@@ -1426,7 +1427,7 @@ import {viewportCapabilities,viewportPolicy,createViewportGovernor,createGpuFram
 import {installTreeLightingR230,updateTreeLightingR230} from './forma-tree-lighting-r230.js?v=237';
 import {shadowBoundsR227,fitSakuraShadowR227,sakuraLightProfileR227} from './forma-sakura-lighting-r227.js?v=232';
 import {solarPreset as baseSolarPreset,solarVector,normalizeSolarSettings} from './forma-landscape-3d-sun.js?v=R215';
-import {installMedia} from './forma-landscape-media-v1.js?v=19-magi-orbit';
+import {installMedia} from './forma-landscape-media-v1.js?v=19-magi-orbit-wild-river';
 import {seedMagiOrbitCameras,isMagiOrbitCamera} from './forma-iowa-magi-orbit-cameras.js?v=1';
 import {installLibrary,seed,cameras,validId,iowaModelAvailable,iowaRestoreUrl} from './forma-project-library-r3613.js?v=projects-r5-20261207';
 import {readProjectTerrain,queueProjectTerrain,flushProjectTerrain,migrateProjectTerrains} from './forma-project-library-r3613.js?v=projects-r5-20261207';
@@ -1799,7 +1800,81 @@ function activateMobilePanel(name){
  syncMobilePlacementHint();
  requestAnimationFrame(resize);
 }
+
+/* Shared environment library. All source building geometry is retained. */
+const wrSignature=h=>JSON.stringify([h.width,h.height,h.rotation,h.entry,h.modelKey,h.archStyle]);
+const wrMetaKey=k=>k+':environment-r1';
+let wrMeta=null,wrBatch=null,wrLodMode='auto',wrSamples=[],wrTestUntil=0,wrTestStart=0,wrTestFrames=0,wrLastHud=0,wrLastResult='';
+function wrRead(){try{return JSON.parse(localStorage.getItem(wrMetaKey(KEY))||'null')}catch{return null}}
+function wrWrite(meta,k=KEY){localStorage.setItem(wrMetaKey(k),JSON.stringify(meta));if(k===KEY)wrMeta=meta;}
+function wrDefaultHouse(){return {...freshProject().house,width:8,height:10,rotation:0,archStyle:'alpha',roof:'gable',roofRise:6.3,roofColor:'#343a39',modelKey:null,entry:'south'};}
+function wrCameras(r,p){return r.cameras.map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(p.atmosphere)),solar:{...r.solar},ambient:{...r.ambient},lightPreset:'manual'}));}
+async function wrSeedProject(id,house,options){
+ const k='forma-landscape-masterplan-v1-'+id;if(localStorage.getItem(k))return;
+ const r=buildWildRiver(house,options,GRID);if(r.warnings.length)throw Error(r.warnings.join('; '));
+ const project=freshProject();Object.assign(project,{title:'WILD RIVER · '+r.options.count+' растений',house:r.house,site:r.site,objects:r.objects,lawn:r.lawn,buildings:[],atmosphere:{...project.atmosphere,time:'day',season:'summer',weather:'sunny'}});
+ const normalized=normalizeProject(project),cams=wrCameras(r,project);if(normalized.objects.filter(wildPlant).length!==r.options.count)throw Error('Лимит объектов не обновился. Обновите редактор.');
+ const t='forma-landscape-3d-terrain-v1-'+id;await queueProjectTerrain(t,r.terrain);await flushProjectTerrain(t);
+ localStorage.setItem('forma-landscape-3d-extra-v1-'+id,JSON.stringify(r.extra.map(o=>({...o,river:normalizeRiver(o.river)}))));
+ const s='forma-landscape-3d-sun-v1-'+id;localStorage.setItem(s,JSON.stringify({time:project.atmosphere.time,settings:r.solar}));localStorage.setItem(s+'-sakura-light-r257','1');
+ localStorage.setItem('forma-landscape-3d-atmosphere-v1-'+id,JSON.stringify(r.ambient));localStorage.setItem(k+':media-v1',JSON.stringify(cams));localStorage.setItem(k+':saved-view-r36',JSON.stringify(cams[0]));
+ wrWrite({id:'wild-river',options:r.options,signature:wrSignature(normalized.house),house:normalized.house,lod:'auto'},k);localStorage.setItem(k,JSON.stringify(normalized));
+}
+function wrRecognize(h){
+ const opt={entry:h.entry||'south',garage:'north',terrace:'south',gate:'north',wicket:'north',gateFraction:.28,wicketFraction:.37};
+ const host=pickables.find(g=>g.userData.key==='house:main');if(!host||!h.modelKey)return opt;
+ try{const doors=importedOpeningOptions(THREE,host).filter(o=>o.kind==='door'||o.kind==='garage');const get=o=>{const n=o.normal,c=o.center,side=Math.abs(n.x)>Math.abs(n.z)?(n.x>0?'east':'west'):(n.z>0?'south':'north');return {side,along:Math.abs(n.x)>Math.abs(n.z)?c.z:c.x}};
+ const g=doors.find(o=>o.kind==='garage'||o.width>2.5),d=doors.find(o=>o!==g&&o.width<=2.5);if(g){const a=get(g);opt.garage=a.side;opt.garageAlong=a.along;}if(d){const a=get(d);opt.entry=a.side;opt.entryAlong=a.along;}const t=doors.find(o=>o!==g&&o!==d);if(t){const a=get(t);opt.terrace=a.side;opt.terraceAlong=a.along;}
+ }catch(e){console.warn('Wild River entrance recognition',e)}return opt;
+}
+function wrAdapt(options=null){
+ if(!wrMeta||wrMeta.id!=='wild-river')return false;
+ const r=buildWildRiver(doc.house,options||wrMeta.options,GRID);if(r.warnings.length)throw Error(r.warnings.join('; '));
+ const custom=doc.objects.filter(o=>!/^wr-(tree|shrub|rock|route|parking)/.test(o.id||''));const customExtra=extra.filter(o=>o.id!=='wr-water');
+ if(doc.buildings.length||custom.length||customExtra.length)throw Error('Есть дополнительные пользовательские объекты. Создайте копию окружения для полной адаптации, чтобы их не переместить.');
+ const prior=JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]'),fresh=wrCameras(r,doc);
+ const camerasNext=prior.map(c=>{const n=fresh.find(v=>v.id===c.id);return n?{...c,position:n.position,target:n.target,thumb:undefined}:c;});
+ for(const c of fresh)if(!camerasNext.some(x=>x.id===c.id))camerasNext.push(c);
+ doc.site=r.site;doc.house=r.house;doc.objects=r.objects;extra=r.extra.map(o=>({...o,river:normalizeRiver(o.river)}));heightmap=r.terrain;
+ $('#plotW').value=doc.site.width;$('#plotH').value=doc.site.height;state.selected=null;wrWrite({...wrMeta,options:r.options,signature:wrSignature(doc.house),house:doc.house});
+ localStorage.setItem(KEY+':media-v1',JSON.stringify(camerasNext));document.dispatchEvent(new CustomEvent('forma:environment-cameras',{detail:{key:KEY}}));renderGate.invalidate();return true;
+}
+function wrBeforeSave(){
+ if(!wrMeta||wrMeta.id!=='wild-river'||wrMeta.signature===wrSignature(doc.house))return true;
+ try{wrAdapt();status('Wild River · участок и маршруты адаптированы к новому дому. Проверьте входы.');return true;}
+ catch(error){console.warn('Wild River adaptation',error);if(wrMeta.house)doc.house=JSON.parse(JSON.stringify(wrMeta.house));status('Wild River: замена отменена — '+error.message);return false;}
+}
+function wrSetup(){
+ const panel=$('#panoramaR193panel');if(!panel||$('#wrLibraryR1'))return;
+ const card=document.createElement('section');card.id='wrLibraryR1';card.style.cssText='padding:10px;border:1px solid #6b796b;border-radius:12px;margin:6px 0 14px;background:#25302b;color:#f1ece3;display:grid;gap:8px';
+ const item=ENVIRONMENTS[0];card.innerHTML='<small style="letter-spacing:.13em">БИБЛИОТЕКА ОКРУЖЕНИЙ</small><img alt="Концепция Wild River" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px" src="'+item.preview+'"><strong style="font-size:20px">WILD RIVER</strong><small>Горная река · смешанный лес · независимый дом</small><label>Нагрузка <select data-count style="width:100%"><option value="500">500 растений</option><option value="1000">1 000 растений</option><option value="2000" selected>2 000 растений · стресс-тест</option></select></label><details><summary>Входы, подъезд, терраса и ворота</summary><small>Стороны относительно дома; ворота и калитка относительно участка. Смещение вдоль фасада в метрах.</small><div data-anchors style="display:grid;gap:5px;margin:8px 0"></div><button data-detect type="button">Распознать входы GLB</button></details><button data-new type="button">Создать с текущим домом</button><button data-demo type="button">Демо · Альфа</button><button data-adapt type="button">Адаптировать текущий Wild River</button><button data-lod type="button">LOD · авто</button><button data-test type="button">FPS · тест 10 секунд</button><button data-shot type="button">Скачать скрин WebGL</button><small data-info>Окружение хранится как отдельный проект. Дорожки редактируются штатными инструментами. Дальний лес — пакетная геометрия LOD. При замене дома перепроверьте входы.</small>';
+ const el=s=>card.querySelector(s),info=s=>el('[data-info]').textContent=s;
+ const sides=[['north','Север'],['south','Юг'],['west','Запад'],['east','Восток']];
+ const opts=wrMeta?.options||wrRecognize(doc.house);
+ for(const [key,label] of [['entry','Вход'],['garage','Гараж / подъезд'],['terrace','Терраса'],['gate','Ворота'],['wicket','Калитка']]){
+  const row=document.createElement('label');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:5px';row.textContent=label;const sel=document.createElement('select');sel.dataset.side=key;
+  for(const [v,t] of sides){const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)}sel.value=opts[key]||'north';row.append(sel);const offset=document.createElement('input');offset.type='number';offset.step=key==='gate'||key==='wicket'?'.05':'.25';offset.dataset.offset=key;offset.min=key==='gate'||key==='wicket'?'.06':'-30';offset.max=key==='gate'||key==='wicket'?'.94':'30';offset.value=String(key==='gate'?opts.gateFraction??.28:key==='wicket'?opts.wicketFraction??.37:opts[key+'Along']||0);offset.title=key==='gate'||key==='wicket'?'Положение на стороне, доля от 0 до 1':'Смещение вдоль фасада, м';row.append(offset);el('[data-anchors]').append(row);
+ }
+ const read=()=>{const v={count:Number(el('[data-count]').value)};for(const k of ['entry','garage','terrace','gate','wicket']){v[k]=el('[data-side="'+k+'"]').value;v[k==='gate'||k==='wicket'?k+'Fraction':k+'Along']=Number(el('[data-offset="'+k+'"]').value);}return v;};
+ el('[data-detect]').onclick=()=>{const detected=wrRecognize(doc.house);for(const k of ['entry','garage','terrace']){el('[data-side="'+k+'"]').value=detected[k];el('[data-offset="'+k+'"]').value=detected[k+'Along']||0;}info('Предложенные входы: проверьте стороны и смещения, затем примените адаптацию.');};
+ if(wrMeta)el('[data-count]').value=String(wrMeta.options.count);
+ const launch=async(house,options,id)=>{try{if(aiRenderActive||motionR156.active)throw Error('Завершите рендер или запись.');el('[data-new]').disabled=el('[data-demo]').disabled=true;info('Создаём отдельный проект…');if(!await saveProjectR3613())throw Error('Текущий проект не сохранён.');await wrSeedProject(id,house,options);const u=new URL('forma-landscape-3d.html',location.href);u.search=new URLSearchParams({direct:'1',pid:id,v:'wild-river-r1'});location.assign(u.href);}catch(e){info(e.message);el('[data-new]').disabled=el('[data-demo]').disabled=false;}};
+ el('[data-new]').onclick=()=>launch(doc.house,read(),'wild-river-'+Date.now().toString(36));
+ el('[data-demo]').onclick=()=>launch(wrDefaultHouse(),{...read(),entry:'south',garage:'north',terrace:'south',entryAlong:0,garageAlong:0,terraceAlong:0},'wild-river-demo-'+el('[data-count]').value+'-'+Date.now().toString(36));
+ el('[data-adapt]').hidden=!wrMeta;el('[data-adapt]').onclick=()=>{if(aiRenderActive||motionR156.active)return info('Завершите рендер.');if(!confirm('Пересчитать рельеф, растения и маршруты Wild River? Ручные правки шаблонных дорожек будут заменены. Дом, свет и пользовательские камеры сохранятся.'))return;try{push();wrAdapt(read());save();rebuild();renderHouseLibrary();renderProps();info('Окружение адаптировано.');}catch(e){info(e.message)}};
+ const syncLod=()=>el('[data-lod]').textContent=wrLodMode==='auto'?'LOD · авто':'LOD · фикс. LOD1';syncLod();
+ el('[data-lod]').hidden=!wrMeta;el('[data-lod]').onclick=()=>{wrLodMode=wrLodMode==='auto'?'detail':'auto';wrWrite({...wrMeta,lod:wrLodMode});wrBatch?.update(camera,true,wrLodMode);renderGate.invalidate();syncLod();};
+ el('[data-test]').hidden=!wrMeta;el('[data-test]').onclick=()=>{wrTestStart=performance.now();wrTestUntil=wrTestStart+10000;wrTestFrames=0;wrLastResult='';wrSamples=[];renderGate.invalidate();setSceneClimateOpen(false);};
+ el('[data-shot]').hidden=!wrMeta;el('[data-shot]').onclick=()=>{try{setSceneClimateOpen(false);const result=captureFramedR277(false,{aspect:'16:9',fitHouse:false});if(!result?.image?.startsWith('data:image/'))throw Error('Не получен кадр');const a=document.createElement('a');a.href=result.image;a.download='FORMA-Wild-River-WebGL.png';a.click();}catch(e){info(e.message)}};
+ panel.prepend(card);
+ if(wrMeta){const hud=document.createElement('output');hud.id='wrFpsHudR1';hud.style.cssText='position:fixed;left:12px;top:110px;z-index:9100;pointer-events:none;background:#17211de8;color:#e5e9d8;border:1px solid #536251;border-radius:8px;padding:6px 9px;font:11px system-ui;max-width:85vw';document.body.append(hud);hud.textContent='WILD RIVER · '+doc.objects.filter(wildPlant).length+' растений';}
+ if(new URLSearchParams(location.search).get('environment')==='wild-river'){setSceneClimateTab('panorama');setSceneClimateOpen(true);}
+}
+function wrFrameTick(now){if(!wrMeta)return;if(wrTestUntil>now)renderGate.invalidate();if(wrTestUntil&&now>=wrTestUntil){wrLastResult='Тест: '+(wrTestFrames/((now-wrTestStart)/1000)).toFixed(1)+' кадр/с';wrTestUntil=0;}if(now-wrLastHud<800)return;wrLastHud=now;wrSamples=wrSamples.filter(t=>now-t<1200);const hud=$('#wrFpsHudR1');if(hud){const f=(wrSamples.length/1.2).toFixed(0);hud.textContent='WILD RIVER · '+doc.objects.filter(wildPlant).length+' · LOD '+(wrLodMode==='auto'?'AUTO':'1')+' · '+(wrTestUntil?'Тест '+Math.ceil((wrTestUntil-now)/1000)+'с · ':'')+f+' кадр/с'+(wrLastResult?' · '+wrLastResult:'');hud.title='Частота отправки кадров WebGL; на покое редактор рисует по требованию. Не системный FPS.';}}
+function wrFrameSample(now){if(!wrMeta)return;wrSamples.push(now);if(wrTestUntil>now)wrTestFrames++;}
+
 function save(){
+ if(!wrBeforeSave())return false;
  temporalRevisionR238++;
  doc.title=$('#projectName').value.trim()||'Ландшафтный проект';
  try{localStorage.setItem(KEY,JSON.stringify(normalizeProject(doc)));localStorage.setItem(EXTRA,JSON.stringify(extra));queueProjectTerrain(TERRAIN,heightmap).then(()=>status('Проект сохранён. 2D и 3D используют общие координаты.')).catch(e=>status('Ошибка сохранения рельефа: '+e.message));return true;}
@@ -2407,6 +2482,7 @@ function setupAtelierP47(){
  body.classList.add('p47-ready');if(viewportCapsV1().device==='tablet'&&window.innerWidth>850){body.classList.add('p47-inspector-collapsed');}page('groups');sync();
 }
 function initialize(){
+ wrMeta=wrRead();wrLodMode=wrMeta?.lod==='detail'?'detail':'auto';
  setupDesktopInspectorR137();setupSunRaysV2();
  $('#pathTraceR72Button').onclick=()=>{if(motionR156.active){status('Сначала остановите запись MOTION.');return;}openRenderMenuR75();};
  $('#graphicsR105').onclick=openGraphicsR105;
@@ -3024,6 +3100,7 @@ function updateTurfDetail(){
  root.add(turfDetail);if(pbrR63Enabled)calibrateScenePBR(THREE,turfDetail,{classify:()=> 'plants'});if(!treeLineupMode)bindPhysicalSunShadows(turfDetail);applyWetLawnR271(turfDetail,doc.atmosphere);renderGate.invalidate();
 }
 function rebuild(){
+ wrBatch=null;
  labViewportR124.reset();
  clearRecognitionOverlayR394();
  if(reflectionR265.target||reflectionR265.pending)clearLocalReflectionR265();reflectionR265.dirty=true;reflectionR265.changedAt=performance.now();
@@ -3076,7 +3153,9 @@ function rebuild(){
  outlinePoints.push(outlinePoints[0].clone());
  const parcelLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(outlinePoints),new THREE.LineBasicMaterial({color:'#e1e8d2'}));parcelLine.name='forma-parcel-outline';parcelLine.visible=!sakuraWebGLDemoR222&&(state.view==='2d'||state.tool==='site')&&document.body.dataset.presentation!=='true';root.add(parcelLine);
  if(!treeLineupMode||winterDemoR243){buildBuilding(doc.house,'house:main');for(const b of doc.buildings)buildBuilding(b,'building:'+b.id);}
- for(const o of doc.objects){const entry=catalog(o.catalogId);if(!entry)continue;if(Array.isArray(o.points)&&o.points.length>=2)drawArea(o,entry,'object:'+o.id);else drawObject(o,entry,'object:'+o.id)}
+ const wrDetailed=wrMeta?.id==='wild-river'?selectWildDetail(doc.objects,doc.house,mobileDeviceR106()):null;
+ for(const o of doc.objects){const entry=catalog(o.catalogId);if(!entry)continue;if(wrDetailed&&wildPlant(o)&&!wrDetailed.has(o.id))continue;if(Array.isArray(o.points)&&o.points.length>=2)drawArea(o,entry,'object:'+o.id);else drawObject(o,entry,'object:'+o.id)}
+ if(wrDetailed){wrBatch=makeWildBatch(THREE,doc.objects,wrDetailed,doc,terrainAt,mobileDeviceR106());if(wrBatch){root.add(wrBatch.group);wrBatch.update(camera,true,wrLodMode);}}
  for(const o of extra)if(o.type!=='wall-light')drawExtra(o);root.updateMatrixWorld(true);for(const o of extra)if(o.type==='wall-light')drawExtra(o);
  // The preview is a disposable overlay: never added to project objects,
  // never changes planted coordinates, path edges, buildings or terrain.
@@ -4139,7 +4218,7 @@ async function importHouseGlb(file){
   if(!confirm('Импорт: '+file.name+'\n'+(target===doc.house?'Заменить главный дом':'Заменить выбранную постройку')+'?\nШирина × глубина × высота: '+[size.x,size.z,size.y].map(v=>v.toFixed(2)).join(' × ')+' м.\nГабариты генплана обновятся. Положение и поворот сохранятся.')){importedHouseModels.delete(key);status('Импорт отменён.');return;}
   await storeGlb(key,stored);
   if(target!==doc.house&&!doc.buildings.includes(target))throw Error('Выбранная постройка изменилась. Повторите импорт.');
-  push();target.width=size.x;target.height=size.z;target.modelKey=key;target.importSplit=true;target.exterior=null;save();rebuild();renderHouseLibrary();renderProps();
+  push();target.width=size.x;target.height=size.z;target.modelKey=key;target.importSplit=true;target.exterior=null;if(!save())throw Error('Адаптация участка не выполнена; исходный дом сохранён.');rebuild();renderHouseLibrary();renderProps();
   status('Импорт '+ext.toUpperCase()+': '+meshes+' элементов · '+size.x.toFixed(2)+' × '+size.z.toFixed(2)+' м. Размеры генплана обновлены.');
  }catch(error){importedHouseModels.delete(key);status('Не удалось загрузить модель: '+String(error?.message||error).slice(0,180))}
  finally{was.disabled=false;was.value='';if(quick)quick.disabled=false;}
@@ -8193,7 +8272,7 @@ function setupLabViewportR124(){const b=$('#labViewportToggleR124');if(!b)return
 function useLabViewportR124(force){return labViewportOnR124&&!labViewportFailedR124&&!force&&!aiRenderActive&&!treeLineupMode&&!motionR156.active&&!state.painting&&state.tool!=='terrain'&&state.view!=='2d'&&camera.isPerspectiveCamera;}
 function drawLabViewportR124(force,draw){if(!useLabViewportR124(force))return draw();let started=false;try{return labViewportR124.render({scene,renderer,camera,target:controls.target,root,groups:adaptivePlantGroupsR142,solar:solarSettings,atmo:sceneAtmosphere,season:doc.atmosphere.season,forestLight:doc.atmosphere.time==='day'&&doc.atmosphere.weather==='sunny'&&doc.atmosphere.season==='summer'&&Math.abs(solarSettings.azimuth-320)<.1&&Math.abs(solarSettings.elevation-30)<.1,selected:state.selected,groundHeight:terrainAt(camera.position.x,camera.position.z),revision:temporalRevisionR238,invalidate:()=>renderGate.invalidate(),onStatus:s=>{const el=$('#labViewportStatusR124');if(el)el.textContent=s;}},()=>{started=true;return draw(true);});}catch(e){labViewportFailedR124=true;console.warn('FORMA R12.4 viewport fallback',e);$('#labViewportStatusR124').textContent='R12.4: возврат к исходному режиму';labViewportR124.reset();renderer.shadowMap.needsUpdate=true;return draw(false);}}
 
- function renderPhotoFrame(force=false){if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;syncCinematicFoliageR192(force);tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d')try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
+ function renderPhotoFrame(force=false){wrBatch?.update(camera,force,wrLodMode);if(gpuLostR75||pathTraceR72?.active||!renderer||!scene||!camera||renderer.getContext().isContextLost())return;syncCinematicFoliageR192(force);tickLiveFogR217(performance.now(),force);syncPanoramaR193();if(state.view!=='2d')try{updatePuddleReflectionR273(THREE,renderer,scene,root,camera,{mobile:mobileDeviceR106(),low:gpuRecoveryR140||autoReduced||activeViewportPolicyV1?.portable||window.FORMA_GRAPHICS_R105==='eco',force,raining:doc.atmosphere.weather==='rain',hide:force&&!gpuRecoveryR140&&!autoReduced?[groundGizmoR171]:[turfDetail,groundGizmoR171],revision:temporalRevisionR238});}catch(e){console.warn('FORMA puddle reflection fallback',e);}const fog=scene.fog,authored=fog?{near:fog.near,far:fog.far}:null,post=scene.userData.formaAtmosphereR70;const weight=force?1:overviewFogWeightR220();if(fog&&!force){if(state.view==='2d'){fog.near=10000;fog.far=20000;}else if(state.view==='3d'&&weight<1){const distance=camera.position.distanceTo(controls.target),radius=Math.hypot(doc.site.width,doc.site.height)*.5;fog.near=Math.max(fog.near,(distance+radius)* (1-weight));fog.far=Math.max(fog.far,fog.near+Math.max(50,radius*3));}if(post&&weight<1)scene.userData.formaAtmosphereR70={...post,density:post.density*weight,start:Math.max(post.start||0,fog.near)};}let ao;try{
  const phone=mobileDeviceR106(),quality=window.FORMA_GRAPHICS_R105,weak=gpuRecoveryR140||autoReduced;
  const budget=treeLineupMode?{}:(activeViewportPolicyV1||policyV1(false));
  const settled=performance.now()-lastCameraMotionR106>650;
@@ -8236,6 +8315,7 @@ function updateEngineeringViewP38(){if(!engineeringViewP38||!camera||!doc||docum
 function animate(now=0){
  requestAnimationFrame(animate);
  if(document.hidden)return;
+ wrFrameTick(now);
  if(engineeringViewP38)try{updateEngineeringViewP38()}catch(e){setEngineeringViewP38(false);console.warn('Engineering overlay',e)}updateFenceOverlayR211();tickFencePreviewR211(now);
  if(webgpuFrameR162){hideAtelierR361();return;}if(gpuLostR75||pathTraceR72?.active){hideAtelierR361();if(motionR156.active)stopMotionR156();return;}
  if(tickAtelierR361(now))return;
@@ -8346,6 +8426,7 @@ function animate(now=0){
   const fullFrameCostV2=performance.now()-frameWorkStartV2;
   motionCaptureR156(now);
   const continuousV2=!!(cameraMoved||activeWalk||state.down||state.painting);const elapsedV2=continuousV2&&lastContinuousV2&&lastSubmittedAtV2?now-lastSubmittedAtV2:0;lastSubmittedAtV2=now;lastContinuousV2=continuousV2;
+  wrFrameSample(now);
   lastRenderCost=fullFrameCostV2;trackAdaptiveSceneR256(now,lastRenderCost,phone,gpuSampleV1??(now-lastGpuSampleAtV1<1000?lastGpuFrameMsV1:null),elapsedV2);if(scene.userData.formaPostFXR236!=='pbr'){postFXSlowR236=lastRenderCost>(treeLineupMode?(phone?65:110):(activeViewportPolicyV1?.frameBudget||33)*1.2)?postFXSlowR236+1:Math.max(0,postFXSlowR236-1);if(postFXSlowR236>=3){postFXCooldownR236=now+8000;postFXSlowR236=0;releasePhotorealPipeline(renderer);renderGate.invalidate();}}if(sakuraWebGLDemoR222){sakuraGpuCostR222=sakuraGpuCostR222*.8+lastRenderCost*.2;if(sakuraPhaseR222==='detail')sakuraSlowR222=lastRenderCost>(phone?85:150)?sakuraSlowR222+1:Math.max(0,sakuraSlowR222-1);if(sakuraQualityR222==='auto'&&sakuraSlowR222>=3&&sakuraPhaseR222==='detail'){sakuraRetryDetailR239=now+3500;sakuraSlowR222=0;applySakuraQualityR222(now,true,true);}const q=$('#sakuraQualityAOStatusR222');if(q)q.title='CPU-время подготовки кадра: '+Math.round(sakuraGpuCostR222)+' мс (не замер FPS или GPU)';}
   // After sustained frame lag, protect editing and mobile interactions.
   // Surveyed coordinates and plant sizes are never changed by this preview.
@@ -8361,7 +8442,7 @@ function animate(now=0){
   if(!cedarStablePreview&&!sakuraWebGLDemoR222&&!adaptiveSceneEnabledR256()&&phone&&autoReduced&&graphicsChoiceR105==='auto'&&!graphicsAutoLimitR106&&window.FORMA_GRAPHICS_R105!=='eco'&&now-lastCameraMotionR106>450&&!state.painting){graphicsAutoLimitR106=true;applyGraphicsR105();}
  }
 }
-try{if(pid===IOWA_ID&&!await iowaModelAvailable()){location.replace(iowaRestoreUrl());throw Error('Iowa: opening the model recovery page');}await migrateProjectTerrains();loadedProjectTerrain=await readProjectTerrain(TERRAIN);initialize();setupLabViewportR124();setupMotionR156();if(pid===IOWA_ID&&new URLSearchParams(location.search).get('cinema')==='iowa'){import('./forma-iowa-cinema-r1.js?v=4').then(({installIowaCinema})=>installIowaCinema({THREE,motion:motionR156,getCamera:()=>camera,getControls:()=>controls,ready:()=>!!scene&&importedHouseModels.has(doc.house?.modelKey),set3D:()=>{if(state.view!=='3d')setView('3d');},invalidate:()=>renderGate.invalidate(),start:startMotionR156,download:motionDownloadR156,storageKey:KEY})).catch(e=>status('IOWA CINEMA: '+e.message));}if(pid===IOWA_ID&&new URLSearchParams(location.search).get('cinema')==='film'){import('./forma-iowa-architectural-film-r2.js?v=1').then(({installIowaFilm})=>installIowaFilm({THREE,motion:motionR156,getCamera:()=>camera,getControls:()=>controls,ready:()=>!!scene&&importedHouseModels.has(doc.house?.modelKey),set3D:()=>{if(state.view!=='3d')setView('3d');},invalidate:()=>renderGate.invalidate(),start:startMotionR156,download:motionDownloadR156,storageKey:KEY,snapshot:mediaSnapV1,restore:mediaRestoreV1})).catch(e=>status('IOWA FILM: '+e.message));}setupWalkMoveR164();setupAtelierP47();const waterP49=new URLSearchParams(location.search).get('water');if(['river','lake','sea'].includes(waterP49)){chooseTool('water');const item=$('#library').querySelector('[data-item="'+waterP49+'-procedural"]');if(item)item.click();else{status('Откройте Вода и выберите тип водоёма.');if(window.innerWidth<=850)activateMobilePanel('tools');}}if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 35 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41'+(cedarProjectV1?'&project=cedar-garden':'');};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};if(new URLSearchParams(location.search).get('album')==='1')openPlanR347();document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
+try{if(pid===IOWA_ID&&!await iowaModelAvailable()){location.replace(iowaRestoreUrl());throw Error('Iowa: opening the model recovery page');}if(pid==='wild-river-demo-r2'&&!localStorage.getItem(KEY))await wrSeedProject(pid,wrDefaultHouse(),{count:2000,entry:'south',garage:'north',terrace:'south',gate:'north',wicket:'north'});await migrateProjectTerrains();loadedProjectTerrain=await readProjectTerrain(TERRAIN);initialize();setupLabViewportR124();setupMotionR156();if(pid===IOWA_ID&&new URLSearchParams(location.search).get('cinema')==='iowa'){import('./forma-iowa-cinema-r1.js?v=4').then(({installIowaCinema})=>installIowaCinema({THREE,motion:motionR156,getCamera:()=>camera,getControls:()=>controls,ready:()=>!!scene&&importedHouseModels.has(doc.house?.modelKey),set3D:()=>{if(state.view!=='3d')setView('3d');},invalidate:()=>renderGate.invalidate(),start:startMotionR156,download:motionDownloadR156,storageKey:KEY})).catch(e=>status('IOWA CINEMA: '+e.message));}if(pid===IOWA_ID&&new URLSearchParams(location.search).get('cinema')==='film'){import('./forma-iowa-architectural-film-r2.js?v=1').then(({installIowaFilm})=>installIowaFilm({THREE,motion:motionR156,getCamera:()=>camera,getControls:()=>controls,ready:()=>!!scene&&importedHouseModels.has(doc.house?.modelKey),set3D:()=>{if(state.view!=='3d')setView('3d');},invalidate:()=>renderGate.invalidate(),start:startMotionR156,download:motionDownloadR156,storageKey:KEY,snapshot:mediaSnapV1,restore:mediaRestoreV1})).catch(e=>status('IOWA FILM: '+e.message));}setupWalkMoveR164();setupAtelierP47();wrSetup();const waterP49=new URLSearchParams(location.search).get('water');if(['river','lake','sea'].includes(waterP49)){chooseTool('water');const item=$('#library').querySelector('[data-item="'+waterP49+'-procedural"]');if(item)item.click();else{status('Откройте Вода и выберите тип водоёма.');if(window.innerWidth<=850)activateMobilePanel('tools');}}if(new URLSearchParams(location.search).get('import')==='house'){const el=document.createElement('section');el.id='formaHouseImportP41';el.innerHTML='<div><small>FORMA / IMPORT</small><h2>Импорт своего дома</h2><p>GLB или FBX · до 35 МБ. Габариты модели обновят генплан, положение дома сохранится.</p><button type="button" id="formaPickHouseP41">Выбрать 3D-файл</button><button type="button" id="formaCloseImportP41">К сцене</button><button type="button" id="formaReturnPlanP41">Вернуться в 2D</button></div>';document.body.append(el);el.querySelector('#formaPickHouseP41').onclick=()=>{state.selected=null;$('#customHouseGlb').click();};el.querySelector('#formaCloseImportP41').onclick=()=>el.remove();el.querySelector('#formaReturnPlanP41').onclick=()=>{if(save())location.href='forma-landscape-2d.html?v=P41'+(cedarProjectV1?'&project=cedar-garden':'');};$('#customHouseGlb').addEventListener('change',()=>{if($('#customHouseGlb').files?.length)el.remove();});}$('#formaEngineeringViewP38').onclick=()=>{setEngineeringViewP38(!engineeringViewP38);$('#moreR75').open=false;};if(new URLSearchParams(location.search).get('album')==='1')openPlanR347();document.dispatchEvent(new Event('forma:editor-ready'))}catch(err){console.error(err);window.FORMA_3D_READY=false;$('#loadError').style.display='flex';$('#loadError p').textContent=err.message;$('#status').textContent='Ошибка запуска 3D. Проект не удалён.'}
 
 /* Save actual editor camera poses, not generated previews. Lens uses 36 mm horizontal full frame and a 16:9 output. */
 function mediaSnapV1(){
@@ -8378,7 +8459,7 @@ function mediaRestoreV1(c){
  camera.position.fromArray(c.position);controls.target.fromArray(c.target);if(archiveShot){camera.position.y=terrainAt(camera.position.x,camera.position.z)+1;camera.userData.iowaSavedShot=c.id;tickIowaSprayR176(performance.now());controls.maxPolarAngle=Math.PI-.02;}if(pid===IOWA_ID&&String(c.id||'').startsWith('iowa-camera-')){if(c.id!=='iowa-camera-10')camera.position.y=terrainAt(camera.position.x,camera.position.z)+Math.max(.8,Math.min(1.6,Number(c.position[1])||1));camera.userData.iowaSavedShot=c.id;tickIowaSprayR176(performance.now());controls.maxPolarAngle=Math.PI-.02;}camera.zoom=c.zoom||1;if(Number.isFinite(c.fov))camera.fov=c.fov;else mediaLensV1(c.lens||35);camera.updateProjectionMatrix();camera.lookAt(controls.target);if(stayWalk){const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');walkYaw=e.y;walkPitch=e.x;walkFocalLength=Math.max(14,Math.min(85,Math.round(c.lens||24)));applyWalkLens();}else controls.update();if(Number.isFinite(c.exposure))renderer.toneMappingExposure=c.exposure;syncCameraHeight();renderGate.invalidate();
 }
 if(window.FORMA_3D_READY!==false&&camera&&renderer){try{
- const defaults=()=>pid===IOWA_ID?[...iowaEditorialCamerasR22(),...iowaReferenceCamerasR182()]:cameras(pid).length?cameras(pid):cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
+ const defaults=()=>wrMeta?.id==='wild-river'?JSON.parse(localStorage.getItem(KEY+':media-v1')||'[]'):pid===IOWA_ID?[...iowaEditorialCamerasR22(),...iowaReferenceCamerasR182()]:cameras(pid).length?cameras(pid):cedarProjectV1?cedarCameras().map(c=>({...c,atmosphere:JSON.parse(JSON.stringify(doc.atmosphere)),solar:{...solarSettings},ambient:{...sceneAtmosphere}})):[];
  if(pid===IOWA_ID){try{seedMagiOrbitCameras(doc,KEY,defaults);}catch(e){console.warn('MAGI-2 orbit cameras',e);status('MAGI-2: '+e.message);}}
  if(validId(explicitPidR3613)){try{const saved=JSON.parse(localStorage.getItem(KEY+':saved-view-r36')||'null');const shot=saved||defaults()[0];if(shot)mediaRestoreV1(shot)}catch(e){console.warn('Project view',e)}}
  if(cedarProjectV1){$('#formaPlanSwitch').href='forma-landscape-2d.html?project=cedar-garden&v=media4';mediaRestoreV1(defaults()[0]);if(cedarFastPreview)status('Облегчённый обзор Cedar · для детального рендера откройте полную сцену');}
