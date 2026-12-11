@@ -38,7 +38,7 @@ export function buildHouseCurtains(T,parent,niches,options={}){
  let overlay=cloth(w,Math.min(.85,h),.034,Math.max(4,Math.round(w/.145)),mm,.65,0);overlay.position.set(0,n.top-.025-Math.min(.85,h),outerZ+.004);overlay.visible=false;light.add(overlay);
  panels.push({closed,open,sheer});
  }
- function setMode(mode){for(const p of panels){p.sheer.visible=mode!=='open';p.closed.forEach(o=>o.visible=mode==='closed');p.open.forEach(o=>o.visible=mode!=='closed')}}
+ function setMode(mode){for(const p of panels){p.sheer.visible=mode!=='open';p.closed.forEach(o=>o.visible=mode==='closed');p.open.forEach(o=>o.visible=mode!=='closed'&&mode!=='onlySheer')}}
  function setLight(on){lightGroups.forEach(g=>g.visible=!!on);fabric.emissive.setHex(on?0x9a7750:0);fabric.emissiveIntensity=on?.055:0;voile.emissive.setHex(on?0xe4d1ba:0xd9e1eb);voile.emissiveIntensity=on?.13:.09}
  setMode(options.mode||'sheer');setLight(!!options.light);root.userData={windowCount,setMode,setLight,dispose(){const mats=new Set(),tex=new Set();root.traverse(o=>{if(o.isMesh){o.geometry.dispose();mats.add(o.material)}});for(const m of mats){for(const k of ['map','bumpMap'])if(m[k])tex.add(m[k]);m.dispose()}tex.forEach(t=>t.dispose());root.removeFromParent()}};
  return root;
