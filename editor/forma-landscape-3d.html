@@ -1483,6 +1483,8 @@ import {normalizeRoofGarland,roofGarlandPhotoContract} from './forma-landscape-r
 import {createOutdoorReflectionMap,updateOutdoorReflectionMap} from './forma-landscape-3d-environment.js';
 import {TERRAIN_GRID,resampleTerrainGrid,sampledTerrainNormals} from './forma-landscape-3d-terrain-grid.js?v=grid192-20261126';
 import {walkStep,walkMovementKey,walkCanOccupy,WALK_EYE_HEIGHT} from './forma-landscape-3d-walk.js';
+import {renderEnvironmentLibrary} from './forma-environments-v1.js?v=1';
+import {samplePlantLine as sampleEnvironmentPlantLine} from './forma-plant-line-p56.js?v=56';
 const $=s=>document.querySelector(s);
 const renderGate=createFrameGate();
 window.addEventListener('forma-house-pbr-ready',()=>{
@@ -1631,7 +1633,7 @@ const engineeringR350=Object.freeze({
 });
 function engineeringSpecR350(type){return engineeringR350[type]||null;}
 const toolList=[
- ['select','Управление','↗'],['site','Участок','▣'],['surface','Поверхности','▤'],['primitives','Примитивы','▱'],['terrain','Рельеф','⛰'],
+ ['select','Управление','↗'],['site','Участок','▣'],['surface','Поверхности','▤'],['primitives','Примитивы','▱'],['terrain','Рельеф','⛰'],['environments','Окружения','▧'],
  ['build','Строения','⌂'],['houseparts','Элементы дома','⌂'],['fence','Ограждения','╫'],['plant','Озеленение','♧'],['water','Вода','≈'],
  ['landscape','Элементы','⬡'],['small','Малые формы','⌘'],['furniture','Уличная мебель','▧'],['lifestyle','Жизнь в кадре','◇'],
  ['transport','Транспорт','▱'],['engineering','Инженерия','⊕'],['light','Освещение','☼'],['creatures','Персонажи и животные','♟'],['models40','3D-каталог · 24','◆']
@@ -3700,6 +3702,7 @@ function drawExtra(o){
  if(o.type!=='fence'){g.position.set(p.x,terrainAt(p.x,p.z),p.z);g.rotation.y=(o.rotation||0)*Math.PI/180;}mark(g,'extra:'+o.id);root.add(g);
 }
 function safeToolIcon(tool){
+ if(tool==='environments')return '<svg viewBox="0 0 48 48" fill="none" stroke="#d7d4be" stroke-width="1.7" stroke-linejoin="round"><path fill="#788c72" d="M4 28 24 16 44 28 24 40Z"/><path d="M4 28v5l20 12 20-12v-5M9 25 17 10l8 15M27 21l6-14 8 18M17 10v17M33 7v20"/><path stroke="#b3d3dc" stroke-width="3" d="M17 33q12-8 9-11"/></svg>';
  if(tool==='lifestyle')return premiumIcon('furniture');
  if(tool==='engineering')return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5v8m0 22v8M5 24h8m22 0h8"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4"/><path d="M15 15l4 4m10 10 4 4"/></svg>';
  if(window.innerWidth<=850&&tool!=='houseparts')return premiumIcon(tool);
@@ -3929,6 +3932,31 @@ function chooseTool(t){
  if(t==='light'&&wallLightCategoryR214==='wall'){renderWallLightCatalogR214();return;}
  const arr=desktopSurface?(choices[t]||[]).filter(c=>['pavers','fills'].includes(catalog(c[0])?.group)):(choices[t]||[]);
  canvas.classList.toggle('tool-brush',['surface','plant','terrain'].includes(t));
+ if(t==='environments'){
+ renderEnvironmentLibrary($('#library'),{
+  grid:GRID,normalize:normalizeProject,status,
+  get:()=>({doc,extra,heightmap}),
+  elevation:p=>terrainAt(p.x-doc.site.width/2,p.y-doc.site.height/2),
+  water:p=>riverWaterAtR219(p.x-doc.site.width/2,p.y-doc.site.height/2),
+  plantObjects:()=> (doc.plantLines||[]).flatMap(l=>sampleEnvironmentPlantLine(l,catalog,p=>inParcel(p,doc.site)).objects),
+  apply:next=>{
+   if(aiRenderActive||motionR156.active)throw Error('Завершите рендер или запись.');
+   for(const w of next.water){const err=w.type==='river'?validateRiverR219(w):validateBasinR221(w);if(err)throw Error(err);}
+   push();doc=next.doc;extra=next.extra;heightmap=next.heightmap;readLawnSettingsR90();
+   const old=cachedGroundTexture;cachedGroundTexture=null;
+   if($('#time'))$('#time').value=doc.atmosphere.time;
+   if($('#season'))$('#season').value=doc.atmosphere.season;
+   if($('#weather'))$('#weather').value=doc.atmosphere.weather;
+   save();rebuild();old?.dispose();lawnPanelSyncR90?.();renderHouseLibrary();
+  },
+  route:o=>{
+   if(aiRenderActive||motionR156.active)throw Error('Завершите рендер или запись.');
+   const next=normalizeProject({...doc,objects:[...doc.objects.filter(x=>x.id!==o.id),o]});
+   if(!next.objects.some(x=>x.id===o.id))throw Error('Не удалось создать дорожку.');
+   push();doc.objects=next.objects;save();rebuild();
+  }
+ }).catch(e=>status('Окружения: '+e.message));return;
+ }
  if(t==='houseparts'){renderHousePartsR382();return;}
  if(t==='primitives'){
  $('#library').innerHTML='<div class="real-model-intro">Независимые поверхности для террас, крыши, клумб и газонов на разных отметках. Выберите форму, затем место установки.</div><button type="button" class="choice" data-item="primitive-plane"><span>Плоскость</span><b class="asset-add">＋</b></button><button type="button" class="choice" data-item="primitive-box"><span>Куб / прямоугольный блок</span><b class="asset-add">＋</b></button>';
