@@ -1483,7 +1483,7 @@ import {normalizeRoofGarland,roofGarlandPhotoContract} from './forma-landscape-r
 import {createOutdoorReflectionMap,updateOutdoorReflectionMap} from './forma-landscape-3d-environment.js';
 import {TERRAIN_GRID,resampleTerrainGrid,sampledTerrainNormals} from './forma-landscape-3d-terrain-grid.js?v=grid192-20261126';
 import {walkStep,walkMovementKey,walkCanOccupy,WALK_EYE_HEIGHT} from './forma-landscape-3d-walk.js';
-import {renderEnvironmentLibrary} from './forma-environments-v1.js?v=1';
+import {renderEnvironmentLibrary} from './forma-environments-v1.js?v=2';
 import {samplePlantLine as sampleEnvironmentPlantLine} from './forma-plant-line-p56.js?v=56';
 const $=s=>document.querySelector(s);
 const renderGate=createFrameGate();
@@ -3935,7 +3935,7 @@ function chooseTool(t){
  if(t==='environments'){
  renderEnvironmentLibrary($('#library'),{
   grid:GRID,normalize:normalizeProject,status,
-  get:()=>({doc,extra,heightmap}),
+  get:()=>({doc,extra,heightmap,solar:solarSettings,ambient:sceneAtmosphere,panorama:panoramaSettingsR193}),
   elevation:p=>terrainAt(p.x-doc.site.width/2,p.y-doc.site.height/2),
   water:p=>riverWaterAtR219(p.x-doc.site.width/2,p.y-doc.site.height/2),
   plantObjects:()=> (doc.plantLines||[]).flatMap(l=>sampleEnvironmentPlantLine(l,catalog,p=>inParcel(p,doc.site)).objects),
@@ -3943,11 +3943,15 @@ function chooseTool(t){
    if(aiRenderActive||motionR156.active)throw Error('Завершите рендер или запись.');
    for(const w of next.water){const err=w.type==='river'?validateRiverR219(w):validateBasinR221(w);if(err)throw Error(err);}
    push();doc=next.doc;extra=next.extra;heightmap=next.heightmap;readLawnSettingsR90();
+   solarSettings=next.solar&&Object.keys(next.solar).length?normalizeSolarSettings(next.solar,doc.atmosphere.time):solarPreset(doc.atmosphere.time);
+   if(next.ambient&&Object.keys(next.ambient).length)sceneAtmosphere=normalizeSceneAtmosphere(next.ambient);
+   if(next.panorama&&Object.keys(next.panorama).length)panoramaSettingsR193=normalizePanorama(next.panorama);
+   syncSolarControls();syncAtmosphereControls();saveSolarSettings();saveAtmosphereControls();
    const old=cachedGroundTexture;cachedGroundTexture=null;
    if($('#time'))$('#time').value=doc.atmosphere.time;
    if($('#season'))$('#season').value=doc.atmosphere.season;
    if($('#weather'))$('#weather').value=doc.atmosphere.weather;
-   save();rebuild();old?.dispose();lawnPanelSyncR90?.();renderHouseLibrary();
+   syncQuickClimateControls();save();rebuild();old?.dispose();lawnPanelSyncR90?.();renderHouseLibrary();
   },
   route:o=>{
    if(aiRenderActive||motionR156.active)throw Error('Завершите рендер или запись.');
