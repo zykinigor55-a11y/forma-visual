@@ -1,0 +1,58 @@
+import {fabricMaps} from './forma-curtain006-fabrics.js?v=9-mime';
+// FORMA Window Shades R1: actual mesh generators; local top centre, positive Z toward room, metres.
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
+export function normalizeShade(config={}){
+ return {type:['roman','venetian','roller'].includes(config.type)?config.type:'roman',width:clamp(finite(config.width,.85),.25,3),height:clamp(finite(config.height,1.6),.35,3.5),drop:clamp(finite(config.drop,.65),0,1),tilt:clamp(finite(config.tilt,28),-80,80),slat:clamp(finite(config.slat,.05),.025,.07),fabric:['softLinen','linen','cotton','blackout'].includes(config.fabric)?config.fabric:'softLinen',color:/^#[0-9a-f]{6}$/i.test(config.color||'')?config.color:'#c9beac',finish:['wood','aluminium'].includes(config.finish)?config.finish:'wood'};
+}
+export function romanProfile(h,drop){
+ const n=Math.max(2,Math.round((h-.06)/.28)),L=(h-.06)/n,stack=.028,ys=[.045],zs=[0],s=[0];let y=0;
+ for(let j=0;j<n;j++){const f=clamp(drop*n-j,0,1),pitch=stack+(L-stack)*f;
+ for(let k=1;k<=32;k++){const t=k/32;ys.push(.045+y+pitch*t+.018*(1-f)*Math.sin(2*Math.PI*t));zs.push((.006+.045*(1-f))*Math.sin(Math.PI*t)**2);s.push((j+t)*L)}y+=pitch}
+ return {ys,zs,s,span:y+.045};
+}
+export function buildWindowShade(T,options={}){
+ let cfg=normalizeShade(options);const root=new T.Group();root.name='FORMA SHADE · '+cfg.type;
+ const own=new Set(),textures=new Set(),add=(g,m,p=root)=>{const o=new T.Mesh(g,m);p.add(o);o.castShadow=true;o.receiveShadow=true;o.userData.curtain=true;return o};
+ const mat=p=>{const m=new T.MeshStandardMaterial(p);own.add(m);return m};
+ const casing=mat({color:0xbdb7ac,roughness:.65,metalness:.25}),accent=mat({color:0x9b8b73,roughness:.7,metalness:.12}),cord=mat({color:0x968b7a,roughness:.95});
+ const {width:w,height:h}=cfg;const maps=fabricMaps(T,cfg.fabric,256);Object.values(maps).forEach(t=>textures.add(t));
+ const fabric=new T.MeshPhysicalMaterial({color:cfg.color,map:maps.map,normalMap:maps.normalMap,normalScale:new T.Vector2(.19,.19),roughness:.93,roughnessMap:maps.roughnessMap,sheen:.26,sheenColor:new T.Color(0xe4d8c6),sheenRoughness:.95,side:T.DoubleSide});own.add(fabric);
+ const hem=fabric.clone();hem.color.multiplyScalar(.94);own.add(hem);
+ const wood=mat({color:cfg.finish==='wood'?0x6a523c:0xb7b9ba,roughness:cfg.finish==='wood'?.65:.42,metalness:cfg.finish==='wood'?0:.55}),woodEdge=wood.clone();woodEdge.color.multiplyScalar(.8);own.add(woodEdge);
+ const box=(x,y,z,ww,hh,dd,m,p=root)=>{const o=add(new T.BoxGeometry(ww,hh,dd),m,p);o.position.set(x,y,z);return o};
+ const dynamic=new T.Group();root.add(dynamic);let disposed=false;
+ const tube=(a,b,r,m,p=dynamic)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A);if(d.length()<1e-6)return;const o=add(new T.CylinderGeometry(r,r,d.length(),12),m,p);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o};
+ function cloth(ys,zs,ss,thickness=.0014){
+ const nx=24,ny=ys.length,stride=nx+1,n=stride*ny,pos=[],uv=[],idx=[];
+ for(const side of [-1,1])for(let j=0;j<ny;j++)for(let i=0;i<=nx;i++){const x=(i/nx-.5)*w;pos.push(x,-ys[j]+.0018*Math.cos(x/w*Math.PI)*Math.sin(ys[j]*12),zs[j]+side*thickness/2);uv.push(x/.05,ss[j]/.05)}
+ for(let side=0;side<2;side++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx;i++){const a=side*n+j*stride+i,b=a+1,c=a+stride,d=c+1;idx.push(...(side===0?[a,c,b,b,c,d]:[a,b,c,b,d,c]))}
+ const edge=[...Array.from({length:stride},(_,i)=>i),...Array.from({length:ny-1},(_,j)=>(j+1)*stride+nx),...Array.from({length:nx},(_,i)=>n-2-i),...Array.from({length:ny-2},(_,i)=>(ny-2-i)*stride)];
+ edge.forEach((a,i)=>{const b=edge[(i+1)%edge.length];idx.push(a,b,a+n,b,b+n,a+n)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return add(g,fabric,dynamic);
+ }
+ if(cfg.type==='roman')box(0,-.021,0,w+.012,.042,.044,casing);
+ if(cfg.type==='venetian')box(0,-.023,0,w+.012,.046,.054,wood);
+ if(cfg.type==='roller'){box(0,-.012,-.018,w+.04,.025,.048,casing);for(const x of [-w/2-.012,w/2+.012])box(x,-.038,0,.018,.07,.07,casing)}
+ function update(values={}){
+ if(disposed)return;cfg=normalizeShade({...cfg,drop:values.drop??cfg.drop,tilt:values.tilt??cfg.tilt});root.userData.config={...cfg};
+ for(const o of dynamic.children.slice()){o.geometry?.dispose();dynamic.remove(o)}
+ const v=cfg.drop;
+ if(cfg.type==='roman'){
+ const {ys,zs,s,span}=romanProfile(h,v);cloth(ys,zs,s);box(0,-span-.007,.003,w-.01,.014,.013,hem,dynamic);
+ for(const x of [-w/2+.009,w/2-.009])for(let j=0;j<ys.length-1;j+=4){const k=Math.min(j+4,ys.length-1);tube([x,-ys[j],zs[j]+.0015],[x,-ys[k],zs[k]+.0015],.0009,hem)}
+ }else if(cfg.type==='venetian'){
+ const n=Math.max(3,Math.round((h-.08)/(cfg.slat-.001))),pitch=(h-.10)/(n-1),open=v*(n-1);let y=-.07;
+ for(let j=0;j<n;j++){const f=clamp(open-j,0,1),slat=box(0,y,0,w,.003,cfg.slat,wood,dynamic);slat.rotation.x=T.MathUtils.degToRad(cfg.tilt*f);if(j<n-1)y-=.006+(pitch-.006)*f}
+ const bottom=y-.032;box(0,bottom,0,w,.023,.048,woodEdge,dynamic);
+ for(const x of [-w*.36,w*.36])for(const z of [-cfg.slat*.54,cfg.slat*.54])tube([x,-.045,z],[x,bottom,z],.0013,cord);
+ }else{
+ const r=.018+Math.sqrt(Math.max(0,(1-v)*(h-.10))*.0007/Math.PI);tube([-w/2,-.04,0],[w/2,-.04,0],r,fabric);
+ const span=.04+(h-.11)*v,ys=Array.from({length:41},(_,i)=>.04+span*i/40);cloth(ys,ys.map(()=>r),ys.map(y=>y-.04),.0008);box(0,-ys.at(-1)-.01,r,w+.006,.021,.015,casing,dynamic);
+ for(const z of [-.005,.005])tube([w/2+.023,-.05,z],[w/2+.023,-Math.min(.85,h*.65),z],.0014,cord);
+ }
+ options.changed?.();
+ }
+ root.userData.update=update;root.userData.dispose=()=>{disposed=true;root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});own.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());root.removeFromParent()};
+ update();return root;
+}
