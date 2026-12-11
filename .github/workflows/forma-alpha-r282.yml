@@ -1,0 +1,65 @@
+name: Build ALFA R282 exact geometry
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/forma-alpha-r282.yml'
+      - 'editor/assets/alpha-r282/build_alpha.py'
+permissions:
+  contents: write
+concurrency:
+  group: forma-alpha-r282-assets
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0 shapely==2.1.2 networkx==3.6.1
+      - name: Build four dimension-specific GLBs
+        run: |
+          set -e
+          dir=editor/assets/alpha-r282
+          for spec in '7.5 9.5 5.93' '8 10 6.3' '6 7 4.74' '10 14 7.9'; do
+            read -r w d r <<< "$spec"
+            python "$dir/build_alpha.py" --width "$w" --length "$d" --rise "$r" --out /tmp/alpha-r282 --no-render
+            cp /tmp/alpha-r282/ALFA_R282.glb "$dir/alpha-$w-$d-$r.glb"
+          done
+          python - <<'PY'
+          import trimesh
+          from pathlib import Path
+          for f in Path('editor/assets/alpha-r282').glob('*.glb'):
+              s=trimesh.load(f,force='scene')
+              assert len(s.geometry)>50 and s.bounds[0][2]>=-.05, (f,s.bounds)
+              print(f,s.bounds)
+          PY
+      - name: Validate editor integration
+        run: |
+          cp editor/forma-alpha-r282-loader.js /tmp/alpha-loader.mjs
+          node --check /tmp/alpha-loader.mjs
+          node --check editor/forma-alpha-r282-worker.js
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('editor/forma-landscape-3d.html').read_text()
+          for i,x in enumerate(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S|re.I)):
+              if x.strip() and 'importmap' not in x[:50] and not x.strip().startswith('{'):
+                  Path(f'/tmp/alpha-editor-{i}.mjs').write_text(x)
+          PY
+          for f in /tmp/alpha-editor-*.mjs; do node --check "$f"; done
+      - name: Commit generated assets
+        run: |
+          git config user.name "FORMA asset pipeline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editor/assets/alpha-r282/*.glb
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish exact ALFA R282 GLB assets for four sizes"
+          git pull --rebase origin gh-pages
+          git push origin HEAD:gh-pages

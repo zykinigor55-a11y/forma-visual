@@ -1406,11 +1406,12 @@ import {premiumIcon} from './forma-premium-icons.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {alphaR282Clone,alphaR282Key,alphaR282Range,alphaR282FinishEditor,alphaR282Load} from './forma-alpha-r282-loader.js?v=1';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {COMPOSITION_ROLES,compositionCandidates} from './forma-landscape-composition.js';
-import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=wild-river-r1';
+import {CATALOG, TREE_HEIGHT_M, freshProject, normalizeProject, normalizeLawnR90, coordinateSummary, pavingSegments, lineLength, poolDimensions, poolFootprint} from './forma-landscape-project-core.js?v=alpha-r282';
 import {ENVIRONMENTS,buildWildRiver,wildPlant,selectWildDetail,makeWildBatch} from './forma-environments-r1.js?v=catalog-r5';
 import {volumeLOD as wildVolumeR5} from './botanical-lab/understory-volume-r8.js?v=125';
 import {FINISHES as EXT_FINISHES,PARTS as EXT_PARTS,partCategory as extCategory,applyExterior,createPart as createExtPartR392,createExteriorSample} from './forma-exterior-r375.js?v=R397';
@@ -3278,6 +3279,11 @@ function rebuild(){
  }
 }
 function buildingGroup(b){
+ if(b.archStyle==='alpha'&&!b.modelKey){
+  const built=alphaR282Clone(THREE,b,nightInteriorMode(doc.atmosphere.time)||doc.atmosphere.weather==='rain',effectiveInteriorR271(doc.atmosphere));
+  if(built)return built;
+  alphaR282Load(b,new GLTFLoader(),()=>{if(root&&renderer)queueAssetRefreshR6();},status);
+ }
  const model=b.modelKey&&importedHouseModels.get(b.modelKey);
  if(!model)return createArchitecturalBuilding(THREE,b,{night:nightInteriorMode(doc.atmosphere.time)||doc.atmosphere.weather==='rain',interior:effectiveInteriorR271(doc.atmosphere)});
  // Clone geometry/material, so subsequent edits can safely dispose rebuilt
@@ -5335,6 +5341,10 @@ function renderProps(){
    el.insertAdjacentHTML('afterbegin',houseInteriorMarkup());
    wireHouseInteriorEditor(el);
   }
+  if(o.archStyle==='alpha'&&!o.modelKey){
+   const section=alphaR282FinishEditor(o,finish=>{push();o.alphaFinish=finish;save();rebuild();renderProps();});
+   el.prepend(section);
+  }
   // Put architectural garlands at the TOP of the house inspector.
   el.insertAdjacentHTML('afterbegin',roofGarlandMarkup(o));
   wireRoofGarlandEditor(el,o);
@@ -5361,6 +5371,12 @@ function renderProps(){
   const nativeWidth=real?.native?Number(fields.width):null;const validFields=real?.native?Object.fromEntries(Object.entries(fields).filter(([k])=>k!=='width')):fields;
   const updated=validatedLandscapeProps(o,validFields,{plot:doc.site,kind:ref.type,model:Boolean(real),contains:p=>inParcel(p,doc.site)});if(updated&&real?.native){if(!Number.isFinite(nativeWidth)||nativeWidth<real.width*.25||nativeWidth>real.width*4)return status('Допустимый масштаб предмета: 25–400%.');updated.width=nativeWidth;}
   if(!updated)return status('Проверьте значения: размеры должны быть положительными, координаты внутри участка.');
+  if((ref.type==='house'||ref.type==='building')&&o.archStyle==='alpha'&&!o.modelKey){
+   const oldRise=Math.max(4.2,Math.min(8,Number(o.roofRise)||o.width*.79));
+   const rise=Number(updated.roofRise??oldRise);
+   updated.roofRise=Math.max(4.2,Math.min(8,Number(updated.width)!==Number(o.width)&&Math.abs(rise-oldRise)<.001?oldRise*(updated.width*.5+.22)/(o.width*.5+.22):rise));
+   if(!alphaR282Range(updated))return status('АЛЬФА R282: ширина 4–16 м, длина 4–24 м, высота ската 4,2–8 м.');
+  }
   if(o.type==='pools'){Object.assign(updated,poolDimensions(updated));if(!poolFootprint(updated,.2).every(p=>inParcel(p,doc.site)))return status('Вся чаша должна помещаться внутри участка.');}
   if(real?.native){const v=Number(el.querySelector('#lifeElevation')?.value);if(!Number.isFinite(v)||v<-.2||v>20)return status('Проверьте высоту предмета.');updated.elevation=v;}
   if(Object.keys(fields).every(key=>o[key]===updated[key])&&(!real?.native||Number(o.elevation||0)===updated.elevation))return status('Значения уже сохранены.');
