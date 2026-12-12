@@ -291,61 +291,35 @@
     if(!image||r.w<1||r.h<1)return;
     const requested=settings.zoom??1;const safeZoom=requested>1?Math.max(.92,1-(requested-1)*.65):requested;const b=fitted(image,r,safeZoom);c.drawImage(image,b.x,b.y,b.w,b.h);return b;
   }
-  function motionScene(c,shots,scene,q,w,h,m,options){
-    const p=h>w,e=smoothMotion(q),enter=smoothMotion(q*2.8),ids=[...new Set(scene.ids)],get=k=>shots[ids[k%ids.length]];
-    const brand=options.brandTitles?'ДОМ НА ВЕК':'',title=options.title||(brand?'Загородная архитектура':'');
-    const pad=m*.048,gap=m*.009,top=h*.075,bottom=h*.845;
-    fill(c,'#161817',0,0,w,h);
-    const kind=scene.kind;
-    const panel=(image,r,zoom=1)=>{wholePhoto(c,image,r,{zoom,contain:false});};
-    if(kind==='hero'||ids.length===1){
-      const r=box(0,0,w,h);
-      wholePhoto(c,get(0),r,{zoom:1.025+.035*e,focusX:.5,focusY:.52});
-      if(title){shadow(c,w,h);text(c,title,w*.055,h*.87,m*.069,w*.89,{serif:true,reveal:q*3});}
-      return;
-    }
-    if(kind==='fan'){
-      // Hero plate and a narrow, moving detail plate.
-      const a=p?box(pad,top,w-2*pad,h*.48):box(pad,top,w*.64-pad,h*.76);
-      const b=p?box(pad,h*.57,w-2*pad,h*.22):box(w*.65,top,w*.35-pad,h*.76);
-      panel(get(0),a,1.015+.025*e);
-      panel(get(1),box(b.x,b.y,b.w,b.h),.94+.06*enter);
-    }else if(kind==='orbit'){
-      // Two plates travel in opposite directions, giving controlled parallax.
-      const split=p?h*(.44+.09*e):w*(.43+.13*e);
-      if(p){panel(get(0),box(0,0,w,split-gap),1.035+.035*e);panel(get(1),box(0,split,w,h*.84-split),1.10-.03*e);}
-      else{panel(get(0),box(0,0,split-gap,h*.86),1.03+.04*e);panel(get(1),box(split,0,w-split,h*.86),1.10-.035*e);}
-    }else if(kind==='stack'||kind==='grid'){
-      // Architectural contact sheet; one plate expands as the others recede.
-      const k=.48+.16*e, a=p?box(pad,top,w-2*pad,(bottom-top)*k-gap):box(pad,top,(w-2*pad)*k-gap,bottom-top);
-      panel(get(0),a,1.025+.025*e);
-      if(p){
-        const y=top+(bottom-top)*k,hh=bottom-y,ww=(w-2*pad-gap)/2;
-        panel(get(1),box(pad,y,ids.length>2?ww:w-2*pad,hh),1.06);
-        if(ids.length>2)panel(get(2),box(pad+ww+gap,y,ww,hh),1.06);
-      }else{
-        const x=pad+(w-2*pad)*k,ww=w-pad-x,hh=(bottom-top-gap)/2;
-        panel(get(1),box(x,top,ww,ids.length>2?hh:bottom-top),1.04);
-        if(ids.length>2)panel(get(2),box(x,top+hh+gap,ww,hh),1.06);
-      }
-    }else if(kind==='detail'){
-      // Wide view paired with a close detail, no artificial color changes.
-      const a=p?box(pad,top,w-2*pad,h*.43):box(pad,top,w*.58-pad,h*.76);
-      const b=p?box(w*.30,h*.53,w*.70-pad,h*.28):box(w*.59,top,w*.41-pad,h*.76);
-      panel(get(0),a,1.015+.03*e);
-      panel(get(1),b,1.18+.10*e);
-    }else{
-      // One large image gradually takes over from the adjacent detail.
-      const split=p?h*(.29*(1-e)+.10):w*(.29*(1-e)+.10);
-      if(p){panel(get(0),box(0,0,w,split-gap),1.07);panel(get(1),box(0,split,w,h*.86-split),1.015+.025*e);}
-      else{panel(get(0),box(0,0,split-gap,h*.86),1.10);panel(get(1),box(split,0,w-split,h*.86),1.015+.025*e);}
-    }
-    const y=h*.925;
-    if(brand)text(c,brand,pad,y,m*.022,w*.44,{color:'#c6b59b',tracking:m*.0015,reveal:1});
-    if(title)text(c,title,w*.5,y,m*.035,w*.44,{align:'center',serif:true,reveal:q*3+.4});
-    text(c,String(scene.index+1).padStart(2,'0'),w-pad-m*.018,y,m*.020,m*.05,{align:'center',color:'#c6b59b',reveal:1});
+  // R20: constant architectural picture frame. Motion is translation, not resizing.
+  function cinemaStage(w,h){
+    const p=h>w;
+    return box(w*.045,h*(p?.17:.065),w*.91,h*(p?.62:.80));
   }
- 
+  function stagePhoto(c,image,w,h,q,direction=1){
+    const r=cinemaStage(w,h),b=fitted(image,r,.976);
+    const delta=(smoothMotion(q)-.5)*Math.min(w,h)*.014;
+    const dx=Math.max(r.x,Math.min(r.x+r.w-b.w,b.x+delta*direction));
+    c.drawImage(image,dx,b.y,b.w,b.h);
+    return box(dx,b.y,b.w,b.h);
+  }
+  function stageFrame(c,w,h,m,q){
+    const r=cinemaStage(w,h);
+    c.save();c.strokeStyle='#c6a78532';c.lineWidth=Math.max(.65,m*.00085);c.strokeRect(r.x,r.y,r.w,r.h);c.restore();
+    const x=r.x,y=r.y+r.h+m*.022;
+    line(c,x,y,x+r.w*smoothMotion(q*2.7),y,.37);
+  }
+  function motionScene(c,shots,scene,q,w,h,m,options){
+    const ids=[...new Set(scene.ids)],im=shots[ids[0]],p=h>w;
+    fill(c,'#161817',0,0,w,h);
+    stagePhoto(c,im,w,h,q,scene.direction||1);stageFrame(c,w,h,m,q);
+    const pad=w*.045,y=h*(p?.86:.925);
+    const brand=options.brandTitles?'ДОМ НА ВЕК':'',title=options.title||'';
+    const mode=scene.layout??scene.index%3;
+    if(brand)text(c,brand,pad,y-m*.025,m*.020,w*.42,{color:bronze,tracking:m*.002,reveal:q*4+.3});
+    if(title)text(c,title,mode===1?w*.5:pad,y+m*.02,m*.046,mode===1?w*.65:w*.78,{align:mode===1?'center':'left',serif:true,reveal:q*3+.4});
+    text(c,String(scene.index+1).padStart(2,'0'),w*.92,y,m*.023,w*.07,{align:'center',color:bronze,reveal:1});
+  }
 
   // R18 — project-specific, seeded motion direction; no fabricated specifications.
   const cleanSpec=v=>String(v??'').trim();
@@ -368,17 +342,14 @@
     const metrics=(o.metrics||[]).filter(a=>cleanSpec(a.label)&&cleanSpec(a.value)&&Number.isFinite(Number(a.value))&&Number(a.value)>=0).slice(0,12);
     for(let i=0;i<metrics.length;i+=2)add('metrics',5.0,[shots[(i+1)%n]],{metrics:metrics.slice(i,i+2),layout:Math.floor(rnd()*3)});
     const pool=shuffle(types.filter(k=>k!=='hero'));
-    for(let i=0;i<deck.length;i+=2){
-      const ids=[deck[i],deck[i+1]??last,first].filter((x,j,a)=>a.indexOf(x)===j);
-      add(pool[(i/2)%pool.length],3.7,ids);
-    }
+    for(let i=0;i<deck.length;i++){add(pool[i%pool.length],3.5,[deck[i]],{direction:rnd()<.5?-1:1,layout:Math.floor(rnd()*3)});}
     const facts=projectFacts(o),annotations=(o.callouts||[]).filter(a=>o.showCallouts!==false&&a.index>=0&&a.index<n&&cleanSpec(a.label)&&Number.isFinite(a.x)&&Number.isFinite(a.y)).slice(0,10);
     if(o.showMaterials!==false&&facts.length){
       for(let i=0;i<facts.length;i+=2)add('materials',4.6,[ext[(i+1)%Math.max(1,ext.length)]??first],{facts:facts.slice(i,i+2)});
     }
     for(const a of annotations)add('annotation',a.kind==='macro'?5.0:4.7,[a.index],{annotation:a,layout:Math.floor(rnd()*2)});
     if(cleanSpec(o.description))add('statement',5.0,[last],{value:cleanSpec(o.description)});
-    if(interior.size){const ii=[...interior];for(let i=0;i<ii.length;i+=3)add('interior',4.3,ii.slice(i,i+3));}
+    if(interior.size){for(const i of interior)add('interior',3.5,[i],{direction:rnd()<.5?-1:1,layout:Math.floor(rnd()*3)});}
     add('closing',4.2,[last],{direction:rnd()<.5?-1:1});
     add('customer',3.1);add('forma',2.9);
     return scenes;
@@ -392,7 +363,7 @@
   }
   function projectScene(c,shots,scene,q,w,h,m,o){
     const p=h>w,e=smoothMotion(q),k=smoothMotion(q*2.7),pad=m*.055,brand=o.brandTitles?'ДОМ НА ВЕК':'',title=cleanSpec(o.title),image=shots[scene.ids[0]],rect=box(0,0,w,h);
-    const photoArea=(r,im=image,zoom=1)=>wholePhoto(c,im,r,{zoom:Math.min(1,.95+.05*e)});
+    const photoArea=(r,im=image,zoom=1)=>r===rect?stagePhoto(c,im,w,h,q,scene.direction||1):wholePhoto(c,im,r,{zoom:1});
     const over=()=>{shadow(c,w,h);};
     const label=(v,x=pad,y=h*.12)=>text(c,v,x,y,m*.021,w-2*pad,{color:bronze,tracking:m*.002,reveal:q*4+.3});
     if(scene.kind==='opening'){
@@ -402,7 +373,7 @@
       text(c,title||'Архитектурная презентация',cx,cy+m*.015,m*.105,w*.9,{align:'center',serif:true,reveal:q*2.6+.1});
       line(c,cx-m*.16*k,cy+m*.11,cx+m*.16*k,cy+m*.11,.55);
     }else if(scene.kind==='establish'||scene.kind==='closing'){
-      wholePhoto(c,image,rect,{zoom:.95+.05*e});
+      stagePhoto(c,image,w,h,q,scene.direction||1);stageFrame(c,w,h,m,q);
       if(title||brand){over();if(brand)label(brand,pad,h*.78);text(c,title,pad,h*.87,m*.075,w-pad*2,{serif:true,reveal:q*3});}
     }else if(scene.kind==='area'){
       photoArea(rect,image,1.035+.035*e);fill(c,'rgba(15,17,16,.48)',0,0,w,h);
@@ -496,9 +467,12 @@
       if(previous&&local<window){
         sceneFrame(context,previous,previous.end);
         sceneFrame(lc,scene,t);
-        context.save();context.globalAlpha=smoothMotion(local/window);
-        const w=canvas.width,h=canvas.height;
-        context.drawImage(layer,0,0,w,h);context.restore();
+        context.save();const w=canvas.width,h=canvas.height,v=smoothMotion(local/window);
+        if(scene.index%4===2&&scene.kind!=='forma'&&scene.kind!=='customer'){
+          clip(context,0,0,w*v,h);context.drawImage(layer,0,0,w,h);
+          if(v<.99)line(context,w*v,0,w*v,h,.45);
+        }else{context.globalAlpha=v;context.drawImage(layer,0,0,w,h);}
+        context.restore();
       }else sceneFrame(context,scene,t);
     }};
   }
