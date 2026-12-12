@@ -281,51 +281,64 @@
     fill(c,shade,0,0,c.canvas.width,c.canvas.height);c.restore();
     c.save();c.globalAlpha*=alpha*.57;c.beginPath();poly.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.lineWidth=Math.max(.6,m*.0011);c.strokeStyle='#dfcfb4';c.stroke();c.restore();
   }
+  // R16: restrained architectural editorial, no simulated carousel.
   function motionScene(c,shots,scene,q,w,h,m,options){
-    const portrait=h>w, e=smoothMotion(q), enter=smoothMotion(q*2.7), ids=[...new Set(scene.ids)], get=k=>shots[ids[k%ids.length]];
-    const title=options.title||(options.brandTitles?'Загородная архитектура':'');
-    const brand=options.brandTitles?'ДОМ НА ВЕК':'';
-    if(scene.kind==='hero'){
-      motionBackdrop(c,w,h,m,e);
-      const p=portrait?box(w*.05,h*.20,w*.90,h*.53):box(w*.065,h*.055,w*.87,h*.86);
-      photo(c,get(0),p,{contain:true,zoom:1+.018*e});
-      if(options.brandTitles||options.title)text(c,title,w*.5,h*(portrait?.81:.955),m*.034,w*.86,{align:'center',serif:true,reveal:q*3});
+    const p=h>w,e=smoothMotion(q),enter=smoothMotion(q*2.8),ids=[...new Set(scene.ids)],get=k=>shots[ids[k%ids.length]];
+    const brand=options.brandTitles?'ДОМ НА ВЕК':'',title=options.title||(brand?'Загородная архитектура':'');
+    const pad=m*.048,gap=m*.009,top=h*.075,bottom=h*.845;
+    fill(c,'#161817',0,0,w,h);
+    const kind=scene.kind;
+    const panel=(image,r,zoom=1)=>{photo(c,image,r,{zoom,contain:false});};
+    if(kind==='hero'||ids.length===1){
+      const r=box(0,0,w,h);
+      photo(c,get(0),r,{zoom:1.025+.035*e,focusX:.5,focusY:.52});
+      if(title){shadow(c,w,h);text(c,title,w*.055,h*.87,m*.069,w*.89,{serif:true,reveal:q*3});}
       return;
     }
-    if(['detail','grid','merge'].includes(scene.kind)){
-      editorialScene(c,shots,scene,q,w,h,m,options);
-      return;
-    }
-    motionBackdrop(c,w,h,m,e);
-    const baseW=w*(portrait?.74:.60),baseH=h*(portrait?.36:.65);
-    const cards=[];
-    if(scene.kind==='fan'){
-      for(let j=0;j<Math.min(3,ids.length);j++){
-        const side=j===0?0:j===1?-1:1, z=j===0?1:.76;
-        cards.push({j,z,x:w*.5+side*w*(.23-.05*e)*enter,y:h*(portrait?.42:.43)+Math.abs(side)*h*.035,
-          w:baseW*z,h:baseH*z,yaw:side*(.57-.14*e),pitch:.035,roll:side*.055,alpha:j===0?1:.91*enter,zoom:1+.015*e});
+    if(kind==='fan'){
+      // Hero plate and a narrow, moving detail plate.
+      const a=p?box(pad,top,w-2*pad,h*.48):box(pad,top,w*.64-pad,h*.76);
+      const b=p?box(pad,h*.57,w-2*pad,h*.22):box(w*.65,top,w*.35-pad,h*.76);
+      panel(get(0),a,1.015+.025*e);
+      c.save();clip(c,b.x,b.y,b.w,b.h);
+      const offset=(1-enter)*b.w*.24;
+      panel(get(1),box(b.x+offset,b.y,b.w,b.h),1.08+.03*e);c.restore();
+    }else if(kind==='orbit'){
+      // Two plates travel in opposite directions, giving controlled parallax.
+      const split=p?h*(.44+.09*e):w*(.43+.13*e);
+      if(p){panel(get(0),box(0,0,w,split-gap),1.035+.035*e);panel(get(1),box(0,split,w,h*.84-split),1.10-.03*e);}
+      else{panel(get(0),box(0,0,split-gap,h*.86),1.03+.04*e);panel(get(1),box(split,0,w-split,h*.86),1.10-.035*e);}
+    }else if(kind==='stack'||kind==='grid'){
+      // Architectural contact sheet; one plate expands as the others recede.
+      const k=.48+.16*e, a=p?box(pad,top,w-2*pad,(bottom-top)*k-gap):box(pad,top,(w-2*pad)*k-gap,bottom-top);
+      panel(get(0),a,1.025+.025*e);
+      if(p){
+        const y=top+(bottom-top)*k,hh=bottom-y,ww=(w-2*pad-gap)/2;
+        panel(get(1),box(pad,y,ids.length>2?ww:w-2*pad,hh),1.06);
+        if(ids.length>2)panel(get(2),box(pad+ww+gap,y,ww,hh),1.06);
+      }else{
+        const x=pad+(w-2*pad)*k,ww=w-pad-x,hh=(bottom-top-gap)/2;
+        panel(get(1),box(x,top,ww,ids.length>2?hh:bottom-top),1.04);
+        if(ids.length>2)panel(get(2),box(x,top+hh+gap,ww,hh),1.06);
       }
-    }else if(scene.kind==='orbit'){
-      for(let j=0;j<Math.min(3,ids.length);j++){
-        const u=(j===0?0:j===1?-1:1), z=j===0?1:.72;
-        const slide=(e-.5)*w*.15;
-        cards.push({j,z,x:w*.5+u*w*.30+slide*z,y:h*(portrait?.43:.45)+u*h*.045,
-          w:baseW*z,h:baseH*z,yaw:(u*.47-.22+.44*e),pitch:.055,roll:-u*.03,alpha:j===0?1:.87,zoom:1+.02*e});
-      }
+    }else if(kind==='detail'){
+      // Wide view paired with a close detail, no artificial color changes.
+      const a=p?box(pad,top,w-2*pad,h*.43):box(pad,top,w*.58-pad,h*.76);
+      const b=p?box(w*.30,h*.53,w*.70-pad,h*.28):box(w*.59,top,w*.41-pad,h*.76);
+      panel(get(0),a,1.015+.03*e);
+      panel(get(1),b,1.18+.10*e);
     }else{
-      for(let j=0;j<Math.min(3,ids.length);j++){
-        const z=1-j*.14,side=j%2?1:-1;
-        cards.push({j,z,x:w*.5+(j?side*w*(.10+.11*enter):0),y:h*(portrait?.43:.44)-j*h*.035,
-          w:baseW*z,h:baseH*z,yaw:j?side*.31*(1-.35*e):.12*(1-2*e),pitch:.025,roll:j?side*.07:0,alpha:j?.88:1,zoom:1+.025*e});
-      }
+      // One large image gradually takes over from the adjacent detail.
+      const split=p?h*(.29*(1-e)+.10):w*(.29*(1-e)+.10);
+      if(p){panel(get(0),box(0,0,w,split-gap),1.07);panel(get(1),box(0,split,w,h*.86-split),1.015+.025*e);}
+      else{panel(get(0),box(0,0,split-gap,h*.86),1.10);panel(get(1),box(split,0,w-split,h*.86),1.015+.025*e);}
     }
-    cards.sort((a,b)=>a.z-b.z).forEach(o=>spatialCard(c,get(o.j),o,m));
-    const label=scene.index===0?brand:brand?'АРХИТЕКТУРА / '+String(scene.index+1).padStart(2,'0'):'';
-    const y=h*(portrait?.76:.84);
-    if(label||title){line(c,w*.07,y-m*.045,w*.07+m*.18*enter,y-m*.045,.65);text(c,label,w*.07,y-m*.012,m*.019,w*.86,{color:bronze,tracking:m*.0019,reveal:q*3+.4});text(c,title,w*.07,y+m*.045,m*.060,w*.86,{serif:true,reveal:q*3+.25});}
-    text(c,String(scene.index+1).padStart(2,'0'),w*.91,h*.085,m*.024,w*.07,{color:bronze,align:'center',reveal:1});
+    const y=h*.925;
+    if(brand)text(c,brand,pad,y,m*.022,w*.44,{color:'#c6b59b',tracking:m*.0015,reveal:1});
+    if(title)text(c,title,w*.5,y,m*.035,w*.44,{align:'center',serif:true,reveal:q*3+.4});
+    text(c,String(scene.index+1).padStart(2,'0'),w-pad-m*.018,y,m*.020,m*.05,{align:'center',color:'#c6b59b',reveal:1});
   }
-
+ 
   function create(canvas, images, options={}) {
     const context=canvas.getContext('2d',{alpha:false});
     context.imageSmoothingQuality='high';
@@ -348,7 +361,7 @@
         sceneFrame(context,previous,previous.end);
         sceneFrame(lc,scene,t);
         context.save();context.globalAlpha=smoothMotion(local/window);
-        const scale=1+.025*(1-context.globalAlpha),w=canvas.width,h=canvas.height;
+        const scale=1+.008*(1-context.globalAlpha),w=canvas.width,h=canvas.height;
         context.drawImage(layer,(w-w*scale)/2,(h-h*scale)/2,w*scale,h*scale);context.restore();
       }else sceneFrame(context,scene,t);
     }};
