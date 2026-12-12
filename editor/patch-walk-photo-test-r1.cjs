@@ -60,5 +60,5 @@ let interiorRenderSession=null,interiorRenderBusy=false;`);
  return c;
 }
 const [src,dest]=process.argv.slice(2);if(!src||!dest||src===dest)throw Error('Нужны разные исходный и тестовый файлы');
-const base=fs.readFileSync(src,'utf8'),result=patch(base);for(const m of result.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new Function(m[1]);
+const base=fs.readFileSync(src,'utf8'),result=patch(base);for(const chunk of result.split('<script>').slice(1))new Function(chunk.split('</script>')[0]);
 fs.writeFileSync(dest,result,{mode:0o644,flag:'wx'});console.log('WALK PHOTO TEST: JS syntax OK; created '+dest);
