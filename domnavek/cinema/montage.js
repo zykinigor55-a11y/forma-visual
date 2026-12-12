@@ -289,7 +289,7 @@
   }
   function wholePhoto(c,image,r,settings={}){
     if(!image||r.w<1||r.h<1)return;
-    const b=fitted(image,r,settings.zoom??1);c.drawImage(image,b.x,b.y,b.w,b.h);return b;
+    const requested=settings.zoom??1;const safeZoom=requested>1?Math.max(.92,1-(requested-1)*.65):requested;const b=fitted(image,r,safeZoom);c.drawImage(image,b.x,b.y,b.w,b.h);return b;
   }
   function motionScene(c,shots,scene,q,w,h,m,options){
     const p=h>w,e=smoothMotion(q),enter=smoothMotion(q*2.8),ids=[...new Set(scene.ids)],get=k=>shots[ids[k%ids.length]];
@@ -414,10 +414,10 @@
       line(c,p?w*.2:x,y+m*.13,p?w*.8:x+m*.38*k,y+m*.13,.7);
     }else if(scene.kind==='metrics'){
       fill(c,'#171a19',0,0,w,h);
-      const vertical=p||scene.layout===2, side=scene.layout===1&&!vertical;
-      const r=vertical?box(pad,h*.055,w-2*pad,h*.45):box(side?w*.49:pad,pad,w*.46,h-2*pad);
+      const vertical=p, side=scene.layout===1&&!vertical;
+      const r=vertical?box(pad,h*.055,w-2*pad,h*.43):box(side?w*.49:pad,pad,w*(scene.layout===2?.41:.46),h-2*pad);
       wholePhoto(c,image,r,{zoom:.95+.05*e});
-      const x=vertical?pad:side?pad:w*.54, y=vertical?h*.59:h*.22, width=vertical?w-2*pad:w*.41;
+      const x=vertical?pad:side?pad:w*(scene.layout===2?.49:.54), y=vertical?h*.54:h*.20, width=vertical?w-2*pad:w*(scene.layout===2?.46:.41);
       text(c,'АРХИТЕКТУРА В ЦИФРАХ',x,y,m*.022,width,{color:bronze,tracking:m*.0017,reveal:q*4});
       scene.metrics.forEach((f,i)=>{
         const raw=String(f.value),num=Number(raw),dec=Math.min(3,(raw.split('.')[1]||'').length);
