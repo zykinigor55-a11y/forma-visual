@@ -339,11 +339,109 @@
     text(c,String(scene.index+1).padStart(2,'0'),w-pad-m*.018,y,m*.020,m*.05,{align:'center',color:'#c6b59b',reveal:1});
   }
  
+
+  // R18 — project-specific, seeded motion direction; no fabricated specifications.
+  const cleanSpec=v=>String(v??'').trim();
+  function projectFacts(o={}){
+    return [['ФАСАД',o.facade],['КРОВЛЯ',o.roof],['ОСТЕКЛЕНИЕ',o.windows],['ОТДЕЛКА',o.finish],['ОСОБЕННОСТИ',o.features]].map(([label,value])=>({label,value:cleanSpec(value)})).filter(a=>a.value);
+  }
+  function projectTimeline(n,o={}){
+    let state=(Number(o.seed)>>>0)||92837;
+    const rnd=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+    const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+    const variant=Math.max(0,Math.min(4,Number(o.variant)||0)),types=editions[variant];
+    const shots=Array.from({length:n},(_,i)=>i), interior=new Set((o.interior||[]).filter(i=>i>=0&&i<n));
+    const ext=shots.filter(i=>!interior.has(i));const first=ext[0]??0,last=ext.at(-1)??shots.at(-1);
+    const deck=shuffle(shots.filter(i=>i!==first&&i!==last));
+    let time=0;const scenes=[];
+    function add(kind,seconds,ids=[],data={}){scenes.push({kind,start:time,end:time+seconds,index:scenes.length,ids,...data});time+=seconds;}
+    add('opening',3.4,[first]);
+    add('establish',4.4,[first],{direction:rnd()<.5?-1:1});
+    if(cleanSpec(o.area))add('area',3.8,[ext[1]??first]);
+    const pool=shuffle(types.filter(k=>k!=='hero'));
+    for(let i=0;i<deck.length;i+=2){
+      const ids=[deck[i],deck[i+1]??last,first].filter((x,j,a)=>a.indexOf(x)===j);
+      add(pool[(i/2)%pool.length],3.7,ids);
+    }
+    const facts=projectFacts(o),annotations=(o.callouts||[]).filter(a=>o.showCallouts!==false&&a.index>=0&&a.index<n&&cleanSpec(a.label)&&Number.isFinite(a.x)&&Number.isFinite(a.y)).slice(0,10);
+    if(o.showMaterials!==false&&facts.length){
+      for(let i=0;i<facts.length;i+=2)add('materials',4.6,[ext[(i+1)%Math.max(1,ext.length)]??first],{facts:facts.slice(i,i+2)});
+    }
+    for(const a of annotations)add('annotation',4.3,[a.index],{annotation:a});
+    if(cleanSpec(o.description))add('statement',5.0,[last],{value:cleanSpec(o.description)});
+    if(interior.size){const ii=[...interior];for(let i=0;i<ii.length;i+=3)add('interior',4.3,ii.slice(i,i+3));}
+    add('closing',4.2,[last],{direction:rnd()<.5?-1:1});
+    add('customer',3.1);add('forma',2.9);
+    return scenes;
+  }
+  function wrapCopy(c,value,x,y,width,size,opts={}){
+    if(!value)return;const {color=paper,align='left',maxLines=4,reveal=1}=opts;
+    c.save();c.font='400 '+size+'px Arial';const words=String(value).split(/\s+/),lines=[];let current='';
+    for(const word of words){let next=current?current+' '+word:word;if(c.measureText(next).width>width&&current){lines.push(current);current=word;}else current=next;}if(current)lines.push(current);
+    const shown=lines.slice(0,maxLines);if(lines.length>maxLines)shown[shown.length-1]=shown.at(-1).replace(/[.,;:]$/,'')+'…';
+    c.restore();shown.forEach((v,i)=>text(c,v,x,y+i*size*1.35,size,width,{color,align,reveal:reveal-i*.075}));
+  }
+  function projectScene(c,shots,scene,q,w,h,m,o){
+    const p=h>w,e=smoothMotion(q),k=smoothMotion(q*2.7),pad=m*.055,brand=o.brandTitles?'ДОМ НА ВЕК':'',title=cleanSpec(o.title),image=shots[scene.ids[0]],rect=box(0,0,w,h);
+    const photoArea=(r,im=image,zoom=1)=>photo(c,im,r,{zoom,contain:false});
+    const over=()=>{shadow(c,w,h);};
+    const label=(v,x=pad,y=h*.12)=>text(c,v,x,y,m*.021,w-2*pad,{color:bronze,tracking:m*.002,reveal:q*4+.3});
+    if(scene.kind==='opening'){
+      photoArea(rect,image,1.04+.045*e);fill(c,'rgba(15,17,16,.47)',0,0,w,h);
+      const cx=w*.5,cy=h*.50;line(c,cx-m*.16*k,cy-m*.13,cx+m*.16*k,cy-m*.13,.75);
+      if(brand)text(c,brand,cx,cy-m*.095,m*.024,w*.88,{align:'center',color:bronze,tracking:m*.004,reveal:q*3});
+      text(c,title||'Архитектурная презентация',cx,cy+m*.015,m*.105,w*.9,{align:'center',serif:true,reveal:q*2.6+.1});
+      line(c,cx-m*.16*k,cy+m*.11,cx+m*.16*k,cy+m*.11,.55);
+    }else if(scene.kind==='establish'||scene.kind==='closing'){
+      photo(c,image,rect,{zoom:1.04+.04*e,focusX:.5+(scene.direction||1)*(.5-e)*.3,focusY:.52});
+      if(title||brand){over();if(brand)label(brand,pad,h*.78);text(c,title,pad,h*.87,m*.075,w-pad*2,{serif:true,reveal:q*3});}
+    }else if(scene.kind==='area'){
+      photoArea(rect,image,1.035+.035*e);fill(c,'rgba(15,17,16,.48)',0,0,w,h);
+      const raw=cleanSpec(o.area).replace(',','.');const num=Number(raw),valid=Number.isFinite(num)&&num>0;
+      const val=valid?(Number.isInteger(num)?String(Math.round(num*k)):String(Math.round(num*k*10)/10).replace('.',',')):cleanSpec(o.area);
+      const x=p?w*.5:w*.13,y=h*.54;const opts={align:p?'center':'left',serif:true,reveal:q*3};
+      text(c,'ПЛОЩАДЬ ДОМА',x,y-m*.15,m*.024,w*.82,{align:opts.align,color:bronze,tracking:m*.002,reveal:1});
+      text(c,val+' м²',x,y,m*.16,p?w*.9:w*.75,opts);
+      line(c,p?w*.2:x,y+m*.13,p?w*.8:x+m*.38*k,y+m*.13,.7);
+    }else if(scene.kind==='materials'){
+      fill(c,'#191b1a',0,0,w,h);
+      const r=p?box(pad,pad,w-2*pad,h*.40):box(0,0,w*.56,h);
+      photoArea(r,image,1.025+.035*e);
+      const x=p?pad:w*.61, y=p?h*.51:h*.23, width=p?w-pad*2:w-x-pad;
+      text(c,'МАТЕРИАЛЫ И РЕШЕНИЯ',x,y,m*.024,width,{color:bronze,tracking:m*.0018,reveal:q*3});
+      scene.facts.forEach((f,i)=>{
+        const yy=y+m*.10+i*m*.24;line(c,x,yy-m*.035,x+width*k,yy-m*.035,.4);
+        text(c,f.label,x,yy,m*.021,width,{color:bronze,reveal:q*3-i*.25});
+        wrapCopy(c,f.value,x,yy+m*.055,width,m*.052,{maxLines:2,reveal:q*3-i*.25});
+      });
+    }else if(scene.kind==='annotation'){
+      fill(c,'#1c1e1d',0,0,w,h);
+      const a=scene.annotation, r=p?box(pad,h*.08,w-pad*2,h*.60):box(pad,h*.06,w-pad*2,h*.68);
+      // Exact source-image coordinates: contain, no crop, no guessed target.
+      const [iw,ih]=dimensions(image),scale=Math.min(r.w/iw,r.h/ih),dw=iw*scale,dh=ih*scale,dx=r.x+(r.w-dw)/2,dy=r.y+(r.h-dh)/2;
+      c.drawImage(image,dx,dy,dw,dh);
+      const tx=dx+unit(a.x)*dw,ty=dy+unit(a.y)*dh,ex=a.x>.5?dx+dw*.78:dx+dw*.22,ey=h*.77,prog=smoothMotion(q*2.3);
+      c.save();c.strokeStyle='#e2cba8';c.lineWidth=Math.max(1,m*.0018);c.shadowColor='#161616';c.shadowBlur=m*.004;
+      c.beginPath();c.arc(tx,ty,m*.0065,0,Math.PI*2);c.stroke();
+      c.beginPath();c.moveTo(tx,ty);c.lineTo(mix(tx,ex,prog),mix(ty,ey,prog));c.stroke();
+      if(prog>.7){c.beginPath();c.moveTo(ex,ey);c.lineTo(mix(ex,w*.5,smoothMotion((prog-.7)/.3)),ey);c.stroke();}
+      c.restore();
+      text(c,'АРХИТЕКТУРНАЯ ДЕТАЛЬ',pad,h*.82,m*.020,w-2*pad,{color:bronze,tracking:m*.002,reveal:q*3-.4});
+      wrapCopy(c,a.label,pad,h*.89,w-2*pad,m*.044,{maxLines:2,reveal:q*3-.55});
+    }else if(scene.kind==='statement'){
+      photoArea(rect,image,1.04+.035*e);fill(c,'rgba(15,17,16,.62)',0,0,w,h);
+      line(c,pad,h*.32,pad+m*.23*k,h*.32,.8);
+      wrapCopy(c,scene.value,pad,h*.43,w-pad*2,m*.047,{maxLines:p?7:4,reveal:q*2.5});
+    }else if(scene.kind==='interior'){
+      motionScene(c,shots,{...scene,kind:scene.ids.length>1?'grid':'hero'},q,w,h,m,{...o,title:'Интерьер',brandTitles:false});
+    }else motionScene(c,shots,scene,q,w,h,m,o);
+  }
+
   function create(canvas, images, options={}) {
     const context=canvas.getContext('2d',{alpha:false});
     context.imageSmoothingQuality='high';
-    const scenes=motionTimeline(images.length,options.variant);
-    const duration=durationFor(images.length);
+    const scenes=projectTimeline(images.length,options);
+    const duration=scenes.at(-1).end;
     const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
     const lc=layer.getContext('2d',{alpha:false});lc.imageSmoothingQuality='high';
     function sceneFrame(c,scene,time){
@@ -351,7 +449,7 @@
       fill(c,background,0,0,w,h);
       if(scene.kind==='customer')logoCard(c,w,h,m,q,options.logo,options.brandTitles);
       else if(scene.kind==='forma')logoCard(c,w,h,m,q);
-      else motionScene(c,images,scene,q,w,h,m,options);
+      else projectScene(c,images,scene,q,w,h,m,options);
     }
     return {duration,cues:scenes.slice(1).map(scene=>scene.start),draw(time){
       const t=Math.min(Math.max(0,time),duration);
@@ -543,5 +641,5 @@
     return sound;
   }
 
-  window.FormaMontage = {create,createStudio,durationFor,score};
+  window.FormaMontage = {create,createStudio,durationFor:(n,o={})=>projectTimeline(Math.max(1,n),o).at(-1).end,score};
 })();
