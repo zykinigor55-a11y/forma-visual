@@ -282,16 +282,25 @@
     c.save();c.globalAlpha*=alpha*.57;c.beginPath();poly.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.lineWidth=Math.max(.6,m*.0011);c.strokeStyle='#dfcfb4';c.stroke();c.restore();
   }
   // R16: restrained architectural editorial, no simulated carousel.
+  // R19: preserve the entire source image in every regular motion plate.
+  function fitted(image,r,zoom=1){
+    const [iw,ih]=dimensions(image),scale=Math.min(r.w/iw,r.h/ih)*Math.min(1,Math.max(.92,zoom));
+    const w=iw*scale,h=ih*scale;return box(r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);
+  }
+  function wholePhoto(c,image,r,settings={}){
+    if(!image||r.w<1||r.h<1)return;
+    const b=fitted(image,r,settings.zoom??1);c.drawImage(image,b.x,b.y,b.w,b.h);return b;
+  }
   function motionScene(c,shots,scene,q,w,h,m,options){
     const p=h>w,e=smoothMotion(q),enter=smoothMotion(q*2.8),ids=[...new Set(scene.ids)],get=k=>shots[ids[k%ids.length]];
     const brand=options.brandTitles?'ДОМ НА ВЕК':'',title=options.title||(brand?'Загородная архитектура':'');
     const pad=m*.048,gap=m*.009,top=h*.075,bottom=h*.845;
     fill(c,'#161817',0,0,w,h);
     const kind=scene.kind;
-    const panel=(image,r,zoom=1)=>{photo(c,image,r,{zoom,contain:false});};
+    const panel=(image,r,zoom=1)=>{wholePhoto(c,image,r,{zoom,contain:false});};
     if(kind==='hero'||ids.length===1){
       const r=box(0,0,w,h);
-      photo(c,get(0),r,{zoom:1.025+.035*e,focusX:.5,focusY:.52});
+      wholePhoto(c,get(0),r,{zoom:1.025+.035*e,focusX:.5,focusY:.52});
       if(title){shadow(c,w,h);text(c,title,w*.055,h*.87,m*.069,w*.89,{serif:true,reveal:q*3});}
       return;
     }
@@ -300,9 +309,7 @@
       const a=p?box(pad,top,w-2*pad,h*.48):box(pad,top,w*.64-pad,h*.76);
       const b=p?box(pad,h*.57,w-2*pad,h*.22):box(w*.65,top,w*.35-pad,h*.76);
       panel(get(0),a,1.015+.025*e);
-      c.save();clip(c,b.x,b.y,b.w,b.h);
-      const offset=(1-enter)*b.w*.24;
-      panel(get(1),box(b.x+offset,b.y,b.w,b.h),1.08+.03*e);c.restore();
+      panel(get(1),box(b.x,b.y,b.w,b.h),.94+.06*enter);
     }else if(kind==='orbit'){
       // Two plates travel in opposite directions, giving controlled parallax.
       const split=p?h*(.44+.09*e):w*(.43+.13*e);
@@ -352,12 +359,14 @@
     const variant=Math.max(0,Math.min(4,Number(o.variant)||0)),types=editions[variant];
     const shots=Array.from({length:n},(_,i)=>i), interior=new Set((o.interior||[]).filter(i=>i>=0&&i<n));
     const ext=shots.filter(i=>!interior.has(i));const first=ext[0]??0,last=ext.at(-1)??shots.at(-1);
-    const deck=shuffle(shots.filter(i=>i!==first&&i!==last));
+    const deck=shuffle(ext.filter(i=>i!==first&&i!==last));
     let time=0;const scenes=[];
     function add(kind,seconds,ids=[],data={}){scenes.push({kind,start:time,end:time+seconds,index:scenes.length,ids,...data});time+=seconds;}
     add('opening',3.4,[first]);
     add('establish',4.4,[first],{direction:rnd()<.5?-1:1});
     if(cleanSpec(o.area))add('area',3.8,[ext[1]??first]);
+    const metrics=(o.metrics||[]).filter(a=>cleanSpec(a.label)&&cleanSpec(a.value)&&Number.isFinite(Number(a.value))&&Number(a.value)>=0).slice(0,12);
+    for(let i=0;i<metrics.length;i+=2)add('metrics',5.0,[shots[(i+1)%n]],{metrics:metrics.slice(i,i+2),layout:Math.floor(rnd()*3)});
     const pool=shuffle(types.filter(k=>k!=='hero'));
     for(let i=0;i<deck.length;i+=2){
       const ids=[deck[i],deck[i+1]??last,first].filter((x,j,a)=>a.indexOf(x)===j);
@@ -367,7 +376,7 @@
     if(o.showMaterials!==false&&facts.length){
       for(let i=0;i<facts.length;i+=2)add('materials',4.6,[ext[(i+1)%Math.max(1,ext.length)]??first],{facts:facts.slice(i,i+2)});
     }
-    for(const a of annotations)add('annotation',4.3,[a.index],{annotation:a});
+    for(const a of annotations)add('annotation',a.kind==='macro'?5.0:4.7,[a.index],{annotation:a,layout:Math.floor(rnd()*2)});
     if(cleanSpec(o.description))add('statement',5.0,[last],{value:cleanSpec(o.description)});
     if(interior.size){const ii=[...interior];for(let i=0;i<ii.length;i+=3)add('interior',4.3,ii.slice(i,i+3));}
     add('closing',4.2,[last],{direction:rnd()<.5?-1:1});
@@ -383,7 +392,7 @@
   }
   function projectScene(c,shots,scene,q,w,h,m,o){
     const p=h>w,e=smoothMotion(q),k=smoothMotion(q*2.7),pad=m*.055,brand=o.brandTitles?'ДОМ НА ВЕК':'',title=cleanSpec(o.title),image=shots[scene.ids[0]],rect=box(0,0,w,h);
-    const photoArea=(r,im=image,zoom=1)=>photo(c,im,r,{zoom,contain:false});
+    const photoArea=(r,im=image,zoom=1)=>wholePhoto(c,im,r,{zoom:Math.min(1,.95+.05*e)});
     const over=()=>{shadow(c,w,h);};
     const label=(v,x=pad,y=h*.12)=>text(c,v,x,y,m*.021,w-2*pad,{color:bronze,tracking:m*.002,reveal:q*4+.3});
     if(scene.kind==='opening'){
@@ -393,7 +402,7 @@
       text(c,title||'Архитектурная презентация',cx,cy+m*.015,m*.105,w*.9,{align:'center',serif:true,reveal:q*2.6+.1});
       line(c,cx-m*.16*k,cy+m*.11,cx+m*.16*k,cy+m*.11,.55);
     }else if(scene.kind==='establish'||scene.kind==='closing'){
-      photo(c,image,rect,{zoom:1.04+.04*e,focusX:.5+(scene.direction||1)*(.5-e)*.3,focusY:.52});
+      wholePhoto(c,image,rect,{zoom:.95+.05*e});
       if(title||brand){over();if(brand)label(brand,pad,h*.78);text(c,title,pad,h*.87,m*.075,w-pad*2,{serif:true,reveal:q*3});}
     }else if(scene.kind==='area'){
       photoArea(rect,image,1.035+.035*e);fill(c,'rgba(15,17,16,.48)',0,0,w,h);
@@ -403,6 +412,21 @@
       text(c,'ПЛОЩАДЬ ДОМА',x,y-m*.15,m*.024,w*.82,{align:opts.align,color:bronze,tracking:m*.002,reveal:1});
       text(c,val+' м²',x,y,m*.16,p?w*.9:w*.75,opts);
       line(c,p?w*.2:x,y+m*.13,p?w*.8:x+m*.38*k,y+m*.13,.7);
+    }else if(scene.kind==='metrics'){
+      fill(c,'#171a19',0,0,w,h);
+      const vertical=p||scene.layout===2, side=scene.layout===1&&!vertical;
+      const r=vertical?box(pad,h*.055,w-2*pad,h*.45):box(side?w*.49:pad,pad,w*.46,h-2*pad);
+      wholePhoto(c,image,r,{zoom:.95+.05*e});
+      const x=vertical?pad:side?pad:w*.54, y=vertical?h*.59:h*.22, width=vertical?w-2*pad:w*.41;
+      text(c,'АРХИТЕКТУРА В ЦИФРАХ',x,y,m*.022,width,{color:bronze,tracking:m*.0017,reveal:q*4});
+      scene.metrics.forEach((f,i)=>{
+        const raw=String(f.value),num=Number(raw),dec=Math.min(3,(raw.split('.')[1]||'').length);
+        const t=smoothMotion((q-i*.12)*2.8),yy=y+m*.12+i*m*(vertical?.27:.31);
+        const val=(num*t).toLocaleString('ru-RU',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+        line(c,x,yy-m*.042,x+width*t,yy-m*.042,.5);
+        text(c,val+(f.unit?' '+f.unit:''),x,yy+m*.02,m*.108,width,{serif:true,reveal:q*3-i*.2});
+        wrapCopy(c,f.label,x,yy+m*.115,width,m*.031,{maxLines:2,color:bronze,reveal:q*3-i*.2});
+      });
     }else if(scene.kind==='materials'){
       fill(c,'#191b1a',0,0,w,h);
       const r=p?box(pad,pad,w-2*pad,h*.40):box(0,0,w*.56,h);
@@ -416,18 +440,32 @@
       });
     }else if(scene.kind==='annotation'){
       fill(c,'#1c1e1d',0,0,w,h);
-      const a=scene.annotation, r=p?box(pad,h*.08,w-pad*2,h*.60):box(pad,h*.06,w-pad*2,h*.68);
-      // Exact source-image coordinates: contain, no crop, no guessed target.
-      const [iw,ih]=dimensions(image),scale=Math.min(r.w/iw,r.h/ih),dw=iw*scale,dh=ih*scale,dx=r.x+(r.w-dw)/2,dy=r.y+(r.h-dh)/2;
-      c.drawImage(image,dx,dy,dw,dh);
-      const tx=dx+unit(a.x)*dw,ty=dy+unit(a.y)*dh,ex=a.x>.5?dx+dw*.78:dx+dw*.22,ey=h*.77,prog=smoothMotion(q*2.3);
-      c.save();c.strokeStyle='#e2cba8';c.lineWidth=Math.max(1,m*.0018);c.shadowColor='#161616';c.shadowBlur=m*.004;
-      c.beginPath();c.arc(tx,ty,m*.0065,0,Math.PI*2);c.stroke();
-      c.beginPath();c.moveTo(tx,ty);c.lineTo(mix(tx,ex,prog),mix(ty,ey,prog));c.stroke();
-      if(prog>.7){c.beginPath();c.moveTo(ex,ey);c.lineTo(mix(ex,w*.5,smoothMotion((prog-.7)/.3)),ey);c.stroke();}
+      const a=scene.annotation,macro=a.kind==='macro',dimension=a.kind==='dimension'&&Number.isFinite(a.x2)&&Number.isFinite(a.y2);
+      const r=macro&&!p?box(pad,h*.07,w*.59,h*.69):box(pad,h*.06,w-pad*2,h*(p?.59:.70));
+      const b=fitted(image,r),tx=b.x+unit(a.x)*b.w,ty=b.y+unit(a.y)*b.h,prog=smoothMotion(q*2.3);
+      wholePhoto(c,image,r);
+      c.save();c.strokeStyle='#e7cda7';c.lineWidth=Math.max(1,m*.0018);c.shadowColor='#111';c.shadowBlur=m*.004;
+      function seg(x,y,X,Y,t=1){c.beginPath();c.moveTo(x,y);c.lineTo(mix(x,X,t),mix(y,Y,t));c.stroke();}
+      function dot(x,y){c.beginPath();c.arc(x,y,m*.0065,0,Math.PI*2);c.stroke();}
+      if(dimension){
+        const x2=b.x+unit(a.x2)*b.w,y2=b.y+unit(a.y2)*b.h,len=Math.hypot(x2-tx,y2-ty)||1,ux=(x2-tx)/len,uy=(y2-ty)/len,nx=-uy,ny=ux,tick=m*.018;
+        seg(tx,ty,x2,y2,prog);dot(tx,ty);
+        if(prog>.96){dot(x2,y2);seg(tx-nx*tick,ty-ny*tick,tx+nx*tick,ty+ny*tick);seg(x2-nx*tick,y2-ny*tick,x2+nx*tick,y2+ny*tick);}
+      }else{
+        dot(tx,ty);const ex=macro&&!p?w*.70:tx+(a.x>.5?-1:1)*m*.09,ey=macro&&!p?h*.36:h*.78;
+        seg(tx,ty,ex,ey,Math.min(1,prog*1.35));
+        if(prog>.74)seg(ex,ey,macro&&!p?w*.94:w*.5,ey,(prog-.74)/.26);
+      }
       c.restore();
-      text(c,'АРХИТЕКТУРНАЯ ДЕТАЛЬ',pad,h*.82,m*.020,w-2*pad,{color:bronze,tracking:m*.002,reveal:q*3-.4});
-      wrapCopy(c,a.label,pad,h*.89,w-2*pad,m*.044,{maxLines:2,reveal:q*3-.55});
+      if(macro){
+        const [iw,ih]=dimensions(image),side=Math.min(iw,ih)*.25;
+        const sx=Math.max(0,Math.min(iw-side,a.x*iw-side/2)),sy=Math.max(0,Math.min(ih-side,a.y*ih-side/2));
+        const size=p?m*.23:m*.30,xx=p?w-pad-size:w*.69,yy=p?h*.72:h*.39;
+        c.save();c.globalAlpha=smoothMotion(q*2-.25);c.drawImage(image,sx,sy,side,side,xx,yy,size,size);c.strokeStyle=bronze;c.lineWidth=m*.0012;c.strokeRect(xx,yy,size,size);c.restore();
+      }
+      const tw=macro&&p?w-pad*2-m*.25:w-2*pad;
+      text(c,dimension?'РАЗМЕРЫ':macro?'ФАКТУРА / ДЕТАЛЬ':'АРХИТЕКТУРНАЯ ДЕТАЛЬ',pad,h*.83,m*.020,tw,{color:bronze,tracking:m*.0016,reveal:q*3-.4});
+      wrapCopy(c,a.label,pad,h*.89,tw,m*.042,{maxLines:2,reveal:q*3-.55});
     }else if(scene.kind==='statement'){
       photoArea(rect,image,1.04+.035*e);fill(c,'rgba(15,17,16,.62)',0,0,w,h);
       line(c,pad,h*.32,pad+m*.23*k,h*.32,.8);
@@ -459,8 +497,8 @@
         sceneFrame(context,previous,previous.end);
         sceneFrame(lc,scene,t);
         context.save();context.globalAlpha=smoothMotion(local/window);
-        const scale=1+.008*(1-context.globalAlpha),w=canvas.width,h=canvas.height;
-        context.drawImage(layer,(w-w*scale)/2,(h-h*scale)/2,w*scale,h*scale);context.restore();
+        const w=canvas.width,h=canvas.height;
+        context.drawImage(layer,0,0,w,h);context.restore();
       }else sceneFrame(context,scene,t);
     }};
   }
