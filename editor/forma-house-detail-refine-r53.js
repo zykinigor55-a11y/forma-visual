@@ -19,9 +19,9 @@ export function refineVitrines(T,S,root){
   node.traverse(o=>{if(o===node)return;const n=o.name||'';
    if(o.isMesh&&/Стеклянная полка/.test(n))shelves.push(o);
    if(o.isMesh&&/Стекло витрины/.test(n)&&!/полк/i.test(n))doors.push(o);
-   if(o.userData?.kitchenLightZone==='glass'||/LED за рамкой|Мягкая боковая засветка|засветка полки|Утопленный вертикальный профиль витрины|Подсветка содержимого витрины|Книга \/ декоративный альбом/.test(n))remove.push(o);
+   if(o.userData?.kitchenLightZone==='glass'||/LED за рамкой|Мягкая боковая засветка|засветка полки|Утопленный вертикальный профиль витрины|Подсветка содержимого витрины|книг|альбом|book/i.test(n))remove.push(o);
   });
-  if(!shelves.length||!doors.length){console.warn('FORMA: vitrine geometry not recognized',m.id);continue;}
+  if(!doors.length){console.warn('FORMA: vitrine geometry not recognized',m.id);continue;}
   for(const o of remove)o.removeFromParent();
   const w=m.w/1000,d=m.d/1000,h=m.h/1000;
   // Each panel is physically supported by four side-mounted shelf pins, not floating.
