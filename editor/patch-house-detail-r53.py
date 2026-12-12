@@ -9,6 +9,6 @@ def patch(pattern,callback,label):
 patch(r'(<script\s+type=["\']module["\']\s*>)',lambda m:m[0]+"\nimport {refineVitrines,refineHallConsole,refineSwitches} from './forma-house-detail-refine-r53.js?v=1';", 'module')
 patch(r'houseKitchenDetails\(T,KG,S,root,kitchenOak,plaster,box\)',lambda m:m[0]+';refineVitrines(T,S,root)','kitchen')
 patch(r'applyHouseDecor\(T,parent,\{[^\n]*?\}\)',lambda m:m[0]+';refineHallConsole(T,parent)','console')
-patch(r'r38Electric\s*=\s*buildHouseElectric\(T,root,L\)',lambda m:m[0]+';refineSwitches(T,r38Electric)','switches')
+patch(r'r38Electric\s*=\s*buildHouseElectric\(T,root,L\)',lambda m:"ELECTRIC_LAYOUT.forEach(a=>a.color='#f2f2ef');"+m[0]+';refineSwitches(T,r38Electric)','switches')
 dst.write_text(s)
 print('R53 anchors OK')
