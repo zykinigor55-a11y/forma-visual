@@ -4,20 +4,23 @@ umask 022
 cd /srv/forma-visual/source
 rev=$(git rev-parse --verify "${1:?}^{commit}")
 url=https://abstract-soothing-wheat.mchost.tools/varia/
+v61=ffb85cf428bfc9fb03ca4631ac7e57f46c6dac05
 old=3aa04a8a8bd3d84706a5ece0ec9abac12c7cc5da
 legacy=102cdaa02f92ca0573683ef1111ae375efbde4d8
 target=''
 for p in /var/www/html/forma-visual/varia /var/www/html/varia; do
- if [[ -d "$p" && ! -L "$p" && -f "$p/index.html" && ! -L "$p/index.html" && $(git hash-object "$p/index.html") == "$old" || -f "$p/index.html" && ! -L "$p" && ! -L "$p/index.html" && $(git hash-object "$p/index.html") == "$legacy" ]]; then
+ [[ -d "$p" && ! -L "$p" && -f "$p/index.html" && ! -L "$p/index.html" ]] || continue
+ hash=$(git hash-object "$p/index.html")
+ if [[ "$hash" == "$old" || "$hash" == "$v61" || "$hash" == "$legacy" ]]; then
    [[ -z "$target" ]] || { echo 'Two possible VARIA directories. Stopped.'; exit 1; }
    target=$p
  fi
 done
-[[ -n "$target" ]] || { echo 'Expected VARIA 5.2 or 6.0 not found. No changes.'; exit 1; }
+[[ -n "$target" ]] || { echo 'Expected VARIA 5.2, 6.0 or 6.1 not found. No changes.'; exit 1; }
 backup=$(mktemp -d "$HOME/varia-backup.XXXXXXXX")
 cp -a "$target" "$backup/varia"
 echo "Backup: $backup/varia"
-files=(scenes.js catMore.webp dogMore.webp catRun.webp dogRun.webp toys.webp style.css icons.js school.js motion.js lessons.js app.js cat.webp dog.webp rest.webp room.webp font.ttf sw.js LICENSE.txt OFL.txt index.html)
+files=(manifest.json icon-180.png icon-192.png icon-512.png install.js scenes.js catMore.webp dogMore.webp catRun.webp dogRun.webp toys.webp style.css icons.js school.js motion.js lessons.js app.js cat.webp dog.webp rest.webp room.webp font.ttf sw.js LICENSE.txt OFL.txt index.html)
 for f in "${files[@]}"; do
  git show "$rev:varia/$f" > "$backup/$f"
  [[ -s "$backup/$f" && ! -L "$target/$f" && ! -d "$target/$f" ]]
@@ -44,4 +47,4 @@ for f in "${files[@]}";do
  echo "200 $f"
 done
 trap - ERR INT TERM
-echo "VARIA 6.1 verified: $url?v=$rev"
+echo "VARIA 6.1.1 verified: $url?v=$rev"

@@ -19,7 +19,7 @@ function speak(text,resource){
  if(resource){audio=new Audio(resource);audio.onplaying=start;audio.onended=stop;audio.play().catch(local)}else local()
 }
 window.speechSynthesis?.getVoices()
-function sound(){ $('#voice').innerHTML=icon(data.sound?'volume-2':'volume-x')+(data.sound?'Голос включён':'Тихий режим');$('#voice').setAttribute('aria-pressed',data.sound)}
+function sound(){ $('#voice').setAttribute('aria-label',data.sound?'Отключить голос':'Включить голос'); $('#voice').innerHTML=icon(data.sound?'volume-2':'volume-x')+(data.sound?'Голос включён':'Тихий режим');$('#voice').setAttribute('aria-pressed',data.sound)}
 $('#voice').onclick=()=>{hush();data.sound=!data.sound;save();sound();$('#note').textContent=data.sound?'Яша озвучит подсказку только по просьбе.':''}
 $('#time').onclick=()=>{lit=lit==='auto'?(new Date().getHours()<7||new Date().getHours()>=19?'day':'night'):lit==='day'?'night':'day';$('#time').innerHTML=icon(lit==='day'?'sun':'moon');draw()}
 $('#time').innerHTML=icon('sun')
