@@ -18,7 +18,7 @@ export function createJuniperR1(T,id,level=0,variant=0){
  const sprays=[];
  function addSpray(a,b,size){sprays.push({a,b,size,seed:Math.floor(R()*2147483647),tone:R()});}
  function branch(a,b,phase,scale){const delta=b.clone().sub(a),nodes=9;let prev=a;for(let k=1;k<=nodes;k++){const t=k/nodes,p=a.clone().addScaledVector(delta,t);p.y+=Math.sin(t*Math.PI)*scale*.14;p.x+=Math.sin(t*Math.PI*2+phase)*Math.sin(t*Math.PI)*scale*.055;p.z+=Math.cos(t*Math.PI*2+phase)*Math.sin(t*Math.PI)*scale*.055;
-  if(level<3||k%2===0)tube(prev,p,Math.max(.001,scale*.018*(1-(k-1)/nodes)),Math.max(.0007,scale*.018*(1-t)),level===0?5:3);prev=p;
+  if(level<3)tube(prev,p,Math.max(.001,scale*.018*(1-(k-1)/nodes)),Math.max(.0007,scale*.018*(1-t)),level===0?5:3);prev=p;
   const dir=delta.clone().normalize(),side=V().crossVectors(dir,Math.abs(dir.y)>.95?V(1,0,0):up).normalize();
   for(let n=0;n<3;n++){const sign=n===0?-1:n===1?1:(R()>.5?1:-1),length=scale*(.18+.19*R())*(.45+.55*Math.sin(t*Math.PI*.85));const tip=p.clone().addScaledVector(side,sign*length*(n===2?.35:1)).addScaledVector(dir,length*(.40+.33*R())).addScaledVector(up,length*(.15+.38*R()));if(cfg.shape==='column'){const maxR=cfg.width*.52*Math.max(.13,Math.pow(1-Math.max(0,tip.y)/cfg.height,.65));const rr=Math.hypot(tip.x,tip.z);if(rr>maxR){tip.x*=maxR/rr;tip.z*=maxR/rr;}}else if(cfg.shape==='creeping')tip.y=Math.min(cfg.height*.96,Math.max(.025,tip.y));else tip.y=Math.min(cfg.height*.96,Math.max(.03,tip.y));
    addSpray(p,tip,scale);}}
@@ -29,10 +29,10 @@ export function createJuniperR1(T,id,level=0,variant=0){
  }else{
   const count=cfg.shape==='creeping'?17:20;for(let i=0;i<count;i++){const ang=i*2.399963+(R()-.5)*.42,rad=cfg.width*.48*(.5+.5*R()),a=V(0,.035+R()*.05,0),b=V(Math.cos(ang)*rad,cfg.shape==='creeping'?cfg.height*(.30+.55*R()):cfg.height*(.38+.53*R()),Math.sin(ang)*rad);branch(a,b,ang,rad*.86);}
  }
- const pairs=[9,5,3,2][level];
- for(const spray of sprays){const {a,b,size,seed,tone}=spray,r=rng(seed),dir=b.clone().sub(a);if(dir.lengthSq()<1e-8)continue;const len=dir.length();dir.normalize();const axis=V().crossVectors(dir,Math.abs(dir.y)>.93?V(1,0,0):up).normalize(),other=V().crossVectors(dir,axis).normalize();if(level<2)tube(a,b,.0018,.0005,3);
+ const pairs=[9,4,2,1][level];
+ for(let si=0;si<sprays.length;si++){const spray=sprays[si];if(level===3&&si%5!==0||level===2&&si%2!==0)continue;const {a,b,size,seed,tone}=spray,r=rng(seed),dir=b.clone().sub(a);if(dir.lengthSq()<1e-8)continue;const len=dir.length();dir.normalize();const axis=V().crossVectors(dir,Math.abs(dir.y)>.93?V(1,0,0):up).normalize(),other=V().crossVectors(dir,axis).normalize();if(level<2)tube(a,b,.0018,.0005,3);
   const c=palette[Math.min(palette.length-1,Math.floor(tone*palette.length))];
-  for(let k=0;k<pairs;k++){const t=(k+.5)/pairs,p=a.clone().lerp(b,t),phi=k*2.399963+r()*.45,rad=axis.clone().multiplyScalar(Math.cos(phi)).addScaledVector(other,Math.sin(phi));for(const sign of [-1,1]){const d=dir.clone().multiplyScalar(.80).addScaledVector(rad,sign*(.42+.2*r())).normalize();const L=Math.min(.09,Math.max(.011,len*(.17+.09*r())*([1,1.35,1.85,2.4][level])))*(1-.24*t),w=L*([.085,.14,.22,.33][level]);needle(p,d,L,w,c.clone().multiplyScalar(.90+.18*r()));}}
+  for(let k=0;k<pairs;k++){const t=(k+.5)/pairs,p=a.clone().lerp(b,t),phi=k*2.399963+r()*.45,rad=axis.clone().multiplyScalar(Math.cos(phi)).addScaledVector(other,Math.sin(phi));for(const sign of [-1,1]){const d=dir.clone().multiplyScalar(.80).addScaledVector(rad,sign*(.42+.2*r())).normalize();const L=Math.min(level===3?.16:level===2?.12:.09,Math.max(.011,len*(.17+.09*r())*([1,1.45,2.6,3.8][level])))*(1-.24*t),w=L*([.085,.14,.22,.30][level]);needle(p,d,L,w,c.clone().multiplyScalar(.90+.18*r()));}}
   needle(b,dir,Math.min(.055,len*.22),Math.min(.008,len*.035),c);
  }
  function mesh(g,rough,side){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(g.p,3));geo.setAttribute('color',new T.Float32BufferAttribute(g.c,3));geo.setIndex(g.i);geo.computeVertexNormals();geo.computeBoundingSphere();const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:rough,metalness:0,side}));m.castShadow=true;m.receiveShadow=true;return m;}
