@@ -4,19 +4,20 @@ umask 022
 cd /srv/forma-visual/source
 rev=$(git rev-parse --verify "${1:?}^{commit}")
 url=https://abstract-soothing-wheat.mchost.tools/varia/
-old=102cdaa02f92ca0573683ef1111ae375efbde4d8
+old=3aa04a8a8bd3d84706a5ece0ec9abac12c7cc5da
+legacy=102cdaa02f92ca0573683ef1111ae375efbde4d8
 target=''
 for p in /var/www/html/forma-visual/varia /var/www/html/varia; do
- if [[ -d "$p" && ! -L "$p" && -f "$p/index.html" && ! -L "$p/index.html" && $(git hash-object "$p/index.html") == "$old" ]]; then
+ if [[ -d "$p" && ! -L "$p" && -f "$p/index.html" && ! -L "$p/index.html" && $(git hash-object "$p/index.html") == "$old" || -f "$p/index.html" && ! -L "$p" && ! -L "$p/index.html" && $(git hash-object "$p/index.html") == "$legacy" ]]; then
    [[ -z "$target" ]] || { echo 'Two possible VARIA directories. Stopped.'; exit 1; }
    target=$p
  fi
 done
-[[ -n "$target" ]] || { echo 'Expected VARIA 5.2 not found. No changes.'; exit 1; }
-backup=$(mktemp -d "$HOME/varia-5.2.XXXXXXXX")
+[[ -n "$target" ]] || { echo 'Expected VARIA 5.2 or 6.0 not found. No changes.'; exit 1; }
+backup=$(mktemp -d "$HOME/varia-backup.XXXXXXXX")
 cp -a "$target" "$backup/varia"
 echo "Backup: $backup/varia"
-files=(style.css icons.js school.js motion.js lessons.js app.js cat.webp dog.webp rest.webp room.webp font.ttf sw.js LICENSE.txt OFL.txt index.html)
+files=(scenes.js catMore.webp dogMore.webp catRun.webp dogRun.webp toys.webp style.css icons.js school.js motion.js lessons.js app.js cat.webp dog.webp rest.webp room.webp font.ttf sw.js LICENSE.txt OFL.txt index.html)
 for f in "${files[@]}"; do
  git show "$rev:varia/$f" > "$backup/$f"
  [[ -s "$backup/$f" && ! -L "$target/$f" && ! -d "$target/$f" ]]
@@ -26,7 +27,7 @@ rollback(){
  for f in "${files[@]}";do
  if [[ -f "$backup/varia/$f" ]]; then cp -p "$backup/varia/$f" "$target/$f"; else rm -f -- "$target/$f";fi
  done
- echo 'Restored VARIA 5.2'; exit 1
+ echo 'Restored previous VARIA'; exit 1
 }
 trap rollback ERR INT TERM
 for f in "${files[@]}"; do
@@ -43,4 +44,4 @@ for f in "${files[@]}";do
  echo "200 $f"
 done
 trap - ERR INT TERM
-echo "VARIA 6.0 verified: $url?v=$rev"
+echo "VARIA 6.1 verified: $url?v=$rev"

@@ -1,5 +1,5 @@
-const nameV='varia-6.0-a',base=self.registration.scope
-self.addEventListener('install',e=>e.waitUntil(caches.open(nameV).then(c=>c.addAll(['./','style.css','font.ttf','icons.js','app.js','school.js','lessons.js','motion.js','room.webp','cat.webp','dog.webp'])).then(()=>self.skipWaiting())))
+const nameV='varia-6.1-a',base=self.registration.scope
+self.addEventListener('install',e=>e.waitUntil(caches.open(nameV).then(c=>c.addAll(['./','style.css','font.ttf','icons.js','app.js','school.js','lessons.js','scenes.js','motion.js','room.webp','cat.webp','dog.webp'])).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(base))return

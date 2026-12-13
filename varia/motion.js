@@ -4,14 +4,19 @@ const clips=[
  ['dog','Дыхание',2.4],['dog','Моргание',1.1],['dog','Наклон головы',2.4],['dog','Взгляд на Яшу',3],['dog','Дать лапу',2.5],['dog','Отдых',4],['dog','Сон',7],
  ['both','Встреча взглядами',4],['both','Тихий час',8],['both','Хорошая работа',3.6],['both','Следим за мячом',4.5]]
 clips.push(['cat','Движение ушами',2],['dog','Виляние хвостом',3],['cat','Взмах кончиком хвоста',3],['dog','Уши настороже',2],['both','Мафин зовёт Яшу',4],['both','Игра ушками',3])
+buildLibrary(clips)
 const stock=clips.length
 const states={home:[0,1,7,8,9,10,14,3,18,19,20,21],lesson:[0,7,1,8],play:[4,9,11,14,16,17,3,10,19,22,23],sleep:[15]}
+for(let [id,sc] of repertoire){
+ states.play.push(id)
+ if(!/[wljpr]/.test(sc.a+sc.b)&&sc.toy<0)states.home.push(id)
+}
 let mode='home',clip=0,clock=0,loop=false,speed=1,paused=false,manual=false,historyIds=[],nextClip=-1,talking=false,syllable=0,lit='auto',season='auto',pointer=0,pan=0,visible=true,last=0,handle=0
 const low=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.hardwareConcurrency<=4
-function loadArt(n){if(img[n])return;let a=img[n]=new Image();a.onload=()=>draw();a.src=n+'.webp'}
+function loadArt(n){if(img[n])return;let a=img[n]=new Image();a.onload=()=>{draw();wake()};a.onerror=()=>{$('#note').textContent='Не загрузилась графика. Проверь подключение.'};a.src=n+'.webp'}
 ;['room','cat','dog'].forEach(loadArt)
-function play(i,studio=false){clip=i;manual=studio;clock=0;paused=false;if([4,5,6,11,12,13,15,16].includes(i))loadArt('rest');draw();wake()}
-function choose(){let pool=states[mode].filter(i=>!historyIds.includes(i));if(!pool.length)pool=states[mode];let i=pool[Math.floor(Math.random()*pool.length)];historyIds=[i,...historyIds.slice(0,2)];play(i)}
+function play(i,studio=false){clip=i;manual=studio;if(repertoire.has(i))assetsFor(repertoire.get(i)).forEach(loadArt);clock=0;paused=false;if([4,5,6,11,12,13,15,16].includes(i))loadArt('rest');draw();wake()}
+function choose(){let pool=states[mode].filter(i=>!historyIds.includes(i));if(!pool.length)pool=states[mode];let i=pool[Math.floor(Math.random()*pool.length)];historyIds=[i,...historyIds.slice(0,mode==="lesson"?2:16)];play(i)}
 function changeState(s){mode=s;historyIds=[];choose()}
 const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 function draw(){
@@ -28,12 +33,15 @@ function draw(){
  c.restore()
  for(let k of [.28,.75]){c.save();let xx=x+k*bw;c.beginPath();c.rect(xx,y+bh*.33,bw*.073,bh*.249);c.clip();c.translate(xx,y+bh*.33);c.transform(1,0,Math.sin(envTime*1.57)*.013,1,0,0);c.drawImage(img.room,x-xx,-bh*.33,bw,bh);c.restore()}
  }
- let size=Math.min(w*.455,h*.65),base=h*.88
+ let sc=repertoire.get(clip);let size=Math.min(w*.455,h*.65),base=h*.88
  const pulse=(a,b,r=.18)=>smooth((t-a)/r)*smooth((b-t)/r)
  if(clip===17){let u=t/d,px=w*.5-Math.cos(u*6.283)*size*.36,py=base+size*.04-Math.abs(Math.sin(u*12.566))*size*.15,r=size*.067;let g=c.createRadialGradient(px-r*.35,py-r*.4,0,px,py,r);g.addColorStop(0,'#ffd8b8');g.addColorStop(.6,'#eb7c51');g.addColorStop(1,'#a34132');c.fillStyle=g;c.beginPath();c.arc(px,py,r,0,7);c.fill()}
- for(let j=0;j<2;j++){
+ let sequence=sc?[cueAt(sc,0,t),cueAt(sc,1,t)]:[]
+ for(let j of (sc&&'wlj'.includes(sequence[1].code)?[1,0]:[0,1])){
  let n=j?'dog':'cat',a=img[n],s=size*(j?.84:1),cx=w*.5+(j?.48:-.5)*size,action=clips[clip][0]===n?clip%7:0
  if(!a?.naturalWidth)continue
+ let {code,u,weight}=sequence[j]||{},special=sc&&'udyspkrcfwlj'.includes(code)
+ if(sc)action=0
  let f=action,v=pulse(.25,d-.25),blink=0,say=0
  if(action===1)blink=pulse(.31,.65,.085)
  if(action===2&&!j)say=Math.pow(Math.sin(t*11),2)*v
@@ -41,11 +49,27 @@ function draw(){
  if(clip===14||clip===17){f=3;v=pulse(j?.38:.86,d-(j?.8:.36),.16)}
  if(clip===15){f=5;v=mode==='sleep'&&!manual?1:pulse(.32,d-.32,.3)}
  if(clip===16){f=j?4:1;blink=j?0:pulse(.5,2.1);v=pulse(.75,2.8)}
- if(talking&&!j){f=0;blink=0;say=Math.max(0,Math.sin((performance.now()-syllable)/42))*.95}
+ if(sc){
+ v=weight
+ if(code==='b')blink=smooth(Math.min(u-.28,.65-u)*9)
+ if(code==='g')f=3
+ if(code==='m')f=4
+ if(code==='o')f=5
+ if(code==='_')f=6
+ if(code==='.'&&pulse(.66,.93,.1))blink=pulse(.66,.93,.1)
+ if(special&&!img[n+('wlj'.includes(code)?'Run':'More')]?.naturalWidth)special=false
+ }
+ if(talking&&!j){special=false;f=0;blink=0;say=Math.max(0,Math.sin((performance.now()-syllable)/42))*.95}
  let rest=f>=4&&img.rest?.naturalWidth
- let breath=Math.sin(t*Math.PI*2/(j?2.4:4))*s*.006
+ let breath=Math.sin(t*Math.PI*2/(j?2.4:4))*s*(manual&&[0,7].includes(clip)?(clip===7*j?.013:0):.006)
  c.save();c.translate(cx,base)
- c.save();c.scale(s*.48,s*.071);let sh=c.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,'#411f15a0');sh.addColorStop(1,'#411f1500');c.fillStyle=sh;c.fillRect(-1,-1,2,2);c.restore()
+ c.save()
+ if(special&&'wlj'.includes(code)){
+ let q=1-Math.abs(2*u-1),jump=code==='j'
+ c.translate((j?-1:1)*s*(jump?.21*Math.sin(u*Math.PI):q*(code==='w'?.54:.69)),jump?0:-q*s*.14)
+ if(jump)c.globalAlpha=1-.7*Math.sin(Math.PI*u)
+ }
+ c.scale(s*.48,s*.071);let sh=c.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,'#411f15a0');sh.addColorStop(1,'#411f1500');c.fillStyle=sh;c.fillRect(-1,-1,2,2);c.restore()
  // Split at chest, preserve paw contact and rigid facial proportions.
  function body(im,col,row,cols,rows,foot,alpha,part){
  if(alpha<=.001)return
@@ -55,11 +79,11 @@ function draw(){
  if(im===img.rest)ox=-313
  if(part){c.beginPath();c.ellipse(ox+part[0],oy+part[1]+lift,part[2],part[3],0,0,7);c.clip()}
  function strip(start,end,dy,height){c.drawImage(im,col*sw,row*hi+hi*start/627,sw,(end-start)*hi/627,ox,oy+dy,627,height)}
- const ear=(clip===(j?21:18)||clip===23)&&!part
- const tail=(j?[19,22,16]:[20]).includes(clip)&&im===a&&!part&&col===0&&row===0
+ const ear=(clip===(j?21:18)||clip===23||code==='e')&&!part
+ const tail=(code==='t'||(j?[19,22,16]:[20]).includes(clip))&&im===a&&!part&&col===0&&row===0
  if(ear||tail){
  // Piecewise affine bend with fixed roots. Warp only the outer fur, never the eyes or paws.
- const swing=Math.sin(t*(ear?13:j?12:5))*pulse(.12,d-.12,.36)
+ const swing=Math.sin(t*(ear?13:j?12:5))*(sc?weight:pulse(.12,d-.12,.36))
  const left=j?444:0,right=j?627:168
  function piece(x,y,w,h,dx,dy){c.drawImage(im,sw*x/627,hi*y/627,sw*w/627,hi*h/627,ox+x+dx,oy+y+dy,w,h)}
  if(ear){
@@ -79,8 +103,9 @@ function draw(){
  }else{strip(0,375,lift,375);strip(374,510,374+lift,136-lift);strip(509,627,509,118)}
  c.restore()
  }
- if(!clips[clip][3]||clips[clip][0]!==n){let foot=j?584:600,turn=f===3||j&&f===2,blend=turn||rest?v:0
+ if(!clips[clip][3]||clips[clip][0]!==n){let foot=j?584:600,turn=f===3||j&&f===2,blend=turn||rest||special?v:0
  body(a,0,0,2,2,foot,1-blend)
+ if(special)drawExtra(c,j,s,code,u,v)
  if(turn)body(a,f===3?1:0,1,2,2,j?586:604,v)
  if(rest){let asleep=(f===6||clip===15)?(mode==='sleep'&&!manual?1:pulse(1,d-1,.24)):0
  body(img.rest,f===4?0:1,j,3,2,f===4?605:530,v*(1-asleep));body(img.rest,2,j,3,2,530,v*asleep)}
@@ -89,14 +114,16 @@ function draw(){
  }let custom=clips[clip][3];if(custom&&clips[clip][0]===n){let frame=custom[Math.min(custom.length-1,Math.floor(t*12))];c.drawImage(frame,-s*.5,-s,s,s)}
  c.restore()
  }
+ if(sc&&sc.toy>=0)drawToy(c,sc,w,base,size,t,d)
  if(night){c.fillStyle='#31224a47';c.fillRect(0,0,w,h);let g=c.createRadialGradient(x+.2*bw,y+.24*bh,0,x+.2*bw,y+.24*bh,bw*.44);g.addColorStop(0,'#ffb64a66');g.addColorStop(1,'#ffcd7000');c.fillStyle=g;c.fillRect(0,0,w,h)}
  if($('#timeline')){$('#timeline').max=Math.round(d*12);$('#timeline').value=Math.floor(clock*12);$('#frame').textContent=clips[clip][1]+' · '+Math.floor(clock*12)+' / '+Math.round(d*12)}
 }
 function tick(now){handle=0;if(!visible||document.hidden||paused&&!talking)return
  if(now-last>=(low?80:42)){let dt=last?Math.min(.15,(now-last)/1000):0;last=now;pan+=(pointer-pan)*.12
- if(!paused)clock+=dt*speed
+ let sc=repertoire.get(clip)
+ if(!paused&&(!sc||assetsFor(sc).every(n=>img[n]?.complete)))clock+=dt*speed
  let duration=clips[clip][2]
- if(clock>=duration){if(!manual)choose();else if(nextClip>=0){play(nextClip,true);nextClip=-1}else if(loop)clock=0;else{clock=duration;paused=true}}
+ if(clock>=duration){if(!manual)choose();else if(nextClip>=0){play(nextClip,true);nextClip=-1}else if($('#playlist')?.checked)browse(1);else if(loop)clock=0;else{clock=duration;paused=true}}
  draw()}wake()}
 function wake(){if(!handle&&visible&&!document.hidden&&(!paused||talking))handle=requestAnimationFrame(tick)}
 new ResizeObserver(()=>{let r=canvas.getBoundingClientRect(),q=Math.min(Math.max(1.6,devicePixelRatio),low?1.6:2);canvas.width=Math.round(r.width*q);canvas.height=Math.round(r.height*q);draw()}).observe(canvas)
