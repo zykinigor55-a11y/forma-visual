@@ -1,0 +1,6 @@
+Pine Bark by Dimitrios Savva / Poly Haven, CC0 1.0 Universal. https://polyhaven.com/a/pine_bark
+https://polyhaven.com/license
+Physical source width: 2 metres. Original maps resized to 768px; multiplier is a grayscale tintable derivative.
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_rough_1k.jpg

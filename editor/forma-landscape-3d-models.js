@@ -1,3 +1,4 @@
+import {createFormaPineV4} from './forma-pine-v4.js';
 import {barkTexture} from './forma-landscape-3d-vegetation.js?v=R29';
 import {createPhotoFoliageTexture,mapleLeafMask} from './forma-landscape-3d-photo-foliage.js?v=R29';
 import {reshapeNativePine} from './forma-landscape-pine-native.js';
@@ -195,6 +196,10 @@ function addMapleLeafDetail(T,group,clone,fit){
 const boundsCache=new WeakMap();
 export function makeRealVegetation(T,source,instance,{shareGeometry=false,canopyCopies=0,pineGrowth=null,spruceGrowth=null,birchRefinement='original'}={}){
  if(!source?.isObject3D)throw Error('The GLB does not contain a valid 3D scene.');
+ if(shareGeometry&&instance.catalogId==='pine'&&(pineGrowth?.model==='v4'||instance.pine?.model==='v4'||(typeof location!=='undefined'&&new URLSearchParams(location.search).get('pineV4')==='1'))){
+  try{return createFormaPineV4(T,instance,pineGrowth||instance.pine);}catch(e){console.warn('Pine V4 fallback to bundled model:',e?.message||e);}
+ }
+
  // Refine the *bundled* Betula pendula once, then reuse its original
  // three-mesh PBR geometry across all planted instances. Imported user GLBs
  // remain strictly untouched. Never replace the real birch with a proxy.

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORMA · сосна V4</title>
+<style>body{margin:0;display:grid;min-height:100vh;place-items:center;background:#e8e9df;color:#223a28;font:16px/1.5 system-ui}main{max-width:28em;padding:1.75rem}a{color:#264c36}</style>
+<main><h1>Сосна V4 в FORMA</h1><p id="state">Открываю ландшафтный редактор с тремя соснами.</p><a id="open" href="./forma-landscape-3d.html?pid=forma-pine-v4-demo">Открыть редактор</a></main>
+<script>
+(()=>{
+ const id='forma-pine-v4-demo',key='forma-landscape-masterplan-v1-'+id;
+ try {
+  if(!localStorage.getItem(key)){
+   const pine=(age,x,y,height,diameter)=>({id:'pine-v4-'+age,catalogId:'pine',type:'trees',x,y,height,diameter,rotation:0,variant:1,pine:{age,seed:391,pineType:'solitary',model:'v4'}});
+   localStorage.setItem(key,JSON.stringify({version:1,title:'FORMA · Сосна V4',site:{width:50,height:42,orientation:0},house:{x:25,y:7,width:7,height:5,archStyle:'barn'},objects:[pine(7,11,26,2,1.3),pine(38,23,26,13.4,8),pine(115,38,25,25.6,15)],buildings:[],atmosphere:{time:'day',season:'summer',weather:'sunny'}}));
+  }
+  location.replace(document.getElementById('open').href);
+ }catch(e){document.getElementById('state').textContent='Браузер заблокировал сохранение тестового проекта. Разрешите локальное хранилище для сайта или откройте свой проект.';}
+})();
+</script>
+</html>

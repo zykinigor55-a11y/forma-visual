@@ -31,6 +31,7 @@ export function normalizePineGrowth(input){
  const raw=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
  const pineType=PINE_TYPES.some(p=>p.id===raw.pineType)?raw.pineType:PINE_GROWTH_DEFAULTS.pineType;
  const out={age:Math.round(bounded(raw.age,3,150,PINE_GROWTH_DEFAULTS.age)),pineType};
+ if(raw.model==='v4')out.model='v4';
  for(const [key,[min,max]] of Object.entries(PINE_GROWTH_RANGES)){
   out[key]=Math.round(bounded(raw[key],min,max,PINE_GROWTH_DEFAULTS[key]));
  }
@@ -39,7 +40,7 @@ export function normalizePineGrowth(input){
 }
 export function pineGrowthEquals(a,b){
  const x=normalizePineGrowth(a),y=normalizePineGrowth(b);
- return Object.keys(x).every(k=>x[k]===y[k]);
+ return Object.keys(x).length===Object.keys(y).length&&Object.keys(x).every(k=>x[k]===y[k]);
 }
 export function pineDimensions(height,age,type){
  const h=bounded(height,2,40,14);
@@ -57,21 +58,23 @@ export function pineGrowthMarkup(growth,instance={}){
   '<input id="pineHeight" type="number" inputmode="decimal" min="2" max="40" step=".5" value="'+h+'">'+
   '<label for="pineType">Тип сосны</label>'+
   '<select id="pineType">'+PINE_TYPES.map(t=>'<option value="'+t.id+'"'+(t.id===p.pineType?' selected':'')+'>'+t.label+'</option>').join('')+'</select>'+
-  '<small>Меняется исходная GLB-модель: ветви развиваются снизу кроны, хвоя сохраняет родную фактуру и цвет. Значения сохраняются после изменения поля.</small>'+
+  '<label for="pineModelV4">3D-модель</label>'+
+  '<select id="pineModelV4"><option value="legacy" '+(p.model==='v4'?'':'selected')+'>Прежняя сосна</option><option value="v4" '+(p.model==='v4'?'selected':'')+'>Сосна V4 · фотокора и авто-LOD</option></select>'+
+  '<small>V4 меняет детализацию автоматически. Ваши загруженные GLB имеют приоритет.</small>'+
   '</section>';
 }
 export function mountPineGrowth(el,object,{onCommit=()=>{}}={}){
- const age=el.querySelector('#pineAge'),height=el.querySelector('#pineHeight'),type=el.querySelector('#pineType');
+ const age=el.querySelector('#pineAge'),height=el.querySelector('#pineHeight'),type=el.querySelector('#pineType'),model=el.querySelector('#pineModelV4');
  if(!age||!height||!type)return;
  function apply(){
   if(age.value.trim()===''||height.value.trim()==='')return;
   const a=Number(age.value),h=Number(height.value);
   if(!Number.isFinite(a)||!Number.isFinite(h)||a<3||a>150||h<2||h>40)return;
-  const pine=normalizePineGrowth({...object.pine,age:a,pineType:type.value});
+  const pine=normalizePineGrowth({...object.pine,age:a,pineType:type.value,model:model?.value??object.pine?.model});
   onCommit({pine,height:h});
  }
  age.addEventListener('change',apply);
  height.addEventListener('change',apply);
- type.addEventListener('change',apply);
- return {getValue:()=>({pine:normalizePineGrowth({...object.pine,age:age.value,pineType:type.value}),height:Number(height.value)})};
+ type.addEventListener('change',apply);model?.addEventListener('change',apply);
+ return {getValue:()=>({pine:normalizePineGrowth({...object.pine,age:age.value,pineType:type.value,model:model?.value??object.pine?.model}),height:Number(height.value)})};
 }
