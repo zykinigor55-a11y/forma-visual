@@ -1,0 +1,786 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 022
+VERSION=4.4.1
+DEST=/var/www/html/forma-visual/live-world-holiday-r02
+PUBLIC=https://abstract-soothing-wheat.mchost.tools/forma-visual/live-world-holiday-r02/
+for bin in curl unzip python3; do command -v "$bin" >/dev/null || { echo "Missing $bin" >&2; exit 1; }; done
+[[ $(uname -m) == x86_64 ]] || { echo 'Requires Linux x86_64'; exit 1; }
+[[ ! -e "$DEST" ]] || { echo "Destination already exists: $DEST; not overwriting."; exit 1; }
+[[ -d /var/www/html/forma-visual && -w /var/www/html/forma-visual ]] || { echo 'Web directory missing or not writable'; exit 1; }
+WORK=$(mktemp -d /tmp/forma-live-build.XXXXXX)
+STAGE=''
+trap 'rm -rf -- "$WORK"; if [[ -n "$STAGE" ]]; then rm -rf -- "$STAGE"; fi' EXIT
+export XDG_DATA_HOME="$WORK/data" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache"
+export GODOT_SILENCE_ROOT_WARNING=1
+mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$WORK/out"
+base64 -d > "$WORK/source.zip" <<'FORMA_ARCHIVE'
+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
+dXgLAAEEAAAAAATpAwAAUEsBAh4DFAAAAAgA6L2NXYH5LEAvAQAAzwEAAB4AGAAAAAAAAQAAAKSB
+hwEAAGZvcm1hX2xpdmVfd29ybGQvcHJvamVjdC5nb2RvdFVUBQADgy4fa3V4CwABBAAAAAAE6QMA
+AFBLAQIeAxQAAAAIAOi9jV2jOzqXhwAAAKAAAAAaABgAAAAAAAEAAACkgQ4DAABmb3JtYV9saXZl
+X3dvcmxkL21haW4udHNjblVUBQADgy4fa3V4CwABBAAAAAAE6QMAAFBLAQIeAxQAAAAIAPe9jV3B
+E7ZhVhYAANQ+AAAZABgAAAAAAAEAAACkgekDAABmb3JtYV9saXZlX3dvcmxkL3dvcmxkLmdkVVQF
+AAOhLh9rdXgLAAEEAAAAAATpAwAAUEsBAh4DFAAAAAgA6L2NXSYZA1RfAQAAJQIAAB4AGAAAAAAA
+AQAAAKSBkhoAAGZvcm1hX2xpdmVfd29ybGQvcm9hZC5nZHNoYWRlclVUBQADgy4fa3V4CwABBAAA
+AAAE6QMAAFBLAQIeAxQAAAAIAOi9jV0G1eM1BAYAALMMAAAaABgAAAAAAAEAAACkgUkcAABmb3Jt
+YV9saXZlX3dvcmxkL1JFQURNRS5tZFVUBQADgy4fa3V4CwABBAAAAAAE6QMAAFBLAQIeAwoAAAAA
+ALC9jV0AAAAAAAAAAAAAAAAYABgAAAAAAAAAEADtRaEiAABmb3JtYV9saXZlX3dvcmxkL2Fzc2V0
+cy9VVAUAAxsuH2t1eAsAAQQAAAAABOkDAABQSwUGAAAAAAgACAABAwAA8yIAAAAA
+FORMA_ARCHIVE
+unzip -q "$WORK/source.zip" -d "$WORK"
+PROJECT="$WORK/forma_live_world"
+python3 - "$PROJECT" <<'PYTHON'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+f=p/'project.godot'
+s=f.read_text().replace('"Forward Plus"','"GL Compatibility"').replace('"forward_plus"','"gl_compatibility"').replace('renderer/rendering_method.mobile="mobile"','renderer/rendering_method.mobile="gl_compatibility"\nrenderer/rendering_method.web="gl_compatibility"')
+s=s.replace('anti_aliasing/quality/msaa_3d=1','anti_aliasing/quality/msaa_3d=0\nlights_and_shadows/directional_shadow/size=1024\nlights_and_shadows/positional_shadow/atlas_size=1024')
+# Godot 4.4.1 Web export validates ETC2/ASTC import for mobile.
+assert '[rendering]' in s
+s=s.replace('[rendering]', '[rendering]\ntextures/vram_compression/import_etc2_astc=true\ntextures/vram_compression/import_s3tc_bptc=true', 1)
+f.write_text(s)
+f=p/'world.gd'; s=f.read_text()
+for prop in ['ssr_enabled','ssao_enabled','volumetric_fog_enabled']:
+    s=s.replace('env.'+prop+' = true','env.'+prop+' = false')
+s=s.replace('snow.amount=1300','snow.amount=400').replace('range(280)','range(180)')
+s=s.replace('light.shadow_enabled=true\n\nfunc make_house','light.shadow_enabled=false\n\nfunc make_house')
+f.write_text(s)
+PYTHON
+python3 - "$PROJECT" <<'HOLIDAY_PATCH'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+f=p/'world.gd'
+s=f.read_text()
+def sub(a,b):
+    global s
+    assert a in s, a[:80]
+    s=s.replace(a,b,1)
+def replace_func(name, body):
+    global s
+    start=s.index('func '+name+'(')
+    end=s.find('\nfunc ',start+1)
+    if end<0: end=len(s)
+    s=s[:start]+body.strip()+'\n\n'+s[end:]
+sub('var mode := 0','var mode := 1')
+sub('var loaded_house := false', '''var loaded_house := false
+var flake_instances: MultiMeshInstance3D
+var flake_shader: ShaderMaterial
+var flakes: Array[Vector3] = []
+var walkers: Array[Node3D] = []
+var critters: Array[Node3D] = []
+var fireworks: Array[MeshInstance3D] = []
+var fire_vel: Array[Vector3] = []
+var fire_light: OmniLight3D
+var fire_age := 10.0
+var fire_timer := 5.0
+var clock := 0.0
+var touch_ids := {}
+var control_overlay: Control
+var lights_on := true
+var snow_on := true
+var weather_label: Label
+var speed_label: Label
+var snowbank_mesh: SphereMesh
+var snowbank_mat: StandardMaterial3D''')
+sub('make_house()\n\tmake_car()', 'make_house()\n\tmake_village()\n\tmake_life()\n\tmake_car()')
+sub('cam.position = car.position + Vector3(17,19,12)', 'cam.position = car.position + Vector3(0,3.0,7.8)')
+sub('cam.fov = 53','cam.fov = 64')
+sub('env.fog_density = .005','env.fog_density = .009')
+sub('env.ambient_light_energy = .38','env.ambient_light_energy = .48')
+sub('env.fog_light_color = Color("53647c")','env.fog_light_color = Color("46596f")')
+sub('env.glow_intensity = .45','env.glow_intensity = .28')
+sub('var road_mat := ShaderMaterial.new()','var road_mat := ShaderMaterial.new()')
+sub('var marking := material(Color("9da2a0"),.85)','var marking := material(Color("696b6b"),.92)')
+sub('if abs(p.x)<6.5 or abs(p.z+59)<10 or (p.x>5 and p.x<35 and abs(p.z+104)<20): continue','if abs(p.x)<32.0 or abs(p.z+59)<10: continue')
+sub('range(180)','range(410)')
+sub('for layer in range(3):','for layer in range(5):')
+sub('var s: float = 1.0-layer*.22','var s: float = 1.0-layer*.15')
+sub('.40+layer*.20,Vector3(s*.23,.47,s*.23)', '.30+layer*.145,Vector3(s*.23,.35,s*.23)')
+sub('.43+layer*.20,Vector3(s*.21,.38,s*.21)', '.33+layer*.145,Vector3(s*.205,.29,s*.205)')
+sub('light.shadow_enabled=true\n\nfunc make_house','light.shadow_enabled=false\n\nfunc make_house') if 'light.shadow_enabled=true\n\nfunc make_house' in s else None
+sub('light.spot_range=34.0','light.spot_range=42.0')
+sub('light.spot_angle=28.0','light.spot_angle=31.0')
+sub('light.light_energy=6.0','light.light_energy=8.0')
+replace_func('make_snow','''func make_snow() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	var flake := SphereMesh.new()
+	flake.radius=.025
+	flake.height=.05
+	flake.radial_segments=5
+	flake.rings=2
+	mm.mesh=flake
+	mm.instance_count=850
+	flake_shader=ShaderMaterial.new()
+	flake_shader.shader=preload("res://flake.gdshader")
+	flake_instances=MultiMeshInstance3D.new()
+	flake_instances.multimesh=mm
+	flake_instances.material_override=flake_shader
+	flake_instances.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flake_instances)
+	for i in range(mm.instance_count):
+		flakes.append(Vector3(rng.randf_range(-24,24),rng.randf_range(0,15),rng.randf_range(-42,14)))
+''')
+replace_func('make_ui','''func make_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	control_overlay=Control.new()
+	layer.add_child(control_overlay)
+	control_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	control_overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var top := VBoxContainer.new()
+	control_overlay.add_child(top)
+	top.position=Vector2(24,18)
+	top.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var title := Label.new()
+	title.text="F O R M A   /   W I N T E R   D R I V E"
+	title.add_theme_font_size_override("font_size",22)
+	top.add_child(title)
+	hud=Label.new()
+	hud.add_theme_color_override("font_color",Color("d9e3ed"))
+	top.add_child(hud)
+	var menu := HBoxContainer.new()
+	control_overlay.add_child(menu)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	menu.offset_left=-490
+	menu.offset_top=18
+	menu.offset_right=-18
+	for item in [["Камера",func(): change_camera()],["Авто",func(): auto_drive=not auto_drive],["Пешком",func(): toggle_walk()],["Фары",func(): switch_lights()],["Снег",func(): snow_on=not snow_on],["↺",func(): reset_car()]]:
+		var b := Button.new()
+		b.text=item[0]
+		b.custom_minimum_size=Vector2(72,52)
+		b.pressed.connect(item[1])
+		menu.add_child(b)
+	var steer_bar := HBoxContainer.new()
+	control_overlay.add_child(steer_bar)
+	steer_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	steer_bar.offset_left=24
+	steer_bar.offset_top=-150
+	steer_bar.offset_bottom=-24
+	steer_bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	for name in ["◀","▶"]:
+		var panel := Panel.new()
+		panel.custom_minimum_size=Vector2(112,112)
+		style_pad(panel)
+		steer_bar.add_child(panel)
+		pad_label(panel,name)
+	var pedals := HBoxContainer.new()
+	control_overlay.add_child(pedals)
+	pedals.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	pedals.offset_left=-266
+	pedals.offset_top=-150
+	pedals.offset_right=-24
+	pedals.offset_bottom=-24
+	pedals.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	for name in ["ТОРМОЗ","ГАЗ"]:
+		var panel := Panel.new()
+		panel.custom_minimum_size=Vector2(112,112)
+		style_pad(panel)
+		pedals.add_child(panel)
+		pad_label(panel,name)
+
+func style_pad(panel: Panel) -> void:
+	panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color=Color(0.055,.085,.12,.66)
+	style.border_color=Color(.73,.82,.92,.6)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(26)
+	panel.add_theme_stylebox_override("panel",style)
+
+func pad_label(panel: Panel, value: String) -> void:
+	var l := Label.new()
+	panel.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size",24)
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	l.text=value
+
+func switch_lights() -> void:
+	lights_on=not lights_on
+	for light in headlights: light.visible=lights_on
+''')
+replace_func('change_camera','''func change_camera() -> void:
+	if mode==2: toggle_walk()
+	elif mode==1: mode=3
+	elif mode==3: mode=0
+	else: mode=1
+''')
+replace_func('reset_car','''func reset_car() -> void:
+	mode=1
+	car.position=Vector3(1.5,.1,33)
+	car.rotation=Vector3.ZERO
+	speed=0
+	steer=0
+	auto_drive=true
+''')
+replace_func('_physics_process','''func _physics_process(dt: float) -> void:
+	clock+=dt
+	var up := Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or bool(touch.up)
+	var down := Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or bool(touch.down)
+	var left := Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or bool(touch.left)
+	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or bool(touch.right)
+	var side := float(right)-float(left)
+	if mode!=2:
+		if up or down or left or right: auto_drive=false
+		var target := 0.0
+		if auto_drive:
+			target=8.5 if car.position.z>-130 else clampf((car.position.z+140)*1.3,0.0,8.5)
+			car.position.x=move_toward(car.position.x,1.5,dt*1.5)
+		else:
+			target=14.0 if up else (0.0 if speed>.2 else -3.0) if down else 0.0
+		speed=move_toward(speed,target,dt*(10.0 if down else 3.8 if up or auto_drive else 1.6))
+		if Input.is_physical_key_pressed(KEY_SPACE): speed=move_toward(speed,0,dt*15.0)
+		steer=lerpf(steer,side,minf(dt*4,1.0))
+		car.position.x=clampf(car.position.x+steer*absf(speed)*dt*.42,-2.35,2.35)
+		car.position.z=clampf(car.position.z-speed*dt,-140.0,40.0)
+		car.rotation.y=lerpf(car.rotation.y,-steer*.23,minf(dt*5,1.0))
+		for wheel in wheels: wheel.rotate_x(-speed*dt/.36)
+		var offset := Vector3(17,19,12) if mode==0 else Vector3(0,3.1,7.8)
+		if mode==3:
+			cam.position=car.position+Vector3(0,1.52,-.65)
+			cam.look_at(car.position+Vector3(steer*2.0,1.1,-28))
+		else:
+			cam.position=cam.position.lerp(car.position+offset,1.0-exp(-dt*4.0))
+			cam.look_at(car.position+Vector3(steer*1.0,.8,-6 if mode==0 else -8))
+	else:
+		var basis := Basis(Vector3.UP,yaw)
+		var direction := basis*Vector3(side,0,float(down)-float(up))
+		walking_pos+=direction.limit_length()*dt*3.0
+		walking_pos.x=clampf(walking_pos.x,-48,48)
+		walking_pos.z=clampf(walking_pos.z,-145,40)
+		cam.position=walking_pos
+		cam.rotation=Vector3(pitch,yaw,0)
+	update_snow(dt)
+	update_life(dt)
+	update_fireworks(dt)
+	var status := "ПРОГУЛКА" if mode==2 else ("АВТОПИЛОТ" if auto_drive else "РУЧНОЕ")
+	hud.text="%02d км/ч   •   %s   •   30 ДЕКАБРЯ" % [roundi(absf(speed)*3.6),status]
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			var key := pad_key(event.position)
+			if not key.is_empty():
+				touch_ids[event.index]=key
+				refresh_touch()
+				get_viewport().set_input_as_handled()
+		elif touch_ids.has(event.index):
+			touch_ids.erase(event.index)
+			refresh_touch()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and touch_ids.has(event.index):
+		var key := pad_key(event.position)
+		touch_ids[event.index]=key
+		refresh_touch()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			var key := pad_key(event.position)
+			if not key.is_empty():
+				touch_ids[-1]=key
+				refresh_touch()
+				get_viewport().set_input_as_handled()
+		elif touch_ids.has(-1):
+			touch_ids.erase(-1)
+			refresh_touch()
+			get_viewport().set_input_as_handled()
+
+func pad_key(pos: Vector2) -> String:
+	var size := get_viewport().get_visible_rect().size
+	if pos.y<size.y-165: return ""
+	if pos.x<145: return "left"
+	if pos.x<275: return "right"
+	if pos.x>size.x-145: return "up"
+	if pos.x>size.x-275: return "down"
+	return ""
+
+func refresh_touch() -> void:
+	for key in touch.keys(): touch[key]=false
+	for key in touch_ids.values():
+		if touch.has(key): touch[key]=true
+	if not touch_ids.is_empty() and mode!=2: auto_drive=false
+
+func update_snow(dt: float) -> void:
+	flake_instances.visible=snow_on
+	if not snow_on: return
+	var mm := flake_instances.multimesh
+	var center := cam.position
+	center.y=0.0
+	var beam := -car.global_transform.basis.z
+	flake_shader.set_shader_parameter("beam_origin",car.position+Vector3(0,.68,-2.4))
+	flake_shader.set_shader_parameter("beam_dir",beam)
+	flake_shader.set_shader_parameter("beam_on",1.0 if lights_on else 0.0)
+	for i in range(flakes.size()):
+		var pos := flakes[i]
+		var phase := float(i)*.618
+		pos+=Vector3(.34+sin(clock*.9+phase)*.24,-.65-fmod(float(i),7.0)*.14,.12)*dt
+		if pos.y<.03: pos.y=15.0
+		pos.x=wrapf(pos.x-center.x,-24.0,24.0)+center.x
+		pos.z=wrapf(pos.z-center.z,-42.0,14.0)+center.z
+		flakes[i]=pos
+		var scale_factor := .48+fmod(float(i)*.731,1.0)*1.35
+		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*scale_factor),pos))
+
+func make_village() -> void:
+	snowbank_mat=material(Color("b8c5d0"),.99)
+	snowbank_mesh=SphereMesh.new()
+	snowbank_mesh.radius=1.0
+	snowbank_mesh.height=2.0
+	snowbank_mesh.radial_segments=9
+	snowbank_mesh.rings=4
+	for side in [-1,1]:
+		for i in range(82):
+			var z: float=39.0-float(i)*2.2
+			if abs(z+59.0)<8.0: continue
+			var bank := mesh_at(self,snowbank_mesh,Vector3(side*(4.1+rng.randf_range(0,.8)),.03,z),snowbank_mat)
+			bank.scale=Vector3(rng.randf_range(.45,.95),rng.randf_range(.16,.42),rng.randf_range(1.0,2.3))
+		for z in [19.0,-17.0,-91.0,-130.0]:
+			if side==1 and z<-85.0: continue
+			build_home(Vector3(side*15.5,0,z),side,int(abs(z)+side)%3)
+	var evergreen := material(Color("213b36"),.94)
+	var ornament := material(Color("ffe2ac"),.55,0,2.0)
+	for p in [Vector3(-8,0,-36),Vector3(8,0,-115)]:
+		for j in range(5):
+			cylinder(self,p+Vector3(0,1.0+j*.56,0),0,1.35-j*.19,1.8,evergreen)
+		for j in range(38):
+			var a := float(j)*2.399
+			var y := .8+float(j)*.079
+			var r := 1.3*(1.0-y/4.5)
+			var bulb := SphereMesh.new()
+			bulb.radius=.052
+			bulb.height=.104
+			mesh_at(self,bulb,p+Vector3(cos(a)*r,y,sin(a)*r),ornament)
+
+func build_home(origin: Vector3, side: int, kind: int) -> void:
+	var h := Node3D.new()
+	add_child(h)
+	h.position=origin
+	var wall := material([Color("b1aaa0"),Color("454b50"),Color("8b6a51")][kind],.82)
+	var roof := material(Color("303a42"),.67)
+	var frame := material(Color("242b31"),.48)
+	var wood := material(Color("79604c"),.78)
+	var height := 3.05 if kind!=1 else 4.65
+	var width := 10.0 if kind!=2 else 12.0
+	box(h,Vector3(0,.13,0),Vector3(width+.9,.26,9.3),snowbank_mat)
+	box(h,Vector3(0,height*.5,0),Vector3(width,height,8.4),wall)
+	var face := -float(side)*(width*.5+.035)
+	var back := float(side)*(width*.5+.035)
+	if kind==1:
+		box(h,Vector3(0,height+.14,0),Vector3(width+.6,.28,9.0),roof)
+		box(h,Vector3(0,height+.32,0),Vector3(width+.5,.12,8.9),snowbank_mat)
+	else:
+		for sign_value in [-1,1]:
+			var slab := box(h,Vector3(0,height+.84,sign_value*2.2),Vector3(width+.8,.22,5.1),roof)
+			slab.rotation.x=sign_value*.34
+			var cap := box(h,Vector3(0,height+.98,sign_value*2.2),Vector3(width+.72,.13,5.05),snowbank_mat)
+			cap.rotation.x=sign_value*.34
+		box(h,Vector3(2,height+1.6,-1.7),Vector3(.65,1.4,.65),frame)
+	for z in [-2.7,0.0,2.7]:
+		box(h,Vector3(face,1.75,z),Vector3(.14,1.95,1.98),frame)
+		box(h,Vector3(face-side*.08,1.75,z),Vector3(.045,1.72,1.74),warm)
+		box(h,Vector3(face-side*.12,1.75,z),Vector3(.06,1.85,.055),frame)
+		box(h,Vector3(face-side*.12,1.75,z),Vector3(.06,.055,1.85),frame)
+		if kind==1:
+			box(h,Vector3(face,3.72,z),Vector3(.12,1.1,1.6),frame)
+			box(h,Vector3(face-side*.08,3.72,z),Vector3(.04,.94,1.43),warm)
+	for j in range(19):
+		box(h,Vector3(face-side*.11,height-.12,-4.0+j*.44),Vector3(.10,.075,.075),warm)
+	for j in range(12):
+		box(h,Vector3(back,j*.24+.4,-3.9),Vector3(.1,.07,8.0),wood)
+	var light := OmniLight3D.new()
+	h.add_child(light)
+	light.position=Vector3(face-side*1.0,2.0,0)
+	light.light_color=Color("ffd3a0")
+	light.light_energy=1.55
+	light.omni_range=7.0
+	var path_mat := ShaderMaterial.new()
+	path_mat.shader=preload("res://road.gdshader")
+	box(self,Vector3(side*7.7,.015,origin.z),Vector3(7,.09,2.7),path_mat)
+
+func make_life() -> void:
+	var coat_mats: Array[StandardMaterial3D]=[material(Color("55463e")),material(Color("283b4c")),material(Color("6e6051")),material(Color("4a5058"))]
+	var skin := material(Color("c3a28e"))
+	var pants := material(Color("252c31"))
+	for i in range(6):
+		var person := Node3D.new()
+		add_child(person)
+		person.position=Vector3(-5.3 if i%2==0 else 5.3,0,22.0-i*28.0)
+		var coat := coat_mats[i%coat_mats.size()]
+		box(person,Vector3(0,1.11,0),Vector3(.44,.67,.29),coat)
+		var head := SphereMesh.new()
+		head.radius=.13
+		head.height=.26
+		mesh_at(person,head,Vector3(0,1.58,0),skin)
+		mesh_at(person,head,Vector3(0,1.68,0),coat)
+		for x in [-.12,.12]:
+			var leg := Node3D.new()
+			person.add_child(leg)
+			leg.position=Vector3(x,.78,0)
+			box(leg,Vector3(0,-.32,0),Vector3(.15,.64,.15),pants)
+			box(leg,Vector3(0,-.65,-.035),Vector3(.18,.15,.25),dark)
+			leg.name="LegL" if x<0 else "LegR"
+		for x in [-.30,.30]:
+			var arm := Node3D.new()
+			person.add_child(arm)
+			arm.position=Vector3(x,1.36,0)
+			box(arm,Vector3(0,-.23,0),Vector3(.14,.46,.15),coat)
+			arm.name="ArmL" if x<0 else "ArmR"
+		walkers.append(person)
+	var fur := material(Color("9e8065"),.98)
+	for i in range(2):
+		var a := Node3D.new()
+		add_child(a)
+		a.position=Vector3(8.5+i*3,0,-20-i*78)
+		var torso := SphereMesh.new()
+		torso.radius=.22
+		torso.height=.44
+		var body := mesh_at(a,torso,Vector3(0,.31,0),fur)
+		body.scale=Vector3(.7,.74,1.65)
+		mesh_at(a,torso,Vector3(0,.43,-.31),fur).scale=Vector3(.53,.58,.64)
+		for x in [-.085,.085]:
+			box(a,Vector3(x,.63,-.31),Vector3(.07,.22,.07),fur)
+			for z in [-.21,.2]:
+				box(a,Vector3(x,.13,z),Vector3(.065,.24,.065),fur)
+		critters.append(a)
+	var burst_mat := material(Color("ffcf83"),.6,0,2.8)
+	var spark := SphereMesh.new()
+	spark.radius=.095
+	spark.height=.19
+	spark.radial_segments=5
+	spark.rings=3
+	for i in range(66):
+		var m := mesh_at(self,spark,Vector3.ZERO,burst_mat)
+		m.visible=false
+		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fireworks.append(m)
+		fire_vel.append(Vector3.ZERO)
+	fire_light=OmniLight3D.new()
+	add_child(fire_light)
+	fire_light.light_color=Color("ffb983")
+	fire_light.omni_range=55
+	fire_light.light_energy=0
+
+func update_life(dt: float) -> void:
+	for i in range(walkers.size()):
+		var person := walkers[i]
+		var dir := 1.0 if i%2==0 else -1.0
+		person.position.z=wrapf(person.position.z+dir*dt*.8,-145,39)
+		if abs(person.position.z+59)<9: person.position.z=-49.5 if dir>0 else -68.5
+		person.rotation.y=PI if dir>0 else 0.0
+		var wave := sin(clock*6.8+float(i))*0.52
+		(person.get_node("LegL") as Node3D).rotation.x=wave
+		(person.get_node("LegR") as Node3D).rotation.x=-wave
+		(person.get_node("ArmL") as Node3D).rotation.x=-wave*.7
+		(person.get_node("ArmR") as Node3D).rotation.x=wave*.7
+	for i in range(critters.size()):
+		var a := critters[i]
+		var phase := fmod(clock+float(i)*12.0,26.0)
+		a.visible=phase<6.0
+		a.position.x=8.0+phase*1.4
+		a.position.y=absf(sin(clock*7.0))*0.15
+		a.rotation.y=-PI/2
+
+func update_fireworks(dt: float) -> void:
+	fire_timer-=dt
+	if fire_timer<0:
+		fire_timer=rng.randf_range(9,17)
+		fire_age=0.0
+		var origin := Vector3(rng.randf_range(-30,30),rng.randf_range(19,27),clampf(car.position.z-55,-143,-10))
+		fire_light.position=origin
+		for i in range(fireworks.size()):
+			var v := Vector3(rng.randf_range(-1,1),rng.randf_range(-1,1),rng.randf_range(-1,1)).normalized()*rng.randf_range(3.0,7.0)
+			fire_vel[i]=v
+			fireworks[i].position=origin
+			fireworks[i].scale=Vector3.ONE
+			fireworks[i].visible=true
+	fire_age+=dt
+	fire_light.light_energy=maxf(0,1.3-fire_age*2.2)
+	for i in range(fireworks.size()):
+		var spark := fireworks[i]
+		if fire_age>2.9:
+			spark.visible=false
+			continue
+		fire_vel[i].y-=dt*2.3
+		spark.position+=fire_vel[i]*dt
+		spark.scale=Vector3.ONE*maxf(.08,1.0-fire_age/3.0)
+''')
+# Keep actual scene settings consistent with the new controls.
+s=s.replace('var mode := 1 # 0 aerial, 1 chase, 2 walk','var mode := 1 # 0 aerial, 1 chase, 2 walk, 3 hood')
+f.write_text(s)
+(p/'flake.gdshader').write_text('''shader_type spatial;
+render_mode unshaded;
+uniform vec3 beam_origin;
+uniform vec3 beam_dir=vec3(0.,0.,-1.);
+uniform float beam_on=1.;
+varying vec3 world_p;
+void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void fragment(){
+ vec3 d=world_p-beam_origin;
+ float dist=length(d);
+ float angle=dot(normalize(d+vec3(.0001)),beam_dir);
+ float cone=smoothstep(.83,.96,angle)*(1.-smoothstep(8.,44.,dist))*beam_on;
+ float street=pow(max(0.,1.-abs(world_p.x+3.1)/7.),2.)*(1.-smoothstep(1.,8.,abs(mod(world_p.z-35.+9.5,19.)-9.5)))*(1.-smoothstep(3.,11.,world_p.y));
+ ALBEDO=vec3(.10,.14,.20)+vec3(.75,.85,.98)*cone+vec3(.44,.31,.20)*street;
+}''')
+(p/'road.gdshader').write_text('''shader_type spatial;
+render_mode specular_schlick_ggx;
+varying vec3 wp;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void vertex(){wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void fragment(){
+ vec2 p=wp.xz;
+ float fine=n(p*45.);
+ float coarse=n(p*3.);
+ float tracks=exp(-pow((abs(abs(p.x)-1.75)-.68)*6.,2.));
+ float edge=smoothstep(2.6,3.5,abs(p.x)+.20*n(vec2(p.y*1.8,p.x)));
+ float slush=clamp(edge*.90+(1.-tracks)*.19*smoothstep(.4,.8,n(p*vec2(2.8,.4))),0.,1.);
+ float wet=smoothstep(.27,.75,n(p*vec2(1.3,.24)))*(.4+.6*tracks);
+ vec3 asphalt=mix(vec3(.085,.091,.102),vec3(.028,.036,.047),wet)+fine*.022+coarse*.017;
+ ALBEDO=mix(asphalt,vec3(.38,.43,.48)+fine*.1,slush);
+ ROUGHNESS=mix(mix(.71,.16,wet),.91,slush);
+ METALLIC=.08*(1.-slush);SPECULAR=.65;
+}''')
+
+HOLIDAY_PATCH
+cat > "$PROJECT/export_presets.cfg" <<'GODOT_PRESET'
+[preset.0]
+name="Web"
+platform="Web"
+runnable=true
+advanced_options=false
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter=""
+exclude_filter=""
+export_path=""
+script_export_mode=2
+
+[preset.0.options]
+custom_template/debug=""
+custom_template/release=""
+variant/extensions_support=false
+variant/thread_support=false
+vram_texture_compression/for_desktop=true
+vram_texture_compression/for_mobile=true
+html/export_icon=false
+html/custom_html_shell=""
+html/head_include=""
+html/canvas_resize_policy=2
+html/focus_canvas_on_start=true
+html/experimental_virtual_keyboard=false
+progressive_web_app/enabled=false
+GODOT_PRESET
+BASE="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
+fetch() { curl --fail --location --retry 2 --connect-timeout 20 --output "$2" "$1"; }
+echo 'Downloading official Godot 4.4.1 editor and export templates...'
+fetch "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip" "$WORK/editor.zip"
+unzip -q "$WORK/editor.zip" -d "$WORK"
+GODOT="$WORK/Godot_v${VERSION}-stable_linux.x86_64"
+chmod +x "$GODOT"
+"$GODOT" --version
+fetch "$BASE/Godot_v${VERSION}-stable_export_templates.tpz" "$WORK/templates.tpz"
+T="$XDG_DATA_HOME/godot/export_templates/${VERSION}.stable"
+mkdir -p "$T"
+unzip -j -q "$WORK/templates.tpz" 'templates/web_nothreads_release.zip' 'templates/web_nothreads_debug.zip' 'templates/version.txt' -d "$T"
+test -s "$T/web_nothreads_release.zip"
+test -s "$T/web_nothreads_debug.zip"
+echo 'Importing and checking project (desktop + mobile texture formats)...'
+"$GODOT" --headless --path "$PROJECT" --editor --import 2>&1 | tee "$WORK/import.log"
+if grep -Eiq 'Parse Error|SCRIPT ERROR|Failed to load script' "$WORK/import.log"; then echo 'Script import failed; existing websites are unchanged.'; exit 1; fi
+"$GODOT" --headless --path "$PROJECT" --export-release Web "$WORK/out/index.html" 2>&1 | tee "$WORK/export.log"
+if grep -Eiq 'Parse Error|SCRIPT ERROR|Failed to export|Failed to load script|ERROR:.*export' "$WORK/export.log"; then echo 'Export failed'; exit 1; fi
+for f in index.html index.js index.wasm index.pck; do test -s "$WORK/out/$f"; done
+STAGE=$(mktemp -d /var/www/html/forma-visual/.live-world-holiday-r02.XXXXXX)
+cp -a "$WORK/out/." "$STAGE/"
+chmod 755 "$STAGE"
+find "$STAGE" -type f -exec chmod 644 {} +
+mv -T --no-clobber "$STAGE" "$DEST"
+[[ ! -e "$STAGE" ]] || { echo 'Destination appeared during build; not overwriting'; exit 1; }
+STAGE=''
+echo "Published files: $DEST"
+CHECK="$WORK/http-check"
+for PUBLIC in https://abstract-soothing-wheat.mchost.tools/live-world-holiday-r02/ https://abstract-soothing-wheat.mchost.tools/forma-visual/live-world-holiday-r02/; do
+  ok=1
+  for f in index.html index.js index.wasm index.pck; do
+    if curl -fsS --max-time 120 --retry 1 "${PUBLIC}${f}" -o "$CHECK" && cmp -s "$CHECK" "$DEST/$f"; then
+      echo "200 verified $PUBLIC$f"
+    else
+      ok=0
+      break
+    fi
+  done
+  if [[ "$ok" == 1 ]]; then
+    echo "PUBLIC URL: $PUBLIC"
+    echo 'HTTP files verified; open in Chrome landscape to test WebGL gameplay.'
+    exit 0
+  fi
+done
+echo "Build succeeded, but neither public URL matched published files. Check web server document root." >&2
+exit 1
