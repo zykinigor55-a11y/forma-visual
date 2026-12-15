@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 022
+REV=${1:?pass pinned release commit}
+BASE=bf8a2ad828c66ad28a8688a09bb2df23489266b1
+SRC=/srv/forma-visual/source
+WEB=/var/www/html/forma-visual/editor
+PUBLIC=https://abstract-soothing-wheat.mchost.tools/forma-visual/editor
+HTML=forma-house9950-bedroom-r3883.html
+test -d "$SRC/.git"; test -s "$WEB/$HTML"
+grep -q 'R38.100' "$WEB/$HTML" || { echo 'Expected R38.100; nothing changed.'; exit 1; }
+STAGE=$(mktemp -d)
+BACKUP=/srv/forma-visual/backups/house9950-r38101-$(date +%Y%m%d-%H%M%S)-$$
+mkdir -p "$BACKUP"
+cp -a "$WEB/$HTML" "$BACKUP/$HTML"
+armed=0
+cleanup(){ rc=$?; if (( rc != 0 && armed == 1 )); then install -m 0644 "$BACKUP/$HTML" "$WEB/$HTML"; echo "Rollback: $BACKUP"; fi; rm -rf "$STAGE"; }
+trap cleanup EXIT
+git -C "$SRC" fetch origin gh-pages
+git -C "$SRC" show "$BASE:editor/$HTML" > "$STAGE/base.html"
+git -C "$SRC" show "$REV:editor/$HTML" > "$STAGE/new.html"
+git merge-file -p "$WEB/$HTML" "$STAGE/base.html" "$STAGE/new.html" > "$STAGE/merged.html" || { echo 'Local HTML conflict; no files installed.'; exit 2; }
+if [[ -s "$WEB/vendor/three-0.169.0/build/three.module.js" && -d "$WEB/vendor/three-0.169.0/examples/jsm" ]]; then sed -i 's|https://cdn.jsdelivr.net/npm/three@0.169.0/|./vendor/three-0.169.0/|g' "$STAGE/merged.html"; fi
+grep -q 'R38.101' "$STAGE/merged.html"
+grep -q 'LAU-01' "$STAGE/merged.html"
+python3 - "$STAGE/merged.html" "$STAGE" <<'PY'
+from html.parser import HTMLParser
+import sys,pathlib,subprocess
+class P(HTMLParser):
+ def __init__(self): super().__init__(convert_charrefs=False); self.a=None; self.buf=[]; self.scripts=[]
+ def handle_starttag(self,t,a):
+  if t=='script': self.a=dict(a); self.buf=[]
+ def handle_data(self,d):
+  if self.a is not None: self.buf.append(d)
+ def handle_endtag(self,t):
+  if t=='script' and self.a is not None: self.scripts.append((self.a,''.join(self.buf))); self.a=None
+p=P();p.feed(pathlib.Path(sys.argv[1]).read_text())
+for i,(a,s) in enumerate(p.scripts):
+ if 'src' in a or a.get('type','') not in ('','module','text/javascript','application/javascript') or not s.strip(): continue
+ f=pathlib.Path(sys.argv[2],f'check-{i}.mjs' if a.get('type')=='module' else f'check-{i}.js');f.write_text(s);subprocess.run(['node','--check',str(f)],check=True)
+PY
+armed=1
+install -m 0644 "$STAGE/merged.html" "$WEB/.$HTML.r38101-$$"
+mv -f "$WEB/.$HTML.r38101-$$" "$WEB/$HTML"
+curl -fsSL --compressed --retry 1 --max-time 45 "$PUBLIC/$HTML?verify=$(date +%s)" -o "$STAGE/http"
+cmp "$STAGE/http" "$WEB/$HTML"
+armed=0
+echo "R38.101 HTTP OK; WebGL verification pending."
+echo "Backup: $BACKUP"
+echo "$PUBLIC/$HTML?v=38101&shot=S02"
