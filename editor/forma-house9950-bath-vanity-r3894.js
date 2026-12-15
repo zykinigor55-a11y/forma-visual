@@ -63,6 +63,7 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
  const mg=new T.ShapeGeometry(mirrorShape(.80,1,.07));
  if(Reflector){const ref=new Reflector(mg,{clipBias:.003,textureWidth:portable?384:768,textureHeight:portable?512:960,color:0xbcbcbc});ref.name='Зеркало 800×1000';ref.position.set(0,mirrorY,.031);g.add(ref);}else mesh(g,'Зеркало 800×1000',mg,new T.MeshStandardMaterial({color:0xb9c0bf,metalness:1,roughness:.08}),0,mirrorY,.031);
  const ml=new T.PointLight(0xffdbad,0,1.4,2);ml.position.set(0,mirrorY,.14);g.add(ml);
+ g.userData.syncOak=()=>{if(oak.map){wood.map=oak.map;wood.bumpMap=oak.bumpMap||null;wood.bumpScale=.00018;wood.color.copy(oak.color).multiplyScalar(.72);wood.needsUpdate=true;}};g.userData.syncOak();
  g.userData.setLight=(v)=>{glow.emissiveIntensity=1.8*v;light.intensity=2.2*v;ml.intensity=3.0*v;};
  g.userData.setDrawer=(i,open)=>{if(drawers[i])drawers[i].position.z=open?.25:0;};
  g.userData.dimensionsMm={width:900,depth:420,bodyHeight:450,bottom:380,worktopHeight:850,radius:75,drawerCount:2,mirror:[800,1000],basin:[500,350,120],basinSku:'Florentina 10.150.00500.001',tapSku:'Sancos SC9001BB',rimAboveCounter:12,status:'catalog envelope model, verify mounting template, overflow, trap and runners'};
