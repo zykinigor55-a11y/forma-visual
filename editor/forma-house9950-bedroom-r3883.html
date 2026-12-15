@@ -112,7 +112,7 @@ import {buildHouseCurtains006} from './forma-curtains-bedroom-r3883.js?v=3883';
 import {buildWindowShade,normalizeShade} from './forma-window-shades-r1.js?v=4-soft-linen';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import './forma-vanity-textures-v3.js';
-import './forma-kitchen-engine-house9950-r3884.js?v=3884';
+import './forma-kitchen-engine-house9950-r3884.js?v=3884.2';
 import {houseKitchenDetails} from './forma-house-kitchen-details-r38-20.js';
 import {buildClock,buildExtraLights,bindKitchenLights} from './forma-house9950-extras-r38-10.js';
 import {CAMERAS,STILL,captureStill} from './forma-house9950-presentation-r38-23.js?v=3826';
@@ -257,7 +257,7 @@ function buildKitchenAndFloor(parent){
  for(const m of S.modules){if(['base','corner','sink','hob','dishwasher','stack','tall','island','vitrine'].includes(m.type))m.finish=marker;
  if(m.type==='upper'){const overFridge=m.r===-90&&Math.abs(m.z-2685)<10;m.finish=overFridge?marker:'houseSoftOlive';m.facadeTech=overFridge?'original':'enamel';m.facadeSheen='satin';}if(m.type==='vitrine'){m.frameFinish='sinkBronze';m.glassFinish='vitrineClear';m.handle='push';delete m.lightMode;if(m.y===0){m.y=80;m.h-=80;}}if(['base','corner','sink','hob','dishwasher','island','roundisland','cornercab'].includes(m.type))m.top='forma_marble_01';m.grain='vertical';
  if(['base','sink','hob','dishwasher','island'].includes(m.type)){m.handle='gola';m.handleFinish='auto';}if(m.type==='stack'||m.type==='tall')m.finish=marker;
- if(m.type==='stack'){m.stackBottom=600;m.stackCenterOffset=0;m.stackFaceInset=5;}
+ if(m.type==='stack'){m.stackBottom=600;m.stackCenterOffset=0;m.stackFaceInset=5;m.stackUpperSplit=1880;}
  if(m.type==='fridge')m.finish='steel';
  if(m.type==='sink'){m.tapFinish='sinkBronze';m.sinkFinish='sinkBronze';m.sinkWidth=700;m.sinkDepth=410;m.sinkBowlDepth=205;m.sinkRadius=12;}
  if(m.type==='island')m.z+=200;
@@ -638,6 +638,8 @@ function buildBedroom9950(parent){
     else v=3*A+3*Q+4*B+r*t;
    }else if(ay>=B&&ax<=A){v=y>=0?(x>=0?x:4*A+4*Q+4*B+x):2*A+2*Q+2*B-x;}
    else{v=x>=0?A+Q+B-y:3*A+3*Q+3*B+y;}
+   // Keep the unwrap seam on the underside, not on the visible upper surface.
+   const perimeter=4*A+4*Q+4*B;if(Math.abs(n.z)<=.85&&v>perimeter/2)v-=perimeter;
    uv[i*2]=u/furnitureTile;uv[i*2+1]=v/furnitureTile;
   }
   geo.setAttribute('uv',new T.BufferAttribute(uv,2));
