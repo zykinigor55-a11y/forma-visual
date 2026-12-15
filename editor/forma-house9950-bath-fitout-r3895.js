@@ -24,12 +24,12 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  panel('Ниша · нижняя полка',.965,1.106,face+.045,.65,.012,.09);
  panel('Ниша · скрытая LED',.965,1.395,face+.025,.59,.007,.012,led);
  for(let z=F;z<Z-.002;z+=.6)for(let x=X;x<3.99-.002;x+=.6){const w=Math.min(.6,3.99-x),d=Math.min(.6,Z-z);panel('Пол · керамогранит 600×600',x+w/2,.006,z+d/2,w-.002,.012,d-.002,floorMat);}
- // Walk-in shower: fixed glass across 600 mm, 400 mm access at end.
+ // Walk-in shower: fixed glass across 450 mm, 550 mm access at end; check splash control before construction.
  const shower=new T.Group();shower.name='Душевая 1000×800 · Sancos Etna · концепт';g.add(shower);
- box(shower,'Стекло 8 мм',.775,1.05,Z-.80,.60,2.1,.008,glass);
- box(shower,'Нижний профиль',.775,.015,Z-.80,.60,.025,.018,bronze);
+ box(shower,'Стекло 8 мм',.700,1.05,Z-.80,.45,2.1,.008,glass);
+ box(shower,'Нижний профиль',.700,.015,Z-.80,.45,.025,.018,bronze);
  box(shower,'Вертикальный профиль',X+.012,1.05,Z-.80,.018,2.1,.018,bronze);
- pipe(shower,'Стабилизатор стекла',[[1.075,2.08,Z-.80],[1.075,2.08,Z-.10]],.007);
+ pipe(shower,'Стабилизатор стекла',[[.925,2.08,Z-.80],[.925,2.08,Z-.10]],.007);
  box(shower,'Линейный трап',.975,.014,Z-.135,.76,.008,.065,bronze);
  for(let i=0;i<22;i++)box(shower,'Щель трапа',.615+i*.034,.019,Z-.135,.018,.002,.045,grout);
  const sZ=face-.012;
@@ -49,7 +49,7 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  const bowl=new T.Group();bowl.name='WC Collection V4 · Geberit iCon Square';wc.add(bowl);
  const marker=box(bowl,'Монтажный габарит · ожидает файл WC V4',2.10,.275,Z-.15-.27,.365,.35,.54,ceramic,.075);
  marker.material=new T.MeshStandardMaterial({color:0xe7e6e1,roughness:.6,transparent:true,opacity:.34,wireframe:true});
- const loadWC=async()=>{try{const response=await fetch('./forma-wc-v4-models.json?v=4');if(!response.ok)throw Error('WC V4 '+response.status);const data=await response.json();const m=data.find(q=>q.name==='Geberit iCon Square');if(!m)throw Error('Нет iCon Square');marker.removeFromParent();marker.geometry.dispose();marker.material.dispose();const mod=new T.Group();mod.name='Geberit iCon Square · исходные полигоны V4';mod.position.set(2.10,.10,Z-.15-m.size[1]/2);mod.rotation.y=Math.PI;for(const [i,p] of m.parts.entries()){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p.v.flat(),3));geo.setAttribute('normal',new T.Float32BufferAttribute(p.n.flat(),3));geo.setIndex(p.f.flat());const mat=ceramic.clone();mat.color.set(p.c);mesh(mod,['Чаша','Сиденье','Крышка'][i],geo,mat,0,0,0);}bowl.add(mod);g.userData.wcLoaded=true;changed();}catch(e){g.userData.wcLoaded=false;console.warn('WC Collection V4 not loaded',e);}};
+ const loadWC=async()=>{try{const response=await fetch('./forma-wc-v4-models.json?v=4');if(!response.ok)throw Error('WC V4 '+response.status);const data=await response.json();const m=data.find(q=>q.name==='Geberit iCon Square');if(!m)throw Error('Нет iCon Square');marker.removeFromParent();marker.geometry.dispose();marker.material.dispose();const mod=new T.Group();mod.name='Geberit iCon Square · исходные полигоны V4';mod.position.set(2.10,.10,Z-.15-m.size[1]/2);mod.rotation.y=0; /* WC V4 mounting face at positive Z. */for(const [i,p] of m.parts.entries()){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p.v.flat(),3));geo.setAttribute('normal',new T.Float32BufferAttribute(p.n.flat(),3));geo.setIndex(p.f.flat());const mat=ceramic.clone();mat.color.set(p.c);mesh(mod,['Чаша','Сиденье','Крышка'][i],geo,mat,0,0,0);}bowl.add(mod);g.userData.wcLoaded=true;changed();}catch(e){g.userData.wcLoaded=false;console.warn('WC Collection V4 not loaded',e);}};
  loadWC();
  // Narrow opal sconces beside mirror; approximate design, not exact manufacturer model.
  const opal=new T.MeshPhysicalMaterial({color:0xfff5df,roughness:.32,emissive:0xffdb9f,emissiveIntensity:0});
