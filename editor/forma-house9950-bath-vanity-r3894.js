@@ -1,11 +1,11 @@
 // FORMA 9950 · custom vanity. Metres, origin on finished south wall at floor.
 export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,portable=false}){
- const g=new T.Group();g.name='Санузел · FORMA радиусная тумба 900';g.position.set(3.30,0,7.535);g.rotation.y=Math.PI;parent.add(g);
+ const g=new T.Group();g.name='Санузел · FORMA радиусная тумба 900';g.position.set(3.30,0,7.397);g.rotation.y=Math.PI;parent.add(g);
  const W=.9,D=.42,R=.075,Y=.38,H=.45,top=.85;
  const wood=oak.clone();wood.name='Копчёный дуб · влагостойкая отделка';wood.roughness=.64;wood.color.setHex(0x795b43);wood.map=null;wood.bumpMap=null;
- const grain=document.createElement('canvas');grain.width=256;grain.height=512;const gc=grain.getContext('2d'),gi=gc.createImageData(256,512);for(let y=0;y<512;y++)for(let x=0;x<256;x++){const d=(y*256+x)*4,v=7*Math.sin(x*.31+Math.sin(y*.009)*.65)+3*Math.sin(x*1.1+Math.sin(y*.021)*.8)+2*Math.sin(x*3.1+y*.02);gi.data[d]=139+v;gi.data[d+1]=106+v*.85;gi.data[d+2]=79+v*.68;gi.data[d+3]=255;}gc.putImageData(gi,0,0);const gt=new T.CanvasTexture(grain);gt.colorSpace=T.SRGBColorSpace;gt.wrapS=gt.wrapT=T.RepeatWrapping;wood.map=gt;wood.color.setHex(0xffffff);
+ const grain=document.createElement('canvas');grain.width=256;grain.height=512;const gc=grain.getContext('2d'),gi=gc.createImageData(256,512);for(let y=0;y<512;y++)for(let x=0;x<256;x++){const d=(y*256+x)*4,v=7*Math.sin(x*.31+Math.sin(y*.009)*.65)+3*Math.sin(x*1.1+Math.sin(y*.021)*.8)+2*Math.sin(x*3.1+y*.02);gi.data[d]=113+v*.65;gi.data[d+1]=82+v*.55;gi.data[d+2]=59+v*.5;gi.data[d+3]=255;}gc.putImageData(gi,0,0);const gt=new T.CanvasTexture(grain);gt.colorSpace=T.SRGBColorSpace;gt.wrapS=gt.wrapT=T.RepeatWrapping;wood.map=gt;wood.color.setHex(0xffffff);
  const dark=new T.MeshStandardMaterial({color:0x49382b,roughness:.83});
- const stone=new T.MeshStandardMaterial({color:0xe9e5db,roughness:.55});
+ const stone=new T.MeshStandardMaterial({color:0xe9e5db,roughness:.46});
  const ceramic=new T.MeshPhysicalMaterial({color:0xf5f3ed,roughness:.19,clearcoat:.32});
  const bronze=new T.MeshStandardMaterial({color:0x9a805c,metalness:.78,roughness:.35});
  const glow=new T.MeshStandardMaterial({color:0xffe6bf,emissive:0xffcb82,emissiveIntensity:0});
@@ -17,7 +17,7 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
  slab('Нижняя панель корпуса',W,D-.006,R,Y,.018,wood);
  box(g,'Задняя стенка',0,Y+H/2,.016,W-.028,H-.036,.018,dark);
  // The curved cheeks and drawer fronts share one continuous CNC-like profile.
- const core=W/2-R,straight=D-R,th=.022,step=.014;
+ const core=W/2-R,straight=D-R,th=.024,step=.014;
  function surface(s){
    const arc=Math.PI*R/2;
    if(s<arc){const a=Math.PI-s/R;return [ -core+R*Math.cos(a),straight+R*Math.sin(a),Math.cos(a),Math.sin(a) ];}
@@ -25,9 +25,9 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
    const a=Math.PI/2-(s-arc-2*core)/R;return [core+R*Math.cos(a),straight+R*Math.sin(a),Math.cos(a),Math.sin(a)];
  }
  const arc=Math.PI*R/2,total=2*arc+2*core;
- function profile(p,n,s0,s1,y,h){const outer=[],inner=[],nseg=Math.ceil((s1-s0)/.0014);for(let i=0;i<=nseg;i++){const t=s0+(s1-s0)*i/nseg,[x,z,nx,nz]=surface(t),q=.0022*(.5+.5*Math.cos(t/step*Math.PI*2));outer.push([x-q*nx,-(z-q*nz)]);inner.push([x-th*nx,-(z-th*nz)]);}
+ function profile(p,n,s0,s1,y,h){const outer=[],inner=[],nseg=Math.ceil((s1-s0)/.0014);for(let i=0;i<=nseg;i++){const t=s0+(s1-s0)*i/nseg,[x,z,nx,nz]=surface(t),q=.0055*(.5+.5*Math.cos(t/step*Math.PI*2));outer.push([x-q*nx,-(z-q*nz)]);inner.push([x-th*nx,-(z-th*nz)]);}
    const shape=new T.Shape();[...outer,...inner.reverse()].forEach(([x,z],i)=>i?shape.lineTo(x,z):shape.moveTo(x,z));shape.closePath();const geo=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:2});geo.rotateX(-Math.PI/2);
-   const p0=geo.attributes.position,uv=new Float32Array(p0.count*2);for(let i=0;i<p0.count;i++){uv[i*2]=(p0.getX(i)+p0.getZ(i)*.45)/.26;uv[i*2+1]=p0.getY(i)/.60;}geo.setAttribute('uv',new T.BufferAttribute(uv,2));return mesh(p,n,geo,wood,0,y,0);
+   const p0=geo.attributes.position,uv=new Float32Array(p0.count*2);for(let i=0;i<p0.count;i++){uv[i*2]=(p0.getX(i)+p0.getZ(i)*.45)/.45;uv[i*2+1]=(p0.getY(i)+y-Y)/1.2;}geo.setAttribute('uv',new T.BufferAttribute(uv,2));return mesh(p,n,geo,wood,0,y,0);
  }
  for(const sign of [-1,1])box(g,'Глухая боковина · стык по касательной',sign*(W/2-th/2),Y+H/2,straight/2,th,H-.024,straight,wood);
  const drawers=[];
@@ -55,16 +55,17 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
  box(g,'Задняя площадка раковины',0,sy-.006,.066,.452,.012,.060,ceramic,.003);mesh(g,'Основание Sancos Etna SC9001BB',new T.CylinderGeometry(.023,.023,.005,32),bronze,0,sy+.002,.07);
  mesh(g,'Корпус смесителя',new T.CylinderGeometry(.019,.020,.11,40),bronze,0,sy+.055,.07);pipe('Sancos Etna SC9001BB · излив 125 мм',[[0,sy+.098,.07],[0,sy+.117,.085],[0,sy+.117,.163],[0,sy+.104,.195]],.011);mesh(g,'Аэратор',new T.CylinderGeometry(.008,.008,.004,24),dark,0,sy+.101,.195);
  box(g,'Рычаг смесителя',.024,sy+.105,.07,.045,.008,.013,bronze,.003);
- const led=box(g,'LED под тумбой',0,Y-.003,D-.045,.69,.006,.008,glow,.002);led.castShadow=false;
+ const led=box(g,'LED под тумбой',0,Y+.001,D-.11,.69,.003,.008,glow,.001);led.castShadow=false;
  const light=new T.PointLight(0xffe1b5,0,1.3,2);light.position.set(0,Y-.035,.27);g.add(light);
  // 800 × 1000 mirror, radius 70, true reflector when supported.
  function mirrorShape(w,h,r){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
  const mirrorY=1.61;mesh(g,'Задник зеркала · подсветка',new T.ShapeGeometry(mirrorShape(.83,1.03,.083)),glow,0,mirrorY,.019);
  const mg=new T.ShapeGeometry(mirrorShape(.80,1,.07));
  if(Reflector){const ref=new Reflector(mg,{clipBias:.003,textureWidth:portable?384:768,textureHeight:portable?512:960,color:0xbcbcbc});ref.name='Зеркало 800×1000';ref.position.set(0,mirrorY,.031);g.add(ref);}else mesh(g,'Зеркало 800×1000',mg,new T.MeshStandardMaterial({color:0xb9c0bf,metalness:1,roughness:.08}),0,mirrorY,.031);
- const ml=new T.PointLight(0xffdbad,0,1.4,2);ml.position.set(0,mirrorY,.14);g.add(ml);
- g.userData.syncOak=()=>{if(oak.map){wood.map=oak.map;wood.bumpMap=oak.bumpMap||null;wood.bumpScale=.00018;wood.color.copy(oak.color).multiplyScalar(.72);wood.needsUpdate=true;}};g.userData.syncOak();
- g.userData.setLight=(v)=>{glow.emissiveIntensity=1.8*v;light.intensity=2.2*v;ml.intensity=3.0*v;};
+ const ml=new T.PointLight(0xffe6c6,0,1.4,2);ml.position.set(0,mirrorY,.14);g.add(ml);
+ // Keep a single continuous vertical veneer map; do not inherit parquet atlas or relief.
+ g.userData.syncOak=()=>{wood.bumpMap=null;wood.normalMap=null;wood.roughnessMap=null;wood.specularIntensityMap=null;wood.color.setHex(0xffffff);wood.needsUpdate=true;};g.userData.syncOak();
+ g.userData.setLight=(v)=>{glow.emissiveIntensity=1.8*v;light.intensity=.9*v;ml.intensity=1.6*v;};
  g.userData.setDrawer=(i,open)=>{if(drawers[i])drawers[i].position.z=open?.25:0;};
  g.userData.dimensionsMm={width:900,depth:420,bodyHeight:450,bottom:380,worktopHeight:850,radius:75,drawerCount:2,mirror:[800,1000],basin:[500,350,120],basinSku:'Florentina 10.150.00500.001',tapSku:'Sancos SC9001BB',rimAboveCounter:12,status:'catalog envelope model, verify mounting template, overflow, trap and runners'};
  return g;
