@@ -150,6 +150,8 @@ function layout(){
  // Bedroom, same recessed MAG25 architecture and optics as public rooms.
  // Bedroom: four original recessed ART-RF-DOT fixtures, no track or track aperture.
  for(const [i,x,z] of [[0,7.08,6.55],[1,8.82,6.55],[2,7.08,8.38],[3,8.82,8.38]])fixture('brspot'+i,'bedMain','rf-dot',x,z,{color:'white',lumen:310});
+ // Bathroom: original recessed RF-DOT geometry, wet-zone protection to be verified for procurement.
+ for(const [i,x] of [.975,2.10,3.30].entries())fixture('bathspot'+i,'bathMain','rf-dot',x,6.83,{color:'white',kelvin:3000,lumen:310});
  // Original FORMA GLASS RIBBED from the shared parametric catalog, not proxy geometry.
  fixture('brRibbedL','bedLeft','pg-s-ribbed',6.85,5.942,{color:'bronze',kelvin:2700,suspension:1.42,lumen:420});
  fixture('brRibbedR','bedRight','pg-s-ribbed',9.15,5.942,{color:'bronze',kelvin:2700,suspension:1.42,lumen:420});
