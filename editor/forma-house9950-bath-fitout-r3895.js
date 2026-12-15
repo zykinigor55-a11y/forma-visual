@@ -7,23 +7,43 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  const glass=new T.MeshPhysicalMaterial({color:0xe4f0ef,roughness:.085,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
  const grout=new T.MeshStandardMaterial({color:0xbdb2a0,roughness:.94});
  const stone=new T.MeshStandardMaterial({color:0xd9cebd,roughness:.84});
- const floorMat=new T.MeshStandardMaterial({color:0xc9bdab,roughness:.91});
+ const floorMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.91});
+ const wood=oak.clone();wood.name='Копчёный дуб · панель и ниши';wood.color.setHex(0x795b43);wood.map=null;wood.bumpMap=null;wood.roughness=.68;
+ const woodCV=document.createElement('canvas');woodCV.width=256;woodCV.height=512;const wcx=woodCV.getContext('2d'),wi=wcx.createImageData(256,512);for(let y=0;y<512;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4,v=8*Math.sin(x*.31+Math.sin(y*.009)*.65)+3*Math.sin(x*1.1+Math.sin(y*.021)*.8)+2*Math.sin(x*3.1+y*.02);wi.data[i]=139+v;wi.data[i+1]=106+v*.85;wi.data[i+2]=79+v*.68;wi.data[i+3]=255;}wcx.putImageData(wi,0,0);wood.map=new T.CanvasTexture(woodCV);wood.map.colorSpace=T.SRGBColorSpace;wood.color.setHex(0xffffff);
  const led=new T.MeshStandardMaterial({color:0xffe6c6,emissive:0xffce95,emissiveIntensity:0});
  function mesh(p,n,geo,m,x,y,z){const o=new T.Mesh(geo,m);o.name=n;o.position.set(x,y,z);o.castShadow=!m.transparent;o.receiveShadow=true;p.add(o);return o;}
  function box(p,n,x,y,z,w,h,d,m,r=0){return mesh(p,n,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/3,h/3,d/3)):new T.BoxGeometry(w,h,d),m,x,y,z);}
  function pipe(p,n,pts,r,m=bronze){return mesh(p,n,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),32,r,12,false),m,0,0,0);}
- // Procedural restrained travertine study, not manufacturer's scanned texture.
- const cv=document.createElement('canvas');cv.width=512;cv.height=1024;const ctx=cv.getContext('2d');const im=ctx.createImageData(512,1024);for(let y=0;y<1024;y++)for(let x=0;x<512;x++){const q=(y*512+x)*4,v=4*Math.sin(y*.066+Math.sin(x*.006)*.65)+2.5*Math.sin(y*.22+x*.009)+1.2*Math.sin(x*12.23+y*7.9);im.data[q]=Math.max(0,218+v);im.data[q+1]=Math.max(0,207+v);im.data[q+2]=Math.max(0,190+v);im.data[q+3]=255;}ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;stone.map=tex;stone.color.setHex(0xffffff);
- function panel(n,x,y,z,w,h,d,m=stone){return box(g,n,x,y,z,w,h,d,m);}
- function tileWall(x0,x1,z,normal=1){for(let x=x0;x<x1-.002;x+=1.195)for(let y=0;y<H-.002;y+=.60){const w=Math.min(1.195,x1-x),h=Math.min(.60,H-y);panel('Травертин · облицовка 1195×600',x+w/2,y+h/2,z,w-.002,h-.002,.009);}}
- // Main finished wall, niche built into a local false wall, without cutting structural masonry.
- tileWall(1.475,3.99,Z-.006);
+ // Separate physical tile units with natural multi-scale stone structure and consistent metric grain.
+ const hash=(x,y,k)=>{const a=Math.sin(x*127.1+y*311.7+k*74.73)*43758.5453;return a-Math.floor(a);};
+ function noise(x,y,k){const ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy,f=u*u*(3-2*u),h=v*v*(3-2*v);return (hash(ix,iy,k)*(1-f)+hash(ix+1,iy,k)*f)*(1-h)+(hash(ix,iy+1,k)*(1-f)+hash(ix+1,iy+1,k)*f)*h;}
+ function stoneTexture(k,floor=false){
+  const cv=document.createElement('canvas');cv.width=portable?512:1024;cv.height=portable?256:512;const c=cv.getContext('2d'),w=cv.width,h=cv.height,im=c.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w,v=y/h,i=(y*w+x)*4;const warp=noise(u*5,v*5,k+10)*.10+noise(u*12,v*4,k+12)*.025;const l=v+warp;const strata=noise(u*1.8,l*48,k)*12+noise(u*4,l*125,k+5)*4+noise(u*11,l*12,k+6)*9;const fine=hash(x,y,k)*2.8;const pit=noise(u*280,v*140,k+30);const pore=pit>.83?-5*(pit-.83)/.17:0;const shade=strata-12+fine+pore;const base=floor?[200,192,179]:[220,210,195];for(let ch=0;ch<3;ch++)im.data[i+ch]=Math.max(0,Math.min(255,base[ch]+shade));im.data[i+3]=255;}
+  c.putImageData(im,0,0);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
+ }
+ const walls=[],floors=[];for(let i=0;i<4;i++){const m=stone.clone();m.color.setHex(0xffffff);m.map=stoneTexture(i+10);m.name='Травертин · вариация '+i;walls.push(m);const f=floorMat.clone();f.map=stoneTexture(i+50,true);f.name='Матовый керамогранит · вариация '+i;floors.push(f);}
+ const seam=new T.MeshStandardMaterial({color:0xa99c8b,roughness:1});const floorSeam=new T.MeshStandardMaterial({color:0x9f9484,roughness:1});
+ function panel(n,x,y,z,w,h,d,m=walls[0]){return box(g,n,x,y,z,w,h,d,m);}
+ function tileWall(x0,x1,y0,y1,z){
+  panel('Подложка затирки стены',(x0+x1)/2,(y0+y1)/2,z+.006,x1-x0,y1-y0,.009,seam);
+  let row=0;for(let y=y0;y<y1-.004;y+=.602,row++){let col=0;for(let x=x0;x<x1-.004;x+=1.197,col++){const w=Math.min(1.197,x1-x),h=Math.min(.602,y1-y);panel('Травертин 1195×600 · шов 2 мм',x+w/2,y+h/2,z,w-.003,h-.003,.010,walls[(row+col*3)%4]);}}
+ }
+ function sideTiles(x,z0,z1,y0,y1){panel('Подложка швов боковой стены',x,(y0+y1)/2,(z0+z1)/2,.006,y1-y0,z1-z0,seam);for(let y=y0,row=0;y<y1-.004;y+=.602,row++)for(let z=z0,col=0;z<z1-.004;z+=1.197,col++){const h=Math.min(.602,y1-y),d=Math.min(1.197,z1-z);panel('Боковая облицовка 1195×600',x,(y+h/2),z+d/2,.012,h-.003,d-.003,walls[(row+col*3)%4]);}}
+ // Wall finish: surround the two architectural inserts rather than covering niche apertures.
+ tileWall(1.475,3.99,0,H,Z-.008);
+ sideTiles(X+.008,F,Z-.011,0,H);
+ sideTiles(3.99-.008,6.955,Z-.011,0,H);sideTiles(3.99-.008,6.155,6.955,2.1,H);
  const showerX=.975,face=Z-.10;
- for(const [x0,x1,y0,y1] of [[X,1.475,0,1.10],[X,1.475,1.41,H],[X,.64,1.10,1.41],[1.29,1.475,1.10,1.41]])panel('Душевая · облицовка вокруг ниши',(x0+x1)/2,(y0+y1)/2,face+.047,x1-x0-.002,y1-y0-.002,.094);
- panel('Ниша · задник',.965,1.255,Z-.008,.65,.31,.012);
- panel('Ниша · нижняя полка',.965,1.106,face+.045,.65,.012,.09);
- panel('Ниша · скрытая LED',.965,1.395,face+.025,.59,.007,.012,led);
- for(let z=F;z<Z-.002;z+=.6)for(let x=X;x<3.99-.002;x+=.6){const w=Math.min(.6,3.99-x),d=Math.min(.6,Z-z);panel('Пол · керамогранит 600×600',x+w/2,.006,z+d/2,w-.002,.012,d-.002,floorMat);}
+ for(const [x0,x1,y0,y1] of [[X,1.475,0,1.10],[X,1.475,1.41,H],[X,.64,1.10,1.41],[1.29,1.475,1.10,1.41]])tileWall(x0,x1,y0,y1,face+.004);
+ panel('Душевая · ниша · каменный задник',.965,1.255,Z-.012,.65,.31,.012,walls[2]);
+ panel('Душевая · нижняя полка',.965,1.106,face+.045,.65,.012,.09,walls[2]);
+ panel('Душевая · верхняя грань',.965,1.404,face+.045,.65,.012,.09,walls[2]);
+ for(const x of [.646,1.284])panel('Душевая · боковой откос',x,1.255,face+.045,.012,.31,.09,walls[2]);
+ panel('Душевая · LED профиль',.965,1.389,face+.025,.59,.006,.012,led);
+ // Bath flooring is exclusive to this room. Finished elevation remains exactly y=0.
+ panel('Сплошная подложка затирки', (X+3.99)/2,-.003,(F+Z)/2,3.99-X,.004,Z-F,floorSeam);
+ for(let z=F,row=0;z<Z-.004;z+=.602,row++)for(let x=X,col=0;x<3.99-.004;x+=.602,col++){const w=Math.min(.602,3.99-x),d=Math.min(.602,Z-z);panel('Пол · керамогранит 600×600 · шов 2 мм',x+w/2,-.001,z+d/2,w-.003,.002,d-.003,floors[(row+col*3)%4]);}
  // Walk-in shower: fixed glass across 450 mm, 550 mm access at end; check splash control before construction.
  const shower=new T.Group();shower.name='Душевая 1000×800 · Sancos Etna · концепт';g.add(shower);
  box(shower,'Стекло 8 мм',.700,1.05,Z-.80,.45,2.1,.008,glass);
@@ -34,15 +54,29 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  for(let i=0;i<22;i++)box(shower,'Щель трапа',.615+i*.034,.019,Z-.135,.018,.002,.045,grout);
  const sZ=face-.012;
  box(shower,'Панель скрытого смесителя',.975,1.03,sZ,.145,.09,.015,bronze,.008);
- for(const x of [.939,1.011]){const k=mesh(shower,'Рукоятка',new T.CylinderGeometry(.026,.026,.032,32),bronze,x,1.03,sZ-.025);k.rotation.x=Math.PI/2;}
+ for(const x of [.939,1.011]){const k=mesh(shower,'Рукоятка',new T.CylinderGeometry(.026,.026,.032,48),bronze,x,1.03,sZ-.025);k.rotation.x=Math.PI/2;box(shower,'Рычаг управления',x,1.067,sZ-.048,.012,.065,.012,bronze,.003);}
  pipe(shower,'Кронштейн тропического душа',[[.975,2.27,sZ],[.975,2.27,sZ-.31]],.012);
  const head=mesh(shower,'Верхний душ Ø250',new T.CylinderGeometry(.125,.125,.014,48),bronze,.975,2.255,sZ-.31);
  const holes=new T.InstancedMesh(new T.CylinderGeometry(.0018,.0018,.002,8),grout,61);const matrix=new T.Matrix4();for(let i=0;i<61;i++){const a=i*2.399963,rr=.112*Math.sqrt(i/60);matrix.makeTranslation(.975+rr*Math.cos(a),2.247,sZ-.31+rr*Math.sin(a));holes.setMatrixAt(i,matrix);}shower.add(holes);
- pipe(shower,'Ручная лейка',[[1.325,1.25,sZ-.04],[1.325,1.43,sZ-.04],[1.30,1.49,sZ-.07]],.011);
+ box(shower,'Крепление ручной лейки',1.325,1.37,sZ-.012,.042,.055,.028,bronze,.008);pipe(shower,'Ручная лейка',[[1.325,1.25,sZ-.04],[1.325,1.43,sZ-.04],[1.30,1.49,sZ-.07]],.013);const hand=mesh(shower,'Головка ручной лейки',new RoundedBoxGeometry(.049,.088,.021,3,.009),bronze,1.30,1.48,sZ-.071);hand.rotation.x=-.24;box(shower,'Вставка форсунок ручной лейки',1.30,1.48,sZ-.084,.034,.065,.005,grout,.004);
  pipe(shower,'Шланг',[[1.325,1.25,sZ-.04],[1.325,.75,sZ-.06],[1.22,.55,sZ-.11],[1.12,.74,sZ-.04],[1.12,.98,sZ-.02]],.006);
  // Concealed installation and dual flush plate. Keep service access via plate.
  const wc=new T.Group();wc.name='Инсталляция Sigma и унитаз из WC Collection V4';g.add(wc);
- box(wc,'Фальшстена инсталляции',2.10,.61,Z-.075,.60,1.22,.15,stone);
+ // Full-height installation composition, oak panel above with recessed oak interior.
+ const wcW=.78,wcFace=Z-.15,wcL=2.10-wcW/2,wcR=2.10+wcW/2;
+ box(wc,'Инсталляция · несущая облицовка',2.10,.61,Z-.075,wcW,1.22,.15,seam);
+ for(let y=0,j=0;y<1.22-.004;y+=.602,j++){const h=Math.min(.602,1.22-y);box(wc,'Инсталляция · травертин',2.10,y+h/2,wcFace-.003,wcW-.003,h-.003,.010,walls[j%4]);}
+ const nLo=1.30,nHi=1.65,nW=.65,backZ=Z-.022;
+ for(const [y0,y1] of [[1.22,nLo],[nHi,H]])box(wc,'Вертикальная вставка · копчёный дуб',2.10,(y0+y1)/2,wcFace+.008,wcW,y1-y0,.020,wood);
+ for(const xx of [wcL+(wcW-nW)/4,wcR-(wcW-nW)/4])box(wc,'Дубовая рама ниши',xx,(nLo+nHi)/2,wcFace+.008,(wcW-nW)/2,nHi-nLo,.020,wood);
+ box(wc,'Дубовый задник ниши',2.10,(nLo+nHi)/2,backZ,nW,nHi-nLo,.018,wood);
+ for(const y of [nLo+.009,nHi-.009])box(wc,'Дубовая полка',2.10,y,(backZ+wcFace)/2,nW,.018,backZ-wcFace,wood);
+ for(const xx of [2.10-nW/2+.009,2.10+nW/2-.009])box(wc,'Дубовый боковой откос',xx,(nLo+nHi)/2,(backZ+wcFace)/2,.018,nHi-nLo,backZ-wcFace,wood);
+ box(wc,'Скрытый LED профиль дубовой ниши',2.10,nHi-.023,wcFace+.035,nW-.055,.005,.012,led);
+ const wcNicheLight=new T.PointLight(0xffcd94,0,.7,2);wcNicheLight.position.set(2.10,nHi-.04,wcFace+.04);wc.add(wcNicheLight);
+ const decorMat=new T.MeshStandardMaterial({color:0xd9d3c7,roughness:.85});mesh(wc,'Керамический стакан',new T.CylinderGeometry(.032,.026,.10,24),decorMat,2.30,nLo+.068,wcFace+.065);
+ const vase=new T.MeshStandardMaterial({color:0x625448,roughness:.88});mesh(wc,'Декоративная вазочка',new T.LatheGeometry([[0,0],[.037,0],[.049,.045],[.033,.105],[.023,.135],[.019,.135]].map(p=>new T.Vector2(...p)),32),vase,1.92,nLo+.018,wcFace+.065);
+ for(let i=0;i<5;i++)pipe(wc,'Сухоцвет',[[1.92,nLo+.12,wcFace+.065],[1.92+(i-2)*.018,nLo+.22+(i%2)*.022,wcFace+.065+(i-2)*.007]],.0018,vase);
  box(wc,'Клавиша Sigma 20 · бронза',2.10,1.04,Z-.158,.246,.164,.012,bronze,.003);
  for(const [x,r] of [[2.048,.043],[2.158,.032]]){const b=mesh(wc,'Кнопка двойного смыва',new T.CylinderGeometry(r,r,.009,48),bronze,x,1.04,Z-.170);b.rotation.x=Math.PI/2;}
  // Keep library model exact; no silent substitution when the data file is absent.
@@ -56,7 +90,7 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  const lamps=[];
  for(const x of [2.83,3.77]){const y=1.62,z=Z-.12;const s=new T.Group();s.name='Бра · опаловое стекло и бронза';g.add(s);box(s,'Монтажная планка',x,y,Z-.021,.042,.16,.025,bronze,.005);pipe(s,'Кронштейн',[[x,y,Z-.035],[x,y,z]],.012);mesh(s,'Опаловый цилиндр',new T.CylinderGeometry(.027,.027,.29,32),opal,x,y,z);for(const h of [-.151,.151])mesh(s,'Бронзовый торец',new T.CylinderGeometry(.029,.029,.012,32),bronze,x,y+h,z);const l=new T.PointLight(0xffe1b5,0,2,2);l.position.set(x,y,z-.045);s.add(l);lamps.push(l);}
  const nicheLight=new T.PointLight(0xffcc88,0,.8,2);nicheLight.position.set(.965,1.36,face-.04);g.add(nicheLight);
- g.userData.setLight=(v)=>{led.emissiveIntensity=1.5*v;opal.emissiveIntensity=.9*v;for(const l of lamps)l.intensity=2.5*v;nicheLight.intensity=.55*v;};
+ g.userData.setLight=(v)=>{led.emissiveIntensity=1.5*v;opal.emissiveIntensity=.9*v;for(const l of lamps)l.intensity=2.5*v;nicheLight.intensity=.55*v;wcNicheLight.intensity=.65*v;};
  g.userData.catalog={tile:'Kerama Marazzi Про Травертин KM6012G0591R · визуальная аппроксимация',floor:'VitrA CityStone · проектная раскладка',shower:'Sancos Etna SC9042BB · габаритная реконструкция',wc:'Geberit iCon Square · WC V4',flush:'115.882.BR.1',sconces:'Astro Roma · визуальный ориентир'};
  return g;
 }
