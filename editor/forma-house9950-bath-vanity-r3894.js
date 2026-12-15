@@ -31,21 +31,22 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
   if(i===0){box(dr,'Дно ящика',0,by,.208,.66,.014,.32,dark);box(dr,'Задняя стенка ящика',0,by+.066,.053,.66,.132,.014,dark);}
   else{for(const sign of [-1,1]){box(dr,'Дно верхнего ящика',sign*.22,by,.208,.22,.014,.32,dark);box(dr,'Внутренний борт обхода сифона',sign*.115,by+.066,.208,.014,.132,.32,dark);}box(dr,'Перемычка перед сифоном',0,by,.348,.23,.014,.04,dark);}
  }
- slab('Столешница · светлый камень 20 мм',W+.004,D+.002,R,top-.020,.020,stone);
+ // Actual inset opening in the counter. Final cutout follows manufacturer template.
+ const counter=outline(W+.004,D+.002,R),cutout=new T.Path();cutout.moveTo(-.229,-.09);cutout.lineTo(-.229,-.339);cutout.lineTo(.229,-.339);cutout.lineTo(.229,-.09);cutout.closePath();counter.holes.push(cutout);const ctg=new T.ExtrudeGeometry(counter,{depth:.02,bevelEnabled:false,curveSegments:12});ctg.rotateX(-Math.PI/2);mesh(g,'Столешница · светлый камень · монтажный вырез предварительный',ctg,stone,0,top-.02,0);
  // Basin, open interior: parametric concentric rounded-rect rings, top rim and slope.
- const sinkW=.52,sinkD=.30,centerZ=.224,sy=top+.045;
+ const sinkW=.50,sinkD=.35,centerZ=.205,sy=top+.02; // Florentina Anita 500; overall height 120 mm, visible rim provisional
  function ring(w,d,r,n=48){const out=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,c=Math.cos(a),s=Math.sin(a);out.push([Math.sign(c)*(w/2-r)+r*c,Math.sign(s)*(d/2-r)+r*s]);}return out;}
  // Sample quadrant arcs with exact corner centres.
  function rr(w,d,r){const out=[];for(let q=0;q<4;q++){const cx=[1,-1,-1,1][q]*(w/2-r),cz=[1,1,-1,-1][q]*(d/2-r);for(let i=0;i<13;i++){const a=(q*Math.PI/2)+(i/12)*Math.PI/2;out.push([cx+r*Math.cos(a),cz+r*Math.sin(a)]);}}return out;}
- const pos=[],ind=[];const layers=[[sinkW-.02,sinkD-.02,.055,top],[sinkW,sinkD,.06,sy-.008],[sinkW-.012,sinkD-.012,.055,sy],[sinkW-.064,sinkD-.064,.045,sy],[.34,.14,.035,top+.006]];
+ const pos=[],ind=[];const layers=[[sinkW-.055,sinkD-.07,.035,sy-.12],[sinkW-.02,sinkD-.02,.022,top],[sinkW,sinkD,.014,sy],[sinkW-.065,sinkD-.12,.04,sy],[.31,.155,.035,sy-.09]];
  for(const [w,d,r,y] of layers)for(const [x,z] of rr(w,d,r))pos.push(x,y,z+centerZ);
- const count=52;for(let j=0;j<layers.length-1;j++)for(let i=0;i<count;i++){const a=j*count+i,b=j*count+(i+1)%count;ind.push(a,b,a+count,b,b+count,a+count);}const ci=pos.length/3;pos.push(0,top+.005,centerZ);for(let i=0;i<count;i++)ind.push(ci,(layers.length-1)*count+i,(layers.length-1)*count+(i+1)%count);
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ind);geo.computeVertexNormals();ceramic.side=T.DoubleSide;mesh(g,'Белая раковина · низкий борт 45 мм',geo,ceramic);
- mesh(g,'Донный клапан',new T.CylinderGeometry(.019,.019,.003,32),bronze,0,top+.007,centerZ);
+ const count=52;for(let j=0;j<layers.length-1;j++)for(let i=0;i<count;i++){const a=j*count+i,b=j*count+(i+1)%count;ind.push(a,b,a+count,b,b+count,a+count);}const ci=pos.length/3;pos.push(0,sy-.09,centerZ);for(let i=0;i<count;i++)ind.push(ci,(layers.length-1)*count+i,(layers.length-1)*count+(i+1)%count);
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ind);geo.computeVertexNormals();ceramic.side=T.DoubleSide;mesh(g,'Florentina Анита 500 · 10.150.00500.001 · габаритная модель',geo,ceramic);
+ mesh(g,'Донный клапан',new T.CylinderGeometry(.019,.019,.003,32),bronze,0,sy-.088,centerZ);
  function pipe(n,points,r){const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));return mesh(g,n,new T.TubeGeometry(curve,24,r,12,false),bronze);}
- mesh(g,'Основание смесителя',new T.CylinderGeometry(.023,.023,.005,32),bronze,0,top+.002,.045);
- pipe('Смеситель · сатинированная бронза',[[0,top,.045],[0,top+.16,.045],[0,top+.18,.075],[0,top+.17,.145],[0,top+.145,.155]],.0095);
- box(g,'Рычаг смесителя',.024,top+.105,.045,.045,.008,.013,bronze,.003);
+ box(g,'Задняя площадка раковины',0,sy-.006,.07,.472,.012,.075,ceramic,.003);mesh(g,'Основание Sancos Etna SC9001BB',new T.CylinderGeometry(.023,.023,.005,32),bronze,0,sy+.002,.07);
+ pipe('Sancos Etna SC9001BB · излив 125 мм',[[0,sy,.07],[0,sy+.104,.07],[0,sy+.115,.10],[0,sy+.105,.175],[0,sy+.091,.195]],.011);
+ box(g,'Рычаг смесителя',.024,sy+.105,.07,.045,.008,.013,bronze,.003);
  const led=box(g,'LED под тумбой',0,Y-.003,D-.045,.69,.006,.008,glow,.002);led.castShadow=false;
  const light=new T.PointLight(0xffc98d,0,1.3,2);light.position.set(0,Y-.035,.27);g.add(light);
  // 800 × 1000 mirror, radius 70, true reflector when supported.
@@ -56,6 +57,6 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
  const ml=new T.PointLight(0xffdbad,0,1.4,2);ml.position.set(0,mirrorY,.14);g.add(ml);
  g.userData.setLight=(v)=>{glow.emissiveIntensity=1.8*v;light.intensity=2.2*v;ml.intensity=3.0*v;};
  g.userData.setDrawer=(i,open)=>{if(drawers[i])drawers[i].position.z=open?.25:0;};
- g.userData.dimensionsMm={width:900,depth:420,bodyHeight:450,bottom:380,worktopHeight:850,radius:75,drawerCount:2,mirror:[800,1000],basin:[520,300,45],status:'design proposal; confirm sink trap and runners'};
+ g.userData.dimensionsMm={width:900,depth:420,bodyHeight:450,bottom:380,worktopHeight:850,radius:75,drawerCount:2,mirror:[800,1000],basin:[500,350,120],basinSku:'Florentina 10.150.00500.001',tapSku:'Sancos SC9001BB',rimAboveCounter:20,status:'catalog envelope model, verify mounting template, overflow, trap and runners'};
  return g;
 }
