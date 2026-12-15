@@ -1,3 +1,4 @@
+import {createEditorBarberry} from './forma-barberry-v4-editor.js?v=20261215';
 import {createEditorJuniper} from './forma-juniper-v4-editor.js?v=20261215';
 import {createProfessionalGardenLight} from './forma-landscape-3d-fixtures.js';
 import {ashCompoundLeafGeometry} from './forma-landscape-ash-leaves.js';
@@ -738,6 +739,7 @@ function generateShrub(T,g,id,height,diameter,season,r,quality,compact,tabletDet
 export function createVegetation(T,instance,{season='summer',quality=1,mode='standard',compact=false,tabletDetail=false}={}){
  const id=instance.catalogId,cfg=VEGETATION_SPECIES[id];
  if(id==='juniper')return createEditorJuniper(T,instance,{season,mode,compact,tabletDetail});
+ if(id==='barberry'&&(season==='summer'||season==='spring'))return createEditorBarberry(T,instance,{season,mode,compact,tabletDetail});
  if(NATIVE_UNDERSTORY[id])return createNativeUnderstory(T,instance,{season,quality,mode});
  if(!cfg)throw Error('Unknown botanical species: '+id);
  const diameter=clamp(Number(instance.diameter)||1,.2,30),height=clamp(Number(instance.height)||1,.25,40);

@@ -43,6 +43,7 @@ export function setFoliageTier(group,tier){
  const next=BANDS.includes(tier)?tier:'middle';
  if(group.userData.botanicalCurrentLod===next)return next;
  if(typeof group.userData.formaJuniperSetTier==='function')return group.userData.formaJuniperSetTier(next);
+ if(typeof group.userData.formaBarberrySetTier==='function')return group.userData.formaBarberrySetTier(next);
  if(typeof group.userData.formaPineV4SetTier==='function'){
   try{return group.userData.formaPineV4SetTier(next);}catch(e){console.warn('Pine V4 detail fallback:',e?.message||e);return group.userData.botanicalCurrentLod;}
  }
