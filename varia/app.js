@@ -21,8 +21,6 @@ function speak(text,resource){
 window.speechSynthesis?.getVoices()
 function sound(){ $('#voice').setAttribute('aria-label',data.sound?'Отключить голос':'Включить голос'); $('#voice').innerHTML=icon(data.sound?'volume-2':'volume-x')+(data.sound?'Голос включён':'Тихий режим');$('#voice').setAttribute('aria-pressed',data.sound)}
 $('#voice').onclick=()=>{hush();data.sound=!data.sound;save();sound();$('#note').textContent=data.sound?'Яша озвучит подсказку только по просьбе.':''}
-$('#time').onclick=()=>{lit=lit==='auto'?(new Date().getHours()<7||new Date().getHours()>=19?'day':'night'):lit==='day'?'night':'day';$('#time').innerHTML=icon(lit==='day'?'sun':'moon');draw()}
-$('#time').innerHTML=icon('sun')
 $('#cat').onclick=()=>play(mode==='lesson'?1:4,page==='studio')
 $('#dog').onclick=()=>play(mode==='lesson'?8:11,page==='studio')
 $('#break').onclick=()=>{hush();if(mode==='play')changeState('home');else{mode='play';play(182)}breakLabel()}
@@ -31,22 +29,26 @@ const label=(s,i='sparkles')=>'<div class="label">'+icon(i)+s+'</div>',btn=(s,fn
 function tile(name,desc,ic,fn){return btn('<span class="badge">'+icon(ic)+'</span><span>'+name+'<small>'+desc+'</small></span>'+icon('chevron-right'),fn,'tile')}
 function subject(i){let [s,ic,,desc]=subjects[i];return tile(s,desc+' · '+count(i)+' из 4',ic,'lesson('+i+')')}
 function nav(){
- $('nav').innerHTML=[['home','Главная','house'],['subjects','Предметы','book-open'],['progress','Прогресс','chart-no-axes-column'],['pets','Питомцы','paw-print']].map(([k,s,i])=>'<a class="'+(k===page?'active':'')+'" href="#'+k+'">'+icon(i)+s+'</a>').join('')
+ $('nav').innerHTML=[['home','Главная','house'],['subjects','Тренировка','book-open'],['progress','Прогресс','chart-no-axes-column'],['pets','Игры','paw-print']].map(([k,s,i])=>'<a class="'+(k===page?'active':'')+'" href="#'+k+'">'+icon(i)+s+'</a>').join('')
 }
 function go(k){if(location.hash==='#'+k)route();else location.hash=k}
 function route(){
- hush();page=location.hash.slice(1)||'home';if(!['home','progress','subjects','pets','studio','sources','lesson'].includes(page)||page==='lesson'&&!ids)page='home'
+ hush();page=location.hash.slice(1)||'home';const chosen=location.hash.split('/')[1];
+ if(page==='books')page='home';
+ if(page==='photo'||page==='parents'||(page.startsWith('books/')&&VariaBookRouting.groups.some(g=>g.id===chosen)))page='books';
+ if(!['home','progress','subjects','pets','studio','sources','books','lesson'].includes(page)||page==='lesson'&&!ids)page='home'
  loop=false;nextClip=-1;speed=1;manual=false;paused=false;$('#note').textContent=''
- document.body.className=['lesson','studio'].includes(page)?'compact':['progress','subjects','sources'].includes(page)?'catalog':''
+ document.body.className=['lesson','studio'].includes(page)?'compact':['progress','subjects','sources','books'].includes(page)?'catalog':''
  $('.companions').style.display=['studio','lesson'].includes(page)?'none':''
  nav();changeState(page==='lesson'?'lesson':page==='pets'?'play':'home');breakLabel();scrollTo(0,0)
  let n=order()[0],e=errors().length,a=article
  if(page==='home'){
- a.innerHTML=label('Академия открытий · 4 класс')+'<h1>Привет, Варя!</h1><p class="muted">Яша и Мафин уже ждут тебя на уроке.</p><section class="feature"><div class="row"><b>'+(e?'Закрепим сложное':done()===40?'Повторение':'План на сегодня')+'</b><small>'+icon('clock-3')+' 5 мин</small></div><h2>'+(e?'Работа над ошибками':subjects[n][0])+'</h2><p>'+(e?'Заданий для повторения — '+e:subjects[n][3])+'</p><div class="row"><small>Освоено заданий</small><b>'+done()+' / 40</b></div><progress max="40" value="'+done()+'"></progress>'+btn((e?'Разобрать ошибки':done()?'Продолжить':'Начать урок')+icon('arrow-right'),e?'start(errors())':'lesson('+n+')','primary full')+'</section><div class="row"><h2>Дальше по плану</h2><a href="#subjects">Все предметы '+icon('chevron-right')+'</a></div>'+order().slice(e?0:1,e?2:3).map(subject).join('')
- }else if(page==='subjects')a.innerHTML=label('4 класс','graduation-cap')+'<h1>Предметы</h1>'+subjects.map((_,i)=>subject(i)).join('')
+ document.body.classList.add('kid-home');Kid.shelf(a);
+ }else if(page==='subjects')a.innerHTML=label('4 класс','graduation-cap')+'<h1>Тренировка</h1>'+btn(e?'Разобрать ошибки':'Урок на сегодня · '+subjects[n][0],e?'start(errors())':'lesson('+n+')','primary full')+subjects.map((_,i)=>subject(i)).join('')
  else if(page==='progress')a.innerHTML=label('Мои результаты','trophy')+'<h1>Освоено '+done()+' из 40</h1><progress value="'+done()+'" max="40"></progress>'+ (e?tile('Работа над ошибками',e+' для повторения','rotate-ccw','start(errors())'):'<p>Заданий с ошибками пока нет.</p>')+(done()?tile('Повторить пройденное','Сначала самые давние задания','book-marked','review()'):'')+tile('Контрольная','10 вопросов без подсказок','list-checks','test()')+'<h2>История контрольных</h2>'+(data.tests.map(t=>'<p>'+t.date+' · '+t.score+' из 10</p>').join('')||'Пока пусто')+'<h2>По предметам</h2>'+subjects.map((_,i)=>subject(i)).join('')+'<p class="muted">Результаты хранятся только в этом браузере.</p>'
- else if(page==='pets'){a.innerHTML=label('Перемена','paw-print')+'<h1>Яша и Мафин</h1><p>Коснись питомца в комнате или выбери игру.</p>'+tile('Покатить мяч','Кто заметит первым?','orbit','play(182)')+tile('Дай лапу, Мафин!','Поздоровайся со шпицем','paw-print','play(11)')+tile('Поймать бабочку','Яша и Мафин','sparkles','play(201)')+tile('Погоня за мышкой','Бег и прыжки','footprints','play(232)')+tile('Ещё одна игра','Случайная сцена','paw-print','choose()')+tile('Тихий час','Отдыхаем вместе','moon','changeState(&quot;sleep&quot;)')+tile('Разбудить друзей','Вернуться к игре','sun','changeState(&quot;play&quot;)');play(182)}
+ else if(page==='pets'){a.innerHTML=label('Перемена','paw-print')+'<h1>Яша и Мафин</h1><p>Коснись питомца в комнате или выбери игру.</p>'+tile('Мяч под лапой','Мафин зовёт играть, а Яша решает по-своему','orbit','playPetBeat()')+tile('Покатить мяч','Кто заметит первым?','orbit','play(182)')+tile('Дай лапу, Мафин!','Поздоровайся со шпицем','paw-print','play(11)')+tile('Поймать бабочку','Яша и Мафин','sparkles','play(201)')+tile('Погоня за мышкой','Бег и прыжки','footprints','play(232)')+tile('Ещё одна игра','Случайная сцена','paw-print','choose()')+tile('Тихий час','Отдыхаем вместе','moon','changeState(&quot;sleep&quot;)')+tile('Разбудить друзей','Вернуться к игре','sun','changeState(&quot;play&quot;)');play(182)}
  else if(page==='sources')a.innerHTML='<h1>Материалы</h1><p>Задания составлены для VARIA. Темы для 4 класса можно сверить с федеральными рабочими программами ЕДСОО. Ниже — программы в PDF.</p>'+subjects.map(([s,,p],i)=>'<a class="tile" rel="noreferrer" target="_blank" href="https://edsoo.ru/wp-content/uploads/2025/07/2025_noo_frp_'+p+'_'+(i===9?'4':i===4?'2-4':'1-4')+'.pdf">'+s+icon('arrow-right')+'</a>').join('')
+ else if(page==='books')window.variaBooksView(location.hash==='#photo'?'math':location.hash==='#parents'?null:chosen,location.hash==='#photo')
  else if(page==='studio')studio()
  else question()
 }
@@ -69,13 +71,13 @@ function answer(i,b){
  if(ok){if(!attempts){score++;data.done[k]=Date.now();delete data.errors[k]}save()}
  checked=true;document.querySelectorAll('#choices button').forEach(el=>el.disabled=true)
  $('#feedback').textContent=practice?'Ответ принят.':attempts?'Получилось! Повторим это задание позже.':'Верно! Отличная работа.'
- if(!practice)play(9)
+
  $('#next').innerHTML=btn((pos===ids.length-1?'Завершить':'Дальше')+icon('arrow-right'),'advance()','primary full')
 }
 function advance(){
  if(++pos<ids.length)return question()
  hush();if(practice){data.tests.unshift({date:new Date().toLocaleDateString('ru'),score});save()}
- mode='home';play(179);article.innerHTML=label('Результат','trophy')+'<h1>'+(practice?'Контрольная завершена':'Урок завершён!')+'</h1><p>С первой попытки — '+score+' из '+ids.length+'.</p>'+btn('К моему плану',"go(&quot;home&quot;)",'primary full')+(errors().length?tile('Поработать над ошибками','Осталось заданий — '+errors().length,'rotate-ccw','start(errors())'):'');scrollTo(0,0)
+ mode='home';article.innerHTML=label('Результат','trophy')+'<h1>'+(practice?'Контрольная завершена':'Урок завершён!')+'</h1><p>С первой попытки — '+score+' из '+ids.length+'.</p>'+btn('К моему плану',"go(&quot;home&quot;)",'primary full')+(errors().length?tile('Поработать над ошибками','Осталось заданий — '+errors().length,'rotate-ccw','start(errors())'):'');scrollTo(0,0);if(!window.variaCelebratePets(article,{finished:true,correct:true,exam:practice}))changeState('home')
 }
 function help(level){
  if(!level)level=hint=Math.min(2,hint+1);else if(level<3)hint=level
@@ -88,7 +90,7 @@ function ask(){
  $('#ask').scrollIntoView({block:'nearest'})
 }
 function studio(){
- article.innerHTML='<section class="studio"><h1>Animation Studio</h1><p>240 сцен · 56 рисунков питомцев · 9 игрушек</p><div class="wrap"><select id="group" aria-label="Персонаж"><option value="cat">Яша</option><option value="dog">Мафин</option><option value="both">Вместе</option></select><select aria-label="Раздел" id="kind"><option value="">Все разделы</option><option>Движения</option><option>Сюжеты</option><option>Игрушки</option><option>Классика</option></select><input id="find" type="search" placeholder="Поиск по всем сценам" aria-label="Найти сцену"><small id="found"></small><select class="full" id="pick" aria-label="Сцена"></select><div class="wrap">'+btn('Назад','browse(-1)')+btn('Дальше','browse(1)')+'<label><input id="playlist" type="checkbox"> Подряд</label></div></div><div class="card"><b id="frame"></b><input type="range" min="0" id="timeline" aria-label="Кадр"><div class="wrap">'+btn('Пуск','resumeClip()','primary')+btn('Пауза','paused=true')+btn('Стоп','seek(0)')+btn('−1 кадр','seek(Math.round(clock*12)-1)')+btn('+1 кадр','seek(Math.round(clock*12)+1)')+'<select id="rate" aria-label="Скорость">'+[.25,.5,.75,1,1.25,1.5,2].map(n=>'<option '+(n===1?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select><label><input id="loop" type="checkbox"> Повтор</label></div><h2>Переход к сцене</h2><select id="transition"></select>'+btn('Показать переход','transitionTest()')+'</div><h2>Поведение и сезон</h2><div class="wrap">'+Object.keys(states).map((s,i)=>btn(['Дом','Урок','Игра','Сон'][i],'changeState(&quot;'+s+'&quot;)')).join('')+'<select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="summer">Лето</option></select></div><h2>Тест речи</h2>'+btn('Произнести подсказку','voiceTest()')+'<h2>Импорт последовательности</h2><p>Выбери Яшу или Мафина, затем до 120 квадратных PNG или WebP с прозрачностью, по порядку имён. Импорт действует до перезагрузки.</p><input type="file" id="files" multiple accept="image/png,image/webp"><p id="result"></p><h2>Карты персонажей</h2><img loading="lazy" src="catMore.webp" alt="Новые позы Яши"><img loading="lazy" src="dogMore.webp" alt="Новые позы Мафина"><img loading="lazy" src="catRun.webp" alt="Яша в движении"><img loading="lazy" src="dogRun.webp" alt="Мафин в движении"><img loading="lazy" src="cat.webp" alt="Яша"><img loading="lazy" src="dog.webp" alt="Мафин"></section>'
+ article.innerHTML='<section class="studio"><h1>Animation Studio</h1><p>241 сцена · 56 рисунков питомцев · 9 игрушек</p><div class="wrap"><select id="group" aria-label="Персонаж"><option value="cat">Яша</option><option value="dog">Мафин</option><option value="both">Вместе</option></select><select aria-label="Раздел" id="kind"><option value="">Все разделы</option><option>Движения</option><option>Сюжеты</option><option>Игрушки</option><option>Классика</option></select><input id="find" type="search" placeholder="Поиск по всем сценам" aria-label="Найти сцену"><small id="found"></small><select class="full" id="pick" aria-label="Сцена"></select><div class="wrap">'+btn('Назад','browse(-1)')+btn('Дальше','browse(1)')+'<label><input id="playlist" type="checkbox"> Подряд</label></div></div><div class="card"><b id="frame"></b><input type="range" min="0" id="timeline" aria-label="Кадр"><div class="wrap">'+btn('Пуск','resumeClip()','primary')+btn('Пауза','paused=true')+btn('Стоп','seek(0)')+btn('−1 кадр','seek(Math.round(clock*12)-1)')+btn('+1 кадр','seek(Math.round(clock*12)+1)')+'<select id="rate" aria-label="Скорость">'+[.25,.5,.75,1,1.25,1.5,2].map(n=>'<option '+(n===1?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select><label><input id="loop" type="checkbox"> Повтор</label></div><h2>Переход к сцене</h2><select id="transition"></select>'+btn('Показать переход','transitionTest()')+'</div><h2>Поведение и сезон</h2><div class="wrap">'+Object.keys(states).map((s,i)=>btn(['Дом','Урок','Игра','Сон'][i],'changeState(&quot;'+s+'&quot;)')).join('')+'<select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="summer">Лето</option></select></div><h2>Тест речи</h2>'+btn('Произнести подсказку','voiceTest()')+'<h2>Импорт последовательности</h2><p>Выбери Яшу или Мафина, затем до 120 квадратных PNG или WebP с прозрачностью, по порядку имён. Импорт действует до перезагрузки.</p><input type="file" id="files" multiple accept="image/png,image/webp"><p id="result"></p><h2>Карты персонажей</h2><img loading="lazy" src="catMore.webp" alt="Новые позы Яши"><img loading="lazy" src="dogMore.webp" alt="Новые позы Мафина"><img loading="lazy" src="catRun.webp" alt="Яша в движении"><img loading="lazy" src="dogRun.webp" alt="Мафин в движении"><img loading="lazy" src="cat.webp" alt="Яша"><img loading="lazy" src="dog.webp" alt="Мафин"></section>'
  $('#kind').onchange=()=>{if($('#kind').value==='Игрушки')$('#group').value='both';fill()};$('#find').oninput=fill
  $('#group').onchange=()=>{$('#find').value='';if($('#kind').value==='Игрушки')$('#kind').value='';fill()};$('#pick').onchange=()=>{nextClip=-1;play(+$('#pick').value,true)}
  $('#timeline').oninput=e=>seek(+e.target.value);$('#loop').onchange=e=>{loop=e.target.checked;if(loop)$('#playlist').checked=false};$('#playlist').onchange=e=>{if(e.target.checked)loop=$('#loop').checked=false};$('#rate').onchange=e=>speed=+e.target.value;$('#files').onchange=importFrames
@@ -125,5 +127,12 @@ async function importFrames(){
  }catch{r.textContent='Проверь персонажа, формат и размер кадров.'}
 }
 window.onhashchange=route;sound();route()
-if('serviceWorker' in navigator&&location.pathname.includes('/varia/'))navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if('serviceWorker' in navigator&&window.isSecureContext){
+ const info=document.documentElement.dataset;
+ info.pwaStatus='pending';
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  .then(()=>navigator.serviceWorker.ready)
+  .then(()=>{info.pwaStatus='ready';})
+  .catch(error=>{info.pwaStatus='failed';console.warn('VARIA service worker:',error.name);});
+}
 $("#mark").innerHTML=icon("orbit")
