@@ -1984,7 +1984,7 @@ $('r38Day').onclick=()=>r38SetScene('day');
 $('r38Evening').onclick=()=>r38SetScene('evening');
 syncPresentationLight();
 function selectPresentation(c){
- const bathShot=/^S0[0-6]$/.test(c.id);if(bathShot&&houseSketchMode){houseSketchMode=false;houseLightSketch?.invalidate?.();sun.shadow.needsUpdate=true;const button=$('houseSketchButton');if(button)button.textContent='Реалистичный 3D';}
+ const bathShot=/^S0[0-6]$/.test(c.id); // Keep the user's working-sketch mode unchanged.
  if(c.kind==='bedroom')r38SetScene(c.light||'day');
  if(c.kind==='plan'){level=c.floor||1;cut=false;roofOn=false;visibility();view(true);document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',+b.dataset.l===level));activePresentationCamera=c.id;$('r38MacroPanel').hidden=true;return;}
  if(houseDio)houseDioReset();roomView(...c.p,...c.t);camera.fov=c.kind==='bedroom'?bedroomEditorialFov(c,V.clientWidth/Math.max(1,V.clientHeight)):bathShot?Math.min(116,2*Math.atan(Math.tan(c.fov*Math.PI/360)/Math.min(1,V.clientWidth/Math.max(1,V.clientHeight)))*180/Math.PI):c.fov;camera.updateProjectionMatrix();
@@ -2035,7 +2035,7 @@ function formaCamOpen(){const panel=$('r38MacroPanel');if(!panel.hidden){panel.h
 $('r38MacroOpen').onclick=formaCamOpen;
 formaCamRender();
 $('hallArtLoad').onclick=()=>$('hallArtFile').click();$('hallArtFile').onchange=async()=>{const f=$('hallArtFile').files?.[0];if(!f)return;const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.91);try{localStorage.setItem('forma-house9950-hall-art-r3824',data)}catch{}stylingRoot?.userData.setHallArt(data,c.width/c.height);$('hallArtLoad').textContent='Картина холла · загружена';}catch(e){alert('Не удалось открыть картину: '+e.message)}finally{URL.revokeObjectURL(u);$('hallArtFile').value=''}};
-let houseLightSketch=null,houseSketchMode=new URLSearchParams(location.search).get('sketch')!=='0'&&!/^S0[0-6]$/.test(new URLSearchParams(location.search).get('shot')||'');
+let houseLightSketch=null,houseSketchMode=new URLSearchParams(location.search).get('sketch')!=='0';
  // FORMA_DIO_SKETCH_R3: separate lightweight presentation pass, no light glyphs or mirror renders.
  const houseDioSketch=createHouseWorkingSketch(T,renderer,scene);
 // R38.52: lightweight SketchUp-style working display. No changes to source materials or lighting groups.

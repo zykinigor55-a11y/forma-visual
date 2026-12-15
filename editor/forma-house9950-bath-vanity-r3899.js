@@ -36,9 +36,9 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
   profile(g,'Неподвижный левый радиус R75',0,arc-.001,dy,dh);
   profile(dr,'Цельный фрезерованный фасад',arc+.001,arc+2*core-.001,dy,dh);
   profile(g,'Неподвижный правый радиус R75',arc+2*core+.001,total,dy,dh);
-  const by=dy+.015;for(const sign of [-1,1])box(dr,'Бок ящика',sign*.335,by+.066,.208,.014,.132,.32,dark);
+  const by=dy+.015;const drawerH=i===0?.132:.105;for(const sign of [-1,1])box(dr,'Бок ящика',sign*.335,by+drawerH/2,.208,.014,drawerH,.32,dark);
   if(i===0){box(dr,'Дно ящика',0,by,.208,.66,.014,.32,dark);box(dr,'Задняя стенка ящика',0,by+.066,.053,.66,.132,.014,dark);}
-  else{for(const sign of [-1,1]){box(dr,'Дно верхнего ящика',sign*.22,by,.208,.22,.014,.32,dark);box(dr,'Внутренний борт обхода сифона',sign*.115,by+.066,.208,.014,.132,.32,dark);}box(dr,'Перемычка перед сифоном',0,by,.348,.23,.014,.04,dark);}
+  else{for(const sign of [-1,1]){box(dr,'Дно верхнего ящика',sign*.26,by,.208,.14,.014,.32,dark);box(dr,'Внутренний борт обхода сифона',sign*.19,by+.0525,.208,.014,.105,.32,dark);}box(dr,'Перемычка перед сифоном',0,by,.348,.23,.014,.04,dark);}
  }
  // Actual inset opening in the counter. Final cutout follows manufacturer template.
  const counter=outline(W+.004,D+.002,R),cutout=new T.Path();cutout.moveTo(-.217,-.058);cutout.lineTo(.217,-.058);cutout.quadraticCurveTo(.232,-.058,.232,-.073);cutout.lineTo(.232,-.337);cutout.quadraticCurveTo(.232,-.352,.217,-.352);cutout.lineTo(-.217,-.352);cutout.quadraticCurveTo(-.232,-.352,-.232,-.337);cutout.lineTo(-.232,-.073);cutout.quadraticCurveTo(-.232,-.058,-.217,-.058);cutout.closePath();counter.holes.push(cutout);const ctg=new T.ExtrudeGeometry(counter,{depth:.02,bevelEnabled:false,curveSegments:20});ctg.rotateX(-Math.PI/2);const cp=ctg.attributes.position,cu=ctg.attributes.uv;for(let i=0;i<cp.count;i++)cu.setXY(i,cp.getX(i)/1.2,cp.getZ(i)/1.2);cu.needsUpdate=true;mesh(g,'Столешница · светлый камень · монтажный вырез предварительный',ctg,stone,0,top-.02,0);
@@ -62,13 +62,13 @@ export function buildBathVanity(T, parent, {oak,RoundedBoxGeometry,Reflector,por
  lathe('Корпус Ø40 · фаски и крышка картриджа',[[0,.004],[.0185,.004],[.020,.006],[.020,.118],[.019,.121],[.0175,.123],[0,.123]],0,baseY,tapZ);
  lathe('Поворотная головка рычага',[[0,.124],[.019,.124],[.019,.139],[.0175,.141],[0,.141]],0,baseY,tapZ);
  lathe('Тёмный стык картриджа',[[.018,.123],[.0197,.123],[.0197,.1245],[.018,.1245]],0,baseY,tapZ,dark);
- const lever=mesh(g,'Рычаг · цилиндрическая рукоять Ø8',new T.CylinderGeometry(.004,.004,.073,40),bronze,0,baseY+.145,tapZ+.035);lever.rotation.x=Math.PI/2;
+ const lever=mesh(g,'Рычаг · цилиндрическая рукоять Ø8',new T.CylinderGeometry(.004,.004,.073,40),bronze,0,baseY+.138,tapZ+.035);lever.rotation.x=Math.PI/2;
  const curve=new T.CurvePath();curve.add(new T.LineCurve3(new T.Vector3(0,baseY+.105,tapZ+.012),new T.Vector3(0,baseY+.105,tapZ+.094)));
- curve.add(new T.QuadraticBezierCurve3(new T.Vector3(0,baseY+.105,tapZ+.094),new T.Vector3(0,baseY+.105,tapZ+.125),new T.Vector3(0,baseY+.096,tapZ+.125)));
+ curve.add(new T.QuadraticBezierCurve3(new T.Vector3(0,baseY+.105,tapZ+.094),new T.Vector3(0,baseY+.105,tapZ+.125),new T.Vector3(0,baseY+.093,tapZ+.125)));
  mesh(g,'Излив Ø20 · плавный изгиб 125 мм',new T.TubeGeometry(curve,64,.010,32,false),bronze);
- lathe('Обод аэратора · фаска',[[0,-.005],[.009,-.005],[.010,-.004],[.010,.004],[.009,.005],[0,.005]],0,baseY+.096,tapZ+.125);
- mesh(g,'Сетка Neoperl',new T.CylinderGeometry(.0078,.0078,.001,48),dark,0,baseY+.0905,tapZ+.125);
- const sieve=new T.InstancedMesh(new T.CylinderGeometry(.00038,.00038,.0006,8),bronze,37),sm=new T.Matrix4();for(let i=0;i<37;i++){const a=i*2.399963,rr=.0067*Math.sqrt(i/36);sm.makeTranslation(rr*Math.cos(a),baseY+.0898,tapZ+.125+rr*Math.sin(a));sieve.setMatrixAt(i,sm);}sieve.instanceMatrix.needsUpdate=true;g.add(sieve);
+ lathe('Обод аэратора · фаска',[[0,-.005],[.009,-.005],[.010,-.004],[.010,.004],[.009,.005],[0,.005]],0,baseY+.093,tapZ+.125);
+ mesh(g,'Сетка Neoperl',new T.CylinderGeometry(.0078,.0078,.001,48),dark,0,baseY+.0875,tapZ+.125);
+ const sieve=new T.InstancedMesh(new T.CylinderGeometry(.00038,.00038,.0006,8),bronze,37),sm=new T.Matrix4();for(let i=0;i<37;i++){const a=i*2.399963,rr=.0067*Math.sqrt(i/36);sm.makeTranslation(rr*Math.cos(a),baseY+.0868,tapZ+.125+rr*Math.sin(a));sieve.setMatrixAt(i,sm);}sieve.instanceMatrix.needsUpdate=true;g.add(sieve);
  const led=box(g,'LED под тумбой',0,Y+.001,D-.11,.69,.003,.008,glow,.001);led.castShadow=false;
  const light=new T.PointLight(0xffe1b5,0,1.3,2);light.position.set(0,Y-.035,.27);g.add(light);
  // 800 × 1000 mirror, radius 70, true reflector when supported.

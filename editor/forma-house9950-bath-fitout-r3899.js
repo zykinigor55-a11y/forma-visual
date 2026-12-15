@@ -24,7 +24,7 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  pack.apply('Marble012',marbles,{roughness:.72,normal:.12,color:0xffffff});
  pack.apply('Marble018',floors,{roughness:1,normal:.25,color:0xc9c5bd});
  const seam=new T.MeshStandardMaterial({color:0xb6b0a5,roughness:1});const floorSeam=new T.MeshStandardMaterial({color:0xa9a59e,roughness:1});
- function panel(n,x,y,z,w,h,d,m=walls[0]){const o=box(g,n,x,y,z,w,h,d,m);if([...walls,...floors,...marbles].includes(m)){const pos=o.geometry.attributes.position,uv=o.geometry.attributes.uv,nor=o.geometry.attributes.normal;const isFloor=m===floors[0]||floors.includes(m),scale=isFloor?1.2:1.55;for(let i=0;i<pos.count;i++){const nx=Math.abs(nor.getX(i)),ny=Math.abs(nor.getY(i));const u=nx>.5?pos.getZ(i)+z:pos.getX(i)+x;const v=ny>.5?pos.getZ(i)+z:pos.getY(i)+y;uv.setXY(i,u/scale,v/scale);}uv.needsUpdate=true;}if(n.startsWith('Боковая')||n.startsWith('Подложка швов боковой'))o.userData.bathSide=x<1?'west':'east';return o;}
+ function panel(n,x,y,z,w,h,d,m=walls[0]){const o=box(g,n,x,y,z,w,h,d,m);if([...walls,...floors,...marbles].includes(m)){const pos=o.geometry.attributes.position,uv=o.geometry.attributes.uv,nor=o.geometry.attributes.normal;const isFloor=floors.includes(m),scale=isFloor?1.2:1.2;for(let i=0;i<pos.count;i++){const nx=Math.abs(nor.getX(i)),ny=Math.abs(nor.getY(i));const u=nx>.5?pos.getZ(i)+z:pos.getX(i)+x;const v=ny>.5?pos.getZ(i)+z:pos.getY(i)+y;uv.setXY(i,u/scale,v/scale);}uv.needsUpdate=true;}if(n.startsWith('Боковая')||n.startsWith('Подложка швов боковой'))o.userData.bathSide=x<1?'west':'east';return o;}
  g.userData.setCutaway=(camera,all)=>{for(const o of g.children){if(o.userData.bathSide)o.visible=all||(o.userData.bathSide==='west'?camera.x>X:camera.x<3.99);}};
  function tileWall(x0,x1,y0,y1,z,finish=walls){
   panel('Подложка затирки стены',(x0+x1)/2,(y0+y1)/2,z+.006,x1-x0,y1-y0,.009,seam);
@@ -65,13 +65,13 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  for(const x of [sx-.075,sx+.075]){cyl(shower,'Розетка водоподвода',x,1.05,sZ,.029,.012,bronze,'z');cyl(shower,'Эксцентрик',x,1.05,face-.05,.013,.065,bronze,'z');}
  const bodyProfile=[[0,-.132],[.022,-.132],[.025,-.130],[.027,-.126],[.027,.126],[.025,.130],[.022,.132],[0,.132]].map(p=>new T.Vector2(...p));const mixer=mesh(shower,'Единый корпус термостата · фаски',new T.LatheGeometry(bodyProfile,64),bronze,sx,1.05,barZ);mixer.rotation.z=Math.PI/2;
  for(const sign of [-1,1]){const x=sx+sign*.146;const knob=mesh(shower,'Рукоятка термостата · скругление',new T.LatheGeometry([[0,-.016],[.023,-.016],[.026,-.013],[.026,.013],[.023,.016],[0,.016]].map(p=>new T.Vector2(...p)),64),bronze,x,1.05,barZ);knob.rotation.z=Math.PI/2;cyl(shower,'Кольцо стыка регулятора',sx+sign*.130,1.05,barZ,.026,.0018,metalDark,'x');cyl(shower,'Торцевая риска',x+sign*.016,1.05,barZ,.021,.002,metalDark,'x');box(shower,'Кнопка ограничения температуры',x,1.076,barZ,.009,.006,.013,metalDark,.002);}
- cyl(shower,'Вертикальная цельная штанга',sx,1.62,barZ,.0115,1.08);
+ cyl(shower,'Вертикальная цельная штанга',sx,1.62,barZ,.0115,1.10);cyl(shower,'Резьбовая муфта на термостате',sx,1.087,barZ,.016,.028);
  cyl(shower,'Телескопическая муфта',sx,2.095,barZ,.014,.047);
  pipe(shower,'Гнутый верхний отвод',[[sx,2.12,barZ],[sx,2.20,barZ],[sx,2.245,barZ-.06],[sx,2.245,headZ],[sx,2.225,headZ]],.0115);
  cyl(shower,'Верхняя стеновая розетка',sx,1.96,sZ,.025,.012,bronze,'z');
  cyl(shower,'Крепление штанги',sx,1.96,(sZ+barZ)/2,.009,sZ-barZ,bronze,'z');
- cyl(shower,'Шарнир верхнего душа',sx,2.224,headZ,.016,.018);
- cyl(shower,'Верхний душ Ø250 · проектная круглая форма',sx,headY,headZ,.125,.014);
+ cyl(shower,'Шарнир верхнего душа',sx,2.222,headZ,.016,.022);
+ mesh(shower,'Верхний душ Ø250 · скруглённая металлическая оболочка',new T.LatheGeometry([[0,-.007],[.120,-.007],[.124,-.006],[.125,-.004],[.125,.003],[.123,.006],[.120,.007],[0,.007]].map(p=>new T.Vector2(...p)),96),bronze,sx,headY,headZ);
  cyl(shower,'Вставка форсунок',sx,headY-.008,headZ,.116,.003,rubber);
  const count=91,holes=new T.InstancedMesh(new T.CylinderGeometry(.0018,.0018,.003,8),metalDark,count),matrix=new T.Matrix4();
  for(let i=0;i<count;i++){const a=i*2.399963,rr=.108*Math.sqrt(i/(count-1));matrix.makeTranslation(sx+rr*Math.cos(a),headY-.010,headZ+rr*Math.sin(a));holes.setMatrixAt(i,matrix);}holes.instanceMatrix.needsUpdate=true;holes.name='91 форсунка';shower.add(holes);
@@ -84,7 +84,7 @@ export function buildBathFitout(T,parent,{RoundedBoxGeometry,oak,portable=false,
  const hn=new T.InstancedMesh(new T.SphereGeometry(.0016,6,4),metalDark,24);let q=0;for(let i=0;i<6;i++)for(let j=0;j<4;j++){matrix.makeTranslation(hx+(j-1.5)*.010,1.52+(i-2.5)*.012,hz-.042-(i-2.5)*.0023);hn.setMatrixAt(q++,matrix);}hn.instanceMatrix.needsUpdate=true;shower.add(hn);
  cyl(shower,'Штуцер выхода шланга',sx-.045,1.014,barZ,.010,.025);
  cyl(shower,'Гайка ручной лейки',hx,1.288,hz,.010,.020);
- pipe(shower,'Гибкий шланг · свободная петля',[[sx-.045,1.002,barZ],[sx-.045,.80,barZ-.025],[sx-.14,.54,barZ-.065],[sx-.25,.57,barZ-.075],[hx-.085,.93,hz-.035],[hx,1.278,hz]],.0055);
+ pipe(shower,'Гибкий шланг · свободная петля',[[sx-.045,1.002,barZ],[sx-.045,.78,barZ-.025],[sx-.13,.54,barZ-.065],[sx-.25,.54,barZ-.075],[hx-.085,.90,hz-.035],[hx,1.278,hz]],.0055);
  shower.userData.dimensionsMm={top:2205,control:1050,head:250,glassSideDepth:Math.round(sideDepth*1000),entry:Math.round((glassFront-F)*1000),status:'catalog-inspired; exact shape and mounting drawing pending'};
  // Concealed installation and dual flush plate. Keep service access via plate.
  const wc=new T.Group();wc.name='Инсталляция Sigma и унитаз из WC Collection V4';g.add(wc);

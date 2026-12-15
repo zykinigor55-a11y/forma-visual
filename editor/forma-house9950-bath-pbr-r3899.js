@@ -6,8 +6,9 @@ export function bathBronze(T){
  let seed=38199;for(let x=0;x<size;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const shade=190+(seed%44);for(let y=0;y<size;y++){const p=(y*size+x)*4;im.data[p]=im.data[p+1]=im.data[p+2]=shade;im.data[p+3]=255;}}c.putImageData(im,0,0);
  const tex=new T.CanvasTexture(cv);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,1);m.roughnessMap=tex;m.roughness=.39;m.name='PVD brushed bronze · satin';return m;
 }
+const sharedCache=new Map();
 export function bathStonePack(T,portable,onStatus=()=>{}){
- const loader=new T.TextureLoader(),res=portable?'2K':'4K',root='./bath-pbr-r3899/',cache=new Map();
+ const loader=new T.TextureLoader(),res=portable?'2K':'4K',root='./bath-pbr-r3899/',cache=sharedCache;
  function get(id,channel){const key=id+res+channel;if(!cache.has(key)){cache.set(key,loader.loadAsync(root+id+'_'+res+'_'+channel+'.jpg').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=channel==='Color'?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=portable?4:8;return t;}));}return cache.get(key);}
  async function apply(id,materials,{roughness=.8,normal=.3,color=0xffffff}={}){
   try{const [albedo,nrm,rough]=await Promise.all(['Color','NormalGL','Roughness'].map(c=>get(id,c)));for(const m of materials){m.map=albedo;m.normalMap=nrm;m.roughnessMap=rough;m.roughness=roughness;m.normalScale.set(normal,normal);m.color.setHex(color);m.needsUpdate=true;}onStatus(id,'ready '+res);}
