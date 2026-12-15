@@ -143,7 +143,7 @@
    el.append(svg,p);
   }
   function present(q,scroll){
-   solution=(subject==='math'||subject==='other')?solve(q):null;idx=0;hints.replaceChildren();sel('vh-steps').replaceChildren();all.open=false;answer.value='';
+   solution=(subject==='math'||subject==='other')?solve(standalonePhoto?Photo.solverText(q):q):null;idx=0;hints.replaceChildren();sel('vh-steps').replaceChildren();all.open=false;answer.value='';
    practice.hidden=false;
    for(const e of [hint,checkform,all])e.hidden=!solution;
    hint.disabled=false;hint.textContent='Дай подсказку';
