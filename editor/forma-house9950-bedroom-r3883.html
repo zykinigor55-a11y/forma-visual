@@ -1709,7 +1709,7 @@ function formaSection(T,roots,height){
   if(curtainRoot){curtainRoot.traverse(o=>{const name=o.name||'';
    if(/^(Curtain 006 · |Шторы · )OK/.test(name))houseDioVisible(d,o,name.endsWith('OK3-R')&&!!front?.o.visible);
    else if(/единое полотно с угловым поворотом|непрерывная подсветка углового тюля/.test(name))houseDioVisible(d,o,false);
-   else if(/^Спальня · (непрерывная LED|мягкая засветка)/.test(name)&&!front?.o.visible)houseDioVisible(d,o,false);
+   else if(/^Спальня · (непрерывная LED|мягкая засветка)/.test(name))houseDioVisible(d,o,!!front?.o.visible&&curtainLight);
   });}
   houseDioVisible(d,romanShades.get('OK3-R')?.group,!!front?.o.visible);
  }
@@ -1752,7 +1752,7 @@ function formaSection(T,roots,height){
   groups[0].add(base);scene.background=houseDioBg;activePresentationCamera='diorama-bedroom';camera.fov=36;camera.near=.04;camera.aspect=Math.max(.2,V.clientWidth/Math.max(1,V.clientHeight));camera.updateProjectionMatrix();controls.target.set(7.84,1.05,7.55);controls.maxPolarAngle=Math.PI*.48;controls.minDistance=2;controls.maxDistance=40;controls.enabled=true;bedDioAngle(d,0);houseDioUI();$('hint').textContent='Диорама спальни · вращение / приближение · ближайшие стены автоматически срезаются';
  }
  function bedDioAngle(d,index){
-  d.angle=index%4;const dirs=[[-1,1.30,1],[1,1.30,-1],[1,1.35,1],[-1,1.35,-1]],dir=new T.Vector3(...dirs[d.angle]).normalize();
+  d.angle=index%4;controls.target.set(7.84,1.05,7.55);const dirs=[[-1,1.30,1],[1,1.30,-1],[1,1.35,1],[-1,1.35,-1]],dir=new T.Vector3(...dirs[d.angle]).normalize();
   const half=Math.min(camera.fov*Math.PI/360,Math.atan(Math.tan(camera.fov*Math.PI/360)*Math.max(.2,camera.aspect))),dist=3.0/Math.sin(half)*1.03;
   camera.position.copy(controls.target).addScaledVector(dir,dist);controls.update();bedDioFaces(d);sun.shadow.needsUpdate=true;
  }
@@ -1849,7 +1849,7 @@ function formaSection(T,roots,height){
  $('houseBoardOpen').onclick=async()=>{try{const board=await formaBoardGet();board.open()}catch(e){alert('Презентация: '+e.message)}};
  window.addEventListener('forma:board-photo',async e=>{try{const board=await formaBoardGet();await board.usePhoto(e.detail.image)}catch(err){alert('Презентация: '+err.message)}});
  
- $('houseDioClose').onclick=()=>{houseDioReset();view();houseDioUI()};
+ $('houseDioClose').onclick=()=>{const bed=houseDio?.room==='bedroom',old=houseDio?.oldCamera;houseDioReset();if(bed)selectPresentation(BR9950_CAMS.find(c=>c.id===old)||BR9950_CAMS[0]);else view();houseDioUI()};
 
  // Reversible evening preview. The same wood and light controls are retained.
  let evening=false,walking=false,walkDistance=0,walkYaw=0,walkPitch=0,walkHeld=0,walkLast=0,walkDrag=null;
