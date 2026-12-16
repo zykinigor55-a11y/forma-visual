@@ -59,7 +59,7 @@
 #houseWalkOpenPhoto,#walkPad #houseWalkOpenPhoto,#r38LightsOpen,#houseMobileBar button[data-quick="r38LightsOpen"]{background:#e2d0b4!important;color:#252525!important;border:1px solid #f0dfc7!important;font-weight:650!important;opacity:1!important;box-shadow:0 2px 6px #0003}
 #houseWalkOpenPhoto:hover,#r38LightsOpen:hover,#houseMobileBar button[data-quick="r38LightsOpen"]:hover{background:#f0dfc7!important;color:#202020!important}
 #houseWalkOpenPhoto:focus-visible,#r38LightsOpen:focus-visible,#houseMobileBar button[data-quick="r38LightsOpen"]:focus-visible{outline:2px solid #fff;outline-offset:2px}
-</style></head><body><header><b>FORMA</b><span> / Дом 9,95 · R38.119</span><a href="./forma-construct-r1.html" target="_blank" rel="noopener" style="margin-left:auto;color:#e2d0b4">Ниши и короба ↗</a><a href="./forma-interior-lab.html?reference=plan9950-3100-stair&amp;view=2d">2D-план ↗</a></header><main><div id="view"><div id="houseDioTools" style="position:absolute;z-index:11;right:10px;top:56px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:calc(100% - 20px);padding:5px;background:#232528ec;border:1px solid #ffffff36;border-radius:11px"><button type="button" id="houseDioToggle" style="background:#d7c6ad;color:#222;min-height:44px;font-weight:600">Диорама</button><select id="dioRoomSelect" aria-label="Помещение диорамы" hidden style="background:#242628;color:#f5eee4;max-width:210px;border:1px solid #827462;border-radius:8px;padding:8px;font:600 12px system-ui"><option value="public">Общая зона</option><option value="bedroom">Спальня 1</option><option value="kitchen">Кухня</option><option value="dining">Столовая</option><option value="living">Гостиная</option><option value="hall">Холл и лестница</option><option value="entry">Прихожая</option><option value="utility">Санузел</option></select><button type="button" id="dioRoomGo" hidden style="background:#d7c6ad;color:#222;min-height:44px">Открыть</button><button type="button" id="bedDioOpen" hidden style="background:#d7c6ad;color:#222;min-height:44px;font-weight:600">Ракурс ↻</button><button type="button" id="bedDioWalls" hidden style="background:#d7c6ad;color:#222;min-height:44px">Стены · срез</button><button type="button" id="dioFlyPublic" hidden style="background:#d7c6ad;color:#222;min-height:44px">Влететь</button><button type="button" id="houseDioRender" hidden style="background:#d7c6ad;color:#222;min-height:44px">Рендер</button><button type="button" id="houseBoardOpen" style="background:#d7c6ad;color:#222;min-height:44px;font-weight:600">Презентация FORMA</button><button type="button" id="houseDioClose" hidden aria-label="Закрыть диораму" style="min-height:44px">×</button></div><style>#houseDioTools button[hidden],#houseDioTools select[hidden]{display:none!important}@media(max-width:760px),(max-width:1000px) and (pointer:coarse){#houseDioTools{top:54px!important;right:8px!important}#houseDioTools button{font:600 12px system-ui;padding:7px 10px}}</style><div id="houseMobileBar"><a class="housePlanLink" href="./forma-interior-lab.html?reference=plan9950-3100-stair&amp;view=2d">2D-план</a><button data-quick="r38MacroOpen">Камеры</button><button data-quick="r38Day">День</button><button data-quick="r38Evening">Вечер</button><button data-quick="r38LightsOpen">Свет</button><button data-quick="r38Render" aria-label="Открыть настройки AI-рендера">Рендер</button><button data-quick="walk" aria-label="Прогулка">Прогулка</button><button id="houseMenuToggle" aria-label="Меню управления" aria-expanded="false">☰ Меню</button></div><div id="houseMobileShade"></div><nav id="houseControls"><div id="houseMobileMenuTop"><b>Управление домом</b><button id="houseMenuClose" aria-label="Закрыть меню">×</button></div><button data-l="1" class="active">1 этаж</button><button data-l="2">2 этаж</button><button data-l="0">Оба этажа</button><button id="roof" class="active">Потолок</button><button id="ceilingOpen">Настройки потолка</button><button id="r38LightsOpen">Свет · выключатели</button><button id="r38MacroOpen">Камеры · по помещениям</button><button id="r38Render">Рендер</button><button id="hallArtLoad">Картина холла · заменить</button><input id="hallArtFile" type="file" accept="image/*" hidden><button id="top">Вид сверху</button><button id="orbit">Общий вид</button><button id="cut">Скрыть переднюю стену</button><button id="kitchenView">Кухня</button><button id="livingView">Гостиная</button><button id="bedroomView9950" type="button">Спальня</button><button id="lemanImport">Загрузить Leman K9</button><input id="lemanFile" type="file" accept=".glb" hidden><button id="diningView">Столовая</button><button id="tableFold">Разложить стол</button><button id="stairView">Лестница изнутри</button><button id="laundryView">Под лестницей</button><button id="laundryToggle" class="active">Шкафы: вкл.</button><button id="stairLED" class="active">Ступени · свет вкл.</button><button id="stairSettings">Свет · настройки</button><button id="artLED" class="active">Арт-стена · свет</button><button id="evening" hidden>Вечер</button><button id="r38Day">День</button><button id="r38Evening">Вечер</button><button id="curtainMode">Шторы · тюль</button><button id="romanOpen">Шторы и жалюзи</button><button id="curtainLight">Шторы · свет выкл.</button><button id="walk">Прогулка</button><button id="walkStairs">Лестница · прогулка</button><button id="stairWoodOpen">Дуб · лестница и окна</button><div id="houseMobileMenuExtra"><button id="houseCleanToggle">Чистый вид</button><button id="houseInfoOpen">Параметры дома</button></div></nav><section id="ceilingPanel" hidden><div class="stair-panel-title"><b>Потолок · FORMA</b><button id="ceilingClose">×</button></div><label>Материал<select id="ceilingType"><option value="pvc">Натяжной ПВХ</option><option value="fabric">Тканевый</option><option value="gypsum">Гипсокартон</option><option value="plaster">Штукатурка</option></select></label><label>Профиль<select id="ceilingProfile"><option value="shadow">Теневой</option><option value="flush">Бесщелевой</option><option value="floating">Парящий LED</option><option value="track">Магнитный трек</option><option value="linear">Световая линия</option></select></label><label>Опуск, мм<input id="ceilingDrop" type="number" min="140" max="240" value="140"></label><label>Теневой зазор, мм<input id="ceilingGap" type="number" min="4" max="25" value="8"></label><label>Ниша, ширина / глубина (мм)<div style="display:flex;gap:6px"><input id="ceilingNicheW" type="number" min="180" max="850" value="235"><input id="ceilingNicheD" type="number" min="55" max="115" value="105"></div></label><label><input id="ceilingNiches" type="checkbox" checked> Ниши штор</label><label><input id="ceilingCable" type="checkbox" checked> Резерв электрики</label><label><input id="ceilingDuct" type="checkbox"> Резерв вентиляции</label><label><input id="ceilingSpots" type="checkbox"> Закладные спотов</label><label><input id="ceilingTech" type="checkbox"> Технический вид</label><small id="ceilingStatus"></small><p><a href="./forma-ceiling-studio-r1.html">Отдельный генератор ↗</a></p></section><section id="r38LightsPanel" hidden><div class="stair-panel-title"><b>Свет · по помещениям</b><button id="r38LightsClose">×</button></div><div id="r38Presets"></div><div class="lightFind"><button id="r38AllOff">Всё выключить</button><button id="r38AllOn">Всё включить</button></div><small>Нажмите клавишу в сцене или кнопку здесь. «Найти» приблизит нужный выключатель.</small><div id="r38LightRows"></div><small>Параметры света предварительные. Схема расположения не заменяет электропроект.</small><button id="r38LightExport">Скачать схему групп (JSON)</button></section><section id="r38MacroPanel" hidden>
+</style></head><body><header><b>FORMA</b><span> / Дом 9,95 · R38.120</span><a href="./forma-construct-r1.html" target="_blank" rel="noopener" style="margin-left:auto;color:#e2d0b4">Ниши и короба ↗</a><a href="./forma-interior-lab.html?reference=plan9950-3100-stair&amp;view=2d">2D-план ↗</a></header><main><div id="view"><div id="houseDioTools" style="position:absolute;z-index:11;right:10px;top:56px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:calc(100% - 20px);padding:5px;background:#232528ec;border:1px solid #ffffff36;border-radius:11px"><button type="button" id="houseDioToggle" style="background:#d7c6ad;color:#222;min-height:44px;font-weight:600">Диорама</button><select id="dioRoomSelect" aria-label="Помещение диорамы" hidden style="background:#242628;color:#f5eee4;max-width:210px;border:1px solid #827462;border-radius:8px;padding:8px;font:600 12px system-ui"><option value="public">Общая зона</option><option value="bedroom">Спальня 1</option><option value="kitchen">Кухня</option><option value="dining">Столовая</option><option value="living">Гостиная</option><option value="hall">Холл и лестница</option><option value="entry">Прихожая</option><option value="utility">Санузел</option></select><button type="button" id="dioRoomGo" hidden style="background:#d7c6ad;color:#222;min-height:44px">Открыть</button><button type="button" id="bedDioOpen" hidden style="background:#d7c6ad;color:#222;min-height:44px;font-weight:600">Ракурс ↻</button><button type="button" id="bedDioWalls" hidden style="background:#d7c6ad;color:#222;min-height:44px">Стены · срез</button><button type="button" id="dioFlyPublic" hidden style="background:#d7c6ad;color:#222;min-height:44px">Влететь</button><button type="button" id="houseDioRender" hidden style="background:#d7c6ad;color:#222;min-height:44px">Рендер</button><button type="button" id="houseBoardOpen" style="background:#d7c6ad;color:#222;min-height:44px;font-weight:600">Презентация FORMA</button><button type="button" id="houseDioClose" hidden aria-label="Закрыть диораму" style="min-height:44px">×</button></div><style>#houseDioTools button[hidden],#houseDioTools select[hidden]{display:none!important}@media(max-width:760px),(max-width:1000px) and (pointer:coarse){#houseDioTools{top:54px!important;right:8px!important}#houseDioTools button{font:600 12px system-ui;padding:7px 10px}}</style><div id="houseMobileBar"><a class="housePlanLink" href="./forma-interior-lab.html?reference=plan9950-3100-stair&amp;view=2d">2D-план</a><button data-quick="r38MacroOpen">Камеры</button><button data-quick="r38Day">День</button><button data-quick="r38Evening">Вечер</button><button data-quick="r38LightsOpen">Свет</button><button data-quick="r38Render" aria-label="Открыть настройки AI-рендера">Рендер</button><button data-quick="walk" aria-label="Прогулка">Прогулка</button><button id="houseMenuToggle" aria-label="Меню управления" aria-expanded="false">☰ Меню</button></div><div id="houseMobileShade"></div><nav id="houseControls"><div id="houseMobileMenuTop"><b>Управление домом</b><button id="houseMenuClose" aria-label="Закрыть меню">×</button></div><button data-l="1" class="active">1 этаж</button><button data-l="2">2 этаж</button><button data-l="0">Оба этажа</button><button id="roof" class="active">Потолок</button><button id="ceilingOpen">Настройки потолка</button><button id="r38LightsOpen">Свет · выключатели</button><button id="r38MacroOpen">Камеры · по помещениям</button><button id="r38Render">Рендер</button><button id="hallArtLoad">Картина холла · заменить</button><input id="hallArtFile" type="file" accept="image/*" hidden><button id="top">Вид сверху</button><button id="orbit">Общий вид</button><button id="cut">Скрыть переднюю стену</button><button id="kitchenView">Кухня</button><button id="livingView">Гостиная</button><button id="bedroomView9950" type="button">Спальня</button><button id="lemanImport">Загрузить Leman K9</button><input id="lemanFile" type="file" accept=".glb" hidden><button id="diningView">Столовая</button><button id="tableFold">Разложить стол</button><button id="stairView">Лестница изнутри</button><button id="laundryView">Под лестницей</button><button id="laundryToggle" class="active">Шкафы: вкл.</button><button id="stairLED" class="active">Ступени · свет вкл.</button><button id="stairSettings">Свет · настройки</button><button id="artLED" class="active">Арт-стена · свет</button><button id="evening" hidden>Вечер</button><button id="r38Day">День</button><button id="r38Evening">Вечер</button><button id="curtainMode">Шторы · тюль</button><button id="romanOpen">Шторы и жалюзи</button><button id="curtainLight">Шторы · свет выкл.</button><button id="walk">Прогулка</button><button id="walkStairs">Лестница · прогулка</button><button id="stairWoodOpen">Дуб · лестница и окна</button><div id="houseMobileMenuExtra"><button id="houseCleanToggle">Чистый вид</button><button id="houseInfoOpen">Параметры дома</button></div></nav><section id="ceilingPanel" hidden><div class="stair-panel-title"><b>Потолок · FORMA</b><button id="ceilingClose">×</button></div><label>Материал<select id="ceilingType"><option value="pvc">Натяжной ПВХ</option><option value="fabric">Тканевый</option><option value="gypsum">Гипсокартон</option><option value="plaster">Штукатурка</option></select></label><label>Профиль<select id="ceilingProfile"><option value="shadow">Теневой</option><option value="flush">Бесщелевой</option><option value="floating">Парящий LED</option><option value="track">Магнитный трек</option><option value="linear">Световая линия</option></select></label><label>Опуск, мм<input id="ceilingDrop" type="number" min="140" max="240" value="140"></label><label>Теневой зазор, мм<input id="ceilingGap" type="number" min="4" max="25" value="8"></label><label>Ниша, ширина / глубина (мм)<div style="display:flex;gap:6px"><input id="ceilingNicheW" type="number" min="180" max="850" value="235"><input id="ceilingNicheD" type="number" min="55" max="115" value="105"></div></label><label><input id="ceilingNiches" type="checkbox" checked> Ниши штор</label><label><input id="ceilingCable" type="checkbox" checked> Резерв электрики</label><label><input id="ceilingDuct" type="checkbox"> Резерв вентиляции</label><label><input id="ceilingSpots" type="checkbox"> Закладные спотов</label><label><input id="ceilingTech" type="checkbox"> Технический вид</label><small id="ceilingStatus"></small><p><a href="./forma-ceiling-studio-r1.html">Отдельный генератор ↗</a></p></section><section id="r38LightsPanel" hidden><div class="stair-panel-title"><b>Свет · по помещениям</b><button id="r38LightsClose">×</button></div><div id="r38Presets"></div><div class="lightFind"><button id="r38AllOff">Всё выключить</button><button id="r38AllOn">Всё включить</button></div><small>Нажмите клавишу в сцене или кнопку здесь. «Найти» приблизит нужный выключатель.</small><div id="r38LightRows"></div><small>Параметры света предварительные. Схема расположения не заменяет электропроект.</small><button id="r38LightExport">Скачать схему групп (JSON)</button></section><section id="r38MacroPanel" hidden>
 <div class="formaCamSticky"><div class="stair-panel-title"><b>Камеры · Дом 9950</b><button id="r38MacroClose" aria-label="Закрыть камеры">×</button></div>
 <div id="formaCamFloors" class="formaCamTabs" role="group" aria-label="Этаж и тип кадра"></div>
 <div id="formaCamRooms" class="formaCamRooms" role="group" aria-label="Помещение"></div>
@@ -70,7 +70,7 @@
 <style>
 #r38MacroPanel{overscroll-behavior:contain}
 #r38MacroPanel .formaCamSticky{position:sticky;top:-14px;z-index:2;background:#21242a;padding:10px 0 8px;margin-top:-10px}
-#r38MacroPanel .formaCamTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+#r38MacroPanel .formaCamTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0}
 #r38MacroPanel .formaCamRooms{display:flex;gap:5px;flex-wrap:wrap}
 #r38MacroPanel .formaCamTabs button,#r38MacroPanel .formaCamRooms button{min-height:40px;padding:7px 9px;border-radius:8px;font-size:12px}
 #r38MacroPanel button[aria-pressed=true]{background:#d7c6ad;color:#28231d;border-color:#d7c6ad}
@@ -2117,11 +2117,12 @@ function syncPresentationLight(){for(const [id,on] of [['r38Day',!evening],['r38
 $('r38Day').onclick=()=>r38SetScene('day');
 $('r38Evening').onclick=()=>r38SetScene('evening');
 syncPresentationLight();
+function emotionalEditorialFov(c,aspect){const d=Math.max(.12,Math.hypot(...c.p.map((v,i)=>v-c.t[i])));const half=Math.max(c.subjectHeight*.5/.78,c.subjectWidth*.5/(Math.max(.25,aspect)*.84));return Math.min(90,Math.max(c.fov,2*Math.atan(half/d)*180/Math.PI));}
 function selectPresentation(c){
  const bathShot=/^S0[0-6]$/.test(c.id)||c.room==='entry'; // Keep the user's working-sketch mode unchanged.
- if(c.kind==='bedroom')r38SetScene(c.light||'day');
+ if(c.kind==='bedroom'||c.emotional)r38SetScene(c.light||'day');
  if(c.kind==='plan'){level=c.floor||1;cut=false;roofOn=false;visibility();view(true);document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',+b.dataset.l===level));activePresentationCamera=c.id;$('r38MacroPanel').hidden=true;return;}
- if(houseDio)houseDioReset();roomView(...c.p,...c.t);camera.fov=c.kind==='bedroom'?bedroomEditorialFov(c,V.clientWidth/Math.max(1,V.clientHeight)):bathShot?Math.min(93,2*Math.atan(Math.tan(c.fov*Math.PI/360)/Math.max(.78,Math.min(1,V.clientWidth/Math.max(1,V.clientHeight))))*180/Math.PI):c.fov;camera.updateProjectionMatrix();
+ if(houseDio)houseDioReset();roomView(...c.p,...c.t);camera.fov=c.emotional?emotionalEditorialFov(c,V.clientWidth/Math.max(1,V.clientHeight)):c.kind==='bedroom'?bedroomEditorialFov(c,V.clientWidth/Math.max(1,V.clientHeight)):bathShot?Math.min(93,2*Math.atan(Math.tan(c.fov*Math.PI/360)/Math.max(.78,Math.min(1,V.clientWidth/Math.max(1,V.clientHeight))))*180/Math.PI):c.fov;camera.updateProjectionMatrix();
  activePresentationCamera=c.id;updateBedroomPresence9950();
  document.querySelectorAll('[data-presentation-camera]').forEach(b=>{const on=b.dataset.presentationCamera===c.id;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
  $('r38MacroPanel').hidden=true;
@@ -2152,21 +2153,401 @@ const HALL_HARDWARE_CAMS=[
  {id:'H115',label:'Холл · дверь и свободная электрика',p:[5.76,1.28,6.53],t:[4.11,1.13,6.52],fov:75,kind:'main',room:'hall'},
  {id:'H116',label:'Холл · бронзовая дверная ручка',p:[4.90,1.14,6.93],t:[4.11,1.01,6.80],fov:48,kind:'macro',room:'hall'}
 ];
-const FORMA_ALL_CAMS=[...FORMASHOTS9950,...BR9950_CAMS,...BATH_CAMS,...ENTRY_CAMS,...HALL_HARDWARE_CAMS,...CAMERAS];
+const EMOTIONAL_CAMS9950=[
+ {
+  "id": "M01",
+  "room": "living",
+  "label": "Тихий вечер · огонь и фактура панно",
+  "p": [
+   8.36,
+   0.88,
+   4.35
+  ],
+  "t": [
+   9.03,
+   0.61,
+   5.24
+  ],
+  "fov": 29,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.42,
+  "subjectHeight": 0.35
+ },
+ {
+  "id": "M02",
+  "room": "living",
+  "label": "Льняной абажур · тёплое свечение",
+  "p": [
+   8.13,
+   1.45,
+   4.05
+  ],
+  "t": [
+   9.02,
+   1.43,
+   4.52
+  ],
+  "fov": 28,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.4,
+  "subjectHeight": 0.45
+ },
+ {
+  "id": "M03",
+  "room": "living",
+  "label": "Оливковое букле · мягкий свет на ткани",
+  "p": [
+   6.72,
+   1.02,
+   4.52
+  ],
+  "t": [
+   7.45,
+   0.68,
+   3.65
+  ],
+  "fov": 29,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.55,
+  "subjectHeight": 0.38
+ },
+ {
+  "id": "M04",
+  "room": "kitchen",
+  "label": "Утро · керамика и яблоки на острове",
+  "p": [
+   3.62,
+   1.35,
+   2.48
+  ],
+  "t": [
+   2.8,
+   0.99,
+   1.98
+  ],
+  "fov": 27,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.35,
+  "subjectHeight": 0.28
+ },
+ {
+  "id": "M05",
+  "room": "kitchen",
+  "label": "Дубовый край стола · кресло Oleandro",
+  "p": [
+   6.35,
+   0.99,
+   2.38
+  ],
+  "t": [
+   7.12,
+   0.7,
+   1.86
+  ],
+  "fov": 31,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.55,
+  "subjectHeight": 0.42
+ },
+ {
+  "id": "M06",
+  "room": "kitchen",
+  "label": "Вечерняя кухня · свет и оливковые фасады",
+  "p": [
+   3.58,
+   1.27,
+   2.77
+  ],
+  "t": [
+   2.38,
+   0.87,
+   1.82
+  ],
+  "fov": 30,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.62,
+  "subjectHeight": 0.46
+ },
+ {
+  "id": "M07",
+  "room": "bedroom",
+  "label": "Складки пледа · молочный текстиль",
+  "p": [
+   7.02,
+   1.1,
+   8.65
+  ],
+  "t": [
+   7.85,
+   0.66,
+   7.4
+  ],
+  "fov": 28,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.67,
+  "subjectHeight": 0.45
+ },
+ {
+  "id": "M08",
+  "room": "bedroom",
+  "label": "Парфюм и дуб · утренний ритуал",
+  "p": [
+   8.36,
+   1.18,
+   8.08
+  ],
+  "t": [
+   9.16,
+   0.96,
+   8.62
+  ],
+  "fov": 29,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.47,
+  "subjectHeight": 0.38
+ },
+ {
+  "id": "M09",
+  "room": "bedroom",
+  "label": "ТВ-ниша · свет в радиусном откосе",
+  "p": [
+   8.29,
+   1.88,
+   6.49
+  ],
+  "t": [
+   9.42,
+   1.91,
+   6.72
+  ],
+  "fov": 28,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.43,
+  "subjectHeight": 0.4
+ },
+ {
+  "id": "M10",
+  "room": "utility",
+  "label": "Бронза · отражение света на смесителе",
+  "p": [
+   2.65,
+   1.25,
+   6.8
+  ],
+  "t": [
+   3.3,
+   0.96,
+   7.21
+  ],
+  "fov": 32,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.32,
+  "subjectHeight": 0.35
+ },
+ {
+  "id": "M11",
+  "room": "utility",
+  "label": "Душевая стойка · металл и камень",
+  "p": [
+   0.86,
+   1.45,
+   6.52
+  ],
+  "t": [
+   1.075,
+   1.42,
+   7.24
+  ],
+  "fov": 29,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.32,
+  "subjectHeight": 0.48
+ },
+ {
+  "id": "M12",
+  "room": "utility",
+  "label": "Дубовая ниша · камерный вечер",
+  "p": [
+   2.89,
+   1.63,
+   6.38
+  ],
+  "t": [
+   2.1,
+   1.54,
+   7.25
+  ],
+  "fov": 32,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.52,
+  "subjectHeight": 0.52
+ },
+ {
+  "id": "M13",
+  "room": "entry",
+  "label": "Мягкая посадка · букле и тёплое дерево",
+  "p": [
+   4.75,
+   0.83,
+   8.72
+  ],
+  "t": [
+   5.72,
+   0.44,
+   9.03
+  ],
+  "fov": 32,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.52,
+  "subjectHeight": 0.42
+ },
+ {
+  "id": "M14",
+  "room": "entry",
+  "label": "Арт-панель · скользящий вечерний свет",
+  "p": [
+   4.9,
+   1.7,
+   8.85
+  ],
+  "t": [
+   4.13,
+   1.65,
+   7.82
+  ],
+  "fov": 32,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.47,
+  "subjectHeight": 0.6
+ },
+ {
+  "id": "M15",
+  "room": "entry",
+  "label": "Шкаф · тонкий шов фасада и тень",
+  "p": [
+   4.54,
+   1.22,
+   8.06
+  ],
+  "t": [
+   5.44,
+   1.16,
+   8.16
+  ],
+  "fov": 31,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.42,
+  "subjectHeight": 0.53
+ },
+ {
+  "id": "M16",
+  "room": "hall",
+  "label": "Консоль · олива и дуб в боковом свете",
+  "p": [
+   5.34,
+   1.02,
+   6.2
+  ],
+  "t": [
+   4.25,
+   0.74,
+   5.52
+  ],
+  "fov": 31,
+  "light": "day",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.55,
+  "subjectHeight": 0.4
+ },
+ {
+  "id": "M17",
+  "room": "hall",
+  "label": "Лестница · свет на дубовых ступенях",
+  "p": [
+   4.85,
+   0.8,
+   4.51
+  ],
+  "t": [
+   3.37,
+   0.4,
+   4.48
+  ],
+  "fov": 34,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.75,
+  "subjectHeight": 0.45
+ },
+ {
+  "id": "M18",
+  "room": "hall",
+  "label": "Бронзовый каркас · декоративная витрина",
+  "p": [
+   5.34,
+   1.45,
+   5.78
+  ],
+  "t": [
+   4.12,
+   1.35,
+   4.7
+  ],
+  "fov": 33,
+  "light": "evening",
+  "kind": "macro",
+  "emotional": true,
+  "subjectWidth": 0.52,
+  "subjectHeight": 0.55
+ }
+];
+const FORMA_ALL_CAMS=[...FORMASHOTS9950,...BR9950_CAMS,...BATH_CAMS,...ENTRY_CAMS,...HALL_HARDWARE_CAMS,...CAMERAS,...EMOTIONAL_CAMS9950];
 const FORMA_CAM_ROOMS=[['all','Все'],['living','Гостиная'],['kitchen','Кухня и столовая'],['bedroom','Спальня 1'],['utility','Санузел'],['entry','Прихожая'],['hall','Холл и лестница'],['plans','План']];
 const FORMA_CAM_NAMES=Object.fromEntries(FORMA_CAM_ROOMS);
-const formaCamRoom=c=>c.room==='entry'?'entry':c.kind==='bathroom'||c.room==='utility'?'utility':c.kind==='bedroom'?'bedroom':Object.keys(FORMA_CAM_ROOM_IDS).find(k=>FORMA_CAM_ROOM_IDS[k].includes(c.id))||'living';
+const formaCamRoom=c=>c.emotional?c.room:c.room==='entry'?'entry':c.kind==='bathroom'||c.room==='utility'?'utility':c.kind==='bedroom'?'bedroom':Object.keys(FORMA_CAM_ROOM_IDS).find(k=>FORMA_CAM_ROOM_IDS[k].includes(c.id))||'living';
 const formaCamMacro=c=>c.kind==='macro'||FORMA_CAM_BED_MACRO.has(c.id);
 const formaCamFloor=c=>c.kind==='plan'?(c.floor||1):1;
 let formaCamTab='1',formaCamRoomTab='all';
-function formaCamVisible(c){if(formaCamTab==='macro'){if(!formaCamMacro(c))return false;}else if(formaCamFloor(c)!==Number(formaCamTab))return false;return formaCamRoomTab==='all'||formaCamRoom(c)===formaCamRoomTab;}
+function formaCamVisible(c){if(formaCamTab==='emotion'){if(!c.emotional)return false;}else if(formaCamTab==='macro'){if(!formaCamMacro(c))return false;}else if(formaCamFloor(c)!==Number(formaCamTab))return false;return formaCamRoomTab==='all'||formaCamRoom(c)===formaCamRoomTab;}
 function formaCamButton(host,text,on,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(on));b.onclick=fn;host.append(b);return b;}
 function formaCamRender(){
  const tabs=$('formaCamFloors'),rooms=$('formaCamRooms'),list=$('formaCamList');tabs.replaceChildren();rooms.replaceChildren();list.replaceChildren();
- for(const [id,label] of [['1','1 этаж'],['2','2 этаж'],['macro','Макро']])formaCamButton(tabs,label,formaCamTab===id,()=>{formaCamTab=id;formaCamRoomTab='all';formaCamRender();$('r38MacroPanel').scrollTop=0;});
+ for(const [id,label] of [['1','1 этаж'],['2','2 этаж'],['macro','Макро'],['emotion','Эмоции']])formaCamButton(tabs,label,formaCamTab===id,()=>{formaCamTab=id;formaCamRoomTab='all';formaCamRender();$('r38MacroPanel').scrollTop=0;});
  rooms.hidden=formaCamTab==='2';
- if(!rooms.hidden)for(const [id,label] of FORMA_CAM_ROOMS){if(formaCamTab==='macro'&&!['all','living','kitchen','bedroom','utility','entry','hall'].includes(id))continue;formaCamButton(rooms,label,formaCamRoomTab===id,()=>{formaCamRoomTab=id;formaCamRender();$('r38MacroPanel').scrollTop=0;});}
- const filtered=FORMA_ALL_CAMS.filter(formaCamVisible);$('formaCamSummary').textContent=filtered.length+' камер · '+(formaCamTab==='macro'?'детали':formaCamTab+' этаж')+(formaCamRoomTab!=='all'?' · '+FORMA_CAM_NAMES[formaCamRoomTab]:'');
+ if(!rooms.hidden)for(const [id,label] of FORMA_CAM_ROOMS){if(['macro','emotion'].includes(formaCamTab)&&!['all','living','kitchen','bedroom','utility','entry','hall'].includes(id))continue;formaCamButton(rooms,label,formaCamRoomTab===id,()=>{formaCamRoomTab=id;formaCamRender();$('r38MacroPanel').scrollTop=0;});}
+ const filtered=FORMA_ALL_CAMS.filter(formaCamVisible);$('formaCamSummary').textContent=filtered.length+' камер · '+(formaCamTab==='emotion'?'эмоциональные кадры':formaCamTab==='macro'?'детали':formaCamTab+' этаж')+(formaCamRoomTab!=='all'?' · '+FORMA_CAM_NAMES[formaCamRoomTab]:'');
  $('formaCamBedroomLights').hidden=formaCamRoomTab!=='bedroom';
  for(const [room,label] of FORMA_CAM_ROOMS.slice(1)){
   const items=filtered.filter(c=>formaCamRoom(c)===room).sort((a,b)=>Number(formaCamMacro(a))-Number(formaCamMacro(b)));
@@ -2176,7 +2557,7 @@ function formaCamRender(){
  }
  if(formaCamTab==='2'||!filtered.length){const msg=document.createElement('div');msg.className='formaCamEmpty';msg.textContent=formaCamTab==='2'?'На втором этаже пока доступен план. Камеры отдельных комнат появятся после разработки их интерьеров.':'В этой категории пока нет камер.';list.append(msg);}
 }
-function formaCamOpen(){const panel=$('r38MacroPanel');if(!panel.hidden){panel.hidden=true;return;}$('r38LightsPanel').hidden=true;const c=FORMA_ALL_CAMS.find(x=>x.id===activePresentationCamera);if(c&&formaCamFloor(c)===level){formaCamTab=formaCamMacro(c)?'macro':String(formaCamFloor(c));formaCamRoomTab=formaCamTab==='2'?'all':formaCamRoom(c);}else {formaCamTab=level===2?'2':'1';formaCamRoomTab='all';}formaCamRender();panel.hidden=false;panel.scrollTop=0;}
+function formaCamOpen(){const panel=$('r38MacroPanel');if(!panel.hidden){panel.hidden=true;return;}$('r38LightsPanel').hidden=true;const c=FORMA_ALL_CAMS.find(x=>x.id===activePresentationCamera);if(c&&formaCamFloor(c)===level){formaCamTab=c.emotional?'emotion':formaCamMacro(c)?'macro':String(formaCamFloor(c));formaCamRoomTab=formaCamTab==='2'?'all':formaCamRoom(c);}else {formaCamTab=level===2?'2':'1';formaCamRoomTab='all';}formaCamRender();panel.hidden=false;panel.scrollTop=0;}
 $('r38MacroOpen').onclick=formaCamOpen;
 formaCamRender();
 $('hallArtLoad').onclick=()=>$('hallArtFile').click();$('hallArtFile').onchange=async()=>{const f=$('hallArtFile').files?.[0];if(!f)return;const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.91);try{localStorage.setItem('forma-house9950-hall-art-r3824',data)}catch{}stylingRoot?.userData.setHallArt(data,c.width/c.height);$('hallArtLoad').textContent='Картина холла · загружена';}catch(e){alert('Не удалось открыть картину: '+e.message)}finally{URL.revokeObjectURL(u);$('hallArtFile').value=''}};
