@@ -28,9 +28,9 @@ function project(p,v){if(!p||!v)return null;const a=transform(v.transform.invers
 function dot(id,p){const e=$(id);e.setAttribute('visibility',p?'visible':'hidden');if(p){e.setAttribute('cx',p.x);e.setAttribute('cy',p.y)}}
 function draw(v){const a=project(points[0],v),b=project(points[1]||(points.length===1&&stable>=3?current:null),v);dot('pointA',a);dot('pointB',b);const l=$('segment');l.setAttribute('visibility',a&&b?'visible':'hidden');if(a&&b){l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);}}
 function frame(t,f){if(f.session!==session)return;raf=session.requestAnimationFrame(frame);const layer=session.renderState.baseLayer;if(!layer)return;gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const pose=f.getViewerPose(space);view=pose?.views?.[0]||null;
-if(!view||pose.emulatedPosition){reason='Потеряно положение';clearSample();queued=false;draw(null);ui();return;}
+if(!view||pose.emulatedPosition){reason='Потеряно положение';clearSample();if(queued&&performance.now()>attemptUntil){queued=false;lastReason='Камера потеряла положение. Попробуйте снова.';}draw(null);ui();return;}
 if(points.length<2){let anchorLost=false;for(let i=0;i<anchors.length;i++){const an=anchors[i];if(!an)continue;const ap=f.getPose(an.a.anchorSpace,space)?.transform.position;if(ap){points[i]={x:ap.x+an.delta.x,y:ap.y+an.delta.y,z:ap.z+an.delta.z};}else anchorLost=true;}
-if(anchorLost){reason='Первая точка потеряна';clearSample();queued=false;draw(view);ui();return;}}
+if(anchorLost){reason='Первая точка потеряна';clearSample();if(queued&&performance.now()>attemptUntil)queued=false;draw(view);ui();return;}}
 if(points.length===2||calDone){draw(view);return;}if(queued&&performance.now()>attemptUntil){queued=false;lastReason='Не удалось зафиксировать. '+(reason||'Попробуйте ещё раз.');}if(pendingTarget){const q=pendingTarget;pendingTarget=null;const p=magnet?findCorner(view,q):null;$('magnetToggle').textContent=magnet?(magnetAvailable===false?'Магнит недоступен':'Магнит: вкл.'):'Магнит: выкл.';setRay(p||q,!!p);draw(view);ui();return;}if(rayBusy||drag){draw(view);ui();return;}
 let p=null,hit=null,hitRange=null;observedRange=null;reason='Ищем поверхность…';depthChecked=false;
 if(source){const hits=f.getHitTestResults(source);hit=hits[0];const tr=hit?.getPose(space)?.transform;const hp=tr?.position;if(hp&&Number.isFinite(hp.x+hp.y+hp.z)){const candidate={x:hp.x,y:hp.y,z:hp.z},local=transform(view.transform.inverse.matrix,[hp.x,hp.y,hp.z,1]),d=-local[2],screen=project(candidate,view);
@@ -83,7 +83,7 @@ function findCorner(v,p){
  }
 }
 function pointerTarget(e){const r=overlay.getBoundingClientRect();return{x:Math.max(18,Math.min(r.width-18,e.clientX-r.left)),y:Math.max(18,Math.min(r.height-18,e.clientY-r.top))};}
-overlay.addEventListener('pointerdown',e=>{if(!session||points.length===2||calDone||e.target.closest('button,.bottom,.top')||!view||drag)return;drag={id:e.pointerId};overlay.setPointerCapture(e.pointerId);snapActive=false;clearSample();queued=false;showTarget(pointerTarget(e));ui();});
+overlay.addEventListener('pointerdown',e=>{if(!session||points.length===2||calDone||e.target.closest('button,.bottom,.top')||!view||drag)return;lastReason='';drag={id:e.pointerId};overlay.setPointerCapture(e.pointerId);snapActive=false;clearSample();queued=false;showTarget(pointerTarget(e));ui();});
 overlay.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;showTarget(pointerTarget(e));});
 overlay.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;drag=null;pendingTarget=pointerTarget(e);clearSample();ui();});
 overlay.addEventListener('pointercancel',e=>{if(drag?.id!==e.pointerId)return;drag=null;showTarget(target);clearSample();ui();});
