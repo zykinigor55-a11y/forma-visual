@@ -3,10 +3,10 @@ export function roundedPath(T,w,h,r,x=0,y=0,hole=false){
  r=Math.max(0,Math.min(r,w/2-.0001,h/2-.0001));
  const p=hole?new T.Path():new T.Shape(),a=w/2,b=h/2;
  const v=[];for(let k=0;k<4;k++){const cx=(k===0||k===3?1:-1)*(a-r),cy=(k<2?1:-1)*(b-r);for(let j=0;j<=16;j++){const t=k*Math.PI/2+j*Math.PI/32;v.push([x+cx+r*Math.cos(t),y+cy+r*Math.sin(t)]);}}
- if(hole)v.reverse();p.moveTo(...v[0]);for(const q of v.slice(1))p.lineTo(...q);p.closePath();return p;
+ const pts=v.filter((q,i)=>!i||Math.hypot(q[0]-v[i-1][0],q[1]-v[i-1][1])>1e-10);if(pts.length>1&&Math.hypot(pts[0][0]-pts.at(-1)[0],pts[0][1]-pts.at(-1)[1])<1e-10)pts.pop();if(hole)pts.reverse();p.moveTo(...pts[0]);for(const q of pts.slice(1))p.lineTo(...q);p.closePath();return p;
 }
-export function wallGeometry(T,{width,height,depth,openingWidth,openingHeight,radius,openingX=0,openingY=0,wallX=0,wallY=0,edgeRadius=0}){
- const values=[width,height,depth,openingWidth,openingHeight,radius,openingX,openingY,wallX,wallY];if(!values.every(Number.isFinite)||Math.min(width,height,depth,openingWidth,openingHeight)<=0||radius<0)throw Error('Некорректные размеры');
+export function wallGeometry(T,{width,height,depth,openingWidth,openingHeight,radius,openingX=0,openingY=0,wallX=0,wallY=0,edgeRadius=.018}){
+ const values=[width,height,depth,openingWidth,openingHeight,radius,openingX,openingY,wallX,wallY,edgeRadius];if(!values.every(Number.isFinite)||Math.min(width,height,depth,openingWidth,openingHeight)<=0||radius<0||edgeRadius<0)throw Error('Некорректные размеры');
  if(Math.abs(openingX-wallX)+openingWidth/2>width/2-.01||Math.abs(openingY-wallY)+openingHeight/2>height/2-.01)throw Error('Ниша выходит за границы стены');
  const s=new T.Shape();s.moveTo(wallX-width/2,wallY-height/2);s.lineTo(wallX+width/2,wallY-height/2);s.lineTo(wallX+width/2,wallY+height/2);s.lineTo(wallX-width/2,wallY+height/2);s.closePath();
  s.holes.push(roundedPath(T,openingWidth,openingHeight,radius,openingX,openingY,true));
@@ -43,13 +43,18 @@ export function buildNiche(T,p){
  const back=new T.MeshStandardMaterial({color:p.backColor||0xd2c7b8,roughness:.83});
  add(new T.ExtrudeGeometry(roundedPath(T,w,h,r),{depth:.008,bevelEnabled:false}),back,x,y,0);
  if(p.led&&p.depth>.025){
- const inset=.014,iw=w-2*inset,ih=h-2*inset,ir=Math.max(.001,r-inset),rim=roundedPath(T,iw,ih,ir);
- rim.holes.push(roundedPath(T,iw-.009,ih-.009,Math.max(.001,ir-.0045),0,0,true));
+ const er=Math.max(0,Math.min(p.edgeRadius??.018,p.depth-.001,r-.001,w/2-.001,h/2-.001));
+ const inset=er+.025,iw=w-2*inset,ih=h-2*inset;if(Math.min(iw,ih)<.025){g.userData.spec={...p,...quantities(p)};return g;}
+ const ir=Math.max(0,r-inset),rim=roundedPath(T,iw,ih,ir);
+ rim.holes.push(roundedPath(T,iw-.009,ih-.009,Math.max(0,ir-.0045),0,0,true));
  const color=new T.Color(p.temperature>=4500?0xfff4e5:p.temperature>=3500?0xffe1bd:p.temperature>=3000?0xffd6a5:0xffc28a);
  const ledMat=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2*p.power});
- const emitter=add(new T.ExtrudeGeometry(rim,{depth:.002,bevelEnabled:false}),ledMat,x,y,p.depth-.016);emitter.castShadow=false;
+ const emitter=add(new T.ExtrudeGeometry(rim,{depth:.002,bevelEnabled:false}),ledMat,x,y,.009);emitter.castShadow=false;
+ // The emitter is behind an inset floating panel, not a raised frame on the wall.
+ const coverInset=er+.017,cw=w-2*coverInset,ch=h-2*coverInset,cr=Math.max(0,r-coverInset);
+ add(new T.ExtrudeGeometry(roundedPath(T,cw,ch,cr),{depth:.008,bevelEnabled:false}),back,x,y,.016);
  // Soft indirect light on the recess back, driven by the same dimmer.
- for(let i=0;i<8;i++){const a=i*Math.PI/4,px=Math.cos(a)*(w/2-.045),py=Math.sin(a)*(h/2-.045);const l=new T.PointLight(color,1.2*p.power,.55,2);l.position.set(x+px,y+py,p.depth-.02);g.add(l);}
+ const points=roundedPath(T,w-2*(er+.010),h-2*(er+.010),Math.max(0,r-er-.010)).getSpacedPoints(20);for(let i=0;i<20;i++){const q=points[i],l=new T.PointLight(color,.16*p.power,.22,2);l.position.set(x+q.x,y+q.y,.015);g.add(l);}
  }
  g.userData.spec={...p,...quantities(p)};return g;
 }
