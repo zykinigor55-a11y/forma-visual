@@ -14,7 +14,11 @@ jobs:
       - name: Install Blender and downloader
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y python3-numpy libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          echo /tmp/blender-4.5.3-linux-x64 >> "$GITHUB_PATH"
+          export PATH="/tmp/blender-4.5.3-linux-x64:$PATH"
           blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
           python -m pip install gdown
       - name: Download model and HDRI
@@ -69,10 +73,11 @@ jobs:
           else: cam.data.cycles.panorama_type='EQUIRECTANGULAR'
           s.camera=cam
           s.render.engine='CYCLES'
-          s.cycles.samples=256
+          s.cycles.samples=128
           s.cycles.use_adaptive_sampling=True
           s.cycles.adaptive_threshold=0.015
-          s.cycles.denoiser='OPENIMAGEDENOISE'
+          try: s.cycles.denoiser='OPENIMAGEDENOISE'
+          except (TypeError, ValueError): print('OIDN selection unavailable; using default denoiser',flush=True)
           s.view_settings.exposure=1.3
           s.cycles.use_denoising=True
           s.cycles.max_bounces=16
