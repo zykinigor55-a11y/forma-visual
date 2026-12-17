@@ -1,0 +1,77 @@
+name: House 9950 Cycles test
+on:
+  push:
+    paths:
+      - '.github/workflows/house9950-cycles-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Install Blender and downloader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          python -m pip install gdown
+      - name: Download model and HDRI
+        run: |
+          gdown 1Pw1eu07GWSPoiFH9FgkIrTrvaU8hbI4w -O house.glb
+          echo 'b6a29d6bf00c1f18477d5e1deea2c843  house.glb' | md5sum -c
+          curl -fL --retry 3 https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr -o sky.hdr
+      - name: Inspect and render diagnostic
+        run: |
+          mkdir -p output
+          cat > render.py <<'PY'
+          import bpy, math, json, os
+          from mathutils import Vector
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.import_scene.gltf(filepath=os.path.abspath('house.glb'))
+          s=bpy.context.scene
+          meshes=[o for o in s.objects if o.type=='MESH']
+          points=[o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+          lo=[min(p[i] for p in points) for i in range(3)]
+          hi=[max(p[i] for p in points) for i in range(3)]
+          report={'bounds':[lo,hi],'meshes':len(meshes),'cameras':[{'name':o.name,'location':list(o.matrix_world.translation)} for o in s.objects if o.type=='CAMERA']}
+          with open('output/scene.json','w') as f: json.dump(report,f,indent=2)
+          for o in list(s.objects):
+              if o.type=='LIGHT': o.hide_render=True
+          w=bpy.data.worlds.new('Daylight HDRI')
+          s.world=w
+          w.use_nodes=True
+          n=w.node_tree.nodes
+          env=n.new('ShaderNodeTexEnvironment')
+          env.image=bpy.data.images.load(os.path.abspath('sky.hdr'))
+          w.node_tree.links.new(env.outputs['Color'],n.get('Background').inputs['Color'])
+          n.get('Background').inputs['Strength'].default_value=0.8
+          cams=[o for o in s.objects if o.type=='CAMERA' and any(k in o.name.lower() for k in ('living','sofa','гостин'))]
+          bpy.ops.object.camera_add(location=cams[0].matrix_world.translation if cams else ((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]+1.65))
+          cam=bpy.context.object
+          cam.rotation_euler=(math.pi/2,0,0)
+          cam.data.type='PANO'
+          if hasattr(cam.data,'panorama_type'): cam.data.panorama_type='EQUIRECTANGULAR'
+          else: cam.data.cycles.panorama_type='EQUIRECTANGULAR'
+          s.camera=cam
+          s.render.engine='CYCLES'
+          s.cycles.samples=64
+          s.cycles.use_denoising=True
+          s.cycles.max_bounces=12
+          s.cycles.transmission_bounces=8
+          try: s.view_settings.view_transform='AgX'
+          except: s.view_settings.view_transform='Filmic'
+          s.render.resolution_x=2048
+          s.render.resolution_y=1024
+          s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG'
+          s.render.filepath=os.path.abspath('output/diagnostic.png')
+          bpy.ops.render.render(write_still=True)
+          PY
+          blender -b -t 4 --python-exit-code 1 --python render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house9950-cycles-diagnostic
+          path: output/
+          retention-days: 7
