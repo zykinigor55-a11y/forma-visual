@@ -37,6 +37,19 @@ jobs:
           hi=[max(p[i] for p in points) for i in range(3)]
           report={'bounds':[lo,hi],'meshes':len(meshes),'cameras':[{'name':o.name,'location':list(o.matrix_world.translation)} for o in s.objects if o.type=='CAMERA']}
           with open('output/scene.json','w') as f: json.dump(report,f,indent=2)
+          report['materials']=[{'name':m.name,'objects':[o.name for o in meshes if any(slot.material==m for slot in o.material_slots)][:12]} for m in bpy.data.materials]
+          with open('output/scene.json','w') as f: json.dump(report,f,indent=2)
+          for m in bpy.data.materials:
+              if not m.use_nodes: continue
+              name=m.name.lower()
+              p=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
+              if not p: continue
+              if any(k in name for k in ('mirror','зеркал')):
+                  for key,value in [('Metallic',1.0),('Roughness',0.015),('Base Color',(0.94,0.94,0.94,1))]:
+                      sock=p.inputs.get(key)
+                      if sock:
+                          for link in list(sock.links): m.node_tree.links.remove(link)
+                          sock.default_value=value
           for o in list(s.objects):
               if o.type=='LIGHT': o.hide_render=True
           w=bpy.data.worlds.new('Daylight HDRI')
@@ -46,7 +59,7 @@ jobs:
           env=n.new('ShaderNodeTexEnvironment')
           env.image=bpy.data.images.load(os.path.abspath('sky.hdr'))
           w.node_tree.links.new(env.outputs['Color'],n.get('Background').inputs['Color'])
-          n.get('Background').inputs['Strength'].default_value=1.5
+          n.get('Background').inputs['Strength'].default_value=2.0
           cams=[o for o in s.objects if o.type=='CAMERA' and any(k in o.name.lower() for k in ('living','sofa','гостин'))]
           bpy.ops.object.camera_add(location=cams[0].matrix_world.translation if cams else ((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]+1.65))
           cam=bpy.context.object
@@ -60,7 +73,7 @@ jobs:
           s.cycles.use_adaptive_sampling=True
           s.cycles.adaptive_threshold=0.015
           s.cycles.denoiser='OPENIMAGEDENOISE'
-          s.view_settings.exposure=0.7
+          s.view_settings.exposure=1.3
           s.cycles.use_denoising=True
           s.cycles.max_bounces=16
           s.cycles.diffuse_bounces=8
