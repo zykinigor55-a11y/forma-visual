@@ -14,7 +14,8 @@ jobs:
       - name: Install Blender and downloader
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
           python -m pip install gdown
       - name: Download model and HDRI
         run: |
