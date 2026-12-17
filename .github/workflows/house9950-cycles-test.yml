@@ -9,7 +9,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Install Blender and downloader
         run: |
@@ -46,7 +46,7 @@ jobs:
           env=n.new('ShaderNodeTexEnvironment')
           env.image=bpy.data.images.load(os.path.abspath('sky.hdr'))
           w.node_tree.links.new(env.outputs['Color'],n.get('Background').inputs['Color'])
-          n.get('Background').inputs['Strength'].default_value=0.8
+          n.get('Background').inputs['Strength'].default_value=1.5
           cams=[o for o in s.objects if o.type=='CAMERA' and any(k in o.name.lower() for k in ('living','sofa','гостин'))]
           bpy.ops.object.camera_add(location=cams[0].matrix_world.translation if cams else ((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]+1.65))
           cam=bpy.context.object
@@ -56,9 +56,16 @@ jobs:
           else: cam.data.cycles.panorama_type='EQUIRECTANGULAR'
           s.camera=cam
           s.render.engine='CYCLES'
-          s.cycles.samples=64
+          s.cycles.samples=256
+          s.cycles.use_adaptive_sampling=True
+          s.cycles.adaptive_threshold=0.015
+          s.cycles.denoiser='OPENIMAGEDENOISE'
+          s.view_settings.exposure=0.7
           s.cycles.use_denoising=True
-          s.cycles.max_bounces=12
+          s.cycles.max_bounces=16
+          s.cycles.diffuse_bounces=8
+          s.cycles.glossy_bounces=8
+          s.cycles.transparent_max_bounces=16
           s.cycles.transmission_bounces=8
           try: s.view_settings.view_transform='AgX'
           except: s.view_settings.view_transform='Filmic'
