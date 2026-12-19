@@ -88,7 +88,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const saveButton=q('[data-action="save"]');
  for(const a of [...actions.children]){
   if(a.tagName==='SMALL'||a.tagName==='HR'){a.remove();continue}
-  if(a===saveButton){a.textContent='Сохранить текущий проект';continue}
+  if(a===saveButton){a.textContent='Сохранить в браузере';continue}
   if(a.dataset.action==='json')a.textContent='Импортировать файл JSON';
   a.style.cssText='display:block;width:100%;margin-top:8px';tools.append(a);
  }
@@ -100,7 +100,7 @@ export function installLibrary(dialog,{pid,saveCurrent,fresh}){
  const label=t=>{const e=document.createElement('small');e.textContent=t;e.style.cssText='color:#b8ae9b;letter-spacing:.08em;font-size:11px;padding-top:8px';return e};
  let busy=false;
  const button=(title,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='min-height:40px;cursor:pointer;white-space:normal;border:1px solid #766e60;border-radius:8px;padding:8px 11px;background:'+(primary?'#d1b58d':'#303335')+';color:'+(primary?'#222527':'#eee8df');b.addEventListener('click',async()=>{if(busy||b.disabled)return;busy=true;b.disabled=true;try{await fn()}catch(e){message(e?.message||String(e))}finally{busy=false;b.disabled=false}});return b};
- if(saveButton)saveButton.onclick=async()=>{if(busy)return;busy=true;saveButton.disabled=true;try{if(await saveBefore())message('Текущий проект сохранён.')}finally{busy=false;saveButton.disabled=false}};
+ if(saveButton)saveButton.onclick=async()=>{if(busy)return;busy=true;saveButton.disabled=true;try{if(await saveBefore())message(document.getElementById('status')?.textContent||'Сохранено в этом браузере.')}finally{busy=false;saveButton.disabled=false}};
  const protect=id=>demos.some(d=>d[0]===id);
  const saveBefore=async()=>{try{message('Сохраняем текущую сцену…');if(await saveCurrent())return true;const reason=document.getElementById('status')?.textContent||'Сохранение не выполнено';message(reason+' · Текущая сцена не закрыта.');return false}catch(e){message('Ошибка сохранения: '+(e?.message||e));return false}};
  async function go(id){
