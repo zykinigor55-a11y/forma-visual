@@ -1,0 +1,70 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import urllib.parse
+w=sync_playwright().start()
+b=w.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'])
+p=b.new_page(viewport={'width':1400,'height':900})
+p.set_default_timeout(4500)
+def route(r):
+ f=Path.cwd()/urllib.parse.urlparse(r.request.url).path.lstrip('/')
+ if f.is_file():r.fulfill(path=f)
+ else:
+  if f.suffix in ['.js','.css']:print('missing',f)
+  r.fulfill(status=404,body='')
+p.route('**/*',route)
+p.on('pageerror',lambda e:print('ERROR',str(e)[:120]))
+p.goto('http://localhost/editor/forma-preview.html')
+def click(s):p.locator(s).first.click()
+def boot():
+ click('#obPower');p.locator('[data-studio-new]').first.wait_for(timeout=12000);p.wait_for_timeout(450)
+boot()
+def new():
+ click('[data-studio-new]');click('#dialogActions .btn-dark');p.wait_for_timeout(400)
+def upload():
+ p.locator('#sourceFile').set_input_files('frame.png');p.wait_for_timeout(550)
+p.wait_for_selector('#forma-intro',state='hidden',timeout=15000)
+p.screenshot(path='frame.png')
+p.on('dialog',lambda d:d.accept())
+new()
+assert p.locator('.fs-empty-start').is_visible()
+upload()
+assert p.evaluate('project.hasSource')
+click('#projectToRender')
+assert p.locator('#studioControls').inner_text().strip()
+p.evaluate("window.FORMA_STUDIO.open('project')")
+fd=lambda s:click('[data-fd='+s+']')
+press=lambda:click('#dialogActions .btn-dark')
+close=lambda:click('#dialogClose')
+p.evaluate("""async()=>{customMaterials.push({id:'usr_fixture',name:'Дуб'});project.settings.mats.main='usr_fixture';await setMedia('material_usr_fixture',sourceURL);save()}""")
+fd('brief');click('#dialogActions .btn-outline')
+p.evaluate("""async()=>{project.settings.time='morning';await setMedia(mediaKey('mask_main'),sourceURL);await setMedia(mediaKey('render_r1234'),sourceURL);project.renders.push({id:'r1234',number:1,createdAt:Date.now()});project.activeRender='r1234'; save()}""")
+fd('brief');press();p.wait_for_timeout(400)
+assert p.evaluate("project.settings.time==='day'")
+with p.expect_download() as downloaded:p.keyboard.press('Control+s')
+downloaded.value.save_as('backup.forma')
+raw=Path('backup.forma').read_bytes()
+Path('bad.forma').write_bytes(raw[:-6])
+p.locator('#fdFile').set_input_files('bad.forma');p.wait_for_timeout(300)
+assert p.evaluate('projects.length')==2
+p.locator('#fdFile').set_input_files('backup.forma');p.wait_for_timeout(650)
+assert p.evaluate('projects.length')==3
+assert p.evaluate("project.settings.mats.main==='usr_fixture'")
+assert p.evaluate("async()=>renderURL===sourceURL&&await getMedia(mediaKey('mask_main'))===sourceURL")
+print('PASS: upload, render navigation, passport, archive, damaged file, mask, result')
+p.set_viewport_size({'width':390,'height':844})
+fd('offer');assert p.locator('.fdPick').count()==2
+p.locator('#fd-price').fill('Стандарт · 120 м²')
+assert p.evaluate('document.body.scrollWidth<=innerWidth')
+press();p.wait_for_timeout(500);assert p.evaluate('project.offer.price')=='Стандарт · 120 м²'
+close()
+fd('versions');press();p.wait_for_selector('[data-version]');click('[data-version]');p.wait_for_timeout(600)
+assert p.evaluate('projects.length')==4
+print('PASS: mobile offer print, version restore')
+p.evaluate("() => {dataStore.changeSource=async()=>{throw new DOMException('Место закончилось','QuotaExceededError')}}")
+before=p.evaluate('JSON.stringify(project)')
+p.locator('#angleFile').set_input_files('frame.png');p.wait_for_timeout(650)
+assert before==p.evaluate('JSON.stringify(project)')
+assert p.evaluate("dataStore.get('versions:'+project.id).then(x=>x.length===1)")
+assert p.evaluate("getMedia(mediaKey('source')).then(v=>v===sourceURL)")
+print('PASS: forced write failure, automatic snapshot')
+b.close()
