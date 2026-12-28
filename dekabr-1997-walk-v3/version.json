@@ -1,0 +1,141 @@
+{
+  "title": "31 декабря 1997 · Домой",
+  "version": "walk-v3",
+  "assets": [
+    {
+      "name": "ASSET-LICENSES.txt",
+      "bytes": 4724,
+      "sha256": "ff1075408c10af8f006e0e8563e0e961c7e53079d7ce86075478c1420101fbfd"
+    },
+    {
+      "name": "LICENSE-meshoptimizer.txt",
+      "bytes": 1079,
+      "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+    },
+    {
+      "name": "LICENSE-three.txt",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    {
+      "name": "app.js",
+      "bytes": 747336,
+      "sha256": "f1b6da3ede2fa05f13e55d4008103089b9e859131aad28b3d677ac777e3ad7c2"
+    },
+    {
+      "name": "assets/arch.glb",
+      "bytes": 11279196,
+      "sha256": "d490f551402c16161d639077c7138d29ede3b3221256728bb4153ec25e837472"
+    },
+    {
+      "name": "assets/car.glb",
+      "bytes": 11127716,
+      "sha256": "c9b943b2ded0e403d88a6c45421d4181e2fef13870a8cd71cd22c0f17c558f14"
+    },
+    {
+      "name": "assets/people.glb",
+      "bytes": 2482472,
+      "sha256": "3cab5efe962a565f3c19bf3c7f20c3a59b54e05ac3ad5534f52fba6287add913"
+    },
+    {
+      "name": "assets/street-00.glbpart",
+      "bytes": 8000000,
+      "sha256": "d08921fb0513920002fb3446c9188cfecae953b8a3affcda043eb5830f1b2a2a"
+    },
+    {
+      "name": "assets/street-01.glbpart",
+      "bytes": 8000000,
+      "sha256": "f92a46a86469434a7d010021966d61688c5b8d61966318bb80921305e5193564"
+    },
+    {
+      "name": "assets/street-02.glbpart",
+      "bytes": 150156,
+      "sha256": "a2c2aa2b04788d7bd7f7c72e542a64cbfa14b554d1c33612059b1a1feb380568"
+    },
+    {
+      "name": "assets/street-colliders.json",
+      "bytes": 2732,
+      "sha256": "cc7e0f77cdf75cdf77a5152b370152187a0ab32d557992277d13f614e7a79217"
+    },
+    {
+      "name": "assets/street.parts.json",
+      "bytes": 332,
+      "sha256": "62229a0218094e3489afb63eec0a188244fd488b7ecd5cfb861c9217351619cc"
+    },
+    {
+      "name": "compare-arch-close-v2.webp",
+      "bytes": 57338,
+      "sha256": "427f588348950e08407c22e44dc842e53c7780e6f5e42556f02ca9dcafe8a2e3"
+    },
+    {
+      "name": "compare-arch-close-v3.webp",
+      "bytes": 62116,
+      "sha256": "ddadc8b750afd2b4d9c09cbfdc4bea5aab8178b5eff649debfb9f427c53f5110"
+    },
+    {
+      "name": "compare-car-close-v2.webp",
+      "bytes": 93714,
+      "sha256": "6d3228c168213b5e725e3f67fbdf60942a70dafab0e9248b3705ba25ea7bac22"
+    },
+    {
+      "name": "compare-car-close-v3.webp",
+      "bytes": 94000,
+      "sha256": "747ce56efb89713ceb1c61b85beeec3a8672503fe8153c09b0476abfc61d481e"
+    },
+    {
+      "name": "compare-spawn-v2.webp",
+      "bytes": 99842,
+      "sha256": "b96d93d21141d23c402380b599a7bef4543b69629a4e9a11236b666086eb6dd6"
+    },
+    {
+      "name": "compare-spawn-v3.webp",
+      "bytes": 105080,
+      "sha256": "50b227c036dfb3736748a71fcce9f06ec0264a4aaf043569b965503f5f54ab1b"
+    },
+    {
+      "name": "compare-street-close-v2.webp",
+      "bytes": 69928,
+      "sha256": "8a0504025ed46bca1117ec93a8a76b173d399c1054814e6bd15c18a9cdf56de6"
+    },
+    {
+      "name": "compare-street-close-v3.webp",
+      "bytes": 69316,
+      "sha256": "384939aa1f2cae9c89ac988b6dfe03657ff95ac96b0e20992487df3f5c23a29b"
+    },
+    {
+      "name": "compare-tree-close-v2.webp",
+      "bytes": 82720,
+      "sha256": "85216165e7ed5472d38dea6f7b5df535158910cd3b6a729715adcf2d75eff0db"
+    },
+    {
+      "name": "compare-tree-close-v3.webp",
+      "bytes": 87164,
+      "sha256": "74b864e9c06d6cdb7345f605d65403d28b264736e8780590cf55fb68b3bff81d"
+    },
+    {
+      "name": "compare.html",
+      "bytes": 3593,
+      "sha256": "bd67c60c9ac747ff58459722c9fa3364c61627dcc0bb56032c5e0b980748355d"
+    },
+    {
+      "name": "cover.webp",
+      "bytes": 60900,
+      "sha256": "77b24570872ec4ff8cd5aa46538e9b0c47831d9ca707351f6d9814bf13e6b525"
+    },
+    {
+      "name": "credits.html",
+      "bytes": 7930,
+      "sha256": "0ed022894ec91fc083e56cb371813d010a0675b08d478aa8913fcc5534ba3969"
+    },
+    {
+      "name": "index.html",
+      "bytes": 4327,
+      "sha256": "a91d1ceff716ff8e88d3b50b311fbf9554f89c6df7ff8dba60c0c0cb33ca3eff"
+    },
+    {
+      "name": "ui.css",
+      "bytes": 9416,
+      "sha256": "eb3fcf5c5c49b7bd8f186ec108f040bb8ba3166737949e28407fe58a9d14abbe"
+    }
+  ]
+}

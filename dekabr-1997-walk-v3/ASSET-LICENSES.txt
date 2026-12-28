@@ -1,0 +1,40 @@
+31 December 1997 — Home | Asset source acknowledgments
+Old Car - VAZ 2107 — Arkady Gribachev (prephonat)
+https://sketchfab.com/3d-models/old-car-vaz-2107-91270dab9d1a47c7ba7ffaaf8c8b0beb
+CC BY 4.0 International: https://creativecommons.org/licenses/by/4.0/
+Redistribution source (exact GLB): https://huggingface.co/datasets/allenai/objaverse/blob/main/glbs/000-134/91270dab9d1a47c7ba7ffaaf8c8b0beb.glb
+Adapted scale, body coating, window opacity, fictional plate, separated lamp/wheel meshes, light sockets; winter driver, roof rack, real spruce, rope, snow patches.
+Snowy Norway Spruce — Tevy, CC0 1.0: https://tevy.dev/models/snowy-spruce
+Snowy Scots Pine — Tevy, CC0 1.0: https://tevy.dev/models/snowy-pine
+Bark on birch in Norrkila — W.carter, CC0 1.0: https://commons.wikimedia.org/wiki/File:Bark_on_birch_in_Norrkila.jpg. Cropped and balanced in a repeatable UV map, derived normal.
+Ploughed Snowbank — Tevy, CC0 1.0: https://tevy.dev/models/snowbank
+Hiker — Tevy, CC0 1.0: https://tevy.dev/models/hiker
+Kid in Snowsuit — Grab3D, CC0 1.0: https://grab3d.com/models/characters/kid-in-snowsuit/ . AI-assisted Meshy base and Blender cleanup; not a photogrammetry asset. License: https://grab3d.com/dl/kid-in-snowsuit/LICENSE.txt
+
+Source library:
+Asphalt033 — ambientCG / Lennart Demes — CC0 1.0 — https://ambientcg.com/view?id=Asphalt033 — https://docs.ambientcg.com/license/
+Bark014 — ambientCG / Lennart Demes — CC0 1.0 — https://ambientcg.com/view?id=Bark014 — https://docs.ambientcg.com/license/
+Snow006 — ambientCG / Lennart Demes — CC0 1.0 — https://ambientcg.com/view?id=Snow006 — https://docs.ambientcg.com/license/
+brick wall 02 — Dimitrios Savva — CC0 1.0 Universal — https://polyhaven.com/a/brick_wall_02 — https://polyhaven.com/license
+brick wall 07 — Dimitrios Savva — CC0 1.0 — https://polyhaven.com/a/brick_wall_07 — https://polyhaven.com/en/license
+brown planks 05 — Rob Tuytel — CC0 1.0 Universal — https://polyhaven.com/a/brown_planks_05 — https://polyhaven.com/license
+concrete wall 007 — Dario Barresi, Rico Cilliers, Charlotte Baglioni — CC0 1.0 — https://polyhaven.com/a/concrete_wall_007 — https://polyhaven.com/en/license
+cotton jersey — colormass, Rico Cilliers — CC0 1.0 — https://polyhaven.com/a/cotton_jersey — https://polyhaven.com/en/license
+cracked concrete — Dimitrios Savva — CC0 1.0 Universal — https://polyhaven.com/a/cracked_concrete — https://polyhaven.com/license
+dark planks — Rob Tuytel — CC0 1.0 — https://polyhaven.com/a/dark_planks — https://polyhaven.com/en/license
+distressed painted planks — Rob Tuytel — CC0 1.0 Universal — https://polyhaven.com/a/distressed_painted_planks — https://polyhaven.com/license
+metal plate 02 — Rob Tuytel — CC0 1.0 Universal — https://polyhaven.com/a/metal_plate_02 — https://polyhaven.com/license
+old planks 02 — Rob Tuytel — CC0 1.0 Universal — https://polyhaven.com/a/old_planks_02 — https://polyhaven.com/license
+old tyre — MP — CC0 1.0 Universal — https://polyhaven.com/a/old_tyre — https://polyhaven.com/license
+Painted Wooden Bench — Kirill Sannikov — CC0 1.0 — https://polyhaven.com/a/painted_wooden_bench — https://polyhaven.com/license
+pine bark — Dimitrios Savva — CC0 1.0 Universal — https://polyhaven.com/a/pine_bark — https://polyhaven.com/license
+raw plank wall — Dimitrios Savva — CC0 1.0 — https://polyhaven.com/a/raw_plank_wall — https://polyhaven.com/en/license
+rough linen — colormass, Rico Cilliers — CC0 1.0 — https://polyhaven.com/a/rough_linen — https://polyhaven.com/en/license
+rusty iron — Amal Kumar — CC0 1.0 Universal — https://polyhaven.com/a/rusty_iron — https://polyhaven.com/license
+snow 02 — Rob Tuytel — CC0 1.0 Universal — https://polyhaven.com/a/snow_02 — https://polyhaven.com/license
+snow 05 — Rob Tuytel — CC0 1.0 Universal — https://polyhaven.com/a/snow_05 — https://polyhaven.com/license
+snow floor — eye-candy.xyz — CC0 1.0 Universal — https://polyhaven.com/a/snow_floor — https://polyhaven.com/license
+weathered peeling timber — Dimitrios Savva — CC0 1.0 — https://polyhaven.com/a/weathered_peeling_timber — https://polyhaven.com/en/license
+wood peeling paint weathered — Rob Tuytel, Dimitrios Savva — CC0 1.0 — https://polyhaven.com/a/wood_peeling_paint_weathered — https://polyhaven.com/en/license
+worn corrugated iron — Jenelle van Heerden, Dimitrios Savva — CC0 1.0 — https://polyhaven.com/a/worn_corrugated_iron — https://polyhaven.com/en/license
+worn plaster wall — Dimitrios Savva — CC0 1.0 — https://polyhaven.com/a/worn_plaster_wall — https://polyhaven.com/en/license
