@@ -1,0 +1,61 @@
+{
+  "title": "31 декабря 1997 · Домой",
+  "version": "walk-v2",
+  "assets": [
+    {
+      "name": "LICENSE-meshoptimizer.txt",
+      "bytes": 1079,
+      "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+    },
+    {
+      "name": "LICENSE-three.txt",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    {
+      "name": "app.js",
+      "bytes": 677903,
+      "sha256": "989be151ffe9dbbbf781f3996fa79b1df40fb3a1c1f29367f07736b20283a5b7"
+    },
+    {
+      "name": "assets/arch.glb",
+      "bytes": 4828808,
+      "sha256": "ac3bca666fd234b92b5a67919f53733604d10ce57804ebac1c9e047a547909f3"
+    },
+    {
+      "name": "assets/car.glb",
+      "bytes": 4180232,
+      "sha256": "b1a2543a86b22dd4a7b070b07533389ad0fae5a086caa029f5abeb1ea49a3753"
+    },
+    {
+      "name": "assets/people.glb",
+      "bytes": 65208,
+      "sha256": "284c9e4eed6183e504d1be768876c6e792bc17ace2548f368581709a3cdc8a8b"
+    },
+    {
+      "name": "assets/street-colliders.json",
+      "bytes": 2732,
+      "sha256": "cc7e0f77cdf75cdf77a5152b370152187a0ab32d557992277d13f614e7a79217"
+    },
+    {
+      "name": "assets/street.glb",
+      "bytes": 10829104,
+      "sha256": "91539612e65f9734253e06b5a548b1c332d1a1ceceae893ee82863fd13e8d512"
+    },
+    {
+      "name": "cover.webp",
+      "bytes": 55972,
+      "sha256": "026ac465dc2cff3e0a9913bf3dc33e242dad2cc28198c38e48a727b11ad48238"
+    },
+    {
+      "name": "index.html",
+      "bytes": 4199,
+      "sha256": "3b4c2050f28d04db97c84cea51b5aeff84dd8964e79aeb5a575f67aae43e339b"
+    },
+    {
+      "name": "ui.css",
+      "bytes": 9029,
+      "sha256": "74889e0636888e2d03281694a375875b359f4b80a0e3a635a997f4285b9cdbdc"
+    }
+  ]
+}

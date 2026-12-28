@@ -1,0 +1,167 @@
+{
+  "units": "m",
+  "coordinates": "glTF XZ world",
+  "circles": [
+    {
+      "name": "Western spruce",
+      "x": -5.65,
+      "z": 4.4,
+      "r": 0.16
+    },
+    {
+      "name": "Western spruce",
+      "x": -5.05,
+      "z": -11.5,
+      "r": 0.15
+    },
+    {
+      "name": "Western spruce",
+      "x": -5.0,
+      "z": -24.4,
+      "r": 0.17
+    },
+    {
+      "name": "Eastern spruce",
+      "x": 4.9,
+      "z": -2.8,
+      "r": 0.14
+    },
+    {
+      "name": "Eastern spruce",
+      "x": 4.7,
+      "z": -18.25,
+      "r": 0.13
+    },
+    {
+      "name": "Eastern spruce",
+      "x": 4.3,
+      "z": -29.4,
+      "r": 0.13
+    },
+    {
+      "name": "Birch",
+      "x": -5.25,
+      "z": 0.6,
+      "r": 0.16
+    },
+    {
+      "name": "Birch",
+      "x": -5.35,
+      "z": -3.45,
+      "r": 0.16
+    },
+    {
+      "name": "Birch",
+      "x": -5.1,
+      "z": -12.9,
+      "r": 0.15
+    },
+    {
+      "name": "Birch",
+      "x": 4.35,
+      "z": 1.5,
+      "r": 0.15
+    },
+    {
+      "name": "Birch",
+      "x": 4.9,
+      "z": -5.7,
+      "r": 0.15
+    },
+    {
+      "name": "Birch",
+      "x": 4.94,
+      "z": -16.9,
+      "r": 0.16
+    },
+    {
+      "name": "Birch",
+      "x": -5.2,
+      "z": -28,
+      "r": 0.17
+    },
+    {
+      "name": "Utility pole",
+      "x": 3.65,
+      "z": 2.8,
+      "r": 0.125
+    },
+    {
+      "name": "Utility pole",
+      "x": 3.65,
+      "z": -11.8,
+      "r": 0.125
+    },
+    {
+      "name": "Utility pole",
+      "x": 3.65,
+      "z": -25.6,
+      "r": 0.125
+    }
+  ],
+  "boxes": [
+    {
+      "name": "Wood fence",
+      "minX": 4.15,
+      "maxX": 4.35,
+      "minZ": -35,
+      "maxZ": -25.1
+    },
+    {
+      "name": "Wood fence",
+      "minX": 4.15,
+      "maxX": 4.35,
+      "minZ": -23.85,
+      "maxZ": -19.8
+    },
+    {
+      "name": "Wood fence",
+      "minX": 4.08,
+      "maxX": 4.279999999999999,
+      "minZ": -19.5,
+      "maxZ": -9.6
+    },
+    {
+      "name": "Wood fence",
+      "minX": 4.08,
+      "maxX": 4.279999999999999,
+      "minZ": -8.25,
+      "maxZ": -4.1
+    },
+    {
+      "name": "Wood fence",
+      "minX": 4.45,
+      "maxX": 4.6499999999999995,
+      "minZ": -3.65,
+      "maxZ": 2.0
+    },
+    {
+      "name": "Wood fence",
+      "minX": 4.45,
+      "maxX": 4.6499999999999995,
+      "minZ": 2.92,
+      "maxZ": 3.8
+    },
+    {
+      "name": "Wood fence",
+      "minX": -5.3,
+      "maxX": -5.1000000000000005,
+      "minZ": -34,
+      "maxZ": -24.4
+    },
+    {
+      "name": "Wood fence",
+      "minX": -5.3999999999999995,
+      "maxX": -5.2,
+      "minZ": -12.92,
+      "maxZ": -10.65
+    },
+    {
+      "name": "Wood fence",
+      "minX": -5.38,
+      "maxX": -5.180000000000001,
+      "minZ": 3.5,
+      "maxZ": 7.9
+    }
+  ]
+}
